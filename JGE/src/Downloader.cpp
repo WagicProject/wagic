@@ -23,10 +23,21 @@ DownloadRequest::DownloadRequest(string localPath,
     mTotalSize(totalSize),
     mCurrentSize(currentSize)
 {
+#ifdef QT_CONFIG
+    mNetworkReply = 0;
+#endif
 }
 
 DownloadRequest::~DownloadRequest()
 {
+#ifdef QT_CONFIG
+    if(mNetworkReply) {
+        QObject::disconnect(mNetworkReply, 0, this, 0);
+        mNetworkReply->abort();
+        mNetworkReply->deleteLater();
+        mNetworkReply = 0;
+    }
+#endif
 }
 
 void DownloadRequest::startHead()
@@ -82,6 +93,7 @@ void DownloadRequest::fileDownloaded()
 
             mRequestedRemoteResourceURL = newUrl.toString().toStdString();
             mNetworkReply->deleteLater();
+            mNetworkReply = 0;
             if(mFile.is_open())
                 startGet();
             else
@@ -104,6 +116,7 @@ void DownloadRequest::fileDownloaded()
 
     Downloader::GetInstance()->Update();
     mNetworkReply->deleteLater();
+    mNetworkReply = 0;
 
     emit statusChanged((int)mDownloadStatus);
 }

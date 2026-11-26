@@ -3165,7 +3165,12 @@ public:
           MTGAbility * toAdd = ability->clone();
           toAdd->target = target;
           if(toAdd->getActionTc())
+          {
+              // Register the clone so the ActionLayer owns it through targeting and resolution.
+              toAdd->forceDestroy = 1;
+              toAdd->addToGame();
               return toAdd->reactToTargetClick(source);
+          }
           return toAdd->addToGame();
       }
 

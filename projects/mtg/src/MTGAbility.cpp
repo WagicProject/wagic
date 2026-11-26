@@ -2043,6 +2043,19 @@ MTGAbility * AbilityFactory::getCoreAbility(MTGAbility * a)
 //Parses a string and returns the corresponding MTGAbility object
 //Returns NULL if parsing failed
 //Beware, Spell CAN be null when the function is called by the AI trying to analyze the effects of a given card
+// Owns the TargetChooser built by parseMagicLine until it is transferred to an ability.
+class TargetChooserGuard
+{
+public:
+    explicit TargetChooserGuard(TargetChooser *& owned) : ref(owned) {}
+    ~TargetChooserGuard() { SAFE_DELETE(ref); }
+    TargetChooser * take() { TargetChooser * p = ref; ref = NULL; return p; }
+private:
+    TargetChooser *& ref;
+    TargetChooserGuard(const TargetChooserGuard&);
+    TargetChooserGuard& operator=(const TargetChooserGuard&);
+};
+
 MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTGCardInstance *card, bool activated, bool forceUEOT,
                                             MTGGameZone * dest)
 {
@@ -2565,6 +2578,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     TargetChooser * tc = NULL;
+    TargetChooserGuard tcGuard(tc);
     string sWithoutTc = s;
     string tcString = "";
     //Target Abilities - We also handle the case "notatarget" here, for things such as copy effects
@@ -2633,6 +2647,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             if (!a)
             {
                 DebugTrace("ABILITYFACTORY Error parsing: " << sWithoutTc);
+                SAFE_DELETE(cost);
+                SAFE_DELETE(sideEffect);
                 return NULL;
             }
             string limit = "";
@@ -2667,13 +2683,13 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                     TargetChooserFactory tcf(observer);
                     tc = tcf.createTargetChooser("creature|mybattlefield", card);
                 }
-                ae->setActionTC(tc);
+                ae->setActionTC(tcGuard.take());
                 return ae;
             }
             if (tc)
             {
                 tc->belongsToAbility = sWithoutTc;
-                return NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tc, a, cost, limit,sideEffect,usesBeforeSideEffect, restrictions, dest,tcString);
+                return NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tcGuard.take(), a, cost, limit,sideEffect,usesBeforeSideEffect, restrictions, dest,tcString);
             }
             return NEW GenericActivatedAbility(observer, newName,castRestriction,id, card, a, cost, limit,sideEffect,usesBeforeSideEffect,restrictions, dest);
         }
@@ -2718,7 +2734,11 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             MTGAbility * a1 = NULL;
             if (s1.find(" then ") != string::npos)
             a1 = parseMagicLine(s1.substr(s1.find(" then ") + 6), id, spell, card);
-            if(!a1) return NULL;
+            if(!a1)
+            {
+                SAFE_DELETE(a2);
+                return NULL;
+            }
             MTGAbility * a = NEW IfThenAbility(observer, id, a1,a2, card,(Targetable*)target,checkIf[i],cond);
             a->canBeInterrupted = false;
             a->oneShot = true;
@@ -2750,7 +2770,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 return NULL;
 
             if (tc)
-                a1 = NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tc, a1);
+                a1 = NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tcGuard.take(), a1);
             else
                 a1 = NEW GenericActivatedAbility(observer, newName,castRestriction,id, card, a1, NULL);
             MayAbility * mainAbility = NEW MayAbility(observer, id, a1, card,mayMust[i],castRestriction);
@@ -3157,7 +3177,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             DebugTrace("ABILITYFACTORY Error parsing: " << s);
             return NULL;
         }
-        a = NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tc, a);
+        a = NEW GenericTargetAbility(observer, newName,castRestriction,id, card, tcGuard.take(), a);
         return NEW MayAbility(observer, id, a, card, true);
     }
 
@@ -7186,6 +7206,8 @@ int MTGAbility::testDestroy()
 {
     if(waitingForAnswer)
         return 0;
+    if(game->mLayers->stackLayer()->has(this)) // Keep the ability alive while a StackAbility references it.
+        return 0;
     if(forceDestroy == 1)
         return 1;
     if(forceDestroy == -1)
@@ -7199,8 +7221,6 @@ int MTGAbility::testDestroy()
     if(source->commandZoneEffects && game->isInCommandZone(source))
         return 0;
     if(forcedAlive == 1)
-        return 0;
-    if(game->mLayers->stackLayer()->has(this)) //Moved here to avoid a random crash (e.g. blasphemous act)
         return 0;
     if(!game->isInPlay(source))
         return 1;
