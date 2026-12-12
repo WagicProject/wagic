@@ -1,0 +1,23 @@
+#Bug: X was added to the cost again when the targets were confirmed
+#so the player had to confirm twice
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:fireball
+manapool:{4}{R}
+[PLAYER2]
+inplay:grizzly bears,Balduvian Bears
+[DO]
+fireball
+choice 4
+grizzly bears
+Balduvian Bears
+fireball
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:fireball
+manapool:{0}
+[PLAYER2]
+inplay:grizzly bears,Balduvian Bears
+[END]
