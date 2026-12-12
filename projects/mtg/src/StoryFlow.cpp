@@ -116,11 +116,11 @@ void StoryReward::Update(float)
         MTGSetInfo * si = setlist.getInfo(result - 1);
         if (si)
         {
-            string unlockedString = si->getName();
-            size_t pos = text.find("${SET}");
+            const string placeholder = "${SET}";
+            size_t pos = text.find(placeholder);
             if (pos != string::npos)
             {
-                text.replace(pos, pos + 6, unlockedString);
+                text.replace(pos, placeholder.size(), si->getName());
             }
         }
         break;
@@ -151,10 +151,11 @@ void StoryReward::Update(float)
         }
 
         result = Credits::addCardToCollection(cardId, collection);
-        size_t pos = text.find("${CARD}");
+        const string placeholder = "${CARD}";
+        size_t pos = text.find(placeholder);
         if (pos != string::npos && card)
         {
-            text.replace(pos, pos + 7, card->data->getName());
+            text.replace(pos, placeholder.size(), card->data->getName());
         }
         break;
     }
