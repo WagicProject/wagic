@@ -280,6 +280,30 @@ void JGECreateDefaultBindings()
         g_engine->BindKey(gDefaultBindings[i].keysym, gDefaultBindings[i].keycode);
 }
 
+// Raise the CPU to 333MHz (boost = true) and restore the previous speed (boost = false).
+// It lives here, next to scePowerRegisterCallback, so that all the scePower import stubs get
+// linked together: calling scePower functions from the game code splits them and
+// psp-fixup-imports then fails with "stubs out of order".
+void JGEBoostCpu(bool boost)
+{
+    static int savedCpuClock = 0;
+    static int savedBusClock = 0;
+    if (boost)
+    {
+        if (!savedCpuClock && scePowerGetCpuClockFrequencyInt() < 333)
+        {
+            savedCpuClock = scePowerGetCpuClockFrequencyInt();
+            savedBusClock = scePowerGetBusClockFrequencyInt();
+            scePowerSetClockFrequency(333, 333, 166);
+        }
+    }
+    else if (savedCpuClock)
+    {
+        scePowerSetClockFrequency(savedCpuClock, savedCpuClock, savedBusClock);
+        savedCpuClock = 0;
+    }
+}
+
 int JGEGetTime()
 {
     u64 curr;

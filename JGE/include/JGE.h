@@ -74,6 +74,10 @@ bool JGEGetButtonState(const JButton button);
 bool JGEGetButtonClick(const JButton button);
 void JGECreateDefaultBindings();
 int JGEGetTime();
+#if defined (PSP)
+// Raise the CPU to 333MHz (true) / restore the speed it had before (false)
+void JGEBoostCpu(bool boost);
+#endif
 u8 JGEGetAnalogX();
 u8 JGEGetAnalogY();
 bool JGEToggleFullscreen();
