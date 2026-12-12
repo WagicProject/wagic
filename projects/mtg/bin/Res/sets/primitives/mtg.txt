@@ -64757,7 +64757,7 @@ toughness=5
 name=Krosan Verge
 auto=tap(noevent)
 auto={T}:Add{1}
-auto={2}{T}{S}:name(sacrifice to search) transforms((,newability[ability$! notaTarget(forest|mylibrary) moveto(ownerbattlefield) !$ controller],newability[ability$!notaTarget(plains|mylibrary) moveto(ownerbattlefield) controller])) oneshot
+auto={2}{T}{S}:name(sacrifice to search) transforms((,newability[ability$! notaTarget(forest|mylibrary) moveto(ownerbattlefield) !$ controller],newability[ability$!notaTarget(plains|mylibrary) moveto(ownerbattlefield) !$ controller])) oneshot
 text=Krosan Verge enters tapped. -- {T}: Add {1}. -- {2}, {T}, Sacrifice Krosan Verge: Search your library for a Forest card and a Plains card and put them onto the battlefield tapped. Then shuffle.
 type=Land
 [/card]
