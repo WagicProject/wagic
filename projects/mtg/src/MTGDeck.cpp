@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include <sys/stat.h>
 
 #include "MTGDeck.h"
 #include "utils.h"
@@ -1712,10 +1713,17 @@ MTGSetInfo::MTGSetInfo(const string& _id)
 
     char myFilename[4096];
     sprintf(myFilename, "sets/%s/booster.txt", id.c_str());
-    mPack = NEW MTGPack(myFilename);
-    if (!mPack->isValid())
+    // MTGPack opens this path with fopen (relative to the working directory, not through JFileSystem),
+    // so it usually doesn't exist. stat() first: on PSP a failed open costs ~10ms, for each of ~350 sets.
+    mPack = NULL;
+    struct stat boosterStat;
+    if (stat(myFilename, &boosterStat) == 0)
     {
-        SAFE_DELETE(mPack);
+        mPack = NEW MTGPack(myFilename);
+        if (!mPack->isValid())
+        {
+            SAFE_DELETE(mPack);
+        }
     }
     bZipped = false;
     bThemeZipped = false;

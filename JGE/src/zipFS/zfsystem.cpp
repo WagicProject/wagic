@@ -369,13 +369,15 @@ std::vector<std::string>& filesystem::scanfolder(const std::string& folderName, 
 bool filesystem::FileNotZipped(const char * FilePath) const
 {
 	//return io_facilities::search_iterator(FilePath);
-	// follow new search_iterator implementation
-	std::ifstream File(FilePath);
-
-	if (! File)
-		return false;
-
-	return true;
+	// Check that the file exists with stat() rather than by opening it: Open() opens it right
+	// after this check anyway, and on PSP each open is expensive (~10ms, found or not).
+#if defined (WIN32)
+	struct _stat statBuffer;
+	return (_stat(FilePath, &statBuffer) >= 0) && !(statBuffer.st_mode & _S_IFDIR);
+#else
+	struct stat st;
+	return (stat(FilePath, &st) == 0) && !S_ISDIR(st.st_mode);
+#endif
 }
 
 
