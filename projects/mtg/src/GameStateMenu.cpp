@@ -564,6 +564,9 @@ void GameStateMenu::Update(float dt)
     case MENU_STATE_MAJOR_LOADING_CARDS:
         if (primitivesLoadCounter == -1)
         {
+#if defined (PSP)
+            JGEBoostCpu(true); //Loading the cards is CPU bound: run at 333MHz until all sets are loaded
+#endif
             listPrimitives();
         }
         if (primitivesLoadCounter < (int) (primitives.size()))
@@ -584,6 +587,9 @@ void GameStateMenu::Update(float dt)
         primitivesLoadCounter = primitives.size() + 1;
         if (loadNextSets())
         {
+#if defined (PSP)
+            JGEBoostCpu(false); //Back to the clock speed the PSP had before loading
+#endif
             //Reset LimitedCardsMap
             MTGCollection()->limitedCardsMap.clear();
 
