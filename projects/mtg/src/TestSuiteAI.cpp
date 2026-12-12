@@ -210,6 +210,10 @@ int TestSuiteAI::Act(float)
         int choice = atoi(action.substr(action.find("choice ") + 7).c_str());
         observer->mLayers->actionLayer()->doReactTo(choice);
     }
+    else if (action.compare("mulligan") == 0)
+    {
+        observer->Mulligan();
+    }
     else if (action.find(" -momir- ") != string::npos)
     {
         int start = action.find(" -momir- ");

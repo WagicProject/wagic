@@ -60,6 +60,8 @@ public:
     int raidcount;
     int cycledCount;
     int handmodifier;
+    int mulliganCount; // London mulligan: mulligans taken so far this game
+    int mulliganCardsToBottom; // cards still to put on the bottom of the library after the last mulligan
     int snowManaG;
     int snowManaR;
     int snowManaB;
@@ -93,6 +95,7 @@ public:
     MTGInPlay * inPlay();
     ManaPool * getManaPool();
     void takeMulligan();
+    bool putOnBottomForMulligan(MTGCardInstance * card);
     void serumMulligan();
     bool hasPossibleAttackers();
     bool noPossibleAttackers();

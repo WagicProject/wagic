@@ -1,0 +1,25 @@
+#NAME: London mulligan 2
+#DESC: Second mulligan: draw 7, put 2 on the bottom. The first
+#DESC: card put on the bottom ends up above the second one.
+[INIT]
+firstmain
+[PLAYER1]
+hand:grizzly bears,mountain,forest
+library:forest,forest,forest,forest
+inplay:Jayemdae Tome
+manapool:{4}
+[PLAYER2]
+[DO]
+mulligan
+mulligan
+grizzly bears
+mountain
+Jayemdae Tome
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:forest,forest,forest,forest,forest,grizzly bears
+inplay:Jayemdae Tome
+library:mountain
+[PLAYER2]
+[END]

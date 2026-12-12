@@ -16,6 +16,9 @@
 #include "DeckManager.h"
 #include "GuiCombat.h"
 #include <algorithm>
+#include "WResourceManager.h"
+#include "WFont.h"
+#include "Translate.h"
 #ifdef TESTSUITE
 #include "TestSuiteAI.h"
 #endif
@@ -315,6 +318,9 @@ void GameObserver::nextCombatStep()
 
 void GameObserver::userRequestNextGamePhase(bool allowInterrupt, bool log)
 {
+    if (playerChoosingMulliganCards())
+        return; //London mulligan: the cards have to be put on the bottom first
+
     if(log) {
         stringstream stream;
         stream << "next " << allowInterrupt << " " <<mCurrentGamePhase;
@@ -1368,12 +1374,35 @@ void GameObserver::Affinity()
     AffinityNeedsUpdate = false;
 }
 
+//Player who still has to put cards on the bottom of their library after a London mulligan, if any
+Player * GameObserver::playerChoosingMulliganCards()
+{
+    for (size_t i = 0; i < players.size(); ++i)
+        if (players[i]->mulliganCardsToBottom > 0)
+            return players[i];
+    return NULL;
+}
+
 void GameObserver::Render()
 {
     if(mLayers)
         mLayers->Render();
-    if (targetChooser || (mLayers && mLayers->actionLayer()->isWaitingForAnswer()))
+    Player * mulliganer = playerChoosingMulliganCards();
+    if (targetChooser || (mLayers && mLayers->actionLayer()->isWaitingForAnswer()) || mulliganer)
         JRenderer::GetInstance()->DrawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(255,255,0,0));
+    if (mulliganer)
+    {
+        char buffer[256];
+        if (mulliganer->mulliganCardsToBottom == 1)
+            sprintf(buffer, "%s", _("Mulligan: choose 1 card to put on the bottom of your library").c_str());
+        else
+            sprintf(buffer, _("Mulligan: choose %i cards to put on the bottom of your library").c_str(), mulliganer->mulliganCardsToBottom);
+        WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
+        JRenderer::GetInstance()->FillRect(0, 14, SCREEN_WIDTH, mFont->GetHeight() + 8, ARGB(200,0,0,0));
+        mFont->SetColor(ARGB(255,255,255,255));
+        mFont->DrawString(buffer, SCREEN_WIDTH / 2, 18, JGETEXT_CENTER);
+    }
     if (mExtraPayment) 
         mExtraPayment->Render();
     
@@ -1559,6 +1588,13 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
     }
 
     do {
+        //London mulligan: clicking a card in hand puts it on the bottom of the library
+        Player * mulliganer = playerChoosingMulliganCards();
+        if (card && !targetChooser && mulliganer && mulliganer->putOnBottomForMulligan(card))
+        {
+            toReturn = 1;
+            break;
+        }
         if (targetChooser)
         {
             int result;

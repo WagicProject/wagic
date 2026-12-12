@@ -51,6 +51,8 @@ Player::Player(GameObserver *observer, string file, string fileSmall, MTGDeck * 
     raidcount = 0;
     cycledCount = 0;
     handmodifier = 0;
+    mulliganCount = 0;
+    mulliganCardsToBottom = 0;
     snowManaG = 0;
     snowManaR = 0;
     snowManaB = 0;
@@ -241,20 +243,43 @@ int Player::prevented()
     return preventable;
 }
 
+// London mulligan (CR 103.5): shuffle the hand into the library, draw a new hand of seven,
+// then put one card from it on the bottom of the library for each mulligan taken so far.
+// A human chooses those cards by clicking them in hand (see GameObserver::cardClick).
 void Player::takeMulligan()
 {
     MTGPlayerCards * currentPlayerZones = game;
     int cardsinhand = currentPlayerZones->hand->nb_cards;
-    for (int i = 0; i < cardsinhand; i++) //Discard hand
+    for (int i = 0; i < cardsinhand; i++) //Shuffle hand back into library
         currentPlayerZones->putInZone(currentPlayerZones->hand->cards[0],
         currentPlayerZones->hand,
         currentPlayerZones->library);
 
     currentPlayerZones->library->shuffle(); //Shuffle
-    
-    for (int i = 0; i < (cardsinhand - 1); i++)
-        game->drawFromLibrary();
-         //Draw hand with 1 less card penalty //almhum
+
+    for (int i = 0; i < 7 && currentPlayerZones->library->nb_cards > 0; i++)
+        game->drawFromLibrary(); //Always draw seven
+
+    mulliganCount++;
+    mulliganCardsToBottom = std::min(mulliganCount, currentPlayerZones->hand->nb_cards);
+
+    if (playMode == MODE_AI) //the AI doesn't choose: bottom the last cards of the (random) hand
+        while (mulliganCardsToBottom > 0 && putOnBottomForMulligan(currentPlayerZones->hand->cards[currentPlayerZones->hand->nb_cards - 1]))
+            ;
+}
+
+bool Player::putOnBottomForMulligan(MTGCardInstance * card)
+{
+    if (mulliganCardsToBottom <= 0 || !card || !game->hand->hasCard(card))
+        return false;
+    MTGCardInstance * moved = game->putInZone(card, game->hand, game->library);
+    // putInZone puts the card on top of the library (the end of the vector): move it to the bottom (index 0)
+    vector<MTGCardInstance *> & libraryCards = game->library->cards;
+    vector<MTGCardInstance *>::iterator it = std::find(libraryCards.begin(), libraryCards.end(), moved);
+    if (it != libraryCards.end())
+        std::rotate(libraryCards.begin(), it, it + 1);
+    mulliganCardsToBottom--;
+    return true;
 }
 
 void Player::serumMulligan()
