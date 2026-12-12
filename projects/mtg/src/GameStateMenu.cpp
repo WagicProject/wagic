@@ -495,6 +495,24 @@ void GameStateMenu::ensureMGuiController()
     }
 }
 
+// Loads sets for up to 50ms, rather than one set per frame: with vsync on,
+// that meant waiting at least 1/60s for each of the ~350 sets.
+// Returns true once all the sets are loaded.
+bool GameStateMenu::loadNextSets()
+{
+    int start = JGEGetTime();
+    bool moreSets;
+    do
+    {
+        if (mReadConf)
+            MTGCollection()->load(mCurrentSetFileName.c_str(), mCurrentSetName.c_str());
+        else
+            mReadConf = 1;
+        moreSets = nextSetFolder("sets/", "_cards.dat");
+    } while (moreSets && JGEGetTime() - start < 50);
+    return !moreSets;
+}
+
 void GameStateMenu::Update(float dt)
 {
 #ifdef NETWORK_SUPPORT
@@ -564,15 +582,7 @@ void GameStateMenu::Update(float dt)
             break;
         }
         primitivesLoadCounter = primitives.size() + 1;
-        if (mReadConf)
-        {
-            MTGCollection()->load(mCurrentSetFileName.c_str(), mCurrentSetName.c_str());
-        }
-        else
-        {
-            mReadConf = 1;
-        }
-        if (!nextSetFolder("sets/", "_cards.dat"))
+        if (loadNextSets())
         {
             //Reset LimitedCardsMap
             MTGCollection()->limitedCardsMap.clear();

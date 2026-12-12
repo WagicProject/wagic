@@ -45,6 +45,7 @@ private:
     bool langChoices;
     void runTest(); //!!
     void listPrimitives();
+    bool loadNextSets();
     void ensureMGuiController(); //creates the MGuiController if it doesn't exist
     string loadRandomWallpaper(); //loads a list of string of textures that can be randolmy shown on the loading screen
 
