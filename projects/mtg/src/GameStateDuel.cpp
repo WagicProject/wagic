@@ -73,7 +73,8 @@ enum ENUM_DUEL_MENUS
     DUEL_MENU_CHOOSE_OPPONENT,
     DUEL_MENU_DETAILED_DECK1_INFO,
     DUEL_MENU_CHOOSE_NUMBER_OF_GAMES,
-    DUEL_MENU_DETAILED_DECK2_INFO
+    DUEL_MENU_DETAILED_DECK2_INFO,
+    DUEL_MENU_GAME_OVER
 };
 
 enum ENUM_CNOGMENU_ITEMS
@@ -149,6 +150,8 @@ GameState(parent, "duel")
     popupScreen = NULL;
     mGamePhase = DUEL_STATE_UNSET;
     taskList = NEW TaskList();
+    rematchDecks[0].valid = rematchDecks[1].valid = false;
+    gameOverChoice = 0;
 
 #ifdef TESTSUITE
     testSuite = NULL;
@@ -191,6 +194,8 @@ void GameStateDuel::Start()
     renderer->EnableVSync(true);
     OpponentsDeckid = 0;
     bool createDeckMenu=true; // create only a deckmenu if not in tournament
+    rematchDecks[0].valid = rematchDecks[1].valid = false;
+    gameOverChoice = 0;
 
     SAFE_DELETE(taskList);
     taskList = NEW TaskList();
@@ -343,6 +348,53 @@ void GameStateDuel::loadTestSuitePlayers()
     game->startGame(mParent->gameType, mParent->rules);
 }
 #endif
+
+//Loads a player's deck and remembers it, so that the game can be replayed with "Rematch"
+void GameStateDuel::loadPlayerDeck(int playerId, PlayerType playerType, int decknb, bool premade)
+{
+    game->loadPlayer(playerId, playerType, decknb, premade);
+    if (playerId >= 0 && playerId < 2)
+    {
+        rematchDecks[playerId].valid = true;
+        rematchDecks[playerId].type = playerType;
+        rematchDecks[playerId].number = decknb;
+        rematchDecks[playerId].premade = premade;
+    }
+}
+
+//Called from the end-of-game menu: start a new duel in the same game mode, either straight away
+//with the decks of the game that just ended (sameDecks), or from the usual deck selection
+void GameStateDuel::restartDuel(bool sameDecks)
+{
+    RematchDeck decks[2] = { rematchDecks[0], rematchDecks[1] };
+    int opponentDeckId = OpponentsDeckid;
+    bool rematch = sameDecks && decks[0].valid && decks[1].valid;
+
+    //The game (or match/tournament) is over: start from scratch, as when going back to the main menu
+    tournament->setOpLevel(OPLEVEL_NEW);
+    End();
+    Start();
+
+    //Without a rematch, or in modes where the decks are not chosen (Momir, random decks...), Start() is all it takes
+    if (!rematch || !mParent->rules->canChooseDeck())
+        return;
+
+    SAFE_DELETE(deckmenu);
+    bool matchModeAvailable = mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_CLASSIC
+        || mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_DEMO);
+    if (matchModeAvailable)
+        tournament->setMatchType(1, MATCHMODE_FIXED); //same as picking "Single Game"
+    for (int i = 0; i < 2; i++)
+    {
+        loadPlayerDeck(i, decks[i].type, decks[i].number, decks[i].premade);
+        if (matchModeAvailable)
+            tournament->addDeck(i, decks[i].number, decks[i].type);
+    }
+    premadeDeck = decks[0].premade;
+    OpponentsDeckid = opponentDeckId;
+    setAISpeed();
+    setGamePhase(DUEL_STATE_PLAY);
+}
 
 void GameStateDuel::End()
 {
@@ -637,7 +689,7 @@ void GameStateDuel::Update(float dt)
                 }
                 else
                 {
-                    game->loadPlayer(0, mParent->players[0]);
+                    loadPlayerDeck(0, mParent->players[0]);
                     setGamePhase(DUEL_STATE_CHOOSE_DECK2);
                 }
             }
@@ -695,7 +747,7 @@ void GameStateDuel::Update(float dt)
                 }
                 else
                 {
-                    game->loadPlayer(1, mParent->players[1]);
+                    loadPlayerDeck(1, mParent->players[1]);
                     setGamePhase(DUEL_STATE_PLAY);
                 }
             }
@@ -884,7 +936,7 @@ void GameStateDuel::Update(float dt)
                         tournament->swapPlayer();
                         for (int i = 0; i < NMB_PLAYERS; i++)
                         {
-                            game->loadPlayer(i, tournament->getDeckType(i), tournament->getDeckNumber(i), premadeDeck);
+                            loadPlayerDeck(i, tournament->getDeckType(i), tournament->getDeckNumber(i), premadeDeck);
                         }
                         //saves actual tournament state
                         tournament->save(mParent->players[0]==PLAYER_TYPE_CPU);
@@ -1070,6 +1122,53 @@ void GameStateDuel::Update(float dt)
         mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
 
         break;
+    case DUEL_STATE_END:
+#ifdef TESTSUITE
+        if (mParent->players[1] == PLAYER_TYPE_TESTSUITE)
+        {
+            if (JGE_BTN_OK == mEngine->ReadButton()) mParent->SetNextState(GAME_STATE_MENU);
+            break;
+        }
+#endif
+#ifdef NETWORK_SUPPORT
+        if (mParent->mpNetwork)
+        {
+            if (JGE_BTN_OK == mEngine->ReadButton()) mParent->SetNextState(GAME_STATE_MENU);
+            break;
+        }
+#endif
+        //End-of-game screen: confirm opens a menu to play again (same or new decks) or go back to the main menu
+        if (!menu)
+        {
+            if (JGE_BTN_OK == mEngine->ReadButton())
+            {
+                gameOverChoice = 0;
+                menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), DUEL_MENU_GAME_OVER, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25);
+                if (rematchDecks[0].valid && rematchDecks[1].valid)
+                    menu->Add(MENUITEM_REMATCH, "Rematch (same decks)");
+                else
+                    menu->Add(MENUITEM_REMATCH, "Play again");
+                menu->Add(MENUITEM_NEW_DUEL, "Choose new decks");
+                menu->Add(MENUITEM_MAIN_MENU, "Main Menu");
+            }
+        }
+        else
+        {
+            menu->Update(dt);
+            if (menu->isClosed())
+            {
+                int choice = gameOverChoice;
+                SAFE_DELETE(menu);
+                if (choice == MENUITEM_REMATCH)
+                    restartDuel(true);
+                else if (choice == MENUITEM_NEW_DUEL)
+                    restartDuel(false);
+                else if (choice == MENUITEM_MAIN_MENU)
+                    mParent->SetNextState(GAME_STATE_MENU);
+                //otherwise (menu cancelled): back to the end-of-game screen
+            }
+        }
+        break;
     default:
         if (JGE_BTN_OK == mEngine->ReadButton()) mParent->SetNextState(GAME_STATE_MENU);
     }
@@ -1168,6 +1267,8 @@ void GameStateDuel::Render()
         {
             r->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(200,0,0,0));
             credits->Render();
+            if (menu)
+                menu->Render();
 #ifdef TESTSUITE
             if (mParent->players[1] == PLAYER_TYPE_TESTSUITE)
             {
@@ -1305,6 +1406,13 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
     int aiDeckSize = deckManager->getAIDeckOrderList()->size();
     switch (controllerId)
     {
+        case DUEL_MENU_GAME_OVER:
+            //Cancel/info buttons just close the menu (gameOverChoice stays 0)
+            if (controlId == MENUITEM_REMATCH || controlId == MENUITEM_NEW_DUEL || controlId == MENUITEM_MAIN_MENU)
+                gameOverChoice = controlId;
+            if (menu)
+                menu->Close();
+            return;
 
         case DUEL_MENU_CHOOSE_NUMBER_OF_GAMES:  // We're in the "Choose number of Games" menu
         {
@@ -1331,7 +1439,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                           mParent->players[1] = tournament->getDeckType(1);
                           for (int i = 0; i < NMB_PLAYERS; i++)
                           {
-                             game->loadPlayer(i, tournament->getDeckType(i),tournament->getDeckNumber(i) , premadeDeck);
+                             loadPlayerDeck(i, tournament->getDeckType(i),tournament->getDeckNumber(i) , premadeDeck);
                           }
                           setAISpeed();
                           setGamePhase(DUEL_STATE_CONTINUE_TOURNAMENT);
@@ -1429,7 +1537,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 int deck = tournament->getRandomDeck(false, mParent->gameType);
                 if (deck>0)
                 {
-                    game->loadPlayer(1, mParent->players[1], deck);
+                    loadPlayerDeck(1, mParent->players[1], deck);
                     tournament->addDeck(1,game->players.at(1)->deckId,mParent->players[1]);
                 }
             }
@@ -1445,7 +1553,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 int deck = tournament->getRandomDeck(true, mParent->gameType);
                 if (deck>0)
                 {
-                    game->loadPlayer(1, mParent->players[1], deck, premadeDeck);
+                    loadPlayerDeck(1, mParent->players[1], deck, premadeDeck);
                     tournament->addDeck(1,game->players.at(1)->deckId,mParent->players[1]);
                 }
             }
@@ -1466,7 +1574,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                     deck = tournament->getRandomDeck(controlId==MENUITEM_FILL_NEXT_STAGE_HARD, mParent->gameType);
                     if (deck>0)
                     {
-                        game->loadPlayer(1, mParent->players[1], deck, premadeDeck);
+                        loadPlayerDeck(1, mParent->players[1], deck, premadeDeck);
                         tournament->addDeck(1,game->players.at(1)->deckId,mParent->players[1]);
                     }
                 }
@@ -1554,7 +1662,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 {
                     tournamentSelection=false;
                     tournament->initTournament();
-                    game->loadPlayer(1, mParent->players[1], tournament->getDeckNumber(1), premadeDeck);
+                    loadPlayerDeck(1, mParent->players[1], tournament->getDeckNumber(1), premadeDeck);
                     setAISpeed();
                     if (opponentMenu) opponentMenu->Close();
                     setGamePhase(DUEL_STATE_CHOOSE_DECK2_TO_PLAY);
@@ -1578,7 +1686,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             }
             else if (controlId != MENUITEM_EVIL_TWIN && aiDeckSize > 0) // evil twin
                 deckNumber = deckManager->getAIDeckOrderList()->at(controlId - 1)->getDeckId();
-            game->loadPlayer(1, mParent->players[1], deckNumber, premadeDeck);
+            loadPlayerDeck(1, mParent->players[1], deckNumber, premadeDeck);
             tournament->addDeck(1,deckNumber,mParent->players[1]);
             setAISpeed();
             OpponentsDeckid = deckNumber;
@@ -1597,7 +1705,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             else
                 deckmenu->selectRandomDeck(true);
             tournament->addDeck(0,deckmenu->getSelectedDeckId(),mParent->players[0]);
-            game->loadPlayer(0, mParent->players[0], deckmenu->getSelectedDeckId(), premadeDeck);
+            loadPlayerDeck(0, mParent->players[0], deckmenu->getSelectedDeckId(), premadeDeck);
             if (deckmenu) deckmenu->Close();
             ConstructOpponentMenu();
             setGamePhase(DUEL_STATE_CHOOSE_DECK2_TO_PLAY);
@@ -1640,7 +1748,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         {
             tournament->enableTournamantMode(TOURNAMENTMODES_ENDLESS);
 
-            game->loadPlayer(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
+            loadPlayerDeck(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
             setAISpeed();
             setGamePhase(DUEL_STATE_CHOOSE_DECK1_TO_PLAY);
             controlId = tournament->getDeckNumber(1);
@@ -1649,7 +1757,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         {
             tournament->enableTournamantMode(TOURNAMENTMODES_KO);
 
-            game->loadPlayer(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
+            loadPlayerDeck(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
             setAISpeed();
             setGamePhase(DUEL_STATE_CHOOSE_DECK1_TO_PLAY);
             controlId = tournament->getDeckNumber(1);
@@ -1658,7 +1766,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         {
             tournament->enableTournamantMode(TOURNAMENTMODES_DOUBLEKO);
 
-            game->loadPlayer(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
+            loadPlayerDeck(0, mParent->players[0], tournament->getDeckNumber(0), premadeDeck);
             setAISpeed();
             setGamePhase(DUEL_STATE_CHOOSE_DECK1_TO_PLAY);
             controlId = tournament->getDeckNumber(1);
@@ -1675,7 +1783,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 vector<DeckMetaData *> * playerDeck = deckManager->getPlayerDeckOrderList();
                 if (!premadeDeck && controlId > 0)
                     deckNumber = playerDeck->at(controlId - 1)->getDeckId();
-                game->loadPlayer(0, mParent->players[0], deckNumber, premadeDeck);
+                loadPlayerDeck(0, mParent->players[0], deckNumber, premadeDeck);
                 tournament->addDeck(0,deckNumber,mParent->players[0]);
                 playerDeck = NULL;
             }
@@ -1689,7 +1797,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                     deckNumber = deckManager->getAIDeckOrderList()->at(controlId - 1)->getDeckId();
                     tournament->addDeck(0,deckNumber,mParent->players[0]);
                 }
-                game->loadPlayer(0, mParent->players[0], deckNumber, premadeDeck);
+                loadPlayerDeck(0, mParent->players[0], deckNumber, premadeDeck);
 
              }
             if (deckmenu) deckmenu->Close();
@@ -1706,7 +1814,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         }
         else
         {
-            game->loadPlayer(1, mParent->players[1], controlId, premadeDeck);
+            loadPlayerDeck(1, mParent->players[1], controlId, premadeDeck);
             if (deckmenu) deckmenu->Close();
             if (!tournament->isEndlessDemo() && tournament->getTournamentMode()!=TOURNAMENTMODES_KO && tournament->getTournamentMode()!=TOURNAMENTMODES_DOUBLEKO) //  no oppenent has to be selected for these modes
                 setGamePhase(DUEL_STATE_CHOOSE_DECK2_TO_PLAY);
