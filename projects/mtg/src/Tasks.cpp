@@ -14,8 +14,6 @@
 #include <math.h>
 #include "utils.h"
 
-vector<string> Task::sAIDeckNames;
-
 /*---------------- Task -----------------*/
 
 Task::Task(char _type)
@@ -154,40 +152,45 @@ void Task::passOneDay()
 
 // AI deck buffering code
 
-void Task::LoadAIDeckNames()
+// Opening every AI deck to read its name used to take seconds at startup, while creating
+// a task only needs the number of decks. So decks are counted with file-existence checks,
+// and a deck is opened only when its name is actually needed.
+static string aiDeckPath(int id)
 {
-    if (sAIDeckNames.empty())
+    std::ostringstream stream;
+    stream << "ai/baka/deck" << id << ".txt";
+    return stream.str();
+}
+
+static int countAIDecks()
+{
+    static int count = -1;
+    if (count < 0)
     {
-        int found = 1;
-        int nbDecks = 0;
-        while (found)
-        {
-            found = 0;
-            std::ostringstream stream;
-            stream << "ai/baka" << "/deck" << nbDecks + 1 << ".txt";
-            if (fileExists(stream.str().c_str()))
-            {
-                found = 1;
-                nbDecks++;
-                // TODO: Creating MTGDeck only for getting decks name. Find an easier way.
-                MTGDeck * mtgd = NEW MTGDeck(stream.str().c_str(), NULL, 1);
-                sAIDeckNames.push_back(mtgd->meta_name);
-                delete mtgd;
-            }
-        }
+        count = 0;
+        while (fileExists(aiDeckPath(count + 1).c_str()))
+            count++;
     }
+    return count;
 }
 
 int Task::getAIDeckCount()
 {
-    LoadAIDeckNames();
-    return MIN((size_t) options[Options::AIDECKS_UNLOCKED].number, sAIDeckNames.size());
+    return MIN(options[Options::AIDECKS_UNLOCKED].number, countAIDecks());
 }
 
 string Task::getAIDeckName(int id)
 {
-    LoadAIDeckNames();
-    return ((unsigned int) id <= sAIDeckNames.size()) ? sAIDeckNames.at(id - 1) : "<Undefined>";
+    static map<int, string> names;
+    if (id < 1 || id > countAIDecks())
+        return "<Undefined>";
+    map<int, string>::iterator it = names.find(id);
+    if (it == names.end())
+    {
+        MTGDeck deck(aiDeckPath(id).c_str(), NULL, 1); // meta only: we just want the name
+        it = names.insert(make_pair(id, deck.meta_name)).first;
+    }
+    return it->second;
 }
 
 // End of AI deck buffering code
