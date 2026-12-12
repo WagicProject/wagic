@@ -1,0 +1,22 @@
+#NAME: London mulligan 1
+#DESC: Mulligan draws a new hand of 7, then 1 card must go
+#DESC: on the bottom of the library before passing priority
+[INIT]
+firstmain
+[PLAYER1]
+hand:grizzly bears,mountain
+library:forest,forest,forest,forest,forest
+[PLAYER2]
+[DO]
+mulligan
+next
+grizzly bears
+mountain
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:forest,forest,forest,forest,forest
+inplay:mountain
+library:grizzly bears
+[PLAYER2]
+[END]
