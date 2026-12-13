@@ -373,6 +373,7 @@ void StoryDuel::Update(float dt)
             mParent->gotoPage(onWin);
         else
             mParent->gotoPage(onLose);
+        mParent->saveProgress();
         SAFE_DELETE(game);
     }
 }
@@ -530,6 +531,7 @@ void StoryDialog::ButtonPressed(int, int controlid)
         return;
 
     mParent->gotoPage(((StoryChoice *) mObjects[controlid])->pageId);
+    mParent->saveProgress();
 }
 
 StoryDialog::~StoryDialog()
@@ -666,9 +668,16 @@ StoryFlow::~StoryFlow()
     }
     pages.clear();
 
-    //autoSave progress
+    saveProgress();
+}
+
+void StoryFlow::saveProgress()
+{
     PlayerData * pd = NEW PlayerData();
-    pd->storySaves[folder] = currentPageId;
-    pd->save();
+    if (pd->storySaves[folder] != currentPageId)
+    {
+        pd->storySaves[folder] = currentPageId;
+        pd->save();
+    }
     SAFE_DELETE(pd);
 }

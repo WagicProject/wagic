@@ -176,6 +176,7 @@ public:
     ~StoryFlow();
 
     bool gotoPage(string id);
+    void saveProgress(); //where the story is, written down at once: a crash no longer costs the chapters played since
     bool loadPageId(string id);
     void Update(float dt);
     void Render();
