@@ -39,7 +39,11 @@ void MenuItem::Render()
     {
         PIXEL_TYPE start = ARGB(46,255,255,200);
         if (mParticleSys)
-            start = mParticleSys->info.colColorStart.GetHWColor();
+        {
+            //GetHWColor() has red and blue the other way round on a PSP: water got a red glow, fire a blue one
+            const hgeColor& c = mParticleSys->info.colColorStart;
+            start = SCREEN_COLOR((int) (c.a * 255), (int) (c.r * 255), (int) (c.g * 255), (int) (c.b * 255));
+        }
         PIXEL_TYPE colors[] = { ARGB(0,0,0,0), start, ARGB(0,0,0,0), start, };
         renderer->FillRect(255, 0, SCREEN_WIDTH - 165, SCREEN_HEIGHT, colors);//color on main menu right side
         // set additive blending

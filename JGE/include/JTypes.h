@@ -124,6 +124,12 @@ typedef uint32_t u32;
 #define PIXEL_TYPE DWORD
 #define ARGB(a, r, g, b)		((PIXEL_TYPE)((a) << 24) | ((r) << 16) | ((g) << 8) | (b))
 #define RGBA(r, g, b, a)		((PIXEL_TYPE)((a) << 24) | ((b) << 16) | ((g) << 8) | (r))
+//ARGB has red and blue swapped on PSP, this one always gives the color that is asked for
+#if defined (PSP)
+#define SCREEN_COLOR(a, r, g, b)	RGBA(r, g, b, a)
+#else
+#define SCREEN_COLOR(a, r, g, b)	ARGB(a, r, g, b)
+#endif
 #ifndef PSP
 #define TEXTURE_FORMAT			0
 #endif  //PSP
