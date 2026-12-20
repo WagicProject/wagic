@@ -74,6 +74,8 @@ class AIPlayerBaka: public AIPlayer{
     virtual int interruptIfICan();
     virtual int chooseAttackers();
     virtual int chooseBlockers();
+    enum { kMostActsInAStep = 60 };
+    int mActsTurn, mActsPhase, mActs; //how many things were done in this step of this turn
     virtual int canFirstStrikeKill(MTGCardInstance * card, MTGCardInstance *ennemy);
     virtual int effectBadOrGood(MTGCardInstance * card, int mode = MODE_PUTINTOPLAY, TargetChooser * tc = NULL);
     virtual bool shouldAIForceAttack(MTGCardInstance* card, bool globalAttack);

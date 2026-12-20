@@ -4447,6 +4447,8 @@ AIPlayer(observer, file, fileSmall, deck)
 
     nextCardToPlay = NULL;
     stats = NULL;
+    mActsTurn = mActsPhase = -1;
+    mActs = 0;
 
     //Initialize "AIHints" system
     hints = NULL;
@@ -4522,8 +4524,18 @@ int AIPlayerBaka::Act(float dt)
         DebugTrace("Cannot interrupt");
         return 0;
     }
-    if (clickstream.empty())
+    //Nobody does this many things in one step of a turn: the player is going round in circles (the same ability
+    //again and again), and from here on it only lets the game go on.
+    if (observer->turn != mActsTurn || currentGamePhase != mActsPhase)
+    {
+        mActsTurn = observer->turn;
+        mActsPhase = currentGamePhase;
+        mActs = 0;
+    }
+    if (clickstream.empty() && mActs <= kMostActsInAStep)
         computeActions();
+    if (clickstream.size())
+        ++mActs;
     if (clickstream.empty())
     {
         if (observer->isInterrupting == this)
@@ -4544,6 +4556,13 @@ int AIPlayerBaka::Act(float dt)
                         observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
                         observer->mExtraPayment = NULL;
                     }
+                }
+                else
+                {
+                    //a cost that is not mana (discard a card...) and that nobody paid: give it up.
+                    //Left alone, the player came back here for ever and the duel stood still.
+                    observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+                    observer->mExtraPayment = NULL;
                 }
                 return 0;
             }
