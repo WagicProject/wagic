@@ -1,31 +1,23 @@
 #NAME:Eternal Life
-#DESC:Modern WB Combo
+#DESC:'Thy eternal summer shall
+#DESC:not fade'
+#DESC:William Shakespeare
 #HINT:dontattackwith(Blood Artist)
-
-#34 creatures
-#8 1-drops
-Serra Ascendant * 4
-Soul Warden (M10) * 4
-#12 2-drops
-Lone Missionary * 3
-Suture Priest * 2
-Ajani's Pridemate * 3
-Blood Artist * 4
-#8 3-drops
-Kitchen Finks * 4
-Vampire Nighthawk * 4
-#4 5-drops
-Divinity of Pride * 4
-#2 6-drops
-Felidar Sovereign * 2
-
-#2 planeswalkers
-Sorin, Lord of Innistrad * 2
-
-#24 lands
+Ajani's Pridemate (FDN) * 3
+Blood Artist (AVR) * 4
+Divinity of Pride (EVE) * 4
+Felidar Sovereign (ZEN) * 2
+Isolated Chapel (ISD) * 4
+Kabira Crossroads (ZEN) * 4
+Kitchen Finks (PRM) * 4
+Lone Missionary (ROE) * 3
+Plains (M11) * 4
+Plains (ZEN) * 3
 Scrubland (ME4) * 4
-Isolated Chapel * 4
-Urborg, Tomb of Yawgmoth * 1
-Kabira Crossroads * 4
-Plains (M11) * 7
+Serra Ascendant (M11) * 4
+Sorin, Lord of Innistrad (DKA) * 2
+Soul Warden (M10) * 4
+Suture Priest (PRM) * 2
 Swamp (ZEN) * 4
+Urborg, Tomb of Yawgmoth (PLC) * 1
+Vampire Nighthawk (PRM) * 4

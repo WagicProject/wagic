@@ -1,25 +1,22 @@
 #NAME:Skyguard Knights
-#DESC:Modern W Midrange
+#DESC:By keeping the skies safe,
+#DESC:the knights preserve peace
+#DESC:across their realm
 #HINT:combo hold(Concerted Effort|myhand)^cast(Concerted Effort|myhand)^restriction{type(Concerted Effort|mybattlefield)~lessthan~1}^totalmananeeded({2}{W}{W})
-
-#32 creatures
-#8 1-drops
-Lionheart Maverick * 4
-Student of Warfare * 4
-#8 2-drops
-Knight of Meadowgrain * 4
-Knight of the White Orchid * 4
-#14 3-drops
-Kemba's Skyguard * 4
-Knight Exemplar * 4
-Mirran Crusader * 4
+Concerted Effort (RAV) * 3
+Honor of the Pure (M12) * 3
+Kemba's Skyguard (SOM) * 4
+Kinsbaile Cavalier (MOR) * 2
+Knight Exemplar (M11) * 4
+Knight of Meadowgrain (LRW) * 4
+Knight of the White Orchid (ALA) * 4
+Lionheart Maverick (GPT) * 4
+Mirran Crusader (PRM) * 4
 Paladin en-Vec (10E) * 2
-#2 4-drops
-Kinsbaile Cavalier * 2
-
-#6 enchantments
-Honor of the Pure * 3
-Concerted Effort * 3
-
-#22 lands
-Plains (MBS) * 22
+Plains (10E) * 4
+Plains (M10) * 2
+Plains (MBS) * 4
+Plains (RAV) * 4
+Plains (SOM) * 4
+Plains (ZEN) * 4
+Student of Warfare (ROE) * 4

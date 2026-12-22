@@ -1,31 +1,26 @@
 #NAME:Reckoner's Chain
-#DESC:Modern RW Combo
+#DESC:'So comes a reckoning when
+#DESC:the banquet's o'er / the
+#DESC:dreadful reckoning and men
+#DESC:smile no more'
+#DESC:John Gay
 #HINT:dontattackwith(Stuffy Doll)
 #HINT:alwaysblockwith(Stuffy Doll)
 #HINT:combo hold(Pyroclasm|myhand)^cast(Pyroclasm|myhand)^restriction{type(creature[toughness<=2]|opponentbattlefield)~morethan~1}~totalmananeeded({1}{R})
 #HINT:combo hold(Chain Reaction|myhand)^cast(Chain Reaction|myhand)^restriction{type(creature|opponentbattlefield)~morethan~2}~totalmananeeded({2}{R}{R})
-
-#24 creatures
-#8 1-drops
-Perimeter Captain * 4
-Pride Guardian * 4
-#4 2-drops
-Wall of Omens * 4
-#4 3-drops
-Boros Reckoner * 4
-#4 4-drops
-Spitemare * 4
-#4 5-drops
-Stuffy Doll (M13) * 4
-
-#12 spells
-Pyroclasm (M11) * 4
-Chain Reaction * 4
-Blasphemous Act * 4
-
-#24 lands
+Blasphemous Act (ISD) * 4
+Boros Guildgate (GTC) * 4
+Boros Reckoner (MB1) * 4
+Chain Reaction (WWK) * 4
+Clifftop Retreat (ISD) * 4
+Mountain (M12) * 2
+Mountain (ZEN) * 4
+Perimeter Captain (WWK) * 4
+Plains (M12) * 4
+Plains (ZEN) * 2
 Plateau (ME4) * 4
-Clifftop Retreat * 4
-Boros Guildgate * 4
-Mountain (ZEN) * 6
-Plains (M12) * 6
+Pride Guardian (M12) * 4
+Pyroclasm (M11) * 4
+Spitemare (EVE) * 4
+Stuffy Doll (M13) * 4
+Wall of Omens (PRM) * 4
