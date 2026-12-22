@@ -1,30 +1,25 @@
 #NAME:Jund Returns
-#DESC:Modern RBG Midrange
+#DESC:There is no peace, no
+#DESC:thought, no deliberation:
+#DESC:only instinct and the 
+#DESC:wildness of pure freedom
 #HINT:combo hold(Lightning Bolt|myhand)^cast(Lightning Bolt|myhand)^restriction{turn:5}^totalmananeeded({R})
-
-#21 creatures
-#7 2-drops
-Tarmogoyf * 4
-Flinthoof Boar * 3
-#6 3-drops
-Kitchen Finks * 3
-Vampire Nighthawk * 3
-#8 4-drops
-Bloodline Keeper * 4
-Huntmaster of the Fells * 4
-
-#15 spells
-Lightning Bolt * 4
-Abrupt Decay * 2
-Terminate * 3
-Blightning * 4
-Rakdos's Return * 2
-
-#24 lands
-Verdant Catacombs * 4
+#HINT:combo hold(Rakdos's Return|myhand)^cast(Rakdos's Return|myhand)~totalmananeeded({3}{B}{R})
+Abrupt Decay (PRM) * 2
 Badlands (ME4) * 4
-Taiga (ME4) * 4
 Bayou (ME4) * 4
-Swamp (AVR) * 3
-Forest (RTR) * 3
+Blightning (ALA) * 4
+Bloodline Keeper (ISD) * 4
+Flinthoof Boar (MI3) * 3
+Forest (RTR) * 4
+Huntmaster of the Fells (DKA) * 4
+Kitchen Finks (PRM) * 3
+Lightning Bolt (LEA) * 4
 Mountain (SHM) * 2
+Rakdos's Return (RTR) * 2
+Swamp (ALA) * 4
+Swamp (AVR) * 2
+Taiga (ME4) * 4
+Tarmogoyf (FUT) * 4
+Terminate (ARB) * 3
+Vampire Nighthawk (PRM) * 3
