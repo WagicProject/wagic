@@ -1629,6 +1629,9 @@ int MTGSets::Add(const string& name)
     MTGSetInfo* s = NEW MTGSetInfo(name);
     setinfo.push_back(s);
     setid = (int) setinfo.size();
+    string key = s->id;
+    std::transform(key.begin(), key.end(), key.begin(), ::tolower);
+    mIndex.insert(make_pair(key, setid - 1));
 
     return setid - 1;
 }
@@ -1637,14 +1640,10 @@ int MTGSets::findSet(string name)
 {
     std::transform(name.begin(), name.end(), name.begin(), ::tolower);
 
-    for (int i = 0; i < (int) setinfo.size(); i++)
-    {
-        MTGSetInfo* s = setinfo[i];
-        if (!s) continue;
-        string set = s->id;
-        std::transform(set.begin(), set.end(), set.begin(), ::tolower);
-        if (set.compare(name) == 0) return i;
-    }
+    //(It went through all the sets, making a copy of each name: 0.25 s to open the trophies)
+    map<string, int>::const_iterator found = mIndex.find(name);
+    if (found != mIndex.end())
+        return found->second;
     return -1;
 }
 
