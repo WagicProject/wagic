@@ -1711,8 +1711,29 @@ int ExtraCosts::tryToSetPayment(MTGCardInstance * card)
     return 0;
 }
 
+//A card that was chosen to pay with, and went somewhere else before it was used, does not pay any more
+void ExtraCosts::dropGone()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (!costs[i]->tc)
+            continue;
+        const vector<Targetable*> chosen = costs[i]->tc->getTargetsFrom();
+        for (size_t t = 0; t < chosen.size(); ++t)
+        {
+            MTGCardInstance * card = dynamic_cast<MTGCardInstance*>(chosen[t]);
+            if (!card || !card->next)
+                continue;
+            costs[i]->tc->removeTarget(card);
+            if (costs[i]->target == card)
+                costs[i]->target = NULL;
+        }
+    }
+}
+
 int ExtraCosts::isPaymentSet()
 {
+    dropGone();
     for (size_t i = 0; i < costs.size(); i++)
     {
         if (!costs[i]->isPaymentSet())

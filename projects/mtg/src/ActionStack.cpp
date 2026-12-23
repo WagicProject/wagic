@@ -732,6 +732,7 @@ int ActionStack::addPutInGraveyard(MTGCardInstance * card)
 
 int ActionStack::addAbility(MTGAbility * ability)
 {
+    ++abilitiesInPhase;
     StackAbility * stackAbility = NEW StackAbility(observer, mObjects.size(), ability);
     int result = addAction(stackAbility);
     if (!observer->players[0]->isAI() && ability->source->controller() == observer->players[0] && 0
@@ -874,6 +875,7 @@ ActionStack::ActionStack(GameObserver* game)
     mode = ACTIONSTACK_STANDARD;
     checked = 0;
     lastActionController = NULL;
+    abilitiesInPhase = 0;
 
     if(!observer->getResourceManager()) return;
     for (int i = 0; i < 8; ++i)

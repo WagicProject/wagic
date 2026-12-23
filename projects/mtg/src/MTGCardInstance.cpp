@@ -268,6 +268,7 @@ void MTGCardInstance::initMTGCI()
     castMethod = Constants::NOT_CAST;
     mPropertiesChangedSinceLastUpdate = false;
     stillNeeded = true;
+    pinned = false;
     kicked = 0;
     dredge = 0;
     zpos = 0;
@@ -748,7 +749,8 @@ int MTGCardInstance::triggerRegenerate()
 
 int MTGCardInstance::initAttackersDefensers()
 {
-    setAttacker(0);
+    if (attacker) //every card comes here each turn, and each event lays out the whole table again: slow with a hundred tokens
+        setAttacker(0);
     setDefenser(NULL);
     banding = NULL;
     blockers.clear();
@@ -779,6 +781,9 @@ int MTGCardInstance::cleanup()
 
 int MTGCardInstance::stillInUse()
 {
+    for (MTGCardInstance * old = this; old; old = old->previous)
+        if (old->pinned)
+            return 1;
     if (observer->mLayers->actionLayer()->stillInUse(this))
         return 1;
     if (!previous)

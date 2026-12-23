@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "GameObserver.h"
+#include "CardRefs.h"
 #include "CardGui.h"
 #include "Damage.h"
 #include "Rules.h"
@@ -201,6 +202,7 @@ void GameObserver::nextGamePhase()
 
     Phase * cPhase = phaseRing->getCurrentPhase();
     mCurrentGamePhase = cPhase->id;
+    mLayers->stackLayer()->abilitiesInPhase = 0;
 
     if (MTG_PHASE_COMBATDAMAGE == mCurrentGamePhase)
         nextCombatStep();
@@ -231,6 +233,7 @@ void GameObserver::nextGamePhase()
         mLayers->actionLayer()->Update(0);
         currentPlayer->game->library->miracle = false;
         currentPlayer->opponent()->game->library->miracle = false;
+        CardRefs::pin(this);
         for (int i = 0; i < 2; i++)
         {
             //Cleanup of each player's gamezones
@@ -1829,6 +1832,7 @@ int GameObserver::isInStack(MTGCardInstance * card)
 }
 void GameObserver::cleanupPhase()
 {
+    CardRefs::pin(this);
     currentPlayer->cleanupPhase();
     opponent()->cleanupPhase();
 }

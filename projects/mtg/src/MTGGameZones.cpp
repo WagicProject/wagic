@@ -162,6 +162,17 @@ void MTGPlayerCards::initDeck(MTGDeck * deck)
     }
 }
 
+void MTGPlayerCards::backFromTemp(MTGCardInstance * card)
+{
+    vector<MTGCardInstance *>::iterator it = std::find(library->placeOnTop.begin(), library->placeOnTop.end(), card);
+    if (it == library->placeOnTop.end() || !temp->hasCard(card))
+        return;
+    library->placeOnTop.erase(it);
+    temp->removeCard(card, 0);
+    library->addCard(card);
+    card->previousZone = library;
+}
+
 MTGPlayerCards::~MTGPlayerCards()
 {
     if(temp->cards.size() > 0){
@@ -187,9 +198,26 @@ MTGPlayerCards::~MTGPlayerCards()
 
 void MTGPlayerCards::beforeBeginPhase()
 {
+    //what something still points at stays (see CardRefs)
+    vector<MTGCardInstance *> pinned, rest;
+    for (size_t i = 0; i < garbage->cards.size(); ++i)
+    {
+        MTGCardInstance * old = garbage->cards[i];
+        while (old && !old->pinned)
+            old = old->previous;
+        (old ? pinned : rest).push_back(garbage->cards[i]);
+    }
+    garbage->cards.swap(rest);
     SAFE_DELETE(garbageLastTurn);
     garbageLastTurn = garbage = NEW MTGGameZone();
     garbage->setOwner(this->owner);
+    for (size_t i = 0; i < pinned.size(); ++i)
+    {
+        garbage->cards.push_back(pinned[i]);
+        garbage->cardsMap[pinned[i]] = 1;
+        garbage->nb_cards++;
+        pinned[i]->currentZone = garbage;
+    }
 
     library->beforeBeginPhase();
     graveyard->beforeBeginPhase();

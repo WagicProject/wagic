@@ -136,6 +136,7 @@ public:
     int zpos;
     bool isDualWielding;
     bool stillNeeded;
+    bool pinned; //something still points at this old copy: see CardRefs
     Player * discarderOwner;
     Player * lastController;
     Player * previousController;

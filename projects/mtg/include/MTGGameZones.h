@@ -249,6 +249,7 @@ public:
     MTGCardInstance * putInGraveyard(MTGCardInstance * card);
     MTGCardInstance * putInExile(MTGCardInstance * card);
     MTGCardInstance * putInLibrary(MTGCardInstance * card);
+    void backFromTemp(MTGCardInstance * card); //a card that was in the library already waits in "temp" for a shuffle: this one gets its place now
     MTGCardInstance * putInHand(MTGCardInstance * card);
     MTGCardInstance * putInSideboard(MTGCardInstance * card);
     MTGCardInstance * putInZone(MTGCardInstance * card, MTGGameZone * from, MTGGameZone * to, bool asCopy = false);

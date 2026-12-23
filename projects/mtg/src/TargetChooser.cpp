@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "TargetChooser.h"
+#include "CardRefs.h"
 #include "CardDescriptor.h"
 #include "MTGGameZones.h"
 #include "GameObserver.h"
@@ -2677,4 +2678,30 @@ bool EqpChooser::equals(TargetChooser * tc)
 
 EqpChooser::~EqpChooser()
 {
+}
+
+void TargetChooser::reach(CardRefs & refs)
+{
+    refs.add(source);
+    refs.add(targetter);
+    for (size_t i = 0; i < targets.size(); ++i)
+        refs.add(targets[i]);
+}
+
+void CardTargetChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(validTarget);
+}
+
+void TriggerTargetChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(target);
+}
+
+void ParentChildChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(deeperTargeting);
 }

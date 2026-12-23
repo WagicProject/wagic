@@ -63,6 +63,7 @@
 		12059DAA14980B7300DAC43B /* CardDisplay.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F61291C60500B9016A /* CardDisplay.cpp */; };
 		12059DAC14980B7300DAC43B /* CardGui.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F81291C60500B9016A /* CardGui.cpp */; };
 		12059DAD14980B7300DAC43B /* CardPrimitive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F91291C60500B9016A /* CardPrimitive.cpp */; };
+		E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		12059DAE14980B7300DAC43B /* CardSelector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FA1291C60500B9016A /* CardSelector.cpp */; };
 		12059DAF14980B7300DAC43B /* CardSelectorSingleton.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FB1291C60500B9016A /* CardSelectorSingleton.cpp */; };
 		12059DB014980B7300DAC43B /* Closest.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FC1291C60500B9016A /* Closest.cpp */; };
@@ -298,6 +299,7 @@
 		CEA377601291C60500B9016A /* CardDisplay.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F61291C60500B9016A /* CardDisplay.cpp */; };
 		CEA377621291C60500B9016A /* CardGui.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F81291C60500B9016A /* CardGui.cpp */; };
 		CEA377631291C60500B9016A /* CardPrimitive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376F91291C60500B9016A /* CardPrimitive.cpp */; };
+		9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		CEA377641291C60500B9016A /* CardSelector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FA1291C60500B9016A /* CardSelector.cpp */; };
 		CEA377651291C60500B9016A /* CardSelectorSingleton.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FB1291C60500B9016A /* CardSelectorSingleton.cpp */; };
 		CEA377661291C60500B9016A /* Closest.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA376FC1291C60500B9016A /* Closest.cpp */; };
@@ -605,6 +607,7 @@
 		CEA3768E1291C60500B9016A /* CardDisplay.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardDisplay.h; sourceTree = "<group>"; };
 		CEA376901291C60500B9016A /* CardGui.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardGui.h; sourceTree = "<group>"; };
 		CEA376911291C60500B9016A /* CardPrimitive.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardPrimitive.h; sourceTree = "<group>"; };
+		D7B0EE002D371BA04E9BE912 /* CardRefs.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardRefs.h; sourceTree = "<group>"; };
 		CEA376921291C60500B9016A /* CardSelector.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardSelector.h; sourceTree = "<group>"; };
 		CEA376931291C60500B9016A /* CardSelectorSingleton.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardSelectorSingleton.h; sourceTree = "<group>"; };
 		CEA376941291C60500B9016A /* config.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = config.h; sourceTree = "<group>"; };
@@ -705,6 +708,7 @@
 		CEA376F61291C60500B9016A /* CardDisplay.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardDisplay.cpp; sourceTree = "<group>"; };
 		CEA376F81291C60500B9016A /* CardGui.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardGui.cpp; sourceTree = "<group>"; };
 		CEA376F91291C60500B9016A /* CardPrimitive.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardPrimitive.cpp; sourceTree = "<group>"; };
+		B64CC4318E31A759CF8542C7 /* CardRefs.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardRefs.cpp; sourceTree = "<group>"; };
 		CEA376FA1291C60500B9016A /* CardSelector.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardSelector.cpp; sourceTree = "<group>"; };
 		CEA376FB1291C60500B9016A /* CardSelectorSingleton.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardSelectorSingleton.cpp; sourceTree = "<group>"; };
 		CEA376FC1291C60500B9016A /* Closest.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Closest.cpp; sourceTree = "<group>"; };
@@ -1299,6 +1303,7 @@
 				CEA3768E1291C60500B9016A /* CardDisplay.h */,
 				CEA376901291C60500B9016A /* CardGui.h */,
 				CEA376911291C60500B9016A /* CardPrimitive.h */,
+				D7B0EE002D371BA04E9BE912 /* CardRefs.h */,
 				CEA376921291C60500B9016A /* CardSelector.h */,
 				CEA376931291C60500B9016A /* CardSelectorSingleton.h */,
 				CEA376941291C60500B9016A /* config.h */,
@@ -1421,6 +1426,7 @@
 				CEA376F61291C60500B9016A /* CardDisplay.cpp */,
 				CEA376F81291C60500B9016A /* CardGui.cpp */,
 				CEA376F91291C60500B9016A /* CardPrimitive.cpp */,
+				B64CC4318E31A759CF8542C7 /* CardRefs.cpp */,
 				CEA376FA1291C60500B9016A /* CardSelector.cpp */,
 				CEA376FB1291C60500B9016A /* CardSelectorSingleton.cpp */,
 				CEA376FC1291C60500B9016A /* Closest.cpp */,
@@ -1814,6 +1820,7 @@
 				12059DAA14980B7300DAC43B /* CardDisplay.cpp in Sources */,
 				12059DAC14980B7300DAC43B /* CardGui.cpp in Sources */,
 				12059DAD14980B7300DAC43B /* CardPrimitive.cpp in Sources */,
+				E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */,
 				12059DAE14980B7300DAC43B /* CardSelector.cpp in Sources */,
 				12059DAF14980B7300DAC43B /* CardSelectorSingleton.cpp in Sources */,
 				12059DB014980B7300DAC43B /* Closest.cpp in Sources */,
@@ -1991,6 +1998,7 @@
 				CEA377601291C60500B9016A /* CardDisplay.cpp in Sources */,
 				CEA377621291C60500B9016A /* CardGui.cpp in Sources */,
 				CEA377631291C60500B9016A /* CardPrimitive.cpp in Sources */,
+				9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */,
 				CEA377641291C60500B9016A /* CardSelector.cpp in Sources */,
 				CEA377651291C60500B9016A /* CardSelectorSingleton.cpp in Sources */,
 				CEA377661291C60500B9016A /* Closest.cpp in Sources */,

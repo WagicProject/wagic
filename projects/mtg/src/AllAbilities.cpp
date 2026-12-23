@@ -2126,6 +2126,7 @@ int AALibraryPosition::resolve()
     _target = _target->owner->game->putInLibrary(_target);
     if (_target)
     {
+        _target->owner->game->backFromTemp(_target);
         MTGLibrary * library = _target->owner->game->library;
         vector<MTGCardInstance *>oldOrder = library->cards;
         vector<MTGCardInstance *>newOrder;
@@ -2196,6 +2197,7 @@ int AALibraryBottom::resolve()
     _target = _target->owner->game->putInLibrary(_target);
     if (_target)
     {
+        _target->owner->game->backFromTemp(_target);
         MTGLibrary * library = _target->owner->game->library;
         vector<MTGCardInstance *>oldOrder = library->cards;
         vector<MTGCardInstance *>newOrder;
@@ -7327,6 +7329,8 @@ IfThenAbility * IfThenAbility::clone() const
 {
     IfThenAbility * a = NEW IfThenAbility(*this);
     a->delayedAbility = delayedAbility->clone();
+    if (delayedElseAbility)
+        a->delayedElseAbility = delayedElseAbility->clone(); //it was shared: gone for the others as soon as one copy was deleted
     return a;
 }
 
@@ -7619,6 +7623,8 @@ MenuAbility * MenuAbility::clone() const
     a->canBeInterrupted = false;
     if(abilities.size())
     {
+        a->abilities.clear();
+        a->optionalCosts.clear();
         for(int i = 0;i < int(abilities.size());i++)
         {
             a->abilities.push_back(abilities[i]->clone());
@@ -7805,6 +7811,7 @@ int GenericTargetAbility::resolve()
             else
             {
                 GenericInstantAbility * wrapper = NEW GenericInstantAbility(game, 1, source, (Damageable *) (this->target), sa);
+                sa = NULL; //the wrapper deletes it
                 wrapper->addToGame();
             }
         }
@@ -7857,6 +7864,8 @@ GenericTargetAbility * GenericTargetAbility::clone() const
 {
     GenericTargetAbility * a = NEW GenericTargetAbility(*this);
     a->ability = ability->clone();
+    if (sideEffects)
+        a->sideEffects = sideEffects->clone();
     return a;
 }
 
@@ -11015,4 +11024,22 @@ void PopulateSubtypesIndexVector(list<int>& types, const string& subTypesStringL
         if (id != string::npos)
             types.push_back(id);
     }
+}
+
+void ATransformer::forget(const std::set<ActionElement *> & gone)
+{
+    MTGAbility::forget(gone);
+    for (map<Damageable *, vector<MTGAbility *> >::iterator it = newAbilities.begin(); it != newAbilities.end(); ++it)
+        for (size_t i = 0; i < it->second.size(); ++i)
+            if (gone.count(it->second[i]))
+                it->second[i] = NULL;
+}
+
+void ATransformerInstant::forget(const std::set<ActionElement *> & gone)
+{
+    InstantAbility::forget(gone);
+    for (map<Damageable *, vector<MTGAbility *> >::iterator it = newAbilities.begin(); it != newAbilities.end(); ++it)
+        for (size_t i = 0; i < it->second.size(); ++i)
+            if (gone.count(it->second[i]))
+                it->second[i] = NULL;
 }

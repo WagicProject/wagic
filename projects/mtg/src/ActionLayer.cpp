@@ -68,6 +68,28 @@ bool ActionLayer::moveToGarbage(ActionElement * e)
 
 void ActionLayer::cleanGarbage()
 {
+    if (garbage.size())
+    {
+        //an ability that gave out others keeps a list of them, and used to touch it again after they were gone
+        const std::set<ActionElement *> gone(garbage.begin(), garbage.end());
+        for (size_t i = 0; i < mObjects.size(); ++i)
+            if (mObjects[i])
+                static_cast<ActionElement *>(mObjects[i])->forget(gone);
+        for (size_t p = 0; p < observer->players.size(); ++p)
+        {
+            MTGPlayerCards * cards = observer->players[p]->game;
+            MTGGameZone * zones[] = { cards->inPlay, cards->graveyard, cards->hand, cards->library, cards->stack, cards->exile, cards->commandzone,
+                cards->sideboard, cards->reveal, cards->temp, cards->garbage };
+            for (int z = 0; z < 11; ++z)
+                for (size_t i = 0; i < zones[z]->cards.size(); ++i)
+                {
+                    vector<MTGAbility *>& own = zones[z]->cards[i]->cardsAbilities;
+                    for (size_t j = own.size(); j-- > 0;)
+                        if (gone.count(own[j]))
+                            own.erase(own.begin() + j);
+                }
+        }
+    }
     for (size_t i = 0; i < garbage.size(); ++i)
     {
         SAFE_DELETE(garbage[i]);
@@ -221,7 +243,7 @@ void ActionLayer::Render()
 
 void ActionLayer::setCurrentWaitingAction(ActionElement * ae)
 {
-    assert(!ae || !currentWaitingAction);//this assert causes crashes when may abilities overlap each other on ai. this conidiation is preexsiting.
+    assert(!ae || !isWaitingForAnswer()); //one choice at a time: see TargetAbility::reactToClick and AIAction::Act
     currentWaitingAction = ae;
     if (!ae)
         cantCancel = 0;

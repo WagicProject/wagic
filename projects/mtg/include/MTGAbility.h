@@ -166,6 +166,8 @@ public:
 
     virtual int fireAbility();
     virtual int stillInUse(MTGCardInstance * card);
+    virtual void reach(CardRefs & refs);
+    virtual void forget(const std::set<ActionElement *> & gone);
     
     virtual int resolve()
     {
@@ -295,7 +297,9 @@ public:
     string castRestriction;
 
     ActivatedAbility(GameObserver* observer, int id, MTGCardInstance* card, ManaCost* _cost = NULL, int _restrictions = NO_RESTRICTION, string limit = "", MTGAbility* sideEffect = NULL, string usesBeforeSideEffects = "",string castRestriction = "");
+    ActivatedAbility(const ActivatedAbility& a);
     virtual ~ActivatedAbility();
+    virtual void reach(CardRefs & refs);
 
     virtual void Update(float dt)
     {
@@ -372,6 +376,7 @@ public:
     }
 
     virtual void Update(float dt);
+    virtual void reach(CardRefs & refs);
     void updateTargets();
     void checkTargets();
     virtual bool canTarget(MTGGameZone * zone);
@@ -447,6 +452,7 @@ class GenericTriggeredAbility : public TriggeredAbility, public NestedAbility
 public:
     TriggeredAbility * t;
     queue<Targetable *> targets;
+    virtual void reach(CardRefs & refs);
     MTGAbility * destroyCondition;
     GenericTriggeredAbility(GameObserver* observer, int id, MTGCardInstance * _source,  TriggeredAbility * _t, MTGAbility * a,MTGAbility * dc = NULL, Targetable * _target = NULL);
     virtual int trigger();

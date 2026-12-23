@@ -51,6 +51,7 @@ public:
   ~ExtraCosts();
   void Render();
   int tryToSetPayment(MTGCardInstance * card);
+  void dropGone();
   int isPaymentSet();
   int canPay();
   int doPay();

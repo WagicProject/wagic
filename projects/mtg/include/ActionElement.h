@@ -8,6 +8,7 @@
 #define _ACTIONELEMENT_H_
 #include <JGui.h>
 #include "MTGDefinitions.h"
+#include <set>
 
 class MTGCardInstance;
 class ManaCost;
@@ -15,6 +16,7 @@ class Targetable;
 class TargetChooser;
 class WEvent;
 
+class CardRefs;
 class ActionElement: public JGuiObject
 {
 protected:
@@ -60,6 +62,8 @@ public:
     {
         return 0;
     }
+    virtual void reach(CardRefs & refs); //names the cards that this points at
+    virtual void forget(const std::set<ActionElement *> &) {} //these are about to be deleted: drop what points at them
     virtual int stillInUse(MTGCardInstance *)
     {
         return 0;
