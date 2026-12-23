@@ -1076,7 +1076,7 @@ AARingBearerChosen::AARingBearerChosen(GameObserver* observer, int _id, MTGCardI
 
 int AARingBearerChosen::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if(_target)
     {
         MTGCardInstance * currentBearer = NULL;
@@ -2122,7 +2122,9 @@ ActivatedAbility(observer, _id, _source, _cost, 0)
 
 int AALibraryPosition::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     _target = _target->owner->game->putInLibrary(_target);
     if (_target)
     {
@@ -2193,7 +2195,9 @@ ActivatedAbility(observer, _id, _source, _cost, 0)
 
 int AALibraryBottom::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     _target = _target->owner->game->putInLibrary(_target);
     if (_target)
     {
@@ -2258,7 +2262,7 @@ AACopier::AACopier(GameObserver* observer, int _id, MTGCardInstance * _source, M
 
 int AACopier::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be copied, they will follow the fate of top-card
@@ -2417,7 +2421,7 @@ AAPhaseOut::AAPhaseOut(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AAPhaseOut::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be phased out, they will follow the fate of top-card
@@ -2455,7 +2459,7 @@ AAImprint::AAImprint(GameObserver* observer, int _id, MTGCardInstance * _source,
 
 int AAImprint::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be imprinted, they will follow the fate of top-card
@@ -2533,7 +2537,7 @@ AAHaunt::AAHaunt(GameObserver* observer, int _id, MTGCardInstance * _source, MTG
 
 int AAHaunt::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->hasType(Subtypes::TYPE_CREATURE))
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be haunted, they will follow the fate of top-card
@@ -2591,7 +2595,7 @@ AATrain::AATrain(GameObserver* observer, int _id, MTGCardInstance * _source, MTG
 
 int AATrain::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->hasType(Subtypes::TYPE_CREATURE) && _target->isAttacker())
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be trained, they will follow the fate of top-card
@@ -2670,7 +2674,7 @@ MTGCardInstance * AAConjure::makeCard()
 
 int AAConjure::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be conjured, they will follow the fate of top-card
@@ -2744,7 +2748,7 @@ AAForetell::AAForetell(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AAForetell::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be foretold, they will follow the fate of top-card
@@ -3051,7 +3055,9 @@ int AARemoveAllCounter::resolve()
     if (!target)
         return 0;
 
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (all )
     {
         for(int amount = 0;amount < _target->counters->mCount;amount++)
@@ -4331,7 +4337,7 @@ AABuryCard::AABuryCard(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AABuryCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be buried, they will follow the fate of top-card
@@ -4394,7 +4400,7 @@ AADestroyCard::AADestroyCard(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AADestroyCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be destroyed, they will follow the fate of top-card
@@ -4448,7 +4454,7 @@ AASacrificeCard::AASacrificeCard(GameObserver* observer, int _id, MTGCardInstanc
 
 int AASacrificeCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->has(Constants::CANTBESACRIFIED)) return 0; // The card cannot be sacrified (e.g. "Hithlain Rope")
@@ -4513,7 +4519,7 @@ AADiscardCard::AADiscardCard(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AADiscardCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         Player * p = _target->controller();
@@ -4658,7 +4664,7 @@ ActivatedAbility(observer, id, card, _cost, 0)
 
 int AAFrozen::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be frozen, they will follow the fate of top-card
@@ -4895,7 +4901,7 @@ int AAMorph::resolve()
     MTGCardInstance * Morpher = (MTGCardInstance*)source;
     if(!Morpher->isMorphed && !Morpher->morphed && Morpher->turningOver)
         return 0;
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be morphed, they will follow the fate of top-card
@@ -5014,7 +5020,7 @@ AAMeld::AAMeld(GameObserver* observer, int id, MTGCardInstance * card, MTGCardIn
 
 int AAMeld::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *)target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->controller() == source->controller() && _target->owner == source->owner && !_target->isToken && !source->isToken)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be melded, they will follow the fate of top-card
@@ -5061,7 +5067,7 @@ AATurnSide::AATurnSide(GameObserver* observer, int id, MTGCardInstance * card, M
 
 int AATurnSide::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *)target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->currentZone != _target->controller()->game->battlefield) // It's not allowed to turn side on battlefield.
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be turned, they will follow the fate of top-card
@@ -5170,7 +5176,7 @@ int AAFlip::resolve()
         game->removeObserver(this);
         return 0;
     }
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be flipped, they will follow the fate of top-card
@@ -5460,21 +5466,25 @@ int AADynamic::resolve()
 {
     Damageable * _target = (Damageable *) target;
     Damageable * secondaryTarget = NULL;
+    MTGCardInstance * targetCard = dynamic_cast<MTGCardInstance *>(_target); //NULL: a player (Warstorm Surge), who has no power, cost or colors
+    Player * targetPlayer = targetCard ? targetCard->controller() : dynamic_cast<Player *>(_target);
+    if((amountsource == 2 || who == DYNAMIC_ABILITY_WHO_ITSELF) && !targetCard)
+        return 0;
     if(amountsource == 2)
-        source = (MTGCardInstance * )_target;
+        source = targetCard;
     switch(who)
     {
     case DYNAMIC_ABILITY_WHO_EACHOTHER://each other, both take the effect
         eachother = true;
         break;
     case DYNAMIC_ABILITY_WHO_ITSELF:
-        source = ((MTGCardInstance *) _target);
+        source = targetCard;
         break;
     case DYNAMIC_ABILITY_WHO_TARGETCONTROLLER:
-        secondaryTarget = ((MTGCardInstance *) _target)->controller();
+        secondaryTarget = targetPlayer;
         break;
     case DYNAMIC_ABILITY_WHO_TARGETOPPONENT:
-        secondaryTarget = ((MTGCardInstance *) _target)->controller()->opponent();
+        secondaryTarget = targetPlayer ? targetPlayer->opponent() : NULL;
         break;
     case DYNAMIC_ABILITY_WHO_TOSOURCE:
         tosrc = true;
@@ -5504,6 +5514,7 @@ int AADynamic::resolve()
         return 0;
     while (dynamic_cast<MTGCardInstance *>(_target) && ((MTGCardInstance *)_target)->next)
         _target = ((MTGCardInstance *)_target)->next;
+    targetCard = dynamic_cast<MTGCardInstance *>(_target);
 
     //find the amount variables that will be used
     sourceamount = 0;
@@ -5513,21 +5524,21 @@ int AADynamic::resolve()
     {
     case DYNAMIC_ABILITY_TYPE_POWER:
         sourceamount = ((MTGCardInstance *) source)->getCurrentPower();
-        targetamount = ((MTGCardInstance *) _target)->getCurrentPower();
+        targetamount = targetCard ? targetCard->getCurrentPower() : 0;
         if(eachother )
             sourceamount = ((MTGCardInstance *) source)->getCurrentPower();
         break;
     case DYNAMIC_ABILITY_TYPE_TOUGHNESS:
         sourceamount = ((MTGCardInstance *) source)->getCurrentToughness();
-        targetamount = ((MTGCardInstance *) _target)->getCurrentToughness();
+        targetamount = targetCard ? targetCard->getCurrentToughness() : 0;
         if(eachother )
             sourceamount = ((MTGCardInstance *) source)->getCurrentToughness();
         break;
     case DYNAMIC_ABILITY_TYPE_MANACOST:
         if(amountsource == 1)
             sourceamount = ((MTGCardInstance *) source)->getManaCost()->getConvertedCost();
-        else
-            sourceamount = ((MTGCardInstance *) _target)->getManaCost()->getConvertedCost();
+        else if(targetCard)
+            sourceamount = targetCard->getManaCost()->getConvertedCost();
         break;
     case DYNAMIC_ABILITY_TYPE_COLORS:
         for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
@@ -5535,7 +5546,7 @@ int AADynamic::resolve()
             if (amountsource == 1 && ((MTGCardInstance *)source)->hasColor(i))
                 ++colored;
             else
-                if (amountsource == 2 && ((MTGCardInstance *)_target)->hasColor(i))
+                if (amountsource == 2 && targetCard && targetCard->hasColor(i))
                     ++colored;
         }
         sourceamount = colored;
@@ -5545,9 +5556,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter("age", 0, 0))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter("age", 0, 0))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter("age", 0, 0);
+                    targetCounter = targetCard->counters->hasCounter("age", 0, 0);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -5566,9 +5577,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter("charge", 0, 0))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter("charge", 0, 0))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter("charge", 0, 0);
+                    targetCounter = targetCard->counters->hasCounter("charge", 0, 0);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -5587,9 +5598,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter(1, 1))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter(1, 1))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter(1,1);
+                    targetCounter = targetCard->counters->hasCounter(1,1);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -6101,7 +6112,7 @@ AACloner::AACloner(GameObserver* observer, int _id, MTGCardInstance * _source, M
 
 int AACloner::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (!_target)
         return 0;
     if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be cloned, they will follow the fate of top-card
@@ -6390,7 +6401,9 @@ MTGGameZone * AAMover::destinationZone(Targetable * target)
 
 int AAMover::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be moved to any zone, they will follow the fate of top-card
@@ -6631,7 +6644,9 @@ MTGGameZone * AARandomMover::destinationZone(Targetable * target,string zone)
 
 int AARandomMover::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be randomly moved to any zone, they will follow the fate of top-card
@@ -6992,7 +7007,7 @@ AATapper::AATapper(GameObserver* observer, int id, MTGCardInstance * card, MTGCa
 
 int AATapper::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be tapped, they will follow the fate of top-card
@@ -7046,7 +7061,7 @@ AAUntapper::AAUntapper(GameObserver* observer, int id, MTGCardInstance * card, M
 
 int AAUntapper::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be untapped, they will follow the fate of top-card
