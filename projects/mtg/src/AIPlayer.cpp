@@ -54,6 +54,10 @@ int AIAction::Act()
     }
     if (ability)
     {
+        //planned before another ability asked for its target (a "may" that came up): that one goes first, and this target is not meant for it
+        ActionElement * asking = g->mLayers->actionLayer()->isWaitingForAnswer();
+        if (asking && asking != ability)
+            return 0;
         g->cardClick(click, ability);
         if (target && !mAbilityTargets.size())
         {
