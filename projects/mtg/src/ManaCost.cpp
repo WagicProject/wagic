@@ -445,6 +445,13 @@ ManaCost::ManaCost(vector<int16_t>& _cost, int nb_elems)
 
 }
 
+//A cost that is not there stays not there. It used to become an empty cost, which had eight empty ones in its own copy: a copy of a
+//copy of a copy ... took all the memory
+static ManaCost * copyOf(ManaCost * cost)
+{
+    return cost ? NEW ManaCost(cost) : NULL;
+}
+
 // pointer copy constructor 
 
 ManaCost::ManaCost(ManaCost * manaCost)
@@ -457,16 +464,16 @@ ManaCost::ManaCost(ManaCost * manaCost)
         cost[i] = manaCost->getCost(i);
     }
     hybrids = manaCost->hybrids;
-    kicker = NEW ManaCost(manaCost->kicker);
+    kicker = copyOf(manaCost->kicker);
     if (kicker)
-        kicker->isMulti = manaCost->isMulti;
-    Retrace = NEW ManaCost( manaCost->Retrace );
-    BuyBack = NEW ManaCost( manaCost->BuyBack );
-    alternative = NEW ManaCost( manaCost->alternative );
-    FlashBack = NEW ManaCost( manaCost->FlashBack );
-    morph = NEW ManaCost( manaCost->morph );
-    suspend = NEW ManaCost( manaCost->suspend );
-    Bestow = NEW ManaCost(manaCost->Bestow);
+        kicker->isMulti = manaCost->kicker->isMulti;
+    Retrace = copyOf(manaCost->Retrace);
+    BuyBack = copyOf(manaCost->BuyBack);
+    alternative = copyOf(manaCost->alternative);
+    FlashBack = copyOf(manaCost->FlashBack);
+    morph = copyOf(manaCost->morph);
+    suspend = copyOf(manaCost->suspend);
+    Bestow = copyOf(manaCost->Bestow);
     extraCosts = NULL;
     if (manaCost->extraCosts)
     {
@@ -491,14 +498,17 @@ ManaCost::ManaCost(const ManaCost& manaCost)
     hybrids = manaCost.hybrids;
 
     // make new copies of the pointers for the deep copy
-    kicker = NEW ManaCost( manaCost.kicker );
-    Retrace = NEW ManaCost( manaCost.Retrace );
-    BuyBack = NEW ManaCost( manaCost.BuyBack );
-    alternative = NEW ManaCost( manaCost.alternative );
-    FlashBack = NEW ManaCost( manaCost.FlashBack );
-    morph = NEW ManaCost( manaCost.morph );
-    suspend = NEW ManaCost( manaCost.suspend );
-    Bestow = NEW ManaCost(manaCost.Bestow);
+    kicker = copyOf(manaCost.kicker);
+    Retrace = copyOf(manaCost.Retrace);
+    BuyBack = copyOf(manaCost.BuyBack);
+    alternative = copyOf(manaCost.alternative);
+    FlashBack = copyOf(manaCost.FlashBack);
+    morph = copyOf(manaCost.morph);
+    suspend = copyOf(manaCost.suspend);
+    Bestow = copyOf(manaCost.Bestow);
+    if (kicker)
+        kicker->isMulti = manaCost.kicker->isMulti;
+    isMulti = manaCost.isMulti;
     extraCosts = NULL;
     if (manaCost.extraCosts)
     {
