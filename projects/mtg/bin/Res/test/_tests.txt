@@ -759,3 +759,5 @@ stable_lattice_artifacts.txt
 stable_stench_of_evil.txt
 stable_thought_reflections.txt
 stable_dune_diviner.txt
+stable_cascade_same_card.txt
+stable_moonbow_once.txt

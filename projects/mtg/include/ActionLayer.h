@@ -60,7 +60,7 @@ public:
     
     bool moveToGarbage(ActionElement * e);
     
-    void cleanGarbage();
+    void cleanGarbage(bool all = false); //all: also what still waits on the stack
     vector<ALoseAbilities *> takers; //these are taking all abilities away from their card right now
 
 protected:

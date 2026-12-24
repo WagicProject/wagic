@@ -1,11 +1,15 @@
 #include "PrecompiledHeader.h"
 
 #include "ActionLayer.h"
+#include "ActionStack.h"
+#include "ExtraCost.h"
 #include "GameObserver.h"
 #include "Targetable.h"
 #include "WEvent.h"
 #include "AllAbilities.h"
 #include "MTGRules.h"
+
+#include <algorithm>
 
 MTGAbility* ActionLayer::getAbility(int type)
 {
@@ -55,8 +59,27 @@ bool ActionLayer::moveToGarbage(ActionElement * e)
 
 }
 
-void ActionLayer::cleanGarbage()
+void ActionLayer::cleanGarbage(bool all)
 {
+    //what waits on the stack is still needed, also when the card that gave it has lost it in the meantime
+    vector<ActionElement *> waiting;
+    if (!all)
+    {
+        ActionStack * stack = observer->mLayers->stackLayer();
+        for (size_t i = 0; i < stack->mObjects.size(); ++i)
+        {
+            Interruptible * action = static_cast<Interruptible *>(stack->mObjects[i]);
+            if (action->type != ACTION_ABILITY || action->state != NOT_RESOLVED)
+                continue;
+            ActionElement * ability = static_cast<StackAbility *>(action)->ability;
+            vector<ActionElement *>::iterator end = std::remove(garbage.begin(), garbage.end(), ability);
+            if (end == garbage.end())
+                continue;
+            garbage.erase(end, garbage.end());
+            if (std::find(waiting.begin(), waiting.end(), ability) == waiting.end())
+                waiting.push_back(ability);
+        }
+    }
     if (garbage.size())
     {
         //an ability that gave out others keeps a list of them, and used to touch it again after they were gone
@@ -89,7 +112,7 @@ void ActionLayer::cleanGarbage()
         if (left.erase(garbage[i]))
             SAFE_DELETE(garbage[i]);
     }
-    garbage.clear();
+    garbage = waiting;
 }
 
 int ActionLayer::reactToClick(ActionElement * ability, MTGCardInstance * card)
@@ -113,8 +136,11 @@ void ActionLayer::cancelPayment()
 {
     if (!observer->mExtraPayment)
         return;
+    const ExtraCosts * cancelled = observer->mExtraPayment;
     for (size_t i = 0; i < mObjects.size(); i++)
     {
+        if (observer->mExtraPayment != cancelled)
+            return; //what happens instead has ended it, or asks for something itself
         if (mObjects[i] != NULL)
         {
             ActionElement * currentAction = (ActionElement *) mObjects[i];
@@ -123,6 +149,8 @@ void ActionLayer::cancelPayment()
             //being cancelled. currently only menuability and paidability will care.
         }
     }
+    if (observer->mExtraPayment != cancelled)
+        return;
     if (observer->mExtraPayment->costs.size() && observer->mExtraPayment->costs[0]->tc)
     {
         //if we cancel, clear the targets list so that when you try again you dont already have targets from before.
@@ -594,5 +622,5 @@ ActionLayer::~ActionLayer()
     while(mObjects.size())
         moveToGarbage((ActionElement *) mObjects[mObjects.size() - 1]);
     SAFE_DELETE(abilitiesMenu);
-    cleanGarbage();
+    cleanGarbage(true);
 }

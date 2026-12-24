@@ -2052,6 +2052,12 @@ public:
     }
 
     MultiAbility(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target, ManaCost * _cost);
+    //One that works until the end of the turn is in the game, but it is not there to be used again: a click on the card it
+    //came from offered it once more, for nothing (Moonbow Illusionist)
+    virtual int isReactingToClick(MTGCardInstance * card, ManaCost * mana = NULL)
+    {
+        return forceDestroy == -1 ? 0 : ActivatedAbility::isReactingToClick(card, mana);
+    }
     int Add(MTGAbility * ability);
     int resolve();
     int addToGame();
@@ -4647,6 +4653,10 @@ public:
             // i will equal abilities size, then we increment from there
             //abilities size was previously being subtracted from matches
             //tho since it was a nonstatic number, it would stop adding abilities prematurely.
+            //What is done once per counter doubles them each time (Evolution Vat, Primordial Hydra): after twenty turns that is a
+            //million counters, one after the other, and the game stood still. A thousand at a time is enough to win.
+            if (ability->oneShot && matches > 1000)
+                matches = 1000;
             for (size_t i = abilities.size(); i < (size_t)matches; i++)
             {
                 addAbilityToGame();
@@ -7352,7 +7362,9 @@ public:
     bool flashback;
     AACastCard(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, bool restricted, bool copied, bool _asNormal, string nameCard, string abilityName, bool _noEvent, bool putinplay, bool asNormalMadness = false, bool alternative = false, int kicked = 0, int costx = 0, bool flipped = false, bool flashback = false);
 
-    int testDestroy(){return 0;};
+    //It stayed in the game for ever, and with it the question it came from: every later question about the same card
+    //offered to cast it again, for nothing (Apex Devastator found Simplify twice, and the computer did not stop casting it)
+    int testDestroy(){return processed && !waitingForAnswer;};
     void Update(float dt);
     const string getMenuText();
     int isReactingToTargetClick(Targetable * card);

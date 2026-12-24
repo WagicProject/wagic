@@ -6551,6 +6551,8 @@ int AAMover::resolve()
                     fromZone != game->players[i]->opponent()->game->inPlay)
                 {
                     MTGCardInstance * copy = game->players[i]->game->putInZone(_target, fromZone, game->players[i]->game->temp);
+                    if (!copy)
+                        return 0; //it was not there any more
                     Spell * spell = NEW Spell(game, copy);
                     spell->resolve();
                     if(andAbility)
@@ -10000,7 +10002,7 @@ void ABlink::returnCardIntoPlay(MTGCardInstance* _target) {
         TargetChooser * tc = tcf.createTargetChooser(
             spell->source->spellTargetType,
             spell->source);
-        if (!tc->validTargetsExist())
+        if (!tc || !tc->validTargetsExist())
         {
             spell->source->owner->game->putInExile(spell->source);
             SAFE_DELETE(spell);
@@ -10426,6 +10428,9 @@ void AACastCard::Update(float dt)
     MTGAbility::Update(dt);
     if (processed)
         return;
+    //a copy of a spell on the stack: the spell is deleted at the next turn, and this may still wait for a target (Curse of Echoes)
+    if (Spell * original = dynamic_cast<Spell*>(target))
+        target = original->source;
     if(cardNamed.size() && !theNamedCard)
     {
         if(cardNamed.find("randomcard") != string::npos){ //cast a random card from collection.
@@ -10446,8 +10451,35 @@ void AACastCard::Update(float dt)
         //(and so does any name that is no card: it was looked for again in every frame, among all the cards of all the sets)
         if(!theNamedCard)
         {
+            processed = true;
             this->forceDestroy = 1;
             return;
+        }
+    }
+    if (!theNamedCard && !asCopy)
+    {
+        //The card may have moved since this was offered (found by two cascades): then it is cast from where it is now, and
+        //not a second time when it was cast in the meantime. What moved away has no zone, and only its shadow was cast
+        MTGCardInstance * card = dynamic_cast<MTGCardInstance*>(target);
+        if (card && !card->currentZone && card->next)
+        {
+            MTGGameZone * stacks[] = { game->players[0]->game->stack, game->players[1]->game->stack };
+            bool isCast = false;
+            card = card->next;
+            while (card->next)
+            {
+                card = card->next;
+                isCast = isCast || card->previousZone == stacks[0] || card->previousZone == stacks[1];
+            }
+            if (!card->currentZone || card->currentZone == stacks[0] || card->currentZone == stacks[1] || game->isInPlay(card))
+                isCast = true;
+            if (isCast)
+            {
+                processed = true;
+                this->forceDestroy = 1;
+                return;
+            }
+            target = card;
         }
     }
     if(putinplay)
@@ -10458,8 +10490,9 @@ void AACastCard::Update(float dt)
         toCheck->bypassTC = true;
         TargetChooserFactory tcf(game);
         TargetChooser * atc = tcf.createTargetChooser(toCheck->spellTargetType,toCheck);
-        if ((toCheck->hasType(Subtypes::TYPE_AURA) && !atc->validTargetsExist())||toCheck->isToken)
+        if ((toCheck->hasType(Subtypes::TYPE_AURA) && (!atc || !atc->validTargetsExist()))||toCheck->isToken)
         {
+            SAFE_DELETE(atc);
             processed = true;
             this->forceDestroy = 1;
             return;
@@ -10555,8 +10588,9 @@ void AACastCard::Update(float dt)
 
         TargetChooserFactory tcf(game);
         TargetChooser * stc = tcf.createTargetChooser(toCheck->spellTargetType,toCheck);
-        if (!stc->validTargetsExist()||toCheck->isToken)
+        if (!stc || !stc->validTargetsExist()||toCheck->isToken)
         {
+            SAFE_DELETE(stc);
             toCheck->spellTargetType = backupST;
 
             processed = true;
@@ -10701,7 +10735,7 @@ int AACastCard::resolveSpell()
             }
             if(!copy){
                 this->forceDestroy = true;
-                processed = false;
+                processed = true; //there is nothing to cast, also at the next try
                 return 0;
             }
             copy->changeController(source->controller(),true);
@@ -10799,7 +10833,7 @@ int AACastCard::resolveSpell()
         }
         if(!copy){
             this->forceDestroy = true;
-            processed = false;
+            processed = true;
             return 0;
         }
         copy->changeController(source->controller(), true);
