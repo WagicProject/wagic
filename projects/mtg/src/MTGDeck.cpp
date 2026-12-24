@@ -910,7 +910,7 @@ void MTGAllCards::prefetchCardNameCache()
 
 MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
 {
-    boost::mutex::scoped_lock lock(instance->mMutex);
+    boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
     if (!nameDescriptor.size()) return NULL;
     if (nameDescriptor[0] == '#') return NULL;
 

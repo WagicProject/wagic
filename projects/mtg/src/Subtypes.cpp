@@ -45,6 +45,17 @@ int Subtypes::find(string value, bool forceAdd)
     return id;
 }
 
+bool Subtypes::isNamed(int id, const string& name) const
+{
+    if (id <= 0 || (size_t) id > valuesById.size() || name.empty())
+        return false;
+    const string& type = valuesById[id - 1];
+    if (type.size() != name.size())
+        return false;
+    const char first = (name[0] >= 97 && name[0] <= 122) ? (char) (name[0] - 32) : name[0]; //as in find
+    return type[0] == first && !type.compare(1, string::npos, name, 1, string::npos);
+}
+
 // Adds a subtype to the list, and associated it with a parent type.
 //The association can happen only once, a subtype is then definitely associated to its parent type.
 // If you associate "goblin" to "creature", trying to associate "goblin" to "land" afterwards will fail. "goblin" will stay associated to its first parent.

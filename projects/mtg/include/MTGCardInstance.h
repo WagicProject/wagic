@@ -165,6 +165,7 @@ public:
     Player * owner;
     Counters * counters;
     const string getDisplayName() const;
+    MTGCardInstance * asCard() { return this; }
     MTGCardInstance * target;
     Player * playerTarget;
     vector<Targetable *> backupTargets;

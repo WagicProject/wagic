@@ -48,6 +48,8 @@ public:
     Subtypes();
     int find(string subtype, bool forceAdd = true);
     string find(unsigned int id);
+    // The same as find(name, false) == id for an id from 1 on, without a copy of the name and a search through all the types
+    bool isNamed(int id, const string& name) const;
     bool isSubtypeOfType(unsigned int subtype, unsigned int type);
     bool isSuperType(unsigned int type);
     bool isType(unsigned int type);

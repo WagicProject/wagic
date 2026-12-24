@@ -613,4 +613,24 @@ namespace boost
 
 #endif
 
+namespace boost
+{
+#if defined(PSP)
+    /**
+    ** For data that only the main thread touches on the PSP (the cards, the pictures: nothing is loaded in the background there).
+    ** The mutex above is a kernel semaphore: two calls into the kernel each time, thousands of times in one frame of a duel.
+    */
+    class main_thread_mutex
+    {
+    public:
+        struct scoped_lock
+        {
+            scoped_lock(main_thread_mutex&) {}
+        };
+    };
+#else
+    typedef mutex main_thread_mutex;
+#endif
+}
+
 #endif // THREADING_H

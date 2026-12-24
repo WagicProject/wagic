@@ -441,14 +441,15 @@ bool CardPrimitive::hasSubtype(int _subtype)
 
 bool CardPrimitive::hasType(const string& _type)
 {
-    int id = MTGAllCards::findType(_type);
-    return hasType(id);
+    if (_type.empty())
+        return hasType(0);
+    if (types.size() > 400) {return false;} // Null pointer?
+    return MTGAllCards::isAnyNamed(types, _type);
 }
 
 bool CardPrimitive::hasSubtype(const string& _subtype)
 {
-    int id = MTGAllCards::findType(_subtype);
-    return hasType(id);
+    return hasType(_subtype);
 }
 
 int CardPrimitive::has(int basicAbility)
