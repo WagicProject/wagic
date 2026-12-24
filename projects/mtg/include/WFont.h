@@ -127,7 +127,8 @@ class WFBFont: public WFont
 {
 public:
     WFBFont(int inFontID, const char *fontname, int lineheight, bool useVideoRAM = false);
-    WFBFont(int inFontID) : WFont(inFontID) {}; // Legacy : remove it when possible
+    WFBFont(int inFontID) : WFont(inFontID), mIndex(NULL), mStdFont(NULL), mExtraFont(NULL), mFontSize(0), mScale(1.0f), mCacheSize(0),
+        mTexture(NULL), mSprites(NULL), mGBCode(NULL), mCurr(0), mCharBuffer(NULL) {}; // Legacy : remove it when possible
     ~WFBFont();
 
     void DrawString(std::string s, float x, float y, int align = JGETEXT_LEFT, float leftOffset = 0, float width = 0);

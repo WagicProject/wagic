@@ -261,7 +261,7 @@ void JFileSystem::clearZipCache()
 bool JFileSystem::AttachZipFile(const string &zipfile, char *password /* = NULL */)
 {
 #ifndef WIN32
-    if (mZipAvailable && mZipFile.is_open())
+    if (mZipAvailable && mZipFile && mZipFile.is_open()) //after a failed read: open it again
     {
         if (mZipFileName != zipfile)
             DetachZipFile();		// close the previous zip file

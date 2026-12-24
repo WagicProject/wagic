@@ -150,7 +150,7 @@ void WLBFont::FormatText(string &s, vector<string>& output, int customLen)
 }
 
 WFBFont::WFBFont(int inFontID, const char *fontname, int lineheight, bool) :
-WFont(inFontID), mTexture(0)
+WFont(inFontID), mIndex(NULL), mStdFont(NULL), mExtraFont(NULL), mFontSize(0), mScale(1.0f), mCacheSize(0), mTexture(NULL)
 {
     mRenderer = JRenderer::GetInstance();
 
@@ -379,6 +379,8 @@ void WFBFont::DrawString(const char *s, float x, float y, int align, float leftO
         mFont->DrawString(s, x, y, align, leftOffset, width);
         return;
     }
+
+    if (!mTexture) return; //the file of the font could not be read
 
     // (0, 0) refers to the center of the word, so fix it to the upper-left corner
     x += (mFontSize * mScale) / 2;
@@ -783,6 +785,8 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
     }
 
     u8 * str = (u8 *) s;
+
+    if (!mTexture) return; //the file of the font could not be read
 
     // (0, 0) refers to the center of the word, so fix it to the upper-left corner
     x += (mFontSize * mScale) / 2;

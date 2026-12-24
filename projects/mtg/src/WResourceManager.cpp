@@ -860,7 +860,6 @@ void ResourceManagerImpl::InitFonts(const std::string& inLang)
     {
         mFontFileExtension = kExtension_gbk;
         LoadWFont("simon", 12, Fonts::MAIN_FONT);
-        LoadWFont("pspf3", 16, Fonts::MENU_FONT);
         LoadWFont("f3", 16, Fonts::MENU_FONT);
         LoadWFont("magic", 16, Fonts::MAGIC_FONT);
         LoadWFont("smallface", 12, Fonts::SMALLFACE_FONT);

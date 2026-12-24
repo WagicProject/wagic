@@ -49,9 +49,9 @@ JLBFont::JLBFont(const char *fontname, int lineheight, bool useVideoRAM)
 
     sprintf(filename, "%s.png", fontname);
     mTexture = mRenderer->LoadTexture(filename, useVideoRAM);
-	mTextureScale = (float) lineheight/ (mTexture->mHeight/16);
-
 	if (mTexture == NULL) return;
+
+	mTextureScale = (float) lineheight/ (mTexture->mHeight/16);
 
     mHeight = (float) lineheight;
 
@@ -219,7 +219,8 @@ void JLBFont::printf(float x, float y, const char *format, ...)
 void JLBFont::SetColor(PIXEL_TYPE color)
 {
     mColor = color;
-    mQuad->SetColor(mColor);
+    if (mQuad) //NULL when the file of the font could not be read
+        mQuad->SetColor(mColor);
 }
 
 
