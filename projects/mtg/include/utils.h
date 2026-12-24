@@ -53,6 +53,9 @@ std::vector<std::string> split(const std::string& s, char delim); //splits a str
 // splits string s by finding the first occurence of start, and the first occurence of stop, and returning
 // a vector of 3 strings. The first string is everything before the first occurence of start, the second string is everything between start and stop
 // the third string is everything after stop.
+// Makes A-Z small, in place
+void toLower(std::string& s);
+
 // for example, parseBetween ("this is a function(foo) call", "function(", ")") will return: ["this is a ", "foo", " call"];
 //If an error occurs, returns an empty vector.
 // if "stopRequired" is set to false, the function will return a vector of 3 strings even if "stop" is not found in the string.

@@ -62,7 +62,16 @@ int Subtypes::add(string value, unsigned int parentType)
         if (value != "forest" && value != "Forest")
             //http://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=136196
             //one creature with a land subtype exist, but the card has special ruling.
-            subtypesCreature.push_back(value);
+        {
+            // Once is enough (the list was kept with a copy for every card, and sorted afterwards)
+            const bool usualSpelling = subtype && value == valuesById[subtype - 1];
+            if (inCreatureList.size() < subtype + 1)
+                inCreatureList.resize(subtype * 2 + 1, 0);
+            if (!usualSpelling || !inCreatureList[subtype])
+                subtypesCreature.push_back(value);
+            if (usualSpelling)
+                inCreatureList[subtype] = 1;
+        }
     }
     return subtype;
 }

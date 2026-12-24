@@ -329,24 +329,29 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
 
 void CardPrimitive::addMagicText(string value)
 {
-    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
-    if (magicText.size())
-        magicText.append("\n");
+    toLower(value);
+    if (!magicText.size())
+    {
+        magicText = value;
+        return;
+    }
+    magicText.append("\n");
     magicText.append(value);
 }
 
 void CardPrimitive::addMagicText(string value, string key)
 {
-    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
-    if (magicTexts[key].size())
-        magicTexts[key].append("\n");
-    magicTexts[key].append(value);
+    toLower(value);
+    string& text = magicTexts[key];
+    if (text.size())
+        text.append("\n");
+    text.append(value);
 }
 
 void CardPrimitive::setdoubleFaced(const string& value)
 {
     doubleFaced = value;
-    std::transform(doubleFaced.begin(), doubleFaced.end(), doubleFaced.begin(), ::tolower);
+    toLower(doubleFaced);
 }
 
 const string& CardPrimitive::getdoubleFaced() const
@@ -357,7 +362,7 @@ const string& CardPrimitive::getdoubleFaced() const
 void CardPrimitive::setAICustomCode(const string& value)
 {
     AICustomCode = value;
-    std::transform(AICustomCode.begin(), AICustomCode.end(), AICustomCode.begin(), ::tolower);
+    toLower(AICustomCode);
 }
 
 const string& CardPrimitive::getAICustomCode() const
@@ -368,7 +373,7 @@ const string& CardPrimitive::getAICustomCode() const
 void CardPrimitive::setCrewAbility(const string& value)
 {
     CrewAbility = value;
-    std::transform(CrewAbility.begin(), CrewAbility.end(), CrewAbility.begin(), ::tolower);
+    toLower(CrewAbility);
 }
 
 const string& CardPrimitive::getCrewAbility() const
@@ -379,7 +384,7 @@ const string& CardPrimitive::getCrewAbility() const
 void CardPrimitive::setPhasedOutAbility(const string& value)
 {
     PhasedOutAbility = value;
-    std::transform(PhasedOutAbility.begin(), PhasedOutAbility.end(), PhasedOutAbility.begin(), ::tolower);
+    toLower(PhasedOutAbility);
 }
 
 const string& CardPrimitive::getPhasedOutAbility() const
@@ -390,7 +395,7 @@ const string& CardPrimitive::getPhasedOutAbility() const
 void CardPrimitive::setModularValue(const string& value)
 {
     ModularValue = value;
-    std::transform(ModularValue.begin(), ModularValue.end(), ModularValue.begin(), ::tolower);
+    toLower(ModularValue);
 }
 
 const string& CardPrimitive::getModularValue() const
@@ -402,7 +407,7 @@ void CardPrimitive::setName(const string& value)
 {
     name = value;
     lcname = value;
-    std::transform(lcname.begin(), lcname.end(), lcname.begin(), ::tolower);
+    toLower(lcname);
 }
 
 const string& CardPrimitive::getName() const

@@ -6,6 +6,7 @@
 #include "MTGDefinitions.h"
 #include "WResourceManager.h"
 #include <dirent.h>
+#include <JFileSystem.h>
 #include <Threading.h>
 #include <Subtypes.h>
 #include <string>
@@ -94,6 +95,28 @@ protected:
 };
 
 extern MTGSets setlist;
+
+// Reads a text file in big pieces and gives its lines without copying them.
+// (A stream asked the memory card for 1 KB each time: 17,600 times while loading the cards.)
+class CardFileReader
+{
+public:
+    CardFileReader() : lines(0), mPos(0), mEnd(0), mOpen(false), mLast(false) {}
+    bool open(const string& path);
+    bool isOpen() const { return mOpen; }
+    void close(); //keeps the memory for the next file
+    void release() { close(); vector<char>().swap(mBuffer); }
+    // The next line, ending in 0 and without its line end; NULL at the end of the file. Valid until the next call.
+    char * next(size_t& length);
+    int lines;
+
+private:
+    enum { PIECE = 32768 };
+    izfstream mFile;
+    vector<char> mBuffer;
+    size_t mPos, mEnd;
+    bool mOpen, mLast;
+};
 
 class MTGAllCards
 {
@@ -199,6 +222,9 @@ private:
     Subtypes subtypesList;
     map<string, MTGCard *> mtgCardByNameCache;
     int processConfLine(string &s, MTGCard* card, CardPrimitive * primitive);
+    bool processPrintingLine(const char * s, size_t length);
+    map<string, int> mAbilityByWord; //used by parser: which basic ability each text means, -1 for none
+    string mName; //used by parser
     bool addCardToCollection(MTGCard * card, int setId);
     CardPrimitive * addPrimitive(CardPrimitive * primitive, MTGCard * card = NULL);
 };

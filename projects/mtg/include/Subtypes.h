@@ -42,6 +42,7 @@ protected:
     map<string, int> values;
     vector<string> valuesById;
     vector<unsigned int> subtypesToType;
+    vector<char> inCreatureList; //by id: its name is already in subtypesCreature
 public:
     vector<string> subtypesCreature;
     Subtypes();
