@@ -261,6 +261,7 @@ void MTGCardInstance::initMTGCI()
     isCascaded = false;
     phasedTurn = -1;
     didattacked = 0;
+    castX = 0;
     didblocked = 0;
     notblocked = 0;
     sunburst = 0;
