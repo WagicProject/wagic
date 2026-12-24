@@ -761,3 +761,5 @@ stable_thought_reflections.txt
 stable_dune_diviner.txt
 stable_cascade_same_card.txt
 stable_moonbow_once.txt
+stable_lignify_humility.txt
+stable_heroes_bane.txt

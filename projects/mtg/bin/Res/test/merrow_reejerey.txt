@@ -7,6 +7,7 @@ hand:Death Stroke,Coral Merfolk
 inplay:Merrow Reejerey
 manapool:{B}{B}{B}{U}
 [PLAYER2]
+library:Forest
 inplay:Wall of Blossoms
 [DO]
 Coral Merfolk
@@ -21,5 +22,6 @@ FIRSTMAIN
 inplay:Merrow Reejerey,Coral Merfolk
 graveyard:Death Stroke
 [PLAYER2]
+hand:Forest
 graveyard:Wall of Blossoms
 [END]

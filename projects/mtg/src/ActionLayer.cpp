@@ -55,6 +55,21 @@ bool ActionLayer::moveToGarbage(ActionElement * e)
         garbage.push_back(e);
         return true;
     }
+    //it may be put away in an ability that took everything from its card. There it would come back when nobody knows it any more:
+    //Blood Moon on a card with Song of the Dryads gave it one more each time, until the game stood still
+    for (size_t i = 1; i < mObjects.size() + takers.size(); ++i)
+    {
+        ALoseAbilities * taker = i < mObjects.size() ? dynamic_cast<ALoseAbilities *>(static_cast<MTGAbility *>(mObjects[i])) : takers[i - mObjects.size()];
+        if (!taker)
+            continue;
+        vector<MTGAbility *>& stored = taker->storedAbilities;
+        vector<MTGAbility *>::iterator it = std::find(stored.begin(), stored.end(), e);
+        if (it == stored.end())
+            continue;
+        stored.erase(it);
+        garbage.push_back(e);
+        return true;
+    }
     return false;
 
 }

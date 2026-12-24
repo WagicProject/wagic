@@ -3,6 +3,7 @@
 [INIT]
 FIRSTMAIN
 [PLAYER1]
+library:Forest,Forest
 hand:Rancor,Eternal Warrior
 inplay:Kor Spiritdancer
 manapool:{G}{R}
@@ -28,6 +29,7 @@ next
 [ASSERT]
 COMBATEND
 [PLAYER1]
+hand:Forest,Forest
 inplay:Rancor,Kor Spiritdancer,Eternal Warrior
 manapool:{0}
 life:20

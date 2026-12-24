@@ -3,6 +3,7 @@
 [INIT]
 FIRSTMAIN
 [PLAYER1]
+library:Forest
 hand:Lightning Bolt
 inplay:Lifeline,Grizzly Bears,Wall of Blossoms
 manapool:{R}
@@ -14,6 +15,7 @@ eot
 [ASSERT]
 UNTAP
 [PLAYER1]
+hand:Forest
 inplay:Lifeline,Grizzly Bears,Wall of Blossoms
 graveyard:Lightning Bolt
 

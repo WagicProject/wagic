@@ -2403,7 +2403,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     vector<string> splitScryx = parseBetween(s, "scry:", " scryend", false);
-    if (splitScryx.size() && storedAbilityString.empty())
+    //what is paid for is read later, as a whole (Eyes of the Watcher: its scry was empty, and the window could never be closed)
+    const bool scryIsPaid = splitScryx.size() && splitScryx[0].find("pay[[") != string::npos;
+    if (splitScryx.size() && storedAbilityString.empty() && !scryIsPaid)
     {
         storedAbilityString = splitScryx[1];
         size_t pos1 = s.find("transforms(("); // Try to handle scry ability inside ability$! or transforms keywords.
@@ -7980,9 +7982,12 @@ void ListMaintainerAbility::updateTargets()
     }
 
     std::sort(temp.begin(), temp.end(), MTGCardInstance::isOlder);
+    std::set<MTGCardInstance *> stays;
     for (size_t t = 0; t < temp.size(); ++t)
     {
         MTGCardInstance * card = temp[t];
+        if (canBeInList(card))
+            stays.insert(card);
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
@@ -8019,7 +8024,9 @@ void ListMaintainerAbility::updateTargets()
         if (cards.find(card) != cards.end())
             continue;
         cards[card] = true;
+        renewing = stays.count(card) != 0;
         added(card);
+        renewing = false;
     }
 
     temp.clear();

@@ -465,6 +465,8 @@ bool MTGRevealingCards::isLeftOpen()
 
 bool MTGRevealingCards::CheckUserInput(JButton key)
 {
+    if (!initCD)
+        return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
     if (isLeftOpen() && (JGE_BTN_OK == key || JGE_BTN_SEC == key || JGE_BTN_PREV == key || JGE_BTN_NEXT == key || JGE_BTN_MENU == key))
     {
         //the cards nobody chose go back where they were, and the window closes
@@ -652,8 +654,8 @@ MTGScryCards::MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * ca
         else
         abilityTwo = second[1];
     }
-
-    
+    if (abilityTwo.empty())
+        abilityTwo = "target(*|reveal) name(Reveal the top card) donothing"; //without one the window stays open for ever
 }
 
 void MTGScryCards::Update(float dt)
@@ -799,6 +801,8 @@ void MTGScryCards::Render()
 
 bool MTGScryCards::CheckUserInput(JButton key)
 {
+    if (!initCD)
+        return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
     //DO NOT REFACTOR BELOW
     TargetChooser * tc = this->observer->mLayers->actionLayer()->getCurrentTargetChooser();
     if (this->source->controller()->isAI())
@@ -2938,6 +2942,19 @@ AACounter::AACounter(GameObserver* observer, int id, MTGCardInstance * source, M
                     {
                         _target->counters->addCounter(name.c_str(), power, toughness, noevent, false, source);
                         totalcounters++;
+                    }
+                    //more than anyone can use, and the game would stand still: Heroes' Bane doubles its counters again and again
+                    if (totalcounters >= 1000 && !maxNb)
+                    {
+                        targetCounter = _target->counters->hasCounter(name.c_str(), power, toughness);
+                        const int most = 100000; //far from the largest number an int can hold
+                        const int more = targetCounter ? MIN(nb - 1 - i, most - targetCounter->nb) : 0;
+                        if (more > 0)
+                        {
+                            targetCounter->addMany(more);
+                            totalcounters += more;
+                        }
+                        break;
                     }
                 }
                 if (!noevent)
@@ -8132,7 +8149,7 @@ AAlterCost::~AAlterCost()
 
 // ATransformer
 ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * target, string stypes, string sabilities,string newpower,bool newpowerfound,string newtoughness,bool newtoughnessfound,vector<string> newAbilitiesList,bool newAbilityFound,bool aForever,bool aUntilNext,bool aUntilEndNext,string _menu) :
-    MTGAbility(observer, id, source, target),newpower(newpower),newpowerfound(newpowerfound),newtoughness(newtoughness),newtoughnessfound(newtoughnessfound),newAbilitiesList(newAbilitiesList),newAbilityFound(newAbilityFound),aForever(aForever),UYNT(aUntilNext),UENT(aUntilEndNext),menutext(_menu)
+    MTGAbility(observer, id, source, target),newpower(newpower),newpowerfound(newpowerfound),newtoughness(newtoughness),newtoughnessfound(newtoughnessfound),newAbilitiesList(newAbilitiesList),newAbilityFound(newAbilityFound),asked(false),aForever(aForever),UYNT(aUntilNext),UENT(aUntilEndNext),menutext(_menu)
 {
 
     if (target != source) {
@@ -8172,6 +8189,12 @@ ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * sou
     }
 
     menu = stypes;
+}
+
+void dontAskAgain(MTGAbility * a)
+{
+    if (ATransformer * change = dynamic_cast<ATransformer *>(a))
+        change->asked = true;
 }
 
 int ATransformer::addToGame()
@@ -8327,7 +8350,8 @@ int ATransformer::addToGame()
             aNew->source = (MTGCardInstance *) _target;
             if(aNew->oneShot)
             {
-                aNew->resolve();
+                if (!asked || newAbilitiesList[k].find("may ") == string::npos)
+                    aNew->resolve();
                 delete aNew;
             }
             else
@@ -8373,6 +8397,7 @@ int ATransformer::addToGame()
     //remove manacost
     if(removemc)
         _target->getManaCost()->resetCosts();
+    asked = true;
 
     return MTGAbility::addToGame();
 }
@@ -8728,6 +8753,7 @@ int ALoseAbilities::addToGame()
 
     //Build a list of Lords in game, this is a hack mostly for lands, see below
     vector <ALord *> lordsInGame;
+    vector <MTGAbility *> turned; //what turns the card into something else and comes from another card (Song of the Dryads) is no ability of this one
     for (int i = (int)(al->mObjects.size()) - 1; i > 0; i--)      //0 is not a mtgability...hackish
     {
         if (al->mObjects[i])
@@ -8736,6 +8762,19 @@ int ALoseAbilities::addToGame()
             ALord * l = dynamic_cast<ALord*> (currentAction);
             if(l)
                 lordsInGame.push_back(l);
+            ATeach * t = dynamic_cast<ATeach*> (currentAction);
+            if (!l && !t)
+                continue;
+            const map<Damageable *, MTGAbility *>& given = l ? l->abilities : t->skills;
+            map<Damageable *, MTGAbility *>::const_iterator mine = given.find(_target);
+            ATransformer * change = mine == given.end() ? NULL : dynamic_cast<ATransformer*> (mine->second);
+            if (!change)
+                continue;
+            turned.push_back(change);
+            const vector<MTGAbility *>& more = change->newAbilities[_target];
+            for (size_t m = 0; m < more.size(); ++m)
+                if (dynamic_cast<ATransformer*> (more[m]))
+                    turned.push_back(more[m]);
         }
     }
 
@@ -8753,7 +8792,7 @@ int ALoseAbilities::addToGame()
                 continue;
             if (currentAction->source == _target)
             {
-                bool canRemove = true;
+                bool canRemove = std::find(turned.begin(), turned.end(), currentAction) == turned.end();
 
                 //Hack: we don't remove abilities on the card if they are provided by an external lord ability.
                 //This is partly to solve the following issues:
@@ -8800,9 +8839,10 @@ int ALoseAbilities::destroy()
         storedAbilities.clear();
         return 1;
     }
-    for (size_t i = 0; i < storedAbilities.size(); ++i)
+    while (storedAbilities.size()) //one that comes back can take others along
     {
-        MTGAbility * a = storedAbilities[i];
+        MTGAbility * a = storedAbilities[0];
+        storedAbilities.erase(storedAbilities.begin());
         //OneShot abilities are not supposed to stay in the game for long.
         // If we copied one, something wrong probably happened
         if (a->oneShot)
@@ -8820,7 +8860,6 @@ int ALoseAbilities::destroy()
 
          a->addToGame();
     }
-    storedAbilities.clear();
     return 1;
 }
 

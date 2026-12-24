@@ -360,18 +360,19 @@ public:
     map<MTGCardInstance *,bool> cards;
     map<MTGCardInstance *,bool> checkCards;
     map<Player *,bool> players;
+    bool renewing; //added() is called for a card that was here all the time, and only changed
     ListMaintainerAbility(GameObserver* observer, int _id)
-        : MTGAbility(observer, _id, NULL)
+        : MTGAbility(observer, _id, NULL), renewing(false)
     {
     }
 
     ListMaintainerAbility(GameObserver* observer, int _id, MTGCardInstance *_source)
-        : MTGAbility(observer, _id, _source)
+        : MTGAbility(observer, _id, _source), renewing(false)
     {
     }
 
     ListMaintainerAbility(GameObserver* observer, int _id, MTGCardInstance *_source,Damageable * _target)
-        : MTGAbility(observer, _id, _source, _target)
+        : MTGAbility(observer, _id, _source, _target), renewing(false)
     {
     }
 
