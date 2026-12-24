@@ -746,3 +746,5 @@ momir/overcost.txt
 ai/proliferate_simple.txt
 links_infest_deep_freeze.txt
 links_melira_deep_freeze.txt
+crystal_rod_no_then_counter.txt
+crystal_rod_then_counter.txt

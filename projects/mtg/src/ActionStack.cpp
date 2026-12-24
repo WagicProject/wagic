@@ -1219,6 +1219,18 @@ void ActionStack::endOfInterruption(bool log)
         observer->logAction(playerId, "endinterruption");
 }
 
+//The player answered a question of a card (pay {1}? choose one). That is no answer to the spell or ability of the opponent that waits
+//under it: they are asked about that one now. Their own spells go on, as always.
+void ActionStack::endOfQuestion(Player * player)
+{
+    Interruptible * next = getLatest(NOT_RESOLVED);
+    MTGCardInstance * source = !next ? NULL : next->type == ACTION_ABILITY ? static_cast<StackAbility *>(next)->ability->source : next->source;
+    if (source && source->controller() != player)
+        endOfInterruption(false);
+    else
+        cancelInterruptOffer(DONT_INTERRUPT, false);
+}
+
 JButton ActionStack::handleInterruptRequest( JButton inputKey, int& x, int& y )
 {
     if ( gModRules.game.canInterrupt() && y >= 10 && y < (kIconVerticalOffset + 16))
