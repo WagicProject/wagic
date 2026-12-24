@@ -610,7 +610,6 @@ private:
     list<HUDString *> events;
     float timestamp;
     float popdelay;
-    WFont * f;
     float maxWidth;
     int addEvent(string s);
 public:

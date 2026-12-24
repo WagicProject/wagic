@@ -411,7 +411,7 @@ int GuiPlay::receiveEventPlus(WEvent * e)
     }
     else if (WEventCardTap* event = dynamic_cast<WEventCardTap*>(e))
     {
-        if (CardView* cv = dynamic_cast<CardView*>(event->card->view))
+        if (CardView* cv = dynamic_cast<CardView*>(event->card->view.get()))
         {
             if (event->after)
                 gModRules.cards.activateEffect->doEffect(cv);

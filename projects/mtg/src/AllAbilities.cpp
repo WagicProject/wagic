@@ -435,14 +435,48 @@ void MTGRevealingCards::Render()
 {
     if (!revealDisplay)
         return;
-    CheckUserInput(mEngine->ReadButton());
-    revealDisplay->CheckUserInput(mEngine->ReadButton());
+    //a question about the stack is answered first, and this window takes only the buttons of the player who chooses:
+    //it used to swallow them all, and the duel could not go on
+    //(and when it has no use for them, the player who answers something needs them to go on)
+    const bool idle = game->isInterrupting && (abilitySecond || choicesDone()) && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
+        && !game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    if (listens)
+        CheckUserInput(mEngine->ReadButton());
+    if (listens)
+        revealDisplay->CheckUserInput(mEngine->ReadButton());
     revealDisplay->Render();
     return;
 }
 
+bool MTGRevealingCards::choicesDone()
+{
+    ActionLayer * layer = game->mLayers->actionLayer();
+    return initCD && (abilitySecond ? layer->getIndexOf(abilitySecond) == -1
+        : abilityTwo.empty() && layer->getIndexOf(abilityFirst) == -1); //the card has no second choice at all
+}
+
+bool MTGRevealingCards::isLeftOpen()
+{
+    ActionLayer * layer = game->mLayers->actionLayer();
+    return choicesDone() && revealDisplay && zone->cards.size() && !layer->menuObject
+        && !layer->isWaitingForAnswer() && !game->mExtraPayment && !game->mLayers->stackLayer()->count(0, NOT_RESOLVED);
+}
+
 bool MTGRevealingCards::CheckUserInput(JButton key)
 {
+    if (isLeftOpen() && (JGE_BTN_OK == key || JGE_BTN_SEC == key || JGE_BTN_PREV == key || JGE_BTN_NEXT == key || JGE_BTN_MENU == key))
+    {
+        //the cards nobody chose go back where they were, and the window closes
+        while (zone->cards.size())
+        {
+            const size_t left = zone->cards.size();
+            playerForZone->game->putInZone(zone->cards.back(), zone, RevealFromZone);
+            if (zone->cards.size() >= left)
+                break;
+        }
+        return true;
+    }
     //DO NOT REFACTOR BELOW, IT KEPT SPLIT UP TO MAINTAIN READABILITY.
     //we override check inputs, we MUST complete reveal and its effects before being allowed to do anything else.
     TargetChooser * tc = this->observer->mLayers->actionLayer()->getCurrentTargetChooser();
@@ -509,7 +543,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
 
         }
     }
-    if(revealDisplay)
+    if (revealDisplay)
         return revealDisplay->CheckUserInput(key);
     return false;
 }
@@ -746,10 +780,18 @@ void MTGScryCards::Render()
 {
     if (!revealDisplay)
         return;
-    CheckUserInput(mEngine->ReadButton());
+    //a question about the stack is answered first, and this window takes only the buttons of the player who chooses:
+    //it used to swallow them all, and the duel could not go on
+    //(and when it has no use for them, the player who answers something needs them to go on)
+    const bool idle = game->isInterrupting && abilitySecond && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
+        && !game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    if (listens)
+        CheckUserInput(mEngine->ReadButton());
     if (revealDisplay)
     {
-        revealDisplay->CheckUserInput(mEngine->ReadButton());
+        if (listens)
+            revealDisplay->CheckUserInput(mEngine->ReadButton());
         revealDisplay->Render();
     }
     return;
@@ -10727,6 +10769,8 @@ int AACastCard::resolveSpell()
         }
         Spell * spell = NULL;
         MTGCardInstance * copy = NULL;
+        const int targetX = _target->X; //moving a copy or a token deletes it: _target is not there any more below
+        Player * targetController = _target->controller();
         if ((normal || asNormalMadness) || !_target->isSorceryorInstant())
         {
             if (putinplay  && _target->isPermanent())
@@ -10735,7 +10779,7 @@ int AACastCard::resolveSpell()
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
@@ -10748,7 +10792,7 @@ int AACastCard::resolveSpell()
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
@@ -10800,7 +10844,7 @@ int AACastCard::resolveSpell()
         }
         if (copy->has(Constants::STORM))
         {
-            int storm = _target->controller()->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
+            int storm = targetController->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
             
             for (int i = storm; i > 1; i--)
             {
@@ -10811,7 +10855,7 @@ int AACastCard::resolveSpell()
         if (!copy->has(Constants::STORM))
         {
             if(costx <= 0){
-                copy->X = _target->X;
+                copy->X = targetX;
                 copy->castX = copy->X;
             }
         }

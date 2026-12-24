@@ -2957,7 +2957,8 @@ void HUDDisplay::Update(float dt)
 int HUDDisplay::addEvent(string s)
 {
     events.push_back(NEW HUDString(s, timestamp));
-    float width = f->GetStringWidth(s.c_str());
+    WFont * f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT); //not kept: the fonts can be loaded again
+    float width = f ? f->GetStringWidth(s.c_str()) : 0;
     if (width > maxWidth)
         maxWidth = width;
     return 1;
@@ -3001,6 +3002,9 @@ void HUDDisplay::Render()
     if (!events.size())
         return;
 
+    WFont * f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+    if (!f)
+        return;
     f->SetColor(ARGB(255,255,255,255));
 
     list<HUDString *>::reverse_iterator it;
@@ -3024,7 +3028,6 @@ PermanentAbility(observer, _id)
 {
     timestamp = 0;
     popdelay = 2;
-    f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
     maxWidth = 0;
 }
 
@@ -3381,8 +3384,11 @@ int MTGVampireRule::receiveEvent(WEvent * event)
             return 0;
 
         //sort and remove duplicates, we only want one event of a vampire damaging a card stored per victem.
-        std::sort(victims[card].begin(), victims[card].end());
-        victims[card].erase(std::unique(victims[card].begin(), victims[card].end()), victims[card].end());
+        vector<MTGCardInstance*> once;
+        for (size_t w = 0; w < victims[card].size(); ++w)
+            if (std::find(once.begin(), once.end(), victims[card][w]) == once.end())
+                once.push_back(victims[card][w]);
+        victims[card] = once;
 
         for(unsigned int w = 0;w < victims[card].size();w++)
         {
@@ -3842,6 +3848,7 @@ int MTGLegendRule::added(MTGCardInstance * card)
     }
     if(destroy)
     {
+        std::sort(oldCards.begin(), oldCards.end(), MTGCardInstance::isOlder);
         vector<MTGAbility*>selection;
         MultiAbility * multi = NEW MultiAbility(game, game->mLayers->actionLayer()->getMaxId(), card, card, NULL);
         for(unsigned int i = 0;i < oldCards.size();i++)
@@ -3921,6 +3928,7 @@ int MTGPlaneWalkerRule::added(MTGCardInstance * card)
     }
     if(destroy)
     {
+        std::sort(oldCards.begin(), oldCards.end(), MTGCardInstance::isOlder);
         vector<MTGAbility*>selection;
         MultiAbility * multi = NEW MultiAbility(game, game->mLayers->actionLayer()->getMaxId(), card, card, NULL);
         for(unsigned int i = 0;i < oldCards.size();i++)

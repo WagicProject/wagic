@@ -23,7 +23,7 @@ MTGCardInstance MTGCardInstance::AnyCard = MTGCardInstance();
 MTGCardInstance MTGCardInstance::NoCard = MTGCardInstance();
 
 MTGCardInstance::MTGCardInstance() :
-    CardPrimitive(), MTGCard(), Damageable(0, 0), view(NULL)
+    CardPrimitive(), MTGCard(), Damageable(0, 0)
 {
     initMTGCI();
 }
@@ -41,7 +41,7 @@ namespace
 }
 
 MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to) :
-    CardPrimitive(known(card)->data), MTGCard(known(card)), Damageable(0, known(card)->data->getToughness()), view(NULL)
+    CardPrimitive(known(card)->data), MTGCard(known(card)), Damageable(0, known(card)->data->getToughness())
 {
     card = known(card);
     if(arg_belongs_to)
@@ -226,6 +226,8 @@ int MTGCardInstance::init()
 
 void MTGCardInstance::initMTGCI()
 {
+    static unsigned int births = 0;
+    mBirth = ++births;
     X = 0;
     setX = -1;
     sample = "";
@@ -1679,6 +1681,8 @@ int MTGCardInstance::nbOpponents()
 int MTGCardInstance::raiseBlockerRankOrder(MTGCardInstance * blocker)
 {
     list<MTGCardInstance *>::iterator it1 = find(blockers.begin(), blockers.end(), blocker);
+    if (it1 == blockers.end() || blockers.size() < 2)
+        return 0; //nobody to change places with
     list<MTGCardInstance *>::iterator it2 = it1;
     if (blockers.begin() == it2)
         ++it2;

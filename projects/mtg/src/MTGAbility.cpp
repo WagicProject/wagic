@@ -5215,7 +5215,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             transformsParamsString.erase(stypesStartIndex, real_end - stypesStartIndex);
         }
         vector<string> effectParameters = split( transformsParamsString, ',');
-        string stypes = effectParameters[0];
+        string stypes = effectParameters.size() ? effectParameters[0] : "";
 
         string sabilities = transformsParamsString.substr(stypes.length());
         bool newpowerfound = false;
@@ -7969,19 +7969,20 @@ bool ListMaintainerAbility::canTarget(MTGGameZone * zone)
 void ListMaintainerAbility::updateTargets()
 {
     //remove invalid ones
-    map<MTGCardInstance *, bool> temp;
+    vector<MTGCardInstance *> temp; //not in the order of their addresses, which is different on each machine
     for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
     {
         MTGCardInstance * card = (*it).first;
         if (!canBeInList(card) || (card->mPropertiesChangedSinceLastUpdate && isRenewed()))
         {
-            temp[card] = true;
+            temp.push_back(card);
         }
     }
 
-    for (map<MTGCardInstance *, bool>::iterator it = temp.begin(); it != temp.end(); ++it)
+    std::sort(temp.begin(), temp.end(), MTGCardInstance::isOlder);
+    for (size_t t = 0; t < temp.size(); ++t)
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = temp[t];
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
@@ -8004,7 +8005,7 @@ void ListMaintainerAbility::updateTargets()
                     {
                         if (cards.find(card) == cards.end())
                         {
-                            temp[card] = true;
+                            temp.push_back(card);
                         }
                     }
                 }
@@ -8012,9 +8013,11 @@ void ListMaintainerAbility::updateTargets()
         }
     }
 
-    for (map<MTGCardInstance *, bool>::iterator it = temp.begin(); it != temp.end(); ++it)
+    for (size_t t = 0; t < temp.size(); ++t)
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = temp[t];
+        if (cards.find(card) != cards.end())
+            continue;
         cards[card] = true;
         added(card);
     }
@@ -8098,15 +8101,15 @@ void ListMaintainerAbility::Update(float)
 //Destroy the spell -> remove all targets
 int ListMaintainerAbility::destroy()
 {
-    map<MTGCardInstance *, bool>::iterator it = cards.begin();
-
-    while (it != cards.end())
+    while (cards.size())
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = cards.begin()->first;
+        for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
+            if (MTGCardInstance::isOlder(it->first, card))
+                card = it->first;
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
-        it = cards.begin();
     }
     return 1;
 }

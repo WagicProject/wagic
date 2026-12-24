@@ -197,7 +197,7 @@ void CardGui::Render()
             for (size_t i = 0; i < card->childrenCards.size(); ++i)
             {
                 MTGCardInstance * child = card->childrenCards[i];
-                if (CardView* cv = dynamic_cast<CardView*>(child->view))
+                if (CardView* cv = dynamic_cast<CardView*>(child->view.get()))
                 {
                     if (cv->mHasFocus)
                     {
@@ -224,7 +224,7 @@ void CardGui::Render()
             for (size_t i = 0; i < card->parentCards.size(); ++i)
             {
                 MTGCardInstance * parent = card->parentCards[i];
-                if (CardView* cv = dynamic_cast<CardView*>(parent->view))
+                if (CardView* cv = dynamic_cast<CardView*>(parent->view.get()))
                 {
                     if (cv->mHasFocus)
                     {
@@ -290,7 +290,7 @@ void CardGui::Render()
                     highlightborder->SetColor(ARGB(200,7,98,248));
                     renderer->RenderQuad(highlightborder.get(), actX, actY, actT, (30 * actZ + 1) / 16, 43 * actZ / 16);
                 }
-                if(CardView* cv = dynamic_cast<CardView*>(card->myPair->view))
+                if(CardView* cv = dynamic_cast<CardView*>(card->myPair->view.get()))
                 {
                     if(cv->mHasFocus)
                     {
@@ -310,7 +310,7 @@ void CardGui::Render()
 
                     renderer->RenderQuad(highlightborder.get(), actX, actY, actT, (30 * actZ + 1) / 16, 43 * actZ / 16);
                 }
-                if(CardView* cv = dynamic_cast<CardView*>(card->shackled->view))
+                if(CardView* cv = dynamic_cast<CardView*>(card->shackled->view.get()))
                 {
                     if(cv->mHasFocus)
                     {

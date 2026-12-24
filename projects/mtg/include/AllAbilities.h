@@ -92,6 +92,8 @@ public:
     void CardViewBackup(MTGCardInstance * backup);
     void Render();
     bool CheckUserInput(JButton key);
+    bool choicesDone(); //no question of this window is waiting, and none will come
+    bool isLeftOpen(); //its last question was cancelled: cards are left, and nothing would ever close it
     MTGAbility * contructAbility(string abilityToMake = "");
     MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string text);
     virtual MTGRevealingCards * clone() const;
