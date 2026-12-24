@@ -31,7 +31,7 @@ public:
     MTGAbility * ability;
     NestedAbility * nability;
     Player * player;
-    int id;
+    int id; //always 0: of two that are worth the same the first one stays (CmpAbilities). It was never set, and chance decided
     MTGCardInstance * click;
     MTGCardInstance * target; // TODO Improve
     vector<Targetable*>mAbilityTargets;
@@ -39,24 +39,24 @@ public:
     //player targeting through abilities is handled completely seperate from spell targeting.
     
     AIAction(AIPlayer * owner, MTGAbility * a, MTGCardInstance * c, MTGCardInstance * t = NULL)
-        : owner(owner), ability(a), player(NULL), click(c), target(t),playerAbilityTarget(NULL)
+        : owner(owner), ability(a), nability(NULL), player(NULL), id(0), click(c), target(t), playerAbilityTarget(NULL)
     {
     };
 
     AIAction(AIPlayer * owner, MTGCardInstance * c, MTGCardInstance * t = NULL);
 
     AIAction(AIPlayer * owner, Player * p)//player targeting through spells
-        :  owner(owner), ability(NULL), player(p), click(NULL), target(NULL),playerAbilityTarget(NULL)
+        :  owner(owner), ability(NULL), nability(NULL), player(p), id(0), click(NULL), target(NULL), playerAbilityTarget(NULL)
     {
     };
 
     AIAction(AIPlayer * owner, MTGAbility * a, MTGCardInstance * c, vector<Targetable*>targetCards)
-        :  owner(owner), ability(a), player(NULL), click(c), mAbilityTargets(targetCards),playerAbilityTarget(NULL)
+        :  owner(owner), ability(a), nability(NULL), player(NULL), id(0), click(c), target(NULL), mAbilityTargets(targetCards), playerAbilityTarget(NULL)
     {
     };
 
     AIAction(AIPlayer * owner, MTGAbility * a, Player * p, MTGCardInstance * c)//player targeting through abilities.
-        : owner(owner), ability(a), click(c),target(NULL), playerAbilityTarget(p)
+        : owner(owner), ability(a), nability(NULL), player(NULL), id(0), click(c), target(NULL), playerAbilityTarget(p)
     {
     };
     int Act();

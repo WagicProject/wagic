@@ -91379,7 +91379,7 @@ toughness=1
 [card]
 name=Renegade Krasis
 auto=evolve
-auto=@counteradded(1/1) from(this):all(other creature[counter{1/1.1}]|mybattlefield) counter(1/1)
+auto=@counteradded(1/1) from(this) turnlimited:all(other creature[counter{1/1.1}]|mybattlefield) counter(1/1)
 text=Evolve (Whenever a creature enters under your control, if that creature has greater power or toughness than this creature, put a +1/+1 counter on this creature.) -- Whenever Renegade Krasis evolves, put a +1/+1 counter on each other creature you control with a +1/+1 counter on it.
 mana={1}{G}{G}
 type=Creature

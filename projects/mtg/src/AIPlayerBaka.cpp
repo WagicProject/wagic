@@ -84,8 +84,11 @@ int OrderedAIAction::getEfficiency()
         {
             AbilityFactory af(g);
             transAbility = af.parseMagicLine(atia->newAbilitiesList[atia->newAbilitiesList.size()-1], 0, NULL, atia->source);
-            transAbility->target = ability->target;
-            a = transAbility;
+            if (transAbility) //NULL: a line that is no ability of its own
+            {
+                transAbility->target = ability->target;
+                a = transAbility;
+            }
         }
     }
     if (!a)
@@ -4532,10 +4535,28 @@ int AIPlayerBaka::Act(float dt)
         mActsPhase = currentGamePhase;
         mActs = 0;
     }
-    if (clickstream.empty() && mActs <= kMostActsInAStep)
+    //a menu is always answered: nothing else goes on while it is open
+    if (clickstream.empty() && (mActs <= kMostActsInAStep || observer->mLayers->actionLayer()->menuObject))
         computeActions();
-    if (clickstream.size())
+    const bool pending = observer->mExtraPayment || observer->getCurrentTargetChooser();
+    if (clickstream.size() || pending)
         ++mActs;
+    if (clickstream.empty() && pending && mActs > kMostActsInAStep)
+    {
+        //It lets the game go on, but the game does not: a target or a cost is still asked for, and the duel stood still for ever.
+        if (observer->mExtraPayment)
+        {
+            if (observer->mExtraPayment->action)
+                observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+            observer->mExtraPayment = NULL;
+        }
+        if (!observer->cancelCurrentAction())
+            if (ActionElement * asking = observer->mLayers->actionLayer()->isWaitingForAnswer())
+            {
+                asking->waitingForAnswer = 0; //one that "must" have a target it can not get
+                observer->mLayers->actionLayer()->setCurrentWaitingAction(NULL);
+            }
+    }
     if (clickstream.empty())
     {
         if (observer->isInterrupting == this)

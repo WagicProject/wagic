@@ -748,3 +748,8 @@ links_infest_deep_freeze.txt
 links_melira_deep_freeze.txt
 crystal_rod_no_then_counter.txt
 crystal_rod_then_counter.txt
+stable_aura_without_target.txt
+stable_blink_token_late.txt
+stable_two_krasis.txt
+stable_copy_with_same_trigger.txt
+stable_nothing_imprinted.txt

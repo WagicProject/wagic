@@ -4311,6 +4311,7 @@ public:
         ability->source = source;
         ability->target = target;
         a = NULL;
+        b = NULL;
     }
 
     int removeFromGame()

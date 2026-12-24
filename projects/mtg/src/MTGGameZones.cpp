@@ -501,6 +501,8 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
     GameObserver *g = owner->getObserver();
     if (!from || !to)
         return card; //Error check
+    if (!card->model)
+        return card; //an ability without a card (ability$!...!$): there is nothing to move
 
     int doCopy = 1;
     bool shufflelibrary = false;

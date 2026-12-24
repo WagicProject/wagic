@@ -6506,6 +6506,24 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
     int id = card->alias;
     switch (id)
     {
+    //what these do, they do to their target: a copy, or a card that was put into play without being cast, may have none
+    case 1143: case 1176: case 1194: case 1215: case 1288: case 129767:
+        if (!card->target)
+            id = 0;
+        break;
+    case 1152: case 1191: case 1227: case 1257: case 1282: case 1312: case 1358:
+        if (!card->target && !spell->getNextSpellTarget())
+            id = 0;
+        break;
+    case 1156: case 129750: case 130369:
+        if (!spell->getNextDamageableTarget())
+            id = 0;
+        break;
+    default:
+        break;
+    }
+    switch (id)
+    {
     case 1092: //Aladdin's lamp
     {
         AAladdinsLamp * ability = NEW AAladdinsLamp(observer, _id, card);
@@ -7127,6 +7145,10 @@ MTGAbility::MTGAbility(GameObserver* observer, int id, MTGCardInstance * card) :
     source = card;
     target = card;
     aType = MTGAbility::UNKNOWN;
+    naType = MTGAbility::UNKNOWN;
+    abilitygranted = 0;
+    alternative = BuyBack = FlashBack = Retrace = Bestow = morph = suspend = NULL;
+    menuText[0] = 0;
     mCost = NULL;
     forceDestroy = 0;
     forcedAlive = 0;
@@ -7141,6 +7163,10 @@ MTGAbility::MTGAbility(GameObserver* observer, int id, MTGCardInstance * _source
     source = _source;
     target = _target;
     aType = MTGAbility::UNKNOWN;
+    naType = MTGAbility::UNKNOWN;
+    abilitygranted = 0;
+    alternative = BuyBack = FlashBack = Retrace = Bestow = morph = suspend = NULL;
+    menuText[0] = 0;
     mCost = NULL;
     forceDestroy = 0;
     forcedAlive = 0;

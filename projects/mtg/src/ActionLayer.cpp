@@ -295,9 +295,19 @@ int ActionLayer::stillInUse(MTGCardInstance * card)
 int ActionLayer::receiveEventPlus(WEvent * event)
 {
     int result = 0;
+    //What comes to be in answer to a card that moves does not hear of it, except what that card itself can do now (Rancor in the graveyard):
+    //a copy with the same trigger made a copy of its own, which did the same, and so on for ever (Tomb of Horrors Adventurer)
+    WEventZoneChange * moves = dynamic_cast<WEventZoneChange*>(event);
+    const size_t before = mObjects.size();
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
+        if (moves && i >= before)
+        {
+            MTGAbility * added = dynamic_cast<MTGAbility*>(currentAction);
+            if (added && added->source != moves->card)
+                continue;
+        }
         result += currentAction->receiveEvent(event);
     }
     return result;

@@ -17,7 +17,7 @@
 int AIPlayer::totalAIDecks = -1;
 
 AIAction::AIAction(AIPlayer * owner, MTGCardInstance * c, MTGCardInstance * t)
-    : owner(owner), ability(NULL), player(NULL), click(c), target(t)
+    : owner(owner), ability(NULL), nability(NULL), player(NULL), id(0), click(c), target(t), playerAbilityTarget(NULL)
 {
     bool prefetch = options[Options::CARDPREFETCHING].number?true:false;
     if (prefetch && WResourceManager::Instance()->IsThreaded())

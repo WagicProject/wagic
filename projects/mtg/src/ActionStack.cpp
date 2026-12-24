@@ -264,7 +264,7 @@ void StackAbility::Render()
                 {
                     MTGCardInstance* card = dynamic_cast<MTGCardInstance *>(tt);
                     if(!card && dynamic_cast<Spell *>(tt)) card = dynamic_cast<Spell *>(tt)->source; //Fixed crash on targeting a spell on stack by correctly casting variable tt.
-                    if(((Damageable *)(tt))->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE)
+                    if(dynamic_cast<MTGCardInstance *>(tt)) //not a cast to Damageable: a spell is none, and what was read there was something else
                     {
                         if(card)
                             myClones.push_back(card); //fill vector

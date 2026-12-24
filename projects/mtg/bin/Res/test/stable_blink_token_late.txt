@@ -1,0 +1,24 @@
+#A token that is exiled for a moment does not come back, and the game goes on (it looked at the card that was not there)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:174936,Eerie Interlude
+inplay:Hill Giant
+manapool:{3}{R}{W}
+[PLAYER2]
+
+[DO]
+174936
+Eerie Interlude
+-174936
+Hill Giant
+Eerie Interlude
+goto untap
+[ASSERT]
+UNTAP
+[PLAYER1]
+graveyard:174936,Eerie Interlude
+inplay:-174936,Hill Giant
+[PLAYER2]
+
+[END]
