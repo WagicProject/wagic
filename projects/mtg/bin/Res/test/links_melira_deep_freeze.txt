@@ -1,0 +1,22 @@
+#Melira loses her abilities and gets them back: her protection from -1/-1 counters used a chooser that was deleted
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:194274,Grizzly Bears
+hand:Deep Freeze,Demystify,Scar
+manapool:{2}{U}{W}{B}
+[PLAYER2]
+[DO]
+Deep Freeze
+194274
+Demystify
+Deep Freeze
+Scar
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:194274,Grizzly Bears
+graveyard:Deep Freeze,Demystify,Scar
+[PLAYER2]
+[END]

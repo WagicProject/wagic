@@ -3055,10 +3055,20 @@ PermanentAbility(observer, _id)
 }
 ;
 
+void MTGSoulbondRule::reach(CardRefs & refs)
+{
+    PermanentAbility::reach(refs);
+    for (size_t i = 0; i < soulbonders.size(); ++i)
+        refs.add(soulbonders[i]);
+}
+
 int MTGSoulbondRule::receiveEvent(WEvent * event)
 {
     if (event->type == WEvent::CHANGE_ZONE)
     {
+        for (size_t i = soulbonders.size(); i-- > 0;)
+            if (!game->isInPlay(soulbonders[i])) //it left; reach() kept it until now
+                soulbonders.erase(soulbonders.begin() + i);
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card;
         if (!card || !card->isCreature()) return 0;

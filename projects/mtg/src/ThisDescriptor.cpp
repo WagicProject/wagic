@@ -406,7 +406,7 @@ ThisTargetCompare::~ThisTargetCompare()
 ThisTargetCompare* ThisTargetCompare::clone() const 
 {
     ThisTargetCompare * a =  NEW ThisTargetCompare(*this);
-
+    a->targetComp = targetComp ? targetComp->clone() : NULL;
     return a;
 }
 

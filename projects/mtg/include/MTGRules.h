@@ -363,6 +363,7 @@ public:
     MTGAbility * activatePairing;
     vector<MTGAbility*>pairing;
     MTGSoulbondRule(GameObserver* observer, int _id);
+    virtual void reach(CardRefs & refs);
     int receiveEvent(WEvent * event);
     virtual ostream& toString(ostream& out) const;
     virtual MTGSoulbondRule * clone() const;

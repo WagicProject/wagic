@@ -744,3 +744,5 @@ momir/overcost.txt
 #AI Tests
 ########################
 ai/proliferate_simple.txt
+links_infest_deep_freeze.txt
+links_melira_deep_freeze.txt

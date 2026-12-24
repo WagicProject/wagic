@@ -2545,6 +2545,7 @@ bool ParentChildChooser::canTarget(Targetable * target,bool withoutProtections)
 ParentChildChooser* ParentChildChooser::clone() const
 {
     ParentChildChooser * a = NEW ParentChildChooser(*this);
+    a->deeperTargeting = deeperTargeting ? deeperTargeting->clone() : NULL;
     return a;
 }
 
