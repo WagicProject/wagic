@@ -14,6 +14,7 @@
 
 #include <set>
 
+class ALoseAbilities;
 class GuiLayer;
 class Targetable;
 class WEvent;
@@ -59,6 +60,7 @@ public:
     bool moveToGarbage(ActionElement * e);
     
     void cleanGarbage();
+    vector<ALoseAbilities *> takers; //these are taking all abilities away from their card right now
 
 protected:
     ActionElement * currentWaitingAction;

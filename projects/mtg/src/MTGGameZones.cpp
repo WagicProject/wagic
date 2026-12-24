@@ -759,6 +759,11 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
                 previous2->next = copy;
             previous->previous = NULL;
             previous->next = NULL;
+            for (int i = 0; i < 2; ++i) //it was waiting to go on top of a library, and went somewhere else
+            {
+                vector<MTGCardInstance *>& waiting = g->players[i]->game->library->placeOnTop;
+                waiting.erase(std::remove(waiting.begin(), waiting.end(), previous), waiting.end());
+            }
             SAFE_DELETE(previous);
         }
 

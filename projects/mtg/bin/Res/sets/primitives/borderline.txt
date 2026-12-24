@@ -31495,7 +31495,7 @@ toughness=4
 [/card]
 [card]
 name=Dune Diviner
-auto={1}{T notaTarget(desert|mybattlefield)}:life:1 controller
+auto={1}{T(desert|mybattlefield)}:life:1 controller
 text={1}, Tap an untapped Desert you control: You gain 1 life.
 mana={2}{G}
 type=Creature
@@ -109488,8 +109488,9 @@ toughness=2
 [/card]
 [card]
 name=Stench of Evil
-auto=foreach(plains|mybattlefield) ability$!name(Destroy plains) destroy notaTarget(plains|mybattlefield)!$ controller && ability$!name(pay 2 or damage 1) pay[[{2}]] name(pay 2 mana) donothing?damage:1 controller!$ controller
-auto=foreach(plains|opponentbattlefield) ability$!name(Destroy plains) destroy notaTarget(plains|mybattlefield)!$ opponent && ability$!name(pay 2 or damage 1) pay[[{2}]] name(pay 2 mana) donothing?damage:1 controller!$ opponent
+auto=foreach(plains|mybattlefield) ability$!name(pay 2 or damage 1) pay[[{2}]] name(pay 2 mana) donothing?damage:1 controller!$ controller
+auto=foreach(plains|opponentbattlefield) ability$!name(pay 2 or damage 1) pay[[{2}]] name(pay 2 mana) donothing?damage:1 controller!$ opponent
+auto=destroy all(plains)
 text=Destroy all Plains. For each land destroyed this way, Stench of Evil deals 1 damage to that land's controller unless they pay {2}.
 mana={2}{B}{B}
 type=Sorcery

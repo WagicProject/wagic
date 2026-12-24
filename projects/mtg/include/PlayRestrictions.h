@@ -6,6 +6,8 @@ class TargetChooser;
 class MTGCardInstance;
 class MTGGameZone;
 
+class CardRefs;
+
 class PlayRestriction 
 {
 
@@ -50,6 +52,7 @@ public:
     void addRestriction(PlayRestriction * restriction);
     void removeRestriction(PlayRestriction * restriction);
     int canPutIntoZone(MTGCardInstance * card, MTGGameZone * destZone);
+    void reach(CardRefs & refs); //names the cards that these come from
     ~PlayRestrictions();
 
 };

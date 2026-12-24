@@ -7973,7 +7973,7 @@ void ListMaintainerAbility::updateTargets()
     for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
     {
         MTGCardInstance * card = (*it).first;
-        if (!canBeInList(card) || card->mPropertiesChangedSinceLastUpdate)
+        if (!canBeInList(card) || (card->mPropertiesChangedSinceLastUpdate && isRenewed()))
         {
             temp[card] = true;
         }

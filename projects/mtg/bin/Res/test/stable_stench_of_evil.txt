@@ -1,0 +1,22 @@
+#Stench of Evil destroys every Plains; the one who had it may pay 2 for each, or takes 1 damage. Nobody can pay here
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Stench of Evil
+manapool:{2}{B}{B}
+[PLAYER2]
+inplay:Plains,Plains,Island
+[DO]
+Stench of Evil
+choice 1
+choice 1
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Stench of Evil
+manapool:{0}
+[PLAYER2]
+inplay:Island
+graveyard:Plains,Plains
+life:18
+[END]

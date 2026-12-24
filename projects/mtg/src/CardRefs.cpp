@@ -10,6 +10,7 @@
 #include "MTGAbility.h"
 #include "MTGCardInstance.h"
 #include "MTGGameZones.h"
+#include "PlayRestrictions.h"
 #include "Player.h"
 #include "TargetChooser.h"
 
@@ -144,6 +145,9 @@ void CardRefs::pin(GameObserver* game)
             cards->reveal, cards->sideboard, cards->commandzone, cards->temp };
         for (int z = 0; z < 10; ++z)
             refs.addZone(zones[z]);
+        //asked about every card that is played, also when the card they come from has moved on (Lavinia, Azorius Renegade)
+        if (cards->playRestrictions)
+            cards->playRestrictions->reach(refs);
     }
     refs.follow(&game->ExtraRules[0]);
     refs.follow(&game->ExtraRules[1]);

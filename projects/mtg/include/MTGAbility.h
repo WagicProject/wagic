@@ -381,6 +381,7 @@ public:
     void checkTargets();
     virtual bool canTarget(MTGGameZone * zone);
     virtual int canBeInList(MTGCardInstance * card) = 0;
+    virtual bool isRenewed() { return true; } //a card that changed goes out and comes in again
     virtual int added(MTGCardInstance * card) = 0;
     virtual int removed(MTGCardInstance * card) = 0;
 

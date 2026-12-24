@@ -756,3 +756,6 @@ stable_nothing_imprinted.txt
 stable_blood_moon_land.txt
 stable_token_to_library.txt
 stable_lattice_artifacts.txt
+stable_stench_of_evil.txt
+stable_thought_reflections.txt
+stable_dune_diviner.txt
