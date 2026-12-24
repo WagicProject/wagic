@@ -1,0 +1,21 @@
+#Enchanted land loses its own mana ability: Forest gives no {G}
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Imprisoned in the Moon,Llanowar Elves
+inplay:Forest
+manapool:{2}{U}
+[PLAYER2]
+[DO]
+Imprisoned in the Moon
+Forest
+Forest
+Llanowar Elves
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Imprisoned in the Moon,Forest
+hand:Llanowar Elves
+manapool:{C}
+[PLAYER2]
+[END]

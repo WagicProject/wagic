@@ -1,0 +1,19 @@
+#Enchanted creature is a colorless land that taps for {C}
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Imprisoned in the Moon,Sol Ring
+inplay:Grizzly Bears
+manapool:{2}{U}
+[PLAYER2]
+[DO]
+Imprisoned in the Moon
+Grizzly Bears
+Grizzly Bears
+Sol Ring
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Imprisoned in the Moon,Grizzly Bears,Sol Ring
+[PLAYER2]
+[END]

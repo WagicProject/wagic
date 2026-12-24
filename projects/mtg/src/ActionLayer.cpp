@@ -90,9 +90,15 @@ void ActionLayer::cleanGarbage()
                 }
         }
     }
+    //an ability can be here twice (thrown away, given back by an ability that loses its hold on it, thrown away again): delete it once
+    std::set<ActionElement *> left(garbage.begin(), garbage.end());
+    for (size_t i = mObjects.size(); i-- > 0;)
+        if (mObjects[i] && left.count(static_cast<ActionElement *>(mObjects[i])))
+            mObjects.erase(mObjects.begin() + i);
     for (size_t i = 0; i < garbage.size(); ++i)
     {
-        SAFE_DELETE(garbage[i]);
+        if (left.erase(garbage[i]))
+            SAFE_DELETE(garbage[i]);
     }
     garbage.clear();
 }
