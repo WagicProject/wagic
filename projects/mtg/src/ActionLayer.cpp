@@ -102,6 +102,8 @@ void ActionLayer::cleanGarbage(bool all)
         for (size_t i = 0; i < mObjects.size(); ++i)
             if (mObjects[i])
                 static_cast<ActionElement *>(mObjects[i])->forget(gone);
+        for (size_t i = 0; i < waiting.size(); ++i) //these are in neither list
+            waiting[i]->forget(gone);
         for (size_t p = 0; p < observer->players.size(); ++p)
         {
             MTGPlayerCards * cards = observer->players[p]->game;
