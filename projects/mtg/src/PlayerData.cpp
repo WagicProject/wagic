@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "PlayerData.h"
+#include "SavedFiles.h"
 
 #include <stdio.h>
 
@@ -62,25 +63,18 @@ void PlayerData::init()
 
 int PlayerData::save()
 {
-    std::ofstream file;
-    if (JFileSystem::GetInstance()->openForWrite(file, options.profileFile(PLAYER_SAVEFILE)))
-    {
-        char writer[512];
-        sprintf(writer, "%i\n", credits);
-        file << writer;
+    std::ostringstream file;
+    file << credits << "\n";
 
-        //Story Saves
-        for (map<string, string>::iterator it = storySaves.begin(); it != storySaves.end(); ++it)
-        {
-            sprintf(writer, "s %s=%s\n", it->first.c_str(), it->second.c_str());
-            file << writer;
-        }
+    //Story Saves
+    for (map<string, string>::iterator it = storySaves.begin(); it != storySaves.end(); ++it)
+        file << "s " << it->first << "=" << it->second << "\n";
 
-        file.close();
-    }
-    if (collection) collection->save();
+    bool saved = SavedFiles::write(options.profileFile(PLAYER_SAVEFILE), file.str());
+    if (collection && !collection->save())
+        saved = false;
     taskList->save();
-    return 1;
+    return saved ? 1 : 0;
 }
 
 PlayerData::~PlayerData()
