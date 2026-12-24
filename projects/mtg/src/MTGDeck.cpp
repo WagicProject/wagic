@@ -927,7 +927,7 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
     size_t slash = filename.find_last_of("/");
     size_t dot = filename.find(".");
     meta_name = filename.substr(slash + 1, dot - slash - 1);
-    meta_id = atoi(meta_name.substr(4).c_str());
+    meta_id = meta_name.size() > 4 ? atoi(meta_name.substr(4).c_str()) : 0; //deck12
     std::string contents;
     if (JFileSystem::GetInstance()->readIntoString(config_file, contents))
     {
