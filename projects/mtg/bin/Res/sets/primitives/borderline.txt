@@ -75128,8 +75128,7 @@ toughness=1
 [/card]
 [card]
 name=Mycosynth Lattice
-auto=@movedto(*[-artifact]|battlefield):name(Permanents are artifacts) transforms((,newability[lord(*[-artifact]|battlefield) becomes(Artifact)])) forever
-auto=lord(*[-artifact]|battlefield) becomes(Artifact)
+auto=lord(*|battlefield) transforms((artifact))
 auto=lord(*|myzones) devoid
 auto=lord(*|opponentzones) devoid
 auto=lord(*|reveal) devoid

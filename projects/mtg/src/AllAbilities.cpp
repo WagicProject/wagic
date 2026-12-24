@@ -2111,6 +2111,31 @@ AAModTurn * AAModTurn::clone() const
     return NEW AAModTurn(*this);
 }
 
+namespace
+{
+    //Puts a card in its owner's library and gives back the card there, NULL if it did not get there. The one asked for can be what a card
+    //was before it moved: a card that has gone on to a third place stays there, and an old one never enters the list of the library,
+    //or it is in the game twice and deleted twice
+    MTGCardInstance * intoLibrary(MTGCardInstance * card)
+    {
+        if (!card)
+            return NULL;
+        MTGPlayerCards * cards = card->owner->game;
+        if (!card->currentZone)
+        {
+            while (card->next)
+                card = card->next;
+            if (card->currentZone != cards->library && card->currentZone != cards->reveal && card->currentZone != cards->temp)
+                return NULL;
+        }
+        card = cards->putInLibrary(card);
+        if (!card)
+            return NULL;
+        cards->backFromTemp(card);
+        return cards->library->hasCard(card) ? card : NULL;
+    }
+}
+
 //move target to specifc position of owners library from the top
 AALibraryPosition::AALibraryPosition(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, ManaCost * _cost, unsigned int _position) :
 ActivatedAbility(observer, _id, _source, _cost, 0)
@@ -2125,10 +2150,9 @@ int AALibraryPosition::resolve()
     MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (target && !_target)
         return 0; //a player
-    _target = _target->owner->game->putInLibrary(_target);
+    _target = intoLibrary(_target);
     if (_target)
     {
-        _target->owner->game->backFromTemp(_target);
         MTGLibrary * library = _target->owner->game->library;
         vector<MTGCardInstance *>oldOrder = library->cards;
         vector<MTGCardInstance *>newOrder;
@@ -2198,10 +2222,9 @@ int AALibraryBottom::resolve()
     MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (target && !_target)
         return 0; //a player
-    _target = _target->owner->game->putInLibrary(_target);
+    _target = intoLibrary(_target);
     if (_target)
     {
-        _target->owner->game->backFromTemp(_target);
         MTGLibrary * library = _target->owner->game->library;
         vector<MTGCardInstance *>oldOrder = library->cards;
         vector<MTGCardInstance *>newOrder;
@@ -3727,7 +3750,11 @@ GenericFlipACoin::~GenericFlipACoin()
 
 int AASetCoin::resolve()
 {
-    MTGCardInstance * _target =  (MTGCardInstance *)target; 
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (Spell * spell = dynamic_cast<Spell *>(target))
+        _target = spell->source; //Planar Chaos looks at the spell
+    if (!_target)
+        _target = source;
     _target->coinSide = side;
 
     int flip = 1 + game->getRandomGenerator()->random() % 2;
@@ -3881,7 +3908,11 @@ GenericRollDie::~GenericRollDie()
 
 int AASetDie::resolve()
 {
-    MTGCardInstance * _target =  (MTGCardInstance *)target; 
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (Spell * spell = dynamic_cast<Spell *>(target))
+        _target = spell->source; //Planar Chaos looks at the spell
+    if (!_target)
+        _target = source;
     _target->dieSide = side;
 
     int roll = 1 + game->getRandomGenerator()->random() % diefaces;
@@ -8082,6 +8113,10 @@ int ATransformer::addToGame()
     while (_target->next)
         _target = _target->next;
 
+    //it may have been in the game before (ALoseAbilities): what the card was then is of no use now
+    oldcolors.clear();
+    oldtypes.clear();
+    dontremove.clear();
     for (int j = 0; j < Constants::NB_Colors; j++)
     {
         if (_target->hasColor(j))
@@ -8613,7 +8648,10 @@ int ALoseAbilities::addToGame()
         }
     }
 
-    for (int i = (int)(al->mObjects.size()) - 1; i > 0; i--)      //0 is not a mtgability...hackish
+    //The oldest first: an ability that gave the card others takes them along when it goes (ATransformer), and makes them anew when
+    //it is given back. The other way round they were kept as well, so there was one more each time: Blood Moon, which takes and
+    //gives back at each change of a land, filled the memory with Arixmethes, Slumbering Isle and never came to an end
+    for (size_t i = 1; i < al->mObjects.size(); ++i)      //0 is not a mtgability...hackish
     {
         if (al->mObjects[i])
         {
@@ -8633,9 +8671,9 @@ int ALoseAbilities::addToGame()
                 // based on the fact that we usually remove abilities AND change the type of the card
                 //Also in a general way we don't want to remove the card's abilities if it is provided by a Lord,
                 //although there is also a problem with us not handling the P/T layer correctly
-                for (size_t i = 0; i < lordsInGame.size(); ++i)
+                for (size_t l = 0; l < lordsInGame.size(); ++l)
                 {
-                    if (lordsInGame[i]->isParentOf(_target, currentAction))
+                    if (lordsInGame[l]->isParentOf(_target, currentAction))
                     {
                         canRemove = false;
                         break;
@@ -8644,8 +8682,10 @@ int ALoseAbilities::addToGame()
                 
                 if (canRemove)
                 {
-                    storedAbilities.push_back(currentAction);
-                    al->removeFromGame(currentAction);
+                    if (al->removeFromGame(currentAction))
+                        storedAbilities.push_back(currentAction);
+                    if (i < al->mObjects.size() && al->mObjects[i] != currentAction)
+                        --i; //the next one is here now
                 }
             }
         }

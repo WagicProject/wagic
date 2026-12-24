@@ -35,22 +35,11 @@ int ActionLayer::removeFromGame(ActionElement * e)
     i = getIndexOf(e); //the destroy event might have changed the contents of mObjects, so we get the index again
     if (i == -1)
         return 0; //Should not happen, it means we deleted thesame object twice?
-    AbilityFactory af(observer);
-
-    MTGAbility * a = dynamic_cast<MTGAbility*>(e);
-    if (a != NULL)
-    {
-        MTGAbility * toCheck = af.getCoreAbility(a);
-        AManaProducer * manaObject = dynamic_cast<AManaProducer*>(toCheck);
-        if(manaObject)
-        {
-            for (size_t i = 0; i < manaObjects.size(); i++)
-                if (manaObjects[i] == e)
-                {
-                    manaObjects.erase(manaObjects.begin() + i);
-                }
-        }
-    }
+    //always, not only when it still is an ability for mana: destroy() may have taken away the part that made it one, and then
+    //the list of mana abilities kept it after it was deleted
+    for (size_t m = manaObjects.size(); m-- > 0;)
+        if (manaObjects[m] == e)
+            manaObjects.erase(manaObjects.begin() + m);
     mObjects.erase(mObjects.begin() + i);
     return 1;
 }

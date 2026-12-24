@@ -27,9 +27,23 @@ MTGCardInstance::MTGCardInstance() :
 {
     initMTGCI();
 }
-MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to) :
-    CardPrimitive(card->data), MTGCard(card), Damageable(0, card->data->getToughness()), view(NULL)
+namespace
 {
+    //Effects look for cards by their name or number and take what they get: one that does not exist (the name of a token, of a copy,
+    //of a card that lost its name) gives a card with nothing on it instead of a crash
+    MTGCard * known(MTGCard * card)
+    {
+        static CardPrimitive nothing;
+        static MTGCard blank;
+        blank.data = &nothing;
+        return card && card->data ? card : &blank;
+    }
+}
+
+MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to) :
+    CardPrimitive(known(card)->data), MTGCard(known(card)), Damageable(0, known(card)->data->getToughness()), view(NULL)
+{
+    card = known(card);
     if(arg_belongs_to)
       if(arg_belongs_to->owner)
         observer = arg_belongs_to->owner->getObserver();

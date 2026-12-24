@@ -429,8 +429,7 @@ int GuiPlay::receiveEventPlus(WEvent * e)
         }
         else
         {
-            // this should never happen, if you have a consistent repro case, ping Wil please
-            assert(false);
+            // a card that was never drawn: there is nothing to turn. (An assert here ended the whole program)
         }
         return 1;
     }

@@ -753,3 +753,6 @@ stable_blink_token_late.txt
 stable_two_krasis.txt
 stable_copy_with_same_trigger.txt
 stable_nothing_imprinted.txt
+stable_blood_moon_land.txt
+stable_token_to_library.txt
+stable_lattice_artifacts.txt
