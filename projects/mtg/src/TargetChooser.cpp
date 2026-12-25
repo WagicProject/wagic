@@ -1236,7 +1236,8 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 {
                     int attributefound = 0;
                     //Colors - remove Artifact and Land from the loop
-                    for (int cid = 1; cid < Constants::NB_Colors - 1; cid++)
+                    const bool isProtection = attribute.find("protection from ") != string::npos; //[protection from red] is not a red card
+                    for (int cid = 1; cid < Constants::NB_Colors - 1 && !isProtection; cid++)
                     { 
                         if (attribute.find(Constants::MTGColorStrings[cid]) != string::npos)
                         {
