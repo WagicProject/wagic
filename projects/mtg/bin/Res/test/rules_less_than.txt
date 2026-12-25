@@ -1,0 +1,23 @@
+#Unliving Psychopath as 1/3: destroys a creature with power less than its own ([power<1]): not Grizzly Bears, but Ornithopter
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Unliving Psychopath
+manapool:{B}{B}
+[PLAYER2]
+inplay:Grizzly Bears,Ornithopter
+[DO]
+Unliving Psychopath
+choice 0
+Unliving Psychopath
+choice 1
+Grizzly Bears
+Ornithopter
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Unliving Psychopath
+[PLAYER2]
+inplay:Grizzly Bears
+graveyard:Ornithopter
+[END]

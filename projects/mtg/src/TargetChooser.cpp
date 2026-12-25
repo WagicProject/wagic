@@ -649,6 +649,16 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         }
                         attribute = attribute.substr(0, operatorPosition);
                     }
+                    else if ((operatorPosition = attribute.find_first_of("<>", 1)) != string::npos) //strictly less, strictly more
+                    {
+                        WParsedInt val(attribute.substr(operatorPosition + 1), NULL, card);
+                        comparisonCriterion = val.getValue();
+                        if (attribute[operatorPosition] == '<')
+                            comparisonMode = minus ? COMPARISON_AT_LEAST : COMPARISON_LESS;
+                        else
+                            comparisonMode = minus ? COMPARISON_AT_MOST : COMPARISON_GREATER;
+                        attribute = attribute.substr(0, operatorPosition);
+                    }
                 }
 
                 //Attacker
