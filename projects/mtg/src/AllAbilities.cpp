@@ -11217,11 +11217,14 @@ int AACastCard::resolveSpell()
         Player * targetController = _target->controller();
         Player * caster = source->controller();
         const bool own = (source == _target);
+        const bool adventureCopy = asCopy && alternative && _target->has(Constants::ADVENTURE); //Chancellor of Tales: not the creature
+        if (adventureCopy)
+            _target->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] = 1;
         if ((normal || asNormalMadness) || !_target->isSorceryorInstant())
         {
             if (putinplay  && _target->isPermanent())
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
-            else if (asCopy && _target->isPermanent()){
+            else if (asCopy && !adventureCopy && _target->isPermanent()){
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
@@ -11234,7 +11237,7 @@ int AACastCard::resolveSpell()
         {
             if (putinplay && _target->isPermanent())
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
-            else if (asCopy && _target->isPermanent()){
+            else if (asCopy && !adventureCopy && _target->isPermanent()){
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.

@@ -1,0 +1,23 @@
+#Lucky Clover copies Stomp, not the Giant
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Lucky Clover
+hand:Bonecrusher Giant // Stomp
+manapool:{1}{R}
+[PLAYER2]
+[DO]
+Bonecrusher Giant // Stomp
+choice 1
+choice 0
+p2
+choice 0
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Lucky Clover
+exile:Bonecrusher Giant // Stomp
+[PLAYER2]
+life:16
+[END]
