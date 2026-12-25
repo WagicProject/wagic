@@ -2,14 +2,14 @@
 [INIT]
 firstmain
 [PLAYER1]
-hand:Raise the Alarm
+hand:413566
 manapool:{1}{W}
 inplay:378517
 library:Forest,Island,Swamp
 [PLAYER2]
-library:Forest,Island,Swamp
+
 [DO]
-Raise the Alarm
+413566
 no
 no
 show
@@ -23,8 +23,8 @@ upkeep
 [PLAYER1]
 hand:Swamp
 library:Forest,Island
-graveyard:Raise the Alarm
-inplay:378517,-378517,-378517
+graveyard:413566
+inplay:378517,-413566,-413566
 [PLAYER2]
-library:Forest,Island,Swamp
+
 [END]
