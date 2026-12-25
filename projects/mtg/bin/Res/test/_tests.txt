@@ -959,3 +959,4 @@ engine2_colorless_needed.txt
 engine2_spent_mana_stays_spent.txt
 engine2_convoke_x_targets.txt
 engine2_transformed.txt
+engine2_attacking_only.txt
