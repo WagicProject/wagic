@@ -2153,6 +2153,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
     if (StartsWith(s, "redirectdamagetothis"))
         return NEW ARedirectDamage(observer, id, card);
+    //flipacoin winability A winabilityend loseability B loseabilityend flipend: A and B may have an all(..) or && of their own (Wirefly Hive)
+    if (StartsWith(s, "flipacoin ") && s.size() > 8 && s.find(" flipend") == s.size() - 8)
+        return parseCoin(s, id, card, target);
     if (StartsWith(s, "redirectplayerdamage")) //"All damage that would be dealt to you is dealt to this creature (enchanted, equipped creature) instead"
         return NEW ARedirectDamage(observer, id, card, true);
     if (StartsWith(s, "counterability(") && s.find("&&") == string::npos)
@@ -2663,6 +2666,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             //"If a creature dealt damage by this would die this turn, exile it instead" does not wait on the stack while the creature dies
             if (dynamic_cast<TrDamaged *>(trigger) && splitTrigger[2].find("exiledeath") != string::npos && splitTrigger[2].find("castcard(") == string::npos)
                 triggered->canBeInterrupted = false;
+            triggered->ofEquipped = s.find("mytgt") != string::npos;
             return triggered;
         }
     }

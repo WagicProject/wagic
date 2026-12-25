@@ -1092,3 +1092,10 @@ engine2_plasma_lives.txt
 engine2_own_land_swamp.txt
 engine2_own_land_back.txt
 engine2_shuffled_once.txt
+rules_interlude_under_humility.txt
+rules_annihilator_while_paying.txt
+rules_once_each_turn_from_a_lord.txt
+rules_wirefly_hive_coin.txt
+rules_fickle_efreet_coin.txt
+rules_skeleton_scavengers_cost.txt
+engine2_one_or_two.txt

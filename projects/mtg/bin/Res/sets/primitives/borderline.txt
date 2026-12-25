@@ -7767,7 +7767,7 @@ toughness=4
 [card]
 name=Banefire
 target=anytarget
-auto=this(X>4) nofizzle
+autostack=if compare(usedmanatot)~morethan~5 then transforms((,newability[nofizzle])) forever
 auto=this(X>4) all(this|mystack) surehit
 auto=damage:X
 text=Banefire deals X damage to target creature or player. -- If X is 5 or more, Banefire can't be countered and the damage can't be prevented.
@@ -27077,7 +27077,8 @@ type=Instant
 [card]
 name=Demonfire
 target=anytarget
-auto=exiledeath
+autostack=if type(*|myhand)~equalto~0 then transforms((,newability[nofizzle])) forever
+auto=if cantargetcard(creature|battlefield) then exiledeath
 auto=if type(*|myhand)~equalto~0 then all(this|mystack) surehit
 auto=damage:X
 text=Demonfire deals X damage to target creature or player. If a creature dealt damage this way would die this turn, exile it instead. -- Hellbent - If you have no cards in hand, Demonfire can't be countered and the damage can't be prevented.
@@ -38576,7 +38577,7 @@ toughness=5
 name=Fear, Fire, Foes!
 target=creature
 auto=shieldsdown
-auto=damage:fullpaid && all(other creature|targetcontrollerbattlefield) damage:1
+auto=becomes(foestarget) ueot && damage:fullpaid && all(creature[-foestarget]|targetcontrollerbattlefield) damage:1
 text=Damage can't be prevented this turn. Fear, Fire, Foes! deals X damage to target creature and 1 damage to each other creature with the same controller.
 mana={X}{R}
 type=Sorcery
@@ -45128,7 +45129,7 @@ name=Gift of Wrath
 target=artifact,creature
 auto=teach(creature) +2/+2
 auto=teach(creature) menace
-auto=@movedTo(this|nonbattlezone) from(battlefield):create(Spirit:Spirit creature:2/2:red:menace)
+auto=@movedTo(this|nonbattlezone) from(battlefield):create(Spirit:Spirit creature:2/2:red:menace) controller
 text=Enchant artifact or creature -- As long as enchanted permanent is a creature, it gets +2/+2 and has menace. (It can't be blocked except by two or more creatures.) -- When Gift of Wrath leaves the battlefield, create a 2/2 red Spirit creature token with menace.
 mana={3}{R}
 type=Enchantment
@@ -68531,7 +68532,7 @@ toughness=3
 [/card]
 [card]
 name=Mabel's Mettle
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=1/1
 auto=becomes(MabelsMettle) ueot
 auto=target(creature[MabelsMettle]) 1/1 ueot
@@ -114126,7 +114127,7 @@ type=Instant
 [/card]
 [card]
 name=Tawnos, Solemn Survivor
-auto={2}{T}:name(Create a copy) target(<upto:1>artifact[token]|mybattlefield) clone and!( transforms((,newability[untap],newability[deplete:2 controller])) oneshot )!
+auto={2}{T}:name(Create a copy) target(<upto:1>artifact[token]|mybattlefield) clone and!( transforms((,newability[untap])) oneshot )! thenonce deplete:2 controller
 auto={1}{W}{U}{B}{T}{S(artifact[token]|mybattlefield)}{S(artifact[token]|mybattlefield)}:name(Exile and copy) target(*[creature;artifact]|mygraveyard) moveto(exile) and!( clone and!( transforms((Artifact)) forever )! )! asSorcery
 text={2}, {T}: Create a token that's a copy of up to one target artifact token you control. Mill two cards. -- {1}{W}{U}{B}, {T}, Sacrifice two artifact tokens, Exile an artifact or creature card from your graveyard: Create a token that's a copy of the exiled card, except it's an artifact in addition to its other types. Activate only as a sorcery.
 mana={1}{U}

@@ -93737,7 +93737,7 @@ subtype=Aura
 [/card]
 [card]
 name=Relic Crush
-target=<upto:2>artifact,enchantment
+target=<oneto:2>artifact,enchantment
 auto=destroy
 text=Destroy target artifact or enchantment and up to one other target artifact or enchantment.
 mana={4}{G}
