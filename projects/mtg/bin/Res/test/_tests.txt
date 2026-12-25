@@ -960,3 +960,4 @@ rules_ward_with_a_sacrifice.txt
 rules_condition_beside_a_restriction.txt
 rules_damage_opponent_planeswalker.txt
 rules_cast_without_paying.txt
+rules_scry_then_draw_once.txt
