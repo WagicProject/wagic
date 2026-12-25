@@ -7520,7 +7520,7 @@ public:
             MTGCardInstance * card = d->source;
             if (d->damage > 0 && card && (card == source || card == source->target))
             {
-                source->owner->gainLife(d->damage, source);
+                source->controller()->gainLife(d->damage, source); //"you": also with an Aura of the other player
                 return 1;
             }
         }
