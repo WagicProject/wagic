@@ -1031,33 +1031,23 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "calculateparty")//Count Total Creatures of party (a party consists of up to one each of Cleric, Rogue, Warrior, and Wizard)... Zendikar Rising
     {
         intValue = 0;
-        bool found_cleric = false;
-        bool found_warrior = false;
-        bool found_wizard = false;
-        bool found_rogue = false;
-        for (int j = card->controller()->game->inPlay->nb_cards - 1; j >= 0 && intValue < 4; --j)
+        //a creature with several of these types takes the place that makes the party largest: remember each set of places that can be filled
+        static const char * const roles[] = { "Cleric", "Rogue", "Wizard", "Warrior" };
+        int size[16];
+        std::fill(size, size + 16, -1);
+        size[0] = 0;
+        const MTGGameZone * play = card->controller()->game->inPlay;
+        for (int j = play->nb_cards - 1; j >= 0 && size[15] < 0; --j)
         {
-            if (card->controller()->game->inPlay->cards[j]->hasType("Cleric") && !found_cleric){
-                intValue += 1;
-                found_cleric = true;
+            if (!play->cards[j]->isCreature())
                 continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Rogue") && !found_rogue){
-                intValue += 1;
-                found_rogue = true;
-                continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Wizard") && !found_wizard){
-                intValue += 1;
-                found_wizard = true;
-                continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Warrior") && !found_warrior){
-                intValue += 1;
-                found_warrior = true;
-                continue;
-            }
+            for (int filled = 15; filled > 0; --filled)
+                for (int r = 0; r < 4 && size[filled] < 0; ++r)
+                    if ((filled & (1 << r)) && size[filled ^ (1 << r)] >= 0 && play->cards[j]->hasType(roles[r]))
+                        size[filled] = size[filled ^ (1 << r)] + 1;
         }
+        for (int filled = 0; filled < 16; ++filled)
+            intValue = std::max(intValue, size[filled]);
     }
     else if (s.find("cardcountabil") != string::npos)//Count Total cards with specific ability
     {
