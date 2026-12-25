@@ -956,3 +956,4 @@ engine2_no_color_to_share.txt
 engine2_cast_or_copy.txt
 engine2_colorless_first.txt
 engine2_colorless_needed.txt
+engine2_spent_mana_stays_spent.txt

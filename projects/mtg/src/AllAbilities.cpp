@@ -7125,65 +7125,28 @@ int AARemoveMana::resolve()
             }
             else //Remove all mana
             {
-                if(game->getCurrentGamePhase() != MTG_PHASE_ENDOFTURN && !forceclean)
+                //what stays: a color that never empties, and until the end of the turn the mana that "you don't lose", as far as
+                //it was not spent (it came back in each phase: the GGG of Shizuko paid for a spell in every step)
+                ManaCost * toSave = NEW ManaCost();
+                for (int k = Constants::MTG_COLOR_ARTIFACT; k < Constants::NB_Colors && !forceclean; k++)
                 {
-                    if (player->doesntEmpty->getConvertedCost() && !player->poolDoesntEmpty->getConvertedCost())
-                    {
-                        ManaCost * toRemove =  manaPool->Diff(player->doesntEmpty);
-                        player->getManaPool()->pay(toRemove);
-                        delete(toRemove);
-                        return 1;
-                    }
-                    else if(!player->doesntEmpty->getConvertedCost() && player->poolDoesntEmpty->getConvertedCost())
-                    {
-                        ManaCost * toSave = NEW ManaCost();
-                        for(int k = Constants::MTG_COLOR_ARTIFACT; k < Constants::NB_Colors;k++)
-                        {
-                            if(player->poolDoesntEmpty->getCost(k))
-                                toSave->add(k,manaPool->getCost(k));
-                        }
-                        player->getManaPool()->pay(manaPool->Diff(toSave));
-                        delete(toSave);
-                        return 1;
-                    }
-                    else if(player->doesntEmpty->getConvertedCost() && player->poolDoesntEmpty->getConvertedCost())
-                    {
-                        ManaCost * toSave = NEW ManaCost();
-                        for(int k = Constants::MTG_COLOR_ARTIFACT; k < Constants::NB_Colors;k++)
-                        {
-                            if(player->poolDoesntEmpty->getCost(k))
-                            {
-                                toSave->add(k,manaPool->getCost(k));//save the whole amount of k;
-                            }
-                            else if(player->doesntEmpty->getCost(k))
-                            {
-                                toSave->add(k,player->doesntEmpty->getCost(k));//save the amount of doesnt empty
-                            }
-                        }
-                        player->getManaPool()->pay(manaPool->Diff(toSave));//remove the manacost equal to the difference of toSave and the manapool.
-                        delete(toSave);
-                        return 1;
-                    }
-                    manaPool->Empty();
-                } 
-                else if(game->getCurrentGamePhase() == MTG_PHASE_ENDOFTURN && !forceclean)
+                    int stays = MIN(player->doesntEmpty->getCost(k), manaPool->getCost(k));
+                    player->doesntEmpty->remove(k, player->doesntEmpty->getCost(k) - stays);
+                    if (game->getCurrentGamePhase() == MTG_PHASE_ENDOFTURN)
+                        stays = 0;
+                    if (player->poolDoesntEmpty->getCost(k))
+                        stays = manaPool->getCost(k);
+                    toSave->add(k, stays);
+                }
+                if (toSave->getConvertedCost())
                 {
-                    if(player->poolDoesntEmpty->getConvertedCost())
-                    {
-                        ManaCost * toSave = NEW ManaCost();
-                        for(int k = Constants::MTG_COLOR_ARTIFACT; k < Constants::NB_Colors;k++)
-                        {
-                            if(player->poolDoesntEmpty->getCost(k))
-                                toSave->add(k,manaPool->getCost(k));
-                        }
-                        player->getManaPool()->pay(manaPool->Diff(toSave));
-                        delete(toSave);
-                        return 1;
-                    }
-                    manaPool->Empty();
+                    ManaCost * toRemove = manaPool->Diff(toSave);
+                    manaPool->pay(toRemove);
+                    SAFE_DELETE(toRemove);
                 }
                 else
                     manaPool->Empty();
+                SAFE_DELETE(toSave);
             }
         }
         else //remove a "standard" mana Description

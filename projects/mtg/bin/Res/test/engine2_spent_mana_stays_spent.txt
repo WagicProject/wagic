@@ -1,0 +1,36 @@
+#"Until end of turn, you don't lose this mana": of the GGG of Shizuko two are spent in the upkeep, so one is left afterwards, enough for Llanowar Elves and not for Grizzly Bears
+[INIT]
+untap
+[PLAYER1]
+hand:Grizzly Bears,Llanowar Elves
+inplay:74436,Stuffed Bear
+library:Forest,Island,Swamp
+[PLAYER2]
+library:Hill Giant,Shock
+[DO]
+next
+no
+no
+show
+Stuffed Bear
+no
+no
+show
+goto firstmain
+show
+Grizzly Bears
+no
+no
+Llanowar Elves
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Grizzly Bears,Swamp
+library:Forest,Island
+inplay:Llanowar Elves,74436,Stuffed Bear
+[PLAYER2]
+library:Hill Giant,Shock
+[END]
