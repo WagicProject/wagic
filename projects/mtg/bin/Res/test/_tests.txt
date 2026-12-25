@@ -1061,3 +1061,6 @@ rules_owner_of_the_target.txt
 rules_up_to_two_targets_none_there.txt
 rules_up_to_two_targets_own_effect.txt
 engine2_storm_copies.txt
+engine2_exile_instead.txt
+engine2_last_loyalty_counter.txt
+engine2_aura_leaves.txt

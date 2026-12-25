@@ -1,0 +1,30 @@
+#Gift of Wrath hears that it leaves the battlefield when the creature is returned to the hand
+[INIT]
+firstmain
+[PLAYER1]
+hand:548446,Unsummon
+inplay:Hill Giant,Island
+manapool:{R}{R}{R}{R}
+[PLAYER2]
+[DO]
+548446
+Hill Giant
+no
+no
+show
+Island
+Unsummon
+Hill Giant
+no
+no
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Hill Giant
+inplay:Island,-548446
+graveyard:548446,Unsummon
+[PLAYER2]
+[END]

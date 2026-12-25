@@ -1,0 +1,20 @@
+#Incendiary Oracle: the creature it dealt damage to in combat is exiled, not put into the graveyard, also when the Oracle dies too
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Incendiary Oracle
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+goto attackers
+Incendiary Oracle
+goto blockers
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Incendiary Oracle
+[PLAYER2]
+exile:Grizzly Bears
+[END]

@@ -1,0 +1,40 @@
+#Chandra, Fire Artisan: the damage that takes her last loyalty counter sets off a trigger for each counter
+[INIT]
+firstmain
+[PLAYER1]
+hand:Char
+manapool:{R}{R}{R}
+[PLAYER2]
+inplay:461046
+[DO]
+Char
+461046
+no
+no
+show
+choice 0
+p1
+no
+no
+show
+choice 0
+p1
+no
+no
+choice 0
+p1
+no
+no
+choice 0
+p1
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:14
+graveyard:Char
+[PLAYER2]
+graveyard:461046
+[END]

@@ -2660,7 +2660,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 return NULL;
             }
             GenericTriggeredAbility * triggered = NEW GenericTriggeredAbility(observer, id, card, trigger, a, NULL, target);
-            triggered->ofEquipped = s.find("mytgt") != string::npos;
+            //"If a creature dealt damage by this would die this turn, exile it instead" does not wait on the stack while the creature dies
+            if (dynamic_cast<TrDamaged *>(trigger) && splitTrigger[2].find("exiledeath") != string::npos && splitTrigger[2].find("castcard(") == string::npos)
+                triggered->canBeInterrupted = false;
             return triggered;
         }
     }
@@ -8767,6 +8769,11 @@ int GenericTriggeredAbility::resolve()
 
 int GenericTriggeredAbility::testDestroy()
 {
+    //the creature was returned to the hand or exiled, the Aura goes in a moment and still has to hear that it leaves the battlefield (Gift of Wrath)
+    MTGCardInstance * enchanted = dynamic_cast<MTGCardInstance *>(target);
+    if (enchanted && !forceDestroy && dynamic_cast<TrCardAddedToZone *>(t) && !game->isInPlay(enchanted) && game->isInPlay(source)
+        && source->target == enchanted && source->hasSubtype(Subtypes::TYPE_AURA) && !source->isBestowed)
+        return 0;
     if (!TriggeredAbility::testDestroy())
         return 0;
     if (destroyCondition)

@@ -1618,6 +1618,8 @@ public:
     Trigger(observer, id, source, once, tc), fromTc(fromTc), limitOnceATurn(limitOnceATurn)
     {
         triggeredTurn = -1;
+        if (CardTargetChooser * thisCard = dynamic_cast<CardTargetChooser *>(fromTc)) //also when both creatures die at the same time (Wight)
+            thisCard->setAllZones();
     }
 
     int triggerOnEventImpl(WEvent * event)
@@ -1711,6 +1713,9 @@ public:
     Trigger(observer, id, source, once, tc), counter(counter), type(type), duplicate(duplicate), limitOnceATurn(limitOnceATurn), counterException(counterException)
     {
         triggeredTurn = -1;
+        if (type == 0) //the last loyalty counter is gone, and the planeswalker with it: it still hears of its counters (Chandra, Fire Artisan)
+            if (CardTargetChooser * thisCard = dynamic_cast<CardTargetChooser *>(tc))
+                thisCard->setAllZones();
     }
 
     int triggerOnEventImpl(WEvent * event)
