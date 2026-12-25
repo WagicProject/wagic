@@ -465,6 +465,7 @@ class GenericTriggeredAbility : public TriggeredAbility, public NestedAbility
 public:
     TriggeredAbility * t;
     queue<Targetable *> targets;
+    bool ofEquipped; //of an Equipment: its line speaks of the equipped creature ("mytgt")
     virtual void reach(CardRefs & refs);
     MTGAbility * destroyCondition;
     GenericTriggeredAbility(GameObserver* observer, int id, MTGCardInstance * _source,  TriggeredAbility * _t, MTGAbility * a,MTGAbility * dc = NULL, Targetable * _target = NULL);

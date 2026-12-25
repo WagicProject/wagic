@@ -10597,6 +10597,22 @@ int AEquip::unequip()
     return 1;
 }
 
+namespace
+{
+    //"Whenever a creature enters, put a charge counter on Mace of the Valiant": this works since the Equipment is on the battlefield, once more
+    //for the equipped creature would be twice. Only what changes the creature itself is needed (Diviner's Wand: 1/1 and flying)
+    bool worksAlready(MTGAbility * a)
+    {
+        GenericTriggeredAbility * triggered = dynamic_cast<GenericTriggeredAbility *> (a);
+        if (!triggered || triggered->ofEquipped)
+            return false;
+        MTGAbility * core = AbilityFactory::getCoreAbility(triggered->ability);
+        return !(dynamic_cast<PTInstant *> (core) || dynamic_cast<APowerToughnessModifier *> (core)
+            || dynamic_cast<AInstantBasicAbilityModifierUntilEOT *> (core) || dynamic_cast<ABasicAbilityModifier *> (core)
+            || dynamic_cast<ABasicAbilityAuraModifierUntilEOT *> (core) || dynamic_cast<ATransformerInstant *> (core) || dynamic_cast<ATransformer *> (core));
+    }
+}
+
 int AEquip::equip(MTGCardInstance * equipped)
 {
     if(isReconfiguration && source->hasType(Subtypes::TYPE_CREATURE))
@@ -10607,6 +10623,12 @@ int AEquip::equip(MTGCardInstance * equipped)
     source->target->childrenCards.push_back((MTGCardInstance*)source);
     AbilityFactory af(game);
     af.getAbilities(&currentAbilities, NULL, source);
+    for (size_t i = currentAbilities.size(); i-- > 0;)
+        if (worksAlready(currentAbilities[i]))
+        {
+            delete currentAbilities[i];
+            currentAbilities.erase(currentAbilities.begin() + i);
+        }
     for (size_t i = 0; i < currentAbilities.size(); ++i)
     {
         MTGAbility * a = currentAbilities[i];

@@ -1,0 +1,21 @@
+#Cori-Steel Cutter, attached: the second spell of the turn makes one Monk, not two
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ornithopter,Memnite
+inplay:Cori-Steel Cutter,Grizzly Bears
+manapool:{1}{R}
+[PLAYER2]
+[DO]
+Cori-Steel Cutter
+choice 0
+Grizzly Bears
+Ornithopter
+Memnite
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Cori-Steel Cutter,Grizzly Bears,Ornithopter,Memnite,*
+[PLAYER2]
+[END]

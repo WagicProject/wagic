@@ -931,3 +931,4 @@ rules_heroic_not_the_opponent.txt
 rules_protection_filter.txt
 rules_less_than.txt
 rules_x_when_cast.txt
+rules_flurry_equipment_once.txt
