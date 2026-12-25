@@ -1,29 +1,31 @@
-#Arwen makes another creature indestructible, not herself: she can be destroyed
+#Glissa, Herald of Predation: with "transform all Incubator tokens" chosen she has no first strike, she and Ball Lightning kill each other
 [INIT]
 firstmain
 [PLAYER1]
-hand:Murder
-inplay:617023,Grizzly Bears
-manapool:{1}{1}{B}{B}
+inplay:607284
 [PLAYER2]
-
+inplay:Ball Lightning
 [DO]
-617023
-show
-Grizzly Bears
+next
 no
 no
 show
-Murder
-617023
+choice 1
 no
 no
+show
+next
+607284
+next
+Ball Lightning
+next
+next
+next
 show
 [ASSERT]
-firstmain
+secondmain
 [PLAYER1]
-graveyard:Murder,617023
-inplay:Grizzly Bears
+graveyard:607284
 [PLAYER2]
-
+graveyard:Ball Lightning
 [END]
