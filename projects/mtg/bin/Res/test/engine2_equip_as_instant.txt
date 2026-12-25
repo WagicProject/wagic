@@ -1,0 +1,34 @@
+#Leonin Shikari: Bonesplitter is equipped in the turn of the opponent, and the Shikari kills the Centaur Courser it blocks
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Centaur Courser
+[PLAYER2]
+inplay:Leonin Shikari,Bonesplitter,Forest
+[DO]
+Centaur Courser
+next
+no
+yes
+show
+Forest
+Bonesplitter
+Leonin Shikari
+show
+endinterruption
+no
+no
+show
+Leonin Shikari
+next
+next
+next
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Centaur Courser
+[PLAYER2]
+inplay:Bonesplitter,Forest
+graveyard:Leonin Shikari
+[END]

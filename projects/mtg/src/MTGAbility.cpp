@@ -7614,6 +7614,8 @@ int ActivatedAbility::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
             return 0;
         break;
     case AS_SORCERY:
+        if (card->hasType(Subtypes::TYPE_EQUIPMENT) && card->has(Constants::EQPASINST))
+            break; //Leonin Shikari: "any time you could cast an instant"
         if (player != game->currentPlayer)
             return 0;
         if (!card->hasType(Subtypes::TYPE_EQUIPMENT) && cPhase != MTG_PHASE_FIRSTMAIN && cPhase != MTG_PHASE_SECONDMAIN)
