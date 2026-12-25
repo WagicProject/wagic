@@ -6,6 +6,21 @@
 #include "ExtraCost.h"
 #include "WParsedInt.h"
 
+//"Equipment, Auras you control, and counters are modifications": an Aura of the opponent (Pacifism) is none
+static bool isModified(MTGCardInstance * card)
+{
+    if (card->equipment > 0 || card->counters->mCount)
+        return true;
+    GameObserver * game = card->getObserver();
+    if (!card->enchanted || !game)
+        return card->enchanted;
+    MTGGameZone * mine = card->controller()->game->inPlay;
+    for (int i = 0; i < mine->nb_cards; ++i)
+        if (mine->cards[i]->target == card && mine->cards[i]->hasSubtype(Subtypes::TYPE_AURA))
+            return true;
+    return false;
+}
+
 CardDescriptor::CardDescriptor()
     :  MTGCardInstance(), mColorExclusions(0)
 {
@@ -386,7 +401,7 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         }
     }
 
-    if ((modified == -1 && ((card->enchanted) || (card->equipment > 0) || (card->counters->mCount))) || (modified == 1 && !((card->enchanted) || (card->equipment > 0) || (card->counters->mCount))))
+    if (modified && isModified(card) == (modified == -1))
     {
         match = NULL;
     }
