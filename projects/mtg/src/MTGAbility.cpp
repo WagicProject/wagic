@@ -236,14 +236,16 @@ int AbilityFactory::parseCastRestrictions(MTGCardInstance * card, Player * playe
                                 MTGGameZone * z = zones[k];
                                 if (stc->targetsZone(z))
                                 {
+                                    //a spell counts when it was cast, a card in another zone however it came there (a token, a land that was fetched)
+                                    const int how = z == p->game->stack ? Constants::CAST_ALL : Constants::CAST_DONT_CARE;
                                     if(i == 2)
                                     {
-                                        secondAmount += seenType != string::npos ? z->seenLastTurn(rtc,Constants::CAST_ALL):z->seenThisTurn(rtc,Constants::CAST_ALL);
+                                        secondAmount += seenType != string::npos ? z->seenLastTurn(rtc,how):z->seenThisTurn(rtc,how);
 
                                     }
                                     else
                                     {
-                                        firstAmount += seenType != string::npos ? z->seenLastTurn(rtc,Constants::CAST_ALL):z->seenThisTurn(rtc,Constants::CAST_ALL);
+                                        firstAmount += seenType != string::npos ? z->seenLastTurn(rtc,how):z->seenThisTurn(rtc,how);
 
                                     }
                                 }
