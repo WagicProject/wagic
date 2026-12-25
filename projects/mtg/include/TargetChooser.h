@@ -35,7 +35,8 @@ public:
         CONTROLLER = 1,
         TARGET_CONTROLLER = 2,
         OWNER = 3,
-        TARGETED_PLAYER = 4
+        TARGETED_PLAYER = 4,
+        TARGET_OWNER = 5
     };
     bool other;
     TargetChooser(GameObserver *observer, MTGCardInstance * card = NULL, int _maxtargets = UNLITMITED_TARGETS, bool other = false, bool targetMin = false);

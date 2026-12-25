@@ -3642,6 +3642,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         who = TargetChooser::TARGETED_PLAYER;
     if (s.find(" owner") != string::npos)
         who = TargetChooser::OWNER;
+    if (s.find(" targetowner") != string::npos)
+        who = TargetChooser::TARGET_OWNER;
 
     //ability creator the target has to do the ability.
     if(s.find("ability$") != string::npos)
@@ -8843,6 +8845,10 @@ Targetable * AbilityTP::getTarget()
         return source->controller();
     case TargetChooser::OPPONENT:
         return source->controller()->opponent();
+    case TargetChooser::TARGET_OWNER:
+        if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+            return card->owner;
+        return getPlayerFromTarget(target);
     case TargetChooser::OWNER:
         return source->owner;
     case TargetChooser::TARGETED_PLAYER:
@@ -8870,6 +8876,10 @@ Targetable * ActivatedAbilityTP::getTarget()
         return source->controller();
     case TargetChooser::OPPONENT:
         return source->controller()->opponent();
+    case TargetChooser::TARGET_OWNER:
+        if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+            return card->owner;
+        return getPlayerFromTarget(target);
     case TargetChooser::OWNER:
         return source->owner;
     case TargetChooser::TARGETED_PLAYER:
@@ -8898,6 +8908,10 @@ Targetable * InstantAbilityTP::getTarget()
         return source->controller();
     case TargetChooser::OPPONENT:
         return source->controller()->opponent();
+    case TargetChooser::TARGET_OWNER:
+        if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+            return card->owner;
+        return getPlayerFromTarget(target);
     case TargetChooser::OWNER:
         return source->owner;
     default:

@@ -1,0 +1,21 @@
+#Path of Peace on a creature I took: its owner gains the 4 life
+[INIT]
+firstmain
+[PLAYER1]
+hand:Act of Treason,Path of Peace
+manapool:{2}{R}{3}{W}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Act of Treason
+Hill Giant
+Path of Peace
+Hill Giant
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Act of Treason,Path of Peace
+[PLAYER2]
+graveyard:Hill Giant
+life:24
+[END]
