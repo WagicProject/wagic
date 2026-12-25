@@ -499,8 +499,8 @@ int MTGCardInstance::removeType(int id, int removeAll)
         //This means the card might lose its name, but usually when we force remove a type, we add another one just after that.
         //see "AddType" above which force sets a name if necessary
         if (name.compare(MTGAllCards::findType(id)) == 0)
-            //its own name, when it became a Swamp for a while and is a Plains again (Cyclopean Tomb)
-            setName(data && data != this && data->name.size() && hasType(data->name) ? data->name : "");
+            //its own name, when it became a Swamp for a while and is a Plains again (Cyclopean Tomb); "data" is this card itself
+            setName(model && model->data && model->data->name.size() && hasType(model->data->name) ? model->data->name : "");
     }
     WEvent * e = NEW WEventCardChangeType(this, id, before, after);
     if (observer)
