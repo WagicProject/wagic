@@ -1472,7 +1472,11 @@ TargetChooser * TargetChooserFactory::createTargetChooser(MTGCardInstance * card
         //TODO load target as well... ?
     }
     TargetChooser * tc = createTargetChooser(s, card);
-    if (tc) return tc;
+    if (tc)
+    {
+        tc->isUpTo = s.find("<upto:") != string::npos;
+        return tc;
+    }
     //Any target than cannot be defined automatically is determined by its id
     switch (id)
     {
@@ -1520,6 +1524,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
 {
     forceTargetListReady = 0;
     forceTargetListReadyByPlayer = 0;
+    isUpTo = false;
     source = card;
     targetter = card;
     maxtargets = _maxtargets;

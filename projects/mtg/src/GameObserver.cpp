@@ -1945,6 +1945,11 @@ int GameObserver::targetListIsSet(MTGCardInstance * card)
         cardWaitingForTargets = card;
         return (targetChooser->targetListSet());
     }
+    else if (targetChooser && targetChooser->isUpTo) //"up to two target creatures" and there is none (Grasping Current)
+    {
+        targetChooser->forceTargetListReadyByPlayer = 1;
+        return targetChooser->targetListSet();
+    }
     else
         SAFE_DELETE(targetChooser);
     return 0;

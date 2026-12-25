@@ -6540,6 +6540,21 @@ int AbilityFactory::getAbilities(vector<MTGAbility *> * v, Spell * spell, MTGCar
  *   - target (if there ie a "target(" in the string, then this is a TargetAbility)
  *   - doTap (a dirty way to know if tapping is included in the cost...
  */
+//"up to two" and none is chosen: what is done to them must not be done to the card itself
+static bool isForTheTarget(MTGAbility * a)
+{
+    MTGAbility * core = AbilityFactory::getCoreAbility(a);
+    if (dynamic_cast<MayAbility *>(a) || dynamic_cast<TargetAbility *>(a) || dynamic_cast<ALord *>(a) || dynamic_cast<ATokenCreator *>(core)
+        || dynamic_cast<ATargetedAbilityCreator *>(core))
+        return false;
+    int who = TargetChooser::UNSET;
+    if (AbilityTP * mine = dynamic_cast<AbilityTP *>(core))
+        who = mine->who;
+    else if (ActivatedAbilityTP * other = dynamic_cast<ActivatedAbilityTP *>(core))
+        who = other->who;
+    return who == TargetChooser::UNSET || who == TargetChooser::TARGET_CONTROLLER || who == TargetChooser::TARGET_OWNER;
+}
+
 int AbilityFactory::magicText(int id, Spell * spell, MTGCardInstance * card, int mode, TargetChooser * tc, MTGGameZone * dest)
 {try{
     int dryMode = 0;
@@ -6580,6 +6595,12 @@ int AbilityFactory::magicText(int id, Spell * spell, MTGCardInstance * card, int
             MTGAbility * core = getCoreAbility(a);
             if (dynamic_cast<AManaProducer*> (core))
                 a->canBeInterrupted = false;
+        }
+
+        if (spell && spell->tc && spell->tc->isUpTo && !spell->tc->getNbTargets() && isForTheTarget(a))
+        {
+            delete a;
+            continue;
         }
 
         bool moreThanOneTarget = spell && spell->tc && spell->tc->getNbTargets() > 1;
