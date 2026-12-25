@@ -1,0 +1,20 @@
+#Tarmogoyf counts an artifact and a battle in the graveyards as two card types: it deals 2 damage
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Tarmogoyf
+graveyard:Sol Ring,607011
+[PLAYER2]
+life:20
+[DO]
+goto attackers
+Tarmogoyf
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Tarmogoyf
+graveyard:Sol Ring,607011
+[PLAYER2]
+life:18
+[END]
