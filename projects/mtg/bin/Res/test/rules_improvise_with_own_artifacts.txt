@@ -1,0 +1,23 @@
+#Improvise: Reverse Engineer cannot be paid with the Ornithopter of the opponent
+[INIT]
+firstmain
+[PLAYER1]
+hand:Reverse Engineer
+library:Forest,Forest,Forest,Forest
+manapool:{2}{U}{U}
+[PLAYER2]
+inplay:Ornithopter
+[DO]
+Reverse Engineer
+choice 0
+Ornithopter
+Reverse Engineer
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Reverse Engineer
+library:*,*,*,*
+manapool:{2}{U}{U}
+[PLAYER2]
+inplay:Ornithopter
+[END]
