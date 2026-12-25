@@ -4245,7 +4245,7 @@ public:
             }
         case TargetChooser::TARGETED_PLAYER:
             {
-                tokenReciever = source->playerTarget;
+                tokenReciever = source->playerTarget ? source->playerTarget : source->controller(); //never without a player
                 break;
             }
         default:
