@@ -85,7 +85,13 @@ int GenericRevealAbility::resolve()
         SAFE_DELETE(a3);
         return 1;
     }
-    MTGAbility * ability = NEW MTGRevealingCards(game, this->GetId(), source, howMany);
+    //whose library: that of the player this ability, or the whole spell, was aimed at. (The card still knows the player that
+    //an earlier ability of it was aimed at: Tezzeret looked at the library of the opponent)
+    Player * whose = dynamic_cast<Player *>(target);
+    if (!whose && source->playerTarget && (source->hasType(Subtypes::TYPE_INSTANT) || source->hasType(Subtypes::TYPE_SORCERY))
+        && (source->spellTargetType == "player" || source->spellTargetType == "opponent")) //not "any target": Prophetic Bolt
+        whose = source->playerTarget;
+    MTGAbility * ability = NEW MTGRevealingCards(game, this->GetId(), source, howMany, whose);
     ability->addToGame();
     return 1;
 }
@@ -131,7 +137,7 @@ bool RevealDisplay::CheckUserInput(JButton key)
 }
 
 //display card selector box of specified zone.
-MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string coreAbility) :
+MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string coreAbility, Player * whose) :
     MTGAbility(observer, _id, card), CardDisplay(_id, observer, 0, 0, NULL, NULL, 7)
 
 {
@@ -150,10 +156,7 @@ MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardIns
     revealCertainTypes = "";
     revealUntil = "";
 
-    if (card->playerTarget)
-        playerForZone = card->playerTarget;
-    else
-        playerForZone = source->controller();
+    playerForZone = whose ? whose : source->controller();
 
     RevealZone = playerForZone->game->reveal;
     zone = RevealZone;

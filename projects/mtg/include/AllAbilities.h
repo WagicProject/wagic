@@ -95,7 +95,7 @@ public:
     bool choicesDone(); //no question of this window is waiting, and none will come
     bool isLeftOpen(); //its last question was cancelled: cards are left, and nothing would ever close it
     MTGAbility * contructAbility(string abilityToMake = "");
-    MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string text);
+    MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string text, Player * whose = NULL);
     virtual MTGRevealingCards * clone() const;
     virtual void reach(CardRefs & refs);
     ~MTGRevealingCards();
