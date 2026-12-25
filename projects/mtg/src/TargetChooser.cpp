@@ -83,7 +83,10 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         MTGCardInstance * target = card->target;
         bool forced = (s.find("forced") != string::npos);
         if (ability && !forced) 
-            target = (MTGCardInstance *) (ability->target);
+        {
+            Spell * spell = dynamic_cast<Spell *>(ability->target);
+            target = spell ? spell->source : (MTGCardInstance *) (ability->target); //Rune of Protection: the source chosen is a spell on the stack
+        }
         return NEW CardTargetChooser(observer, target, card);
     };
 
