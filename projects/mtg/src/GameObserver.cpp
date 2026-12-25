@@ -1145,10 +1145,6 @@ void GameObserver::gameStateBasedEffects()
                 card->fresh = 0; // Remove fresh attribute to cards put in sideboard last turn
             }
         }
-        if (z->nb_cards == 0)
-        {
-            p->nomaxhandsize = false;
-        }
         //////////////////////////
         // Check auras on a card//
         //////////////////////////
