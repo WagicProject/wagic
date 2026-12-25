@@ -1,0 +1,33 @@
+#Deadeye Navigator exiles itself and comes back
+[INIT]
+firstmain
+[PLAYER1]
+hand:Grizzly Bears
+manapool:{G}{G}
+inplay:Deadeye Navigator,Island,Snow-Covered Island
+[PLAYER2]
+
+[DO]
+Grizzly Bears
+no
+no
+show
+choice 0
+Grizzly Bears
+Deadeye Navigator
+show
+Island
+Snow-Covered Island
+Deadeye Navigator
+no
+no
+show
+choice 1
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears,Deadeye Navigator,Island,Snow-Covered Island
+[PLAYER2]
+
+[END]

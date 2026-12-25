@@ -10348,7 +10348,7 @@ void ABlink::resolveBlink()
             _target = _target->next;
         _target->blinked = true;
         Blinked = _target;
-        if(source->isPermanent()&&!source->isInPlay(game))
+        if(blinkForSource && source->isPermanent()&&!source->isInPlay(game)) //a card that blinks itself has just left, and comes back
         {
             Blinked->blinked = false;
         }
