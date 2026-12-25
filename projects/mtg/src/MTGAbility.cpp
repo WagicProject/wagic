@@ -2922,6 +2922,12 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     found = s.find("phaseactionmulti");
     if (found != string::npos)
     {
+        size_t grant = s.find("ability$!!$"); //"phaseaction[end once] ability$!..!$ controller": it does this then, and reads it then
+        if (grant != string::npos && storedAbilityString.size())
+        {
+            s.insert(grant + 9, storedAbilityString);
+            storedAbilityString.clear();
+        }
         return parsePhaseActionAbility(s,card,spell,target,restrictions,id);
     }
 
@@ -3460,6 +3466,12 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     found = s.find("phaseaction");
     if (found != string::npos)
     {
+        size_t grant = s.find("ability$!!$"); //"phaseaction[end once] ability$!..!$ controller": it does this then, and reads it then
+        if (grant != string::npos && storedAbilityString.size())
+        {
+            s.insert(grant + 9, storedAbilityString);
+            storedAbilityString.clear();
+        }
         return parsePhaseActionAbility(s,card,spell,target,restrictions,id);
     }
 
