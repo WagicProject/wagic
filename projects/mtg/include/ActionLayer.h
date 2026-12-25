@@ -53,6 +53,7 @@ public:
     void ButtonPressedOnMultipleChoice(int choice = -1);
     void doReactTo(int menuIndex);
     void cancelPayment();
+    Player * windowOwner() const; //the player who chooses in the window of revealed cards that is open, or NULL
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);

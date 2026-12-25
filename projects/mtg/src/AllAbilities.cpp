@@ -4719,6 +4719,9 @@ int AADiscardCard::resolve()
             _target->discarderOwner = this->source->storedSourceCard->controller();
         else
             _target->discarderOwner = this->source->controller();
+        Player * chooser = game->mLayers->actionLayer()->windowOwner();
+        if (source == _target && chooser)
+            _target->discarderOwner = chooser; //Duress: the card got the order to go, but it comes from the player who looks at the hand
         p->game->putInGraveyard(_target);
         while(_target->next)
             _target = _target->next;
