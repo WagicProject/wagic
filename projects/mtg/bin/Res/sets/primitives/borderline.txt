@@ -20241,7 +20241,7 @@ toughness=1
 [card]
 name=Cloudspire Skycycle
 abilities=flying
-auto=transforms((,newability[choice target(other *[creature;vehicle]) counter(1/1.2)],newability[choice target(<upto:2>other *[creature;vehicle]) counter(1/1)])) oneshot
+auto=transforms((,newability[choice target(other *[creature;vehicle]|mybattlefield) counter(1/1.2)],newability[choice target(<oneto:2>other *[creature;vehicle]|mybattlefield) counter(1/1)])) oneshot
 auto=_CREW1_
 text=Flying -- When this Vehicle enters, distribute two +1/+1 counters among one or two other target Vehicles and/or creatures you control. -- Crew 1
 mana={2}{R}{W}
@@ -44488,7 +44488,7 @@ toughness=3
 [card]
 name=Get Out
 auto=choice restriction{type(*[creature;enchantment]|stack)~morethan~0} fizzle target(*[creature;enchantment]|stack) 
-auto=choice target(<upto:2>*[creature;enchantment]|mybattlefield) moveto(hand)
+auto=choice target(<oneto:2>*[creature;enchantment;youown]) moveto(hand)
 text=Choose one - -- - Counter target creature or enchantment spell. -- - Return one or two target creatures and/or enchantments you own to your hand.
 mana={U}{U}
 type=Instant
@@ -52040,7 +52040,7 @@ type=Sorcery
 [/card]
 [card]
 name=Hearts on Fire
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=2/1
 text=One or two target creatures each get +2/+1 until end of turn.
 mana={1}{R}
@@ -111078,7 +111078,7 @@ toughness=2
 [/card]
 [card]
 name=Succumb to the Cold
-target=<upto:2>creature|opponentBattlefield
+target=<oneto:2>creature|opponentBattlefield
 auto=transforms((,newability[tap],newability[counter(0/0.1.Stun)])) oneshot
 text=Tap one or two target creatures an opponent controls. Put a stun counter on each of them. (If a permanent with a stun counter would become untapped, remove one from it instead.)
 mana={2}{U}
@@ -111544,7 +111544,7 @@ type=Sorcery
 [card]
 name=Sundering Stroke
 other={R}{R}{R}{R}{R}{R}{R} name(Adamant)
-auto=if casted(this) then if spent({R}{R}{R}{R}{R}{R}{R}) then damage:7 target(<upto:3>anytarget)
+auto=if casted(this) then if spent({R}{R}{R}{R}{R}{R}{R}) then damage:7 target(<oneto:3>anytarget)
 auto=if casted(this) then ifnot spent({R}{R}{R}{R}{R}{R}{R}) then ability$!name(Deal 1 damage) name(Deal 1 damage) target(anytarget) damage:1!$ controller
 auto=if casted(this) then ifnot spent({R}{R}{R}{R}{R}{R}{R}) then thisforeach(variable{3}) ability$!name(Deal 2 damage) name(Deal 2 damage) target(anytarget) damage:2!$ controller
 text=Sundering Stroke deals 7 damage divided as you choose among one, two, or three targets. If at least seven red mana was spent to cast this spell, instead Sundering Stroke deals 7 damage to each of those permanents and/or players.

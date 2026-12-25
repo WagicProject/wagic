@@ -38,6 +38,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         return tc;
     }
     if (!s.size()) return NULL;
+    //<oneto:2> is "one or two", <upto:2> may be none
+    const size_t oneTo = s.find("<oneto:");
+    if (oneTo != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(oneTo, 7, "<upto:"), card, ability);
+        if (tc)
+            tc->atLeastOne = true;
+        return tc;
+    }
 
     int zones[40];
     int nbzones = 0;
@@ -1551,6 +1560,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     done = false;
     autoChoice = false;
     attemptsToFill = 0;
+    atLeastOne = false;
     totalIsPower = false;
     if(source)
         Owner = source->controller();

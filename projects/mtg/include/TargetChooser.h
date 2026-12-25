@@ -52,6 +52,7 @@ public:
     bool onlyOpponents; //"hexproof from red": what the opponent has
     bool validTargetsExist(int maxTarget = 1);
     int attemptsToFill;
+    bool atLeastOne; //"one or two target creatures"
     string belongsToAbility;
     virtual bool isOnlyAChoice() const { return !targetter; } //"notatarget", or a place where the rules know no targets
     string totalLimit; //the chosen cards together may have at most this mana value, or this power
@@ -73,6 +74,7 @@ public:
     ;
     int ForceTargetListReady();
     int targetsReadyCheck();
+    bool canBeNone() const { return !targetMin && !atLeastOne && maxtargets > 1; } //"up to two", "any number": none is an answer too
     virtual int addTarget(Targetable * target);
     virtual bool canTarget(Targetable * _target,bool withoutProtections = false);
 

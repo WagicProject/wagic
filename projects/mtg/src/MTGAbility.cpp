@@ -7983,7 +7983,8 @@ int TargetAbility::reactToClick(MTGCardInstance * card)
     }
     else
     {
-        if (card == source && ((tc->targetsReadyCheck() == TARGET_OK && !tc->targetMin) || tc->targetsReadyCheck() == TARGET_OK_FULL))
+        const bool none = !tc->getNbTargets() && tc->canBeNone() && !tc->canTarget(source); //a click on the card itself: no target
+        if (card == source && (none || (tc->targetsReadyCheck() == TARGET_OK && !tc->targetMin) || tc->targetsReadyCheck() == TARGET_OK_FULL))
         {
             waitingForAnswer = 0;
             game->mLayers->actionLayer()->setCurrentWaitingAction(NULL);

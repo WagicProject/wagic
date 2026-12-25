@@ -1021,8 +1021,11 @@ void GameStateDuel::Update(float dt)
                         menu->Add(MENUITEM_TOGGLEATTACK_ALL_CREATURES, "Toggle Attack all Creatures");
                     }
                     if(game->getCurrentTargetChooser() && game->getCurrentTargetChooser()->source->controller() == game->currentlyActing()){
-                        if(game->getCurrentTargetChooser()->getNbTargets() < 1)
+                        if(game->getCurrentTargetChooser()->getNbTargets() < 1) {
                             menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Select all Targets");
+                            if (game->getCurrentTargetChooser()->canBeNone() && !game->getCurrentTargetChooser()->canTarget(game->getCurrentTargetChooser()->source))
+                                menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection"); //of none
+                        }
                         else {
                             menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Clear Selection");
                             menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection");

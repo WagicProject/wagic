@@ -15193,7 +15193,7 @@ type=Instant
 [/card]
 [card]
 name=Broken Dam
-target=<upto:2>creature[-horsemanship]
+target=<oneto:2>creature[-horsemanship]
 auto=tap
 text=Tap one or two target creatures without horsemanship.
 mana={U}
@@ -21513,7 +21513,7 @@ type=Instant
 [/card]
 [card]
 name=Command of Unsummoning
-target=<upto:2>creature[attacking]|opponentBattlefield
+target=<oneto:2>creature[attacking]|opponentBattlefield
 auto=moveTo(hand)
 restriction=opponentblockersonly
 text=Cast Command of Unsummoning only during the declare attackers step and only if you've been attacked this step. -- Return one or two target attacking creatures to their owner's hand.
@@ -22950,7 +22950,7 @@ type=Instant
 [/card]
 [card]
 name=Counterintelligence
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=moveTo(hand)
 text=Return one or two target creatures to their owners' hands.
 mana={2}{U}{U}
@@ -109655,7 +109655,7 @@ type=Instant
 [/card]
 [card]
 name=Soul Parry
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=preventalldamage from(mytgt) ueot
 mana={1}{W}
 type=Instant
@@ -134247,7 +134247,7 @@ toughness=2
 [/card]
 [card]
 name=Wind Sail
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=flying
 text=One or two target creatures gain flying until end of turn.
 mana={1}{U}

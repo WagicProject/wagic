@@ -1,0 +1,28 @@
+#Coordinated Assault: "up to two target creatures" may be none, a second click on the card casts it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Coordinated Assault,Abandon Reason
+manapool:{R}{2}{R}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Coordinated Assault
+show
+Coordinated Assault
+no
+no
+show
+Abandon Reason
+Hill Giant
+Abandon Reason
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Coordinated Assault,Abandon Reason
+[PLAYER2]
+inplay:Hill Giant
+[END]
