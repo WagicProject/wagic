@@ -987,3 +987,7 @@ rules_cards_with_cycling.txt
 rules_manifested_creature_enters.txt
 rules_copy_of_an_adventure.txt
 rules_token_was_a_copy.txt
+rules_enters_under_humility.txt
+rules_counters_under_humility.txt
+rules_enters_under_solemnity.txt
+rules_enters_under_blood_moon.txt

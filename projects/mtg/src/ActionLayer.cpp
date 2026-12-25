@@ -514,7 +514,32 @@ int ActionLayer::reactToClick(MTGCardInstance * card)
     return result;
 }
 
-void ActionLayer::setMenuObject(Targetable * object, bool must)
+bool ActionLayer::lordGives(MTGCardInstance * card, int keyword)
+{
+    for (size_t i = 0; i < mObjects.size(); ++i)
+    {
+        ALord * lord = dynamic_cast<ALord *>((ActionElement *) mObjects[i]);
+        if (!lord || lord->oneShot || !lord->source || lord->source->isPhased)
+            continue;
+        bool gives = false;
+        if (keyword >= 0)
+        {
+            ABasicAbilityModifier * modifier = dynamic_cast<ABasicAbilityModifier *>(lord->ability);
+            gives = modifier && modifier->ability == keyword && modifier->modifier > 0;
+        }
+        else
+        {
+            ATransformer * change = dynamic_cast<ATransformer *>(lord->ability);
+            gives = dynamic_cast<ALoseAbilities *>(lord->ability) != NULL
+                || (change && std::find(change->newAbilitiesList.begin(), change->newAbilitiesList.end(), string("loseabilities")) != change->newAbilitiesList.end());
+        }
+        if (gives && lord->canBeInList(card))
+            return true;
+    }
+    return false;
+}
+
+void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * asking)
 {
     if (!object)
     {

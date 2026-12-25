@@ -2924,7 +2924,7 @@ AACounter::AACounter(GameObserver* observer, int id, MTGCardInstance * source, M
             int totalcounters = 0;
             if (nb > 0)
             {
-               if(_target->has(Constants::COUNTERSHROUD)) // Added to avoid the counter increasement (e.g. "Solemnity").
+               if(_target->has(Constants::COUNTERSHROUD) || game->mLayers->actionLayer()->lordGives(_target, Constants::COUNTERSHROUD)) // Added to avoid the counter increasement (e.g. "Solemnity").
                    return 0;
 
                 for (int i = 0; i < nb; i++)

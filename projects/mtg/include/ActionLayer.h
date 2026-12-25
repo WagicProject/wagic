@@ -19,6 +19,7 @@ class GuiLayer;
 class Targetable;
 class WEvent;
 
+class MayAbility;
 class ActionLayer: public GuiLayer, public JGuiListener
 {
 public:
@@ -45,7 +46,8 @@ public:
     int reactToClick(ActionElement * ability, MTGCardInstance * card);
     int reactToTargetClick(ActionElement * ability, Targetable * card);
     int stillInUse(MTGCardInstance * card);
-    void setMenuObject(Targetable * object, bool must = false);
+    void setMenuObject(Targetable * object, bool must = false, MayAbility * asking = NULL);
+    bool lordGives(MTGCardInstance * card, int keyword); //or takes all abilities away (keyword -1): it applies to this card as it enters
     void setCustomMenuObject(Targetable * object, bool must = false,vector<MTGAbility*>abilities = vector<MTGAbility*>(),string customName = "");
     void ButtonPressed(int controllerid, int controlid);
     void ButtonPressedOnMultipleChoice(int choice = -1);

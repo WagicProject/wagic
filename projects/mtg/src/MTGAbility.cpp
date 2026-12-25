@@ -6546,10 +6546,18 @@ int AbilityFactory::magicText(int id, Spell * spell, MTGCardInstance * card, int
 
     vector<MTGAbility *> v;
     int result = getAbilities(&v, spell, card, id, dest);
+    //Humility, Blood Moon: a card that enters while they are here has no abilities, also not those that do something at once
+    MTGGameZone * here = spell ? spell->source->currentZone : NULL;
+    const bool isSilent = spell && here && (here == observer->players[0]->game->inPlay || here == observer->players[1]->game->inPlay) && observer->mLayers->actionLayer()->lordGives(spell->source, -1);
 
     for (size_t i = 0; i < v.size(); ++i)
     {
         MTGAbility * a = v[i];
+        if (a && isSilent && (a->oneShot || dynamic_cast<MayAbility *>(a)))
+        {
+            delete a;
+            continue;
+        }
         if (!a)
         {
             DebugTrace("ABILITYFACTORY ERROR: Parser returned NULL");

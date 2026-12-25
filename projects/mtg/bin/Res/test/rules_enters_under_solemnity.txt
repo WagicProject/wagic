@@ -1,0 +1,19 @@
+#Triskelion enters while Solemnity is here: no counters, Shock kills the 1/1
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Solemnity
+hand:Triskelion,Shock
+manapool:{6}{R}
+[PLAYER2]
+[DO]
+Triskelion
+Shock
+Triskelion
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Solemnity
+graveyard:Triskelion,Shock
+[PLAYER2]
+[END]
