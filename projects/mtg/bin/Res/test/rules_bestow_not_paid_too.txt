@@ -1,0 +1,17 @@
+#Leafcrown Dryad cast for {1}{G} with more mana in the pool: the bestow cost stays there
+[INIT]
+firstmain
+[PLAYER1]
+hand:Leafcrown Dryad
+manapool:{4}{G}{G}
+[PLAYER2]
+[DO]
+Leafcrown Dryad
+choice 0
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Leafcrown Dryad
+manapool:{3}{G}
+[PLAYER2]
+[END]

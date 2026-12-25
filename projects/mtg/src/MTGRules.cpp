@@ -544,20 +544,6 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
         }
         delete withKickerCost;
     }
-    if (card->getManaCost()->getBestow())
-    {  
-        ManaCost * withBestowCost= NEW ManaCost(card->getManaCost());
-        withBestowCost->add(withBestowCost->getBestow());
-        
-        DebugTrace("AltCost BESTOW " << withBestowCost);
-        if (previousManaPool->canAfford(withBestowCost,card->has(Constants::ANYTYPEOFMANA)))
-        {
-            player->getManaPool()->pay(card->getManaCost()->getBestow());
-            payResult = ManaCost::MANA_PAID_WITH_BESTOW;
-        }
-        delete withBestowCost;
-    }
-
     card->getManaCost()->doPayExtra();
     ManaCost * spellCost = previousManaPool->Diff(player->getManaPool());
 
@@ -723,19 +709,6 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
             card->alternateCostPaid[ManaCost::MANA_PAID_WITH_KICKER] = 1;
         }
         delete withKickerCost;
-    }
-    // Handles bestow,also has to go in isExtraPaymentSet
-    if (card->getManaCost()->getBestow())
-    {  
-        ManaCost * withBestowCost= NEW ManaCost(card->getManaCost());
-        withBestowCost->add(withBestowCost->getBestow());
-        
-        if (previousManaPool->canAfford(withBestowCost,card->has(Constants::ANYTYPEOFMANA)))
-        {
-            player->getManaPool()->pay(card->getManaCost()->getBestow());
-            payResult = ManaCost::MANA_PAID_WITH_BESTOW;
-        }
-        delete withBestowCost;
     }
     card->getManaCost()->doPayExtra();
     ManaCost * spellCost = previousManaPool->Diff(player->getManaPool());
