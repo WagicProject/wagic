@@ -3222,8 +3222,9 @@ public:
 class GenericAbilityMod: public InstantAbility, public NestedAbility
 {
 public:
+    bool emblem; //what it gives belongs to the player, not to a card
     GenericAbilityMod(GameObserver* observer, int _id, MTGCardInstance * _source, Damageable * _target, MTGAbility * ability) :
-      InstantAbility(observer, _id, _source,_target), NestedAbility(ability)
+      InstantAbility(observer, _id, _source,_target), NestedAbility(ability), emblem(false)
       {
           ability->target = _target;
       }
@@ -3236,6 +3237,8 @@ public:
 
       int resolve()
       {
+          if (emblem) //a trigger puts its card here
+              target = &game->ExtraRules[source->controller() == game->players[1] ? 1 : 0];
           MTGAbility * toAdd = ability->clone();
           toAdd->forceDestroy = -1;
           toAdd->target = target;

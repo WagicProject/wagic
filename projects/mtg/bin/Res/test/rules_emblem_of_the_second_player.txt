@@ -1,0 +1,30 @@
+#An emblem belongs to the player who got it: the "creatures you control get +1/+1" of Gideon, Ally of Zendikar (295217), used by player 2,
+#makes the Hill Giant 4/4, not the Bears of player 1
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+library:Forest,Forest,Forest
+[PLAYER2]
+inplay:295217,Hill Giant
+library:Forest,Forest,Forest
+[DO]
+eot
+goto firstmain
+295217
+choice 2
+goto attackers
+Hill Giant
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Grizzly Bears
+library:*,*,*
+life:16
+[PLAYER2]
+graveyard:295217
+hand:*
+inplay:Hill Giant
+library:*,*
+[END]

@@ -2893,7 +2893,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         if (!a1)
             return NULL;
 
-        return NEW GenericAbilityMod(observer, 1, card->controller()->getObserver()->ExtraRules,card->controller()->getObserver()->ExtraRules, a1);
+        GenericAbilityMod * emblem = NEW GenericAbilityMod(observer, 1, card, &observer->ExtraRules[card->controller() == observer->players[1] ? 1 : 0], a1);
+        emblem->emblem = true;
+        return emblem;
     }
 
     //choose a color

@@ -942,3 +942,4 @@ rules_two_lines_with_lists.txt
 rules_alternative_cast_from_graveyard.txt
 rules_sacrificed_as_a_cost.txt
 rules_until_my_next_turn_emblem.txt
+rules_emblem_of_the_second_player.txt
