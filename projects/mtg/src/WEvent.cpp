@@ -499,7 +499,10 @@ Targetable * WEventCardSacrifice::getTarget(int target)
 {
     if (target)
     {
-            return cardAfter;
+        MTGCardInstance * now = cardAfter;
+        while (now && now->next) //also when it paid a cost: the card in the graveyard, not the one that was in play
+            now = now->next;
+        return now;
     }
     return NULL;
 }
