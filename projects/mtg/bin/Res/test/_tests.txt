@@ -939,3 +939,4 @@ rules_addendum_on_the_opponent.txt
 rules_equipment_moved_with_counters.txt
 rules_line_after_an_unpaid_one.txt
 rules_two_lines_with_lists.txt
+rules_alternative_cast_from_graveyard.txt

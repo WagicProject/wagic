@@ -11002,6 +11002,8 @@ int AACastCard::resolveSpell()
         _target->isToken = 1;
         _target->changeController(source->controller(),true);
     }
+    //the lines "auto=alternative .." and "auto=kicker .." of the card ask for this
+    const int payResult = alternative ? ManaCost::MANA_PAID_WITH_ALTERNATIVE : kicked > 0 ? ManaCost::MANA_PAID_WITH_KICKER : ManaCost::MANA_PAID;
     if (_target)
     {
         if (_target->isLand())
@@ -11011,7 +11013,7 @@ int AACastCard::resolveSpell()
                 _target = source->controller()->game->putInZone(theNamedCard, theNamedCard->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
                 if(asCopy) 
                     _target->isToken = 1; // Fixed a bug when using copied option with namedcard option.
-                Spell * spell = game->mLayers->stackLayer()->addSpell(_target, NULL, NULL, 1, 0);
+                Spell * spell = game->mLayers->stackLayer()->addSpell(_target, NULL, NULL, payResult, 0);
                 spell->resolve();
             }
             else
@@ -11095,12 +11097,12 @@ int AACastCard::resolveSpell()
             if (game->targetChooser)
             {
                 game->targetChooser->Owner = source->controller();
-                spell = game->mLayers->stackLayer()->addSpell(copy, game->targetChooser, NULL, 1, 0);
+                spell = game->mLayers->stackLayer()->addSpell(copy, game->targetChooser, NULL, payResult, 0);
                 game->targetChooser = NULL;
             }
             else
             {
-                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, 1, 0);
+                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, payResult, 0);
             }
             if (copy->has(Constants::STORM))
             {
@@ -11108,7 +11110,7 @@ int AACastCard::resolveSpell()
             
                 for (int i = storm; i > 1; i--)
                 {
-                    spell = game->mLayers->stackLayer()->addSpell(copy, NULL, 0, 1, 1);
+                    spell = game->mLayers->stackLayer()->addSpell(copy, NULL, 0, payResult, 1);
 
                 }
             }
@@ -11195,22 +11197,22 @@ int AACastCard::resolveSpell()
             game->targetChooser->Owner = source->controller();
             if(putinplay)
             {
-                spell =  NEW Spell(game, 0, copy, game->targetChooser, NULL, 1);
+                spell =  NEW Spell(game, 0, copy, game->targetChooser, NULL, payResult);
                 spell->resolve();
             }
             else
-                spell = game->mLayers->stackLayer()->addSpell(copy, game->targetChooser, NULL, 1, 0);
+                spell = game->mLayers->stackLayer()->addSpell(copy, game->targetChooser, NULL, payResult, 0);
             game->targetChooser = NULL;
         }
         else
         {
             if(putinplay)
             {
-                spell =  NEW Spell(game, 0, copy, NULL, NULL, 1);
+                spell =  NEW Spell(game, 0, copy, NULL, NULL, payResult);
                 spell->resolve();
             }
             else if(!flipped)
-                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, 1, 0);
+                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, payResult, 0);
         }
         if (copy->has(Constants::STORM))
         {
@@ -11218,7 +11220,7 @@ int AACastCard::resolveSpell()
             
             for (int i = storm; i > 1; i--)
             {
-                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, 0, 1, 1);
+                spell = game->mLayers->stackLayer()->addSpell(copy, NULL, 0, payResult, 1);
 
             }
         }

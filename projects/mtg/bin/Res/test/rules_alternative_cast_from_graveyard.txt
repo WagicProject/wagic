@@ -1,0 +1,17 @@
+#Glimpse the Cosmos cast from the graveyard (you control a Giant) is exiled afterwards
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant
+graveyard:Glimpse the Cosmos
+manapool:{U}
+[PLAYER2]
+[DO]
+Glimpse the Cosmos
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Glimpse the Cosmos
+inplay:Hill Giant
+[PLAYER2]
+[END]
