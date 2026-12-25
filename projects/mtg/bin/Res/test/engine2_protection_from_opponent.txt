@@ -1,0 +1,27 @@
+#True-Name Nemesis with protection from the opponent: your own Holy Strength goes on it, the Pacifism of the opponent does not
+[INIT]
+firstmain
+[PLAYER1]
+hand:True-Name Nemesis,Holy Strength
+manapool:{1}{U}{U}{W}
+[PLAYER2]
+
+[DO]
+True-Name Nemesis
+no
+no
+show
+choice 0
+show
+Holy Strength
+True-Name Nemesis
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:True-Name Nemesis,Holy Strength
+[PLAYER2]
+
+[END]

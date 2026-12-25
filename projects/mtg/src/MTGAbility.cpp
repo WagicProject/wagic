@@ -5600,7 +5600,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         TargetChooser * fromTc = tcf.createTargetChooser(splitProtection[1], card);
         if (!fromTc)
             return NULL;
-        fromTc->setAllZones();
+        if (splitProtection[1].find("|opponentzones") == string::npos) //"protection from each of your opponents"
+            fromTc->setAllZones();
         if (!activated)
         {
             if (((card->hasType(Subtypes::TYPE_INSTANT) || card->hasType(Subtypes::TYPE_SORCERY)) && !forceForever && !untilYourNextEndTurn && !untilYourNextTurn) || forceUEOT)
