@@ -911,6 +911,8 @@ void GameObserver::gameStateBasedEffects()
                         found++;
                     if(stypes.find("battle") != string::npos && card->target->hasType("battle"))
                         found++;
+                    if(stypes.find("vehicle") != string::npos && card->target->hasSubtype("vehicle")) //"creature or Vehicle", also without a crew
+                        found++;
                     if(enchantsAnyKind)
                         found++;
                     if(stypes.find("|mybattlefield") != string::npos && card->target->controller() != card->controller())
