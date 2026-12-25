@@ -1073,3 +1073,8 @@ engine2_none_of_one.txt
 engine2_none_of_one_spell.txt
 engine2_until_next_turn.txt
 engine2_flies_until_next_turn.txt
+rules_primal_vigor_opponent.txt
+rules_ojer_taq_doubling_season.txt
+rules_extraplanar_lens_gone.txt
+rules_fastbond_two.txt
+engine2_gives_back_the_living.txt

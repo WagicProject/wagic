@@ -6669,6 +6669,8 @@ int AAMover::resolve()
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be moved to any zone, they will follow the fate of top-card
         if(necro)
             _target->basicAbilities[Constants::NECROED] = 1;
+        if (destination == "previousbattlefield" && !game->isInPlay(_target))
+            return 0; //Act of Treason: the creature it took has died or left, there is nothing to give back
         Player* p = _target->controller();
         if (p)
         {
