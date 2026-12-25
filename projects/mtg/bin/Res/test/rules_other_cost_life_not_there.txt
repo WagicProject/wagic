@@ -1,0 +1,21 @@
+#Snuff Out: 4 life can't be paid with 3
+[INIT]
+firstmain
+[PLAYER1]
+hand:Snuff Out
+inplay:Swamp
+life:3
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Snuff Out
+Hill Giant
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Snuff Out
+inplay:Swamp
+life:3
+[PLAYER2]
+inplay:Hill Giant
+[END]

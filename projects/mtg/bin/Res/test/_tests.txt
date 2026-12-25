@@ -968,3 +968,5 @@ rules_affinity_for_counters.txt
 rules_two_counters_unless_paid.txt
 rules_color_of_a_spell.txt
 rules_sacrificed_token.txt
+rules_flashback_life_not_there.txt
+rules_other_cost_life_not_there.txt

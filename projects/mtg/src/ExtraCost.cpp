@@ -1729,6 +1729,25 @@ int ExtraCosts::isPaymentSet()
     return 1;
 }
 
+int ExtraCosts::canPayLife(MTGCardInstance * card)
+{
+    int life = 0, energy = 0;
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (SpecificLifeCost * pays = dynamic_cast<SpecificLifeCost*>(costs[i]))
+            life += pays->amount();
+        else if (EnergyCost * uses = dynamic_cast<EnergyCost*>(costs[i]))
+            energy += uses->amount();
+    }
+    Player * player = card->controller();
+    if (energy > player->energyCount)
+        return 0;
+    if (!life)
+        return 1;
+    return life <= player->life && !player->inPlay()->hasAbility(Constants::CANTCHANGELIFE) &&
+        !player->inPlay()->hasAbility(Constants::CANTPAYLIFE) && !player->opponent()->inPlay()->hasAbility(Constants::CANTPAYLIFE);
+}
+
 int ExtraCosts::canPay()
 {
     //ten cards from the library are ten costs of one card (Arc-Slogger): each alone can be paid with a single card left

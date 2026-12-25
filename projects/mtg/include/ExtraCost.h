@@ -54,6 +54,7 @@ public:
   void dropGone();
   int isPaymentSet();
   int canPay();
+  int canPayLife(MTGCardInstance * card); //before anything is chosen: the life and energy that the cost of this card names
   int doPay();
   int reset();
   int setAction(MTGAbility * _action, MTGCardInstance * _source);
@@ -100,6 +101,7 @@ private:
 
 public:
   SpecificLifeCost(TargetChooser *_tc = NULL, int slc = 0);
+  int amount() const { return slc; }
   virtual int canPay();
   virtual int doPay();
   virtual SpecificLifeCost * clone() const;
@@ -234,6 +236,7 @@ private:
 
 public:
   EnergyCost(int enc = 0);
+  int amount() const { return enc; }
   virtual int canPay();
   virtual int doPay();
   virtual EnergyCost * clone() const;

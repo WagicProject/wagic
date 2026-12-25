@@ -1,0 +1,18 @@
+#Acorn Harvest: flashback costs 3 life, with 2 life it can't be cast
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Acorn Harvest
+manapool:{1}{G}
+life:2
+[PLAYER2]
+[DO]
+Acorn Harvest
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Acorn Harvest
+manapool:{1}{G}
+life:2
+[PLAYER2]
+[END]
