@@ -103511,26 +103511,26 @@ color=black
 name=Skeleton Scavengers
 auto=counter(1/1)
 auto=@regenerated(this):counter(1/1)
-auto={1}:this(counter{1/1.1}) regenerate
-auto={2}:this(counter{1/1.2}) regenerate
-auto={3}:this(counter{1/1.3}) regenerate
-auto={4}:this(counter{1/1.4}) regenerate
-auto={5}:this(counter{1/1.5}) regenerate
-auto={6}:this(counter{1/1.6}) regenerate
-auto={7}:this(counter{1/1.7}) regenerate
-auto={8}:this(counter{1/1.8}) regenerate
-auto={9}:this(counter{1/1.9}) regenerate
-auto={10}:this(counter{1/1.10}) regenerate
-auto={11}:this(counter{1/1.11}) regenerate
-auto={12}:this(counter{1/1.12}) regenerate
-auto={13}:this(counter{1/1.13}) regenerate
-auto={14}:this(counter{1/1.14}) regenerate
-auto={15}:this(counter{1/1.15}) regenerate
-auto={16}:this(counter{1/1.16}) regenerate
-auto={17}:this(counter{1/1.17}) regenerate
-auto={18}:this(counter{1/1.18}) regenerate
-auto={19}:this(counter{1/1.19}) regenerate
-auto={20}:this(counter{1/1.20}) regenerate
+auto=this(counter{1/1.1}=) {1}:regenerate
+auto=this(counter{1/1.2}=) {2}:regenerate
+auto=this(counter{1/1.3}=) {3}:regenerate
+auto=this(counter{1/1.4}=) {4}:regenerate
+auto=this(counter{1/1.5}=) {5}:regenerate
+auto=this(counter{1/1.6}=) {6}:regenerate
+auto=this(counter{1/1.7}=) {7}:regenerate
+auto=this(counter{1/1.8}=) {8}:regenerate
+auto=this(counter{1/1.9}=) {9}:regenerate
+auto=this(counter{1/1.10}=) {10}:regenerate
+auto=this(counter{1/1.11}=) {11}:regenerate
+auto=this(counter{1/1.12}=) {12}:regenerate
+auto=this(counter{1/1.13}=) {13}:regenerate
+auto=this(counter{1/1.14}=) {14}:regenerate
+auto=this(counter{1/1.15}=) {15}:regenerate
+auto=this(counter{1/1.16}=) {16}:regenerate
+auto=this(counter{1/1.17}=) {17}:regenerate
+auto=this(counter{1/1.18}=) {18}:regenerate
+auto=this(counter{1/1.19}=) {19}:regenerate
+auto=this(counter{1/1.20}=) {20}:regenerate
 text=Skeleton Scavengers enters with a +1/+1 counter on it. -- Pay {1} for each +1/+1 counter on Skeleton Scavengers: Regenerate Skeleton Scavengers. When it regenerates this way, put a +1/+1 counter on it.
 mana={2}{B}
 type=Creature
