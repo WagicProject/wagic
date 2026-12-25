@@ -1730,6 +1730,20 @@ void ExtraCosts::dropGone()
     }
 }
 
+//The player does not want to pay: the cards chosen so far are free again, for each part of the cost ("sacrifice two Foods")
+void ExtraCosts::forget()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (!costs[i]->tc)
+            continue;
+        if (costs[i]->target)
+            costs[i]->target->isExtraCostTarget = false;
+        costs[i]->target = NULL;
+        costs[i]->tc->initTargets();
+    }
+}
+
 int ExtraCosts::isPaymentSet()
 {
     dropGone();

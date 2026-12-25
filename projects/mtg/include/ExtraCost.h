@@ -52,6 +52,7 @@ public:
   void Render();
   int tryToSetPayment(MTGCardInstance * card);
   void dropGone();
+  void forget();
   int isPaymentSet();
   int canPay();
   int canPayUnchosen(MTGCardInstance * card); //before anything is chosen: is there the life, the energy, the card to discard at random

@@ -226,6 +226,8 @@ int TestSuiteAI::Act(float)
                 observer->cardClick(tc->source, 0, false);
         }
     }
+    else if (action.compare("unpay") == 0)
+        observer->mLayers->actionLayer()->CheckUserInput(JGE_BTN_SEC); //the player gives up a cost
     else if (action.compare("mulligan") == 0)
     {
         observer->Mulligan();
