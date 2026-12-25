@@ -2396,7 +2396,9 @@ public:
         MTGCardInstance * _target = (MTGCardInstance *) target;
         if (_target)
         {
-            _target->initAttackersDefensers();
+            _target->leaveCombat(); //what it blocked stays blocked
+            _target->didattacked = 0;
+            _target->didblocked = 0;
         }
         return 1;
     }
