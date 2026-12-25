@@ -1044,6 +1044,12 @@ int ManaCost::setExtraCostsAction(MTGAbility * action, MTGCardInstance * card)
     return 1;
 }
 
+//Generic mana is paid with the mana that has no color first ({C}, number 6), and then with green, blue, red..
+static int paidFirst(int n)
+{
+    return (n + Constants::MTG_COLOR_WASTE) % Constants::NB_Colors;
+}
+
 int ManaCost::pay(ManaCost * _cost)
 {
     int result = MANA_PAID;
@@ -1056,7 +1062,8 @@ int ManaCost::pay(ManaCost * _cost)
     }
     for (unsigned int i = 0; i < cost.size(); i++){ // Added to avoid negative values in Manapool (e.g. anytypeofmana)
         if(cost[i] < 0){
-            for (int j = 0; j < Constants::NB_Colors; j++){
+            for (int n = 0; n < Constants::NB_Colors; n++){
+                const int j = paidFirst(n);
                 if((unsigned int)j != i && cost[j] > 0 && cost[j] <= abs(cost[i])){
                     cost[i] += cost[j];
                     cost[j] = 0;
@@ -1167,8 +1174,9 @@ ManaCost * ManaCost::Diff(ManaCost * _cost)
     int colorless_idx = Constants::MTG_COLOR_ARTIFACT * 2 + 1;
     if (diff[colorless_idx] < 0)
     {
-        for (int i = 0; i < Constants::NB_Colors; i++)
+        for (int n = 0; n < Constants::NB_Colors; n++)
         {
+            const int i = paidFirst(n);
             if (diff[i * 2 + 1] > 0)
             {
                 if (diff[i * 2 + 1] + diff[colorless_idx] > 0)

@@ -954,3 +954,5 @@ engine2_one_or_more.txt
 engine2_from_anywhere.txt
 engine2_no_color_to_share.txt
 engine2_cast_or_copy.txt
+engine2_colorless_first.txt
+engine2_colorless_needed.txt
