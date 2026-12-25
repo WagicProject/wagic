@@ -4577,9 +4577,10 @@ public:
         SAFE_DELETE(tc);
     }
 
-    int removeFromGame()
+    int destroy()
     {
-        return removeAbilityFromGame();
+        removeAbilityFromGame();
+        return MTGAbility::destroy();
     }
 
     int addToGame()
@@ -4673,9 +4674,10 @@ public:
         aType = FOREACH;
     }
 
-    int removeFromGame()
+    int destroy()
     {
-        return removeAbilityFromGame();
+        removeAbilityFromGame();
+        return MTGAbility::destroy();
     }
 
     int addToGame()
@@ -4711,6 +4713,8 @@ public:
                 addAbilityToGame();
             }
         }
+        else if (abilities.size())
+            removeAbilityFromGame(); //the last counter is gone, too
         return 1;
     }
 
