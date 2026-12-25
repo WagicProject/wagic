@@ -5287,6 +5287,11 @@ int AATurnSide::resolve()
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be turned, they will follow the fate of top-card
         MTGCard * fcard;
         MTGCardInstance* sideCard;
+        if (game->mExtraPayment && game->mExtraPayment->source == _target) //its costs are replaced below: nothing of them is paid any more
+        {
+            game->mExtraPayment->forget();
+            game->mExtraPayment = NULL;
+        }
         if(_target->controller()->isAI() && _target->isFlipped > 0) _target->isFlipped = 0; // If it's AI calling back we just have to reset isFLipped flag and then return.
         if(_target->isFlipped == 0 && _SideName == "") return 0; // No need to turn front if card has not been flipped before.
         if(_target->isFlipped == 0){
