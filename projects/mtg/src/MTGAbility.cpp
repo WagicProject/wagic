@@ -8609,6 +8609,8 @@ int AManaProducer::isReactingToClick(MTGCardInstance * _card, ManaCost * mana)
                 if (!source->isPhased)
                 {
                     ManaCost * cost = getCost();
+                    if (cost)
+                        cost->setExtraCostsAction(this, _card); //a lord gave it: this card is tapped, not the lord
                     if (!cost || (mana->canAfford(cost,_card->has(Constants::ANYTYPEOFMANAABILITY)) && (!cost->extraCosts || cost->extraCosts->canPay())))/*counter cost bypass react to click*/
                     {
                         result = 1;
