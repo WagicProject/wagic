@@ -40,6 +40,31 @@ void Damage::init(MTGCardInstance * _source, Damageable * _target, int _damage, 
     type = ACTION_DAMAGE;
 }
 
+//what cards ask later: "if a creature dealt combat damage to a player this turn", prowl, commander damage.
+//The same for ordinary, infect and toxic damage
+static void rememberDamageToPlayer(MTGCardInstance * source, Damageable * target, int damage, int typeOfDamage)
+{
+    if (target == source->controller())
+    {
+        source->damageToController += damage;
+        return;
+    }
+    source->damageToOpponent += damage;
+    if (source->isCommander > 0 && typeOfDamage == Damage::DAMAGE_COMBAT)
+        source->damageInflictedAsCommander += damage;
+    if (typeOfDamage != Damage::DAMAGE_COMBAT || target != source->controller()->opponent())
+        return;
+    source->controller()->dealsdamagebycombat = 1; // for restriction check
+    source->combatdamageToOpponent += damage; //check
+    vector<string> & prowled = source->controller()->prowledTypes;
+    vector<string> values = MTGAllCards::getCreatureValuesById();
+    for (size_t i = 0; i < values.size(); ++i)
+    {
+        if (source->hasSubtype(values[i]) && find(prowled.begin(), prowled.end(), values[i]) == prowled.end())
+            prowled.push_back(values[i]);
+    }
+}
+
 int Damage::resolve()
 {
     if (damage < 0)
@@ -212,15 +237,7 @@ int Damage::resolve()
         _target->damageCount += damage;
         if(typeOfDamage == 2)
             _target->nonCombatDamage += damage;
-        if ( typeOfDamage == 1 && target == source->controller()->opponent() )//add vector prowledtypes.
-        {
-            vector<string> values = MTGAllCards::getCreatureValuesById();
-            for (size_t i = 0; i < values.size(); ++i)
-            {
-                if ( source->hasSubtype( values[i] ) && find(source->controller()->prowledTypes.begin(), source->controller()->prowledTypes.end(), values[i])==source->controller()->prowledTypes.end() )
-                    source->controller()->prowledTypes.push_back(values[i]);
-            }
-        }
+        rememberDamageToPlayer(source, target, damage, typeOfDamage);
     }
     else if ((target->type_as_damageable == Damageable::DAMAGEABLE_PLAYER) && (source->getToxicity() > 0))
     {
@@ -233,15 +250,7 @@ int Damage::resolve()
         target->damageCount += damage;
         if(typeOfDamage == 2)
             target->nonCombatDamage += damage;
-        if ( typeOfDamage == 1 && target == source->controller()->opponent() )//add vector prowledtypes.
-        {
-            vector<string> values = MTGAllCards::getCreatureValuesById();
-            for (size_t i = 0; i < values.size(); ++i)
-            {
-                if ( source->hasSubtype( values[i] ) && find(source->controller()->prowledTypes.begin(), source->controller()->prowledTypes.end(), values[i])==source->controller()->prowledTypes.end() )
-                    source->controller()->prowledTypes.push_back(values[i]);
-            }
-        }
+        rememberDamageToPlayer(source, target, damage, typeOfDamage);
         if(!_target->inPlay()->hasAbility(Constants::POISONSHROUD))
         {
             _target->poisonCount += source->getToxicity();
@@ -269,34 +278,14 @@ int Damage::resolve()
         }
         if (target->type_as_damageable == Damageable::DAMAGEABLE_PLAYER)
         {
-            if(target == source->controller())
-            {
-                ((MTGCardInstance*)source)->damageToController += damage;
-            }
-            else
-            {
-                ((MTGCardInstance*)source)->damageToOpponent += damage;
-                if(((MTGCardInstance*)source)->isCommander > 0 && typeOfDamage == DAMAGE_COMBAT)
-                    ((MTGCardInstance*)source)->damageInflictedAsCommander += damage;
-            }
+            rememberDamageToPlayer(source, target, damage, typeOfDamage);
             target->lifeLostThisTurn += damage;
-            if ( typeOfDamage == 1 && target == source->controller()->opponent() )//add vector prowledtypes.
-            {
-                source->controller()->dealsdamagebycombat = 1; // for restriction check
-                ((MTGCardInstance*)source)->combatdamageToOpponent += damage; //check
-                vector<string> values = MTGAllCards::getCreatureValuesById();//getting a weird crash here. rarely.
-                for (size_t i = 0; i < values.size(); ++i)
-                {
-                    if ( source->hasSubtype( values[i] ) && find(source->controller()->prowledTypes.begin(), source->controller()->prowledTypes.end(), values[i])==source->controller()->prowledTypes.end() )
-                        source->controller()->prowledTypes.push_back(values[i]);
-                }
-            }
             WEvent * lifed = NEW WEventLife((Player*)target,-damage, source);
             observer->receiveEvent(lifed);
-            if(((MTGCardInstance*)source)->damageInflictedAsCommander > 20) // If a player has been dealt 21 points of combat damage by a particular Commander during the game, that player loses a game.
-                observer->setLoser(((MTGCardInstance*)source)->controller()->opponent());
         }
     }
+    if (target->type_as_damageable == Damageable::DAMAGEABLE_PLAYER && source->damageInflictedAsCommander > 20) // If a player has been dealt 21 points of combat damage by a particular Commander during the game, that player loses a game.
+        observer->setLoser(source->controller()->opponent());
     //Send (Damage/Replaced effect) event to listeners
     observer->receiveEvent(e);
     return a;
