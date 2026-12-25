@@ -5646,6 +5646,11 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             {
                 return NULL; //TODO
             }
+            if (splitCantTarget[1].find("castingzone") != string::npos) //only spells: what is on the battlefield has abilities
+            {
+                SAFE_DELETE(fromTc);
+                fromTc = tcf.createTargetChooser(splitCantTarget[1], card);
+            }
             return NEW ACantBeTargetFrom(observer, id, card, target, fromTc);
         }
         return NULL; //TODO

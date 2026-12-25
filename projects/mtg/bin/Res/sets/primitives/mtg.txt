@@ -28539,7 +28539,7 @@ type=Enchantment
 [/card]
 [card]
 name=Dense Foliage
-auto=lord(creature) cantbetargetof(instant,sorcery)
+auto=lord(creature) cantbetargetof(*|mycastingzone,opponentcastingzone)
 text=Creatures can't be the targets of spells.
 mana={2}{G}
 type=Enchantment
@@ -40313,7 +40313,7 @@ toughness=3
 [card]
 name=Fiendslayer Paladin
 abilities=first strike, lifelink
-auto=cantbetargetof(*[black;red]|opponenthand,opponentgraveyard,opponentstack)
+auto=cantbetargetof(*[black;red]|opponentcastingzone)
 text=First strike (This creature deals combat damage before creatures without first strike.) -- Lifelink (Damage dealt by this creature also causes you to gain that much life.) -- Fiendslayer Paladin can't be the target of black or red spells your opponents control.
 mana={1}{W}{W}
 type=Creature
@@ -61804,7 +61804,7 @@ toughness=3
 [/card]
 [card]
 name=Karplusan Strider
-auto=cantbetargetof(*[blue;black])
+auto=cantbetargetof(*[blue;black]|mycastingzone,opponentcastingzone)
 text=Karplusan Strider can't be the target of blue or black spells.
 mana={3}{G}
 type=Creature
@@ -110562,7 +110562,7 @@ toughness=2
 name=Spectral Shield
 target=creature
 auto=0/2
-auto=teach(creature) cantbetargetof(instant,sorcery)
+auto=teach(creature) cantbetargetof(*|mycastingzone,opponentcastingzone)
 text=Enchant creature -- Enchanted creature gets +0/+2 and can't be the target of spells.
 mana={1}{W}{U}
 type=Enchantment

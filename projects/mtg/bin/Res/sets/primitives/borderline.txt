@@ -3657,7 +3657,7 @@ type=Enchantment
 [card]
 name=Anti-Magic Aura
 target=creature
-auto=teach(creature) hexproof
+auto=teach(creature) cantbetargetof(*|mycastingzone,opponentcastingzone)
 auto=teach(creature) cantbetargetof(aura)
 text=Enchant creature -- Enchanted creature can't be the target of spells and can't be enchanted. This effect doesn't remove Anti-Magic Aura.
 mana={2}{U}
@@ -44189,7 +44189,7 @@ toughness=3
 [/card]
 [card]
 name=General Ferrous Rokiric
-auto=cantbetargetof(*[-multicolor;-colorless]|opponentBattlefield,opponenthand,opponentgraveyard,opponentstack)
+auto=cantbetargetof(*[-multicolor;-colorless]|opponentzones)
 auto=@movedto(*[multicolor]|mystack):name(Create golem) token(Golem,Creature Artifact Golem,4/4,red,white)
 text=Hexproof from monocolored -- Whenever you cast a multicolored spell, create a 4/4 red and white Golem artifact creature token.
 mana={1}{R}{W}
@@ -77798,9 +77798,9 @@ toughness=5
 [card]
 name=Niv-Mizzet, Supreme
 abilities=flying
-auto=protection from(*[numofcols=1])
-auto=lord(instant[numofcols=2]|mygraveyard) transforms((,newability[{D(land|myhand)}:name(Discard land and gain flashback) name(Discard land and gain flashback) tempflashback ueot limit:1]))
-auto=lord(sorcery[numofcols=2]|mygraveyard) transforms((,newability[{D(land|myhand)}:name(Discard land and gain flashback) name(Discard land and gain flashback) tempflashback ueot limit:1]))
+auto=cantbetargetof(*[-multicolor;-colorless]|opponentzones)
+auto=lord(instant[numofcols=2]|mygraveyard) transforms((,newability[{D(*|myhand)}:name(Discard card and gain flashback) name(Discard card and gain flashback) tempflashback ueot limit:1]))
+auto=lord(sorcery[numofcols=2]|mygraveyard) transforms((,newability[{D(*|myhand)}:name(Discard card and gain flashback) name(Discard card and gain flashback) tempflashback ueot limit:1]))
 text=Flying, hexproof from monocolored -- Each instant and sorcery card in your graveyard that's exactly two colors has jump-start. (You may cast that card from your graveyard by discarding a card in addition to paying its other costs. Then exile it.)
 mana={W}{U}{B}{R}{G}
 type=Legendary Creature
@@ -107511,7 +107511,7 @@ toughness=6
 [card]
 name=Sphinx of the Guildpact
 abilities=flying
-auto=cantbetargetof(*[-multicolor;-colorless]|opponentBattlefield,opponenthand,opponentgraveyard,opponentstack)
+auto=cantbetargetof(*[-multicolor;-colorless]|opponentzones)
 color=white,blue,black,red,green
 text=Sphinx of the Guildpact is all colors. -- Flying -- Hexproof from monocolored (This creature can't be the target of monocolored spells or abilities your opponents control.)
 mana={7}
@@ -117667,7 +117667,7 @@ toughness=1
 [card]
 name=Thrun, Breaker of Silence
 abilities=trample,nofizzle
-auto=protection from(*[-green])
+auto=cantbetargetof(*[-green]|opponentzones)
 auto=this(variable{controllerturn}>0) indestructible
 text=This spell can't be countered. -- Trample -- Thrun, Breaker of Silence can't be the target of nongreen spells your opponents control or abilities from nongreen sources your opponents control. -- As long as it's your turn, Thrun has indestructible.
 mana={3}{G}{G}
@@ -124247,7 +124247,7 @@ type=Artifact
 name=Veil of Summer
 auto=if thisturn(*[blue;black]|opponentstack)~morethan~0 then draw:1 controller
 auto=all(*|mybattlefield) transforms((,newability[@targeted(*|mystack) from(instant|opponentzones):choice name(Spells can't be countered) name(Spells can't be countered) all(instant|opponentzones) fizzle])) ueot
-auto=lord(*|myBattlefield) cantbetargetof(*[blue;black]) ueot
+auto=all(*|mybattlefield) transforms((,newability[cantbetargetof(*[blue;black]|opponentzones)])) ueot
 text=Draw a card if an opponent has cast a blue or black spell this turn. Spells you control can't be countered this turn. You and permanents you control gain hexproof from blue and from black until end of turn. (You and they can't be the targets of blue or black spells or abilities your opponents control.)
 mana={G}
 type=Instant
