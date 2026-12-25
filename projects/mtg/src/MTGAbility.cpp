@@ -2095,6 +2095,24 @@ namespace
 //Parses a string and returns the corresponding MTGAbility object
 //Returns NULL if parsing failed
 //Beware, Spell CAN be null when the function is called by the AI trying to analyze the effects of a given card
+MTGAbility * AbilityFactory::parseCoin(string s, int id, MTGCardInstance * card, MTGCardInstance * target)
+{
+    vector<string> splitFlipCoin = parseBetween(s, "flipacoin ", " flipend");
+    if (splitFlipCoin.empty())
+        return NULL;
+    string a1 = splitFlipCoin[1];
+    int userchoice = 0;
+    if (a1[0] >= 48 && a1[0] <= 57)
+    {
+        userchoice = (a1[0] - 48);
+        a1 = a1.substr(2);
+    }
+    MTGAbility * a = NEW GenericFlipACoin(observer, id, card, target, a1, NULL, userchoice);
+    a->oneShot = 1;
+    a->canBeInterrupted = false;
+    return a;
+}
+
 MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTGCardInstance *card, bool activated, bool forceUEOT,
                                             MTGGameZone * dest)
 {
@@ -2126,6 +2144,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
     if (StartsWith(s, "redirectdamagetothis"))
         return NEW ARedirectDamage(observer, id, card);
+    //flipacoin winability A winabilityend loseability B loseabilityend flipend: A and B may have an all(..) or && of their own (Wirefly Hive)
+    if (StartsWith(s, "flipacoin ") && s.size() > 8 && s.find(" flipend") == s.size() - 8)
+        return parseCoin(s, id, card, target);
     if (StartsWith(s, "counterability(") && s.find("&&") == string::npos)
     {
         MTGAbility * a = NEW AACounterAbilities(observer, id, card, s.find("(all)") != string::npos);
@@ -3357,20 +3378,10 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
    }
 
     //flip a coin
-    vector<string> splitFlipCoin = parseBetween(s, "flipacoin ", " flipend");
-    if (splitFlipCoin.size())
-    {
-        string a1 = splitFlipCoin[1];
-        int userchoice = 0;
-        if(a1[0] >= 48 && a1[0] <= 57){
-            userchoice = (a1[0] - 48);
-            a1 = a1.substr(2);
-        }
-        MTGAbility * a = NEW GenericFlipACoin(observer, id, card, target, a1, NULL, userchoice);
-        a->oneShot = 1;
-        a->canBeInterrupted = false;
-        return a;
-    }
+    const size_t later = s.find("phaseaction["); //"phaseaction[combatends] flipacoin .." (Fickle Efreet): the coin is for then
+    MTGAbility * coin = later == string::npos || later > s.find("flipacoin ") ? parseCoin(s, id, card, target) : NULL;
+    if (coin)
+        return coin;
 
     //roll a d4 die
     vector<string> splitRollD4 = parseBetween(s, "rolld4 ", " rolld4end");
