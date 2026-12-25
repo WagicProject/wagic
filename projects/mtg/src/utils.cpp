@@ -24,7 +24,14 @@ using std::queue;
 int RandomGenerator::random()
 {
     int result;
-    if (!loadedRandomValues.size() || !log)
+    if (mOwnNumbers)
+    {
+        mState = mState * 1103515245u + 12345u;
+        unsigned int high = (mState >> 16) & 0x7fff;
+        mState = mState * 1103515245u + 12345u;
+        result = (int) ((high << 16) | ((mState >> 16) & 0xffff));
+    }
+    else if (!loadedRandomValues.size() || !log)
     {
         result = rand();
     }

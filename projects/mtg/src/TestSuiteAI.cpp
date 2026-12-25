@@ -643,6 +643,8 @@ void TestSuite::ThreadProc(void* inParam)
             TestSuiteGame theGame(instance, filename);
             if(theGame.isOK)
             {
+                if (theGame.seed) //the luck of this test does not hang on the tests that run beside it
+                    theGame.observer->getRandomGenerator()->setOwnSeed(theGame.seed);
                 theGame.observer->loadTestSuitePlayer(0, &theGame);
                 theGame.observer->loadTestSuitePlayer(1, &theGame);
 
