@@ -7755,9 +7755,12 @@ void MenuAbility::Update(float dt)
                 if (game->mExtraPayment->costs[0]->costToPay)
                 {
                     ManaCost * diff = game->mExtraPayment->costs[0]->costToPay;
-                    ManaCost * c = source->controller()->getManaPool()->Diff(diff);
-                    source->X = c->getCost(Constants::NB_Colors);
-                    delete c;
+                    if (diff->hasX()) //the spell that is taxed by Mana Leak keeps its own X
+                    {
+                        ManaCost * c = source->controller()->getManaPool()->Diff(diff);
+                        source->X = c->getCost(Constants::NB_Colors);
+                        delete c;
+                    }
                 }
             }
 
