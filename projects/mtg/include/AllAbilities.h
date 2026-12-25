@@ -5979,9 +5979,12 @@ public:
     {
         if(WEventEngageMana * isManaProduced = dynamic_cast<WEventEngageMana *> (event))
         {
-            if ((isManaProduced->card == source) && isManaProduced->color == Constants::GetColorStringIndex(colorname))
+            //"any": one mana for each tapping (Mana Flare), "each": one for each mana (Mana Reflection), a color: one if there is some of it
+            const bool more = colorname == "any" ? isManaProduced->first : colorname == "each"
+                || (isManaProduced->firstOfColor && isManaProduced->color == Constants::GetColorStringIndex(colorname));
+            if ((isManaProduced->card == source) && more)
             {
-                source->controller()->getManaPool()->add(Constants::GetColorStringIndex(colorname),1,source,true);
+                source->controller()->getManaPool()->add(isManaProduced->color,1,source,true);
             }
         }
         return 1;

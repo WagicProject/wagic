@@ -1348,6 +1348,7 @@ int ManaPool::add(ManaCost * _cost, MTGCardInstance * source)
         _cost->remove(Constants::MTG_COLOR_ARTIFACT, replaceArtifact);
     }
     int result = ManaCost::add(_cost);
+    bool first = true;
     for (int i = 0; i < Constants::NB_Colors; i++)
     {
         for (int j = 0; j < _cost->getCost(i); j++)

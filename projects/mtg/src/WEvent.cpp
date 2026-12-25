@@ -223,8 +223,8 @@ WEventEngageManaExtra::WEventEngageManaExtra(int color, MTGCardInstance* card, M
     if((color == 0 || color == 6) && card->controller()->opponent()->getManaPool() == destination && card->hasType("snow"))
         card->controller()->opponent()->snowManaC += 1;
 }
-WEventEngageMana::WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination) :
-    WEvent(), color(color), card(card), destination(destination)
+WEventEngageMana::WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination, bool first, bool firstOfColor) :
+    WEvent(), color(color), card(card), destination(destination), first(first), firstOfColor(firstOfColor)
 {//controller snow
     if (!card)
         return; //mana that no card made

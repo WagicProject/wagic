@@ -69458,7 +69458,7 @@ type=Artifact
 [/card]
 [card]
 name=Mana Reflection
-auto=lord(*|myBattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(*|myBattlefield) transforms((,newability[producecolor:each]))
 text=If you tap a permanent for mana, it produces twice as much of that mana instead.
 mana={4}{G}{G}
 type=Enchantment
@@ -77445,7 +77445,7 @@ subtype=Saga
 [card]
 name=Nikya of the Old Ways
 auto=maxCast(*[-creature])0
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 text=You can't cast noncreature spells. -- Whenever you tap a land for mana, add one mana of any type that land produced.
 mana={3}{R}{G}
 type=Legendary Creature
@@ -78339,8 +78339,8 @@ type=Legendary Artifact
 [card]
 name=Nyxbloom Ancient
 abilities=trample
-auto=lord(*|myBattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
-auto=lord(*|myBattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(*|myBattlefield) transforms((,newability[producecolor:each]))
+auto=lord(*|myBattlefield) transforms((,newability[producecolor:each]))
 text=Trample -- If you tap a permanent for mana, it produces three times as much of that mana instead.
 mana={4}{G}{G}{G}
 type=Enchantment Creature
@@ -81272,7 +81272,7 @@ type=Sorcery
 name=Overabundance
 auto=@tappedformana(land|opponentBattlefield):damage:1 opponent
 auto=@tappedformana(land|myBattlefield):damage:1 controller
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced, and Overabundance deals 1 damage to him or her.
 mana={1}{R}{G}
 type=Enchantment
@@ -94773,7 +94773,7 @@ type=Enchantment
 name=Roxanne, Starfall Savant
 auto=create(Meteorite) and!(tap(noevent))!
 auto=_ATTACKING_create(Meteorite) and!(tap(noevent))!
-auto=lord(artifact[token]|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(artifact[token]|mybattlefield) transforms((,newability[producecolor:any]))
 text=Whenever Roxanne, Starfall Savant enters or attacks, create a tapped colorless artifact token named Meteorite with "When Meteorite enters, it deals 2 damage to any target" and "{T}: Add one mana of any color." -- Whenever you tap an artifact token for mana, add one mana of any type that artifact token produced.
 mana={3}{R}{G}
 type=Legendary Creature

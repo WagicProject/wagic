@@ -332,7 +332,9 @@ struct WEventEngageMana : public WEvent {
   int color;
   MTGCardInstance* card;
   ManaPool * destination;
-  WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination);
+  bool first; //of the mana that was made at once
+  bool firstOfColor;
+  WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination, bool first = true, bool firstOfColor = true);
 };
 
 //Event when a mana is consumed

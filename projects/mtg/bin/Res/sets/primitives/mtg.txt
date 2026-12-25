@@ -29400,7 +29400,7 @@ type=Enchantment
 [card]
 name=Dictate of Karametra
 abilities=flash
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Flash -- Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{G}{G}
 type=Enchantment
@@ -38068,7 +38068,7 @@ toughness=5
 [/card]
 [card]
 name=Extraplanar Lens
-auto=may moveto(exile) target(land|mybattlefield) and!( transforms((,newability[lord(*[share!name!]) producecolor:land],newability[lord(*[share!name!]) producecolor:green],newability[lord(*[share!name!]) producecolor:blue],newability[lord(*[share!name!]) producecolor:red],newability[lord(*[share!name!]) producecolor:black],newability[lord(*[share!name!]) producecolor:white])) forever )!
+auto=may moveto(exile) target(land|mybattlefield) and!( transforms((,newability[lord(*[share!name!]) producecolor:any])) forever )!
 text=Imprint -- When Extraplanar Lens enters, you may exile target land you control. -- Whenever a land with the same name as the exiled card is tapped for mana, its controller adds one mana to their mana pool of any type that land produced.
 mana={3}
 type=Artifact
@@ -53210,7 +53210,7 @@ subtype=Equipment
 [/card]
 [card]
 name=Heartbeat of Spring
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={2}{G}
 type=Enchantment
@@ -62284,7 +62284,7 @@ toughness=1
 [/card]
 [card]
 name=Keeper of Progenitus
-auto=lord(*[mountain;forest;plains]) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(*[mountain;forest;plains]) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a Mountain, Forest, or Plains for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{G}
 type=Creature
@@ -70458,7 +70458,7 @@ type=Enchantment
 [/card]
 [card]
 name=Mana Flare
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={2}{R}
 type=Enchantment
@@ -74534,7 +74534,7 @@ type=Legendary Artifact
 [card]
 name=Mirari's Wake
 auto=lord(creature|mybattlefield) 1/1
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 text=Creatures you control get +1/+1. -- -- Whenever you tap a land for mana, add one mana of any type that land produced.
 mana={3}{G}{W}
 type=Enchantment
@@ -130459,7 +130459,7 @@ toughness=4
 [card]
 name=Vorinclex, Voice of Hunger
 abilities=trample
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 auto=lord(land|opponentbattlefield) transforms((,newability[@tappedformana(this):frozen]))
 text=Trample -- Whenever you tap a land for mana, add one mana of any type that land produced. -- Whenever an opponent taps a land for mana, that land doesn't untap during its controller's next untap step.
 mana={6}{G}{G}
@@ -134688,7 +134688,7 @@ type=Sorcery
 [/card]
 [card]
 name=Winter's Night
-auto=lord(land[snow]) transforms((,newability[@tappedformana(this):frozen],newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land[snow]) transforms((,newability[@tappedformana(this):frozen],newability[producecolor:any]))
 auto=@movedTo(other enchantment[world]|battlefield):sacrifice all(this)
 text=Whenever a player taps a snow land for mana, that player adds one mana to their mana pool of any type that land produced. That land doesn't untap during its controller's next untap step.
 mana={R}{G}{W}
@@ -136972,7 +136972,7 @@ toughness=4
 [card]
 name=Zendikar Resurgent
 auto=@movedto(creature|mystack):draw:1 controller
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 text=Whenever you tap a land for mana, add one mana of any type that land produced. (The types of mana are white, blue, black, red, green, and colorless.) -- Whenever you cast a creature spell, draw a card.
 mana={5}{G}{G}
 type=Enchantment
@@ -137150,7 +137150,7 @@ toughness=1
 [/card]
 [card]
 name=Zhur-Taa Ancient
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{R}{G}
 type=Creature

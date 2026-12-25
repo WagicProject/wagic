@@ -1,0 +1,20 @@
+#Mana Flare: a land that produces two mana at once gives one more mana, not two
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Mana Flare,Ancient Tomb,Forest
+[PLAYER2]
+
+[DO]
+Ancient Tomb
+Forest
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:18
+inplay:Mana Flare,Ancient Tomb,Forest
+manapool:{C}{C}{C}{G}{G}
+[PLAYER2]
+
+[END]
