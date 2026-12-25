@@ -951,3 +951,4 @@ rules_bestow_keeps_triggers.txt
 rules_mana_of_basic_types.txt
 rules_my_battlefield_in_restrictions.txt
 rules_amass_a_new_army.txt
+rules_hexproof_from_a_colour.txt

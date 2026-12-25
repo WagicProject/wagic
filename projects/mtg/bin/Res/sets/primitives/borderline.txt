@@ -13793,7 +13793,7 @@ type=Sorcery
 [/card]
 [card]
 name=Breaker of Creation
-auto=cantbetargetof(*[white;blue;black;red;green])
+auto=cantbetargetof(*[white;blue;black;red;green]|opponentzones)
 autostack=if casted(this) then life:type:*[colorless]:myBattlefield controller
 auto=_ATTACKING_name(Annihilate) ability$!name(sacrifice) notaTarget(<2>*|mybattlefield) sacrifice!$ opponent
 text=When you cast this spell, you gain 1 life for each colorless permanent you control. -- Hexproof from each color -- Annihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents.)
@@ -33262,9 +33262,9 @@ toughness=1
 [card]
 name=Elenda, Saint of Dusk
 abilities=lifelink
-auto=cantbetargetof(instant)
-auto=this(variable{abundantlife}) 1/1
-auto=this(variable{abundantlife}) menace
+auto=cantbetargetof(instant|opponentzones)
+auto=this(variable{pdiffinitlife}>0) 1/1
+auto=this(variable{pdiffinitlife}>0) menace
 auto=this(variable{pdiffinitlife}>9) 5/+5
 text=Lifelink, hexproof from instants -- As long as your life total is greater than your starting life total, Elenda gets +1/+1 and has menace. Elenda gets an additional +5/+5 as long as your life total is at least 10 greater than your starting life total.
 mana={2}{W}{B}
@@ -43783,7 +43783,7 @@ toughness=3
 [/card]
 [card]
 name=Garruk's Harbinger
-auto=cantbetargetof(*[black])
+auto=cantbetargetof(*[black]|opponentzones)
 aicode=activate transforms((,newability[target(creature[zpos<=thatmuch]|mylibrary) moveto(hand) and!( all(*[zpos<=thatmuch]|mylibrary) moveto(myreveal) and!( bottomoflibrary )! )!])) oneshot
 auto=@combatdamaged(player) from(this):name(Reveal cards) reveal:thatmuch optionone name(Get a creature or a garruk) target(<upto:1>*[creature;garruk]|reveal) moveto(hand) optiononeend optiontwo name(put on bottom) target(*|reveal) bottomoflibrary and!( all(*|reveal) bottomoflibrary )! optiontwoend revealend
 auto=@combatdamaged(planeswalker) from(this):name(Reveal cards) reveal:thatmuch optionone name(Get a creature or a garruk) target(<upto:1>*[creature;garruk]|reveal) moveto(hand) optiononeend optiontwo name(put on bottom) target(*|reveal) bottomoflibrary and!( all(*|reveal) bottomoflibrary )! optiontwoend revealend
@@ -63149,7 +63149,7 @@ toughness=2
 [card]
 name=Knight of Grace
 abilities=first strike
-auto=cantbetargetof(*[black])
+auto=cantbetargetof(*[black]|opponentzones)
 auto=aslongas(*[black]|Battlefield) 1/0
 text=First strike -- Hexproof from black (This creature can't be the target of black spells or abilities your opponents control.) -- Knight of Grace gets +1/+0 as long as any player controls a black permanent.
 mana={1}{W}
@@ -63161,7 +63161,7 @@ toughness=2
 [card]
 name=Knight of Malice
 abilities=first strike
-auto=cantbetargetof(*[white])
+auto=cantbetargetof(*[white]|opponentzones)
 auto=aslongas(*[white]|Battlefield) 1/0
 text=First strike -- Hexproof from white (This creature can't be the target of white spells or abilities your opponents control.) -- Knight of Malice gets +1/+0 as long as any player controls a white permanent.
 mana={1}{B}
@@ -76921,7 +76921,7 @@ toughness=0
 [/card]
 [card]
 name=Nevinyrral, Urborg Tyrant
-auto=cantbetargetof(*[artifact;creature;enchantment])
+auto=cantbetargetof(*[artifact;creature;enchantment]|opponentzones)
 auto=thisforeach(variable{bothalldeadcreature}>0) _ZOMBIETOKEN_ and!( tap(noevent) )!
 auto=_DIES_pay({1}) name(destroy all artifacts, creatures, and enchantments) destroy all(artifact,creature,enchantment)
 text=Hexproof from artifacts, creatures, and enchantments -- When Nevinyrral, Urborg Tyrant enters, create a tapped 2/2 black Zombie creature token for each creature that died this turn. -- When Nevinyrral dies, you may pay {1}. When you do, destroy all artifacts, creatures, and enchantments.
@@ -103791,11 +103791,11 @@ type=Enchantment
 [card]
 name=Skrelv, Defector Mite
 abilities=poisontoxic,cantblock
-auto={p(W)}{T}:name(Choose white) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[protection from white],newability[cantbeblockedby(creature[white])])) ueot
-auto={p(W)}{T}:name(Choose red) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[protection from red],newability[cantbeblockedby(creature[red])])) ueot
-auto={p(W)}{T}:name(Choose black) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[protection from black],newability[cantbeblockedby(creature[black])])) ueot
-auto={p(W)}{T}:name(Choose green) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[protection from green],newability[cantbeblockedby(creature[green])])) ueot
-auto={p(W)}{T}:name(Choose blue) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[protection from blue],newability[cantbeblockedby(creature[blue])])) ueot
+auto={p(W)}{T}:name(Choose white) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[cantbetargetof(*[white]|opponentzones)],newability[cantbeblockedby(creature[white])])) ueot
+auto={p(W)}{T}:name(Choose red) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[cantbetargetof(*[red]|opponentzones)],newability[cantbeblockedby(creature[red])])) ueot
+auto={p(W)}{T}:name(Choose black) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[cantbetargetof(*[black]|opponentzones)],newability[cantbeblockedby(creature[black])])) ueot
+auto={p(W)}{T}:name(Choose green) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[cantbetargetof(*[green]|opponentzones)],newability[cantbeblockedby(creature[green])])) ueot
+auto={p(W)}{T}:name(Choose blue) target(other creature|myBattlefield) transforms((,newability[poisontoxic],newability[cantbetargetof(*[blue]|opponentzones)],newability[cantbeblockedby(creature[blue])])) ueot
 text=Toxic 1 (Players dealt combat damage by this creature also get a poison counter.) -- Skrelv, Defector Mite can't block. -- {W/P}, {T}: Choose a color. Another target creature you control gains toxic 1 and hexproof from that color until end of turn. It can't be blocked by creatures of that color this turn. ({W/P} can be paid with either {W} or 2 life.)
 mana={W}
 type=Legendary Artifact Creature
@@ -108223,8 +108223,8 @@ toughness=2
 [card]
 name=Sporeweb Weaver
 abilities=reach
-auto=cantbetargetof(*[blue])
-auto=@damaged(this) turnLimited:life:1 controller && _SAPROLINGTOKEN_
+auto=cantbetargetof(*[blue]|opponentzones)
+auto=@damaged(this):life:1 controller && _SAPROLINGTOKEN_
 text=Reach, hexproof from blue -- Whenever Sporeweb Weaver is dealt damage, you gain 1 life and create a 1/1 green Saproling creature token.
 mana={2}{G}
 type=Creature
@@ -111610,7 +111610,7 @@ type=Instant
 name=Sungold Sentinel
 auto=may name(Exile a card from graveyard) target(*|graveyard) moveto(exile)
 auto=_ATTACKING_may name(Exile a card from graveyard) target(*|graveyard) moveto(exile)
-auto={1}{W} restriction{coven}:chooseacolor transforms((,newability[protection from(*[chosencolor])],newability[cantbeblockedby(creature[chosencolor])])) ueot chooseend
+auto={1}{W} restriction{coven}:chooseacolor transforms((,newability[cantbetargetof(*[chosencolor]|opponentzones)],newability[cantbeblockedby(creature[chosencolor])])) ueot chooseend
 text=Whenever Sungold Sentinel enters or attacks, exile up to one target card from a graveyard. -- Coven-{1}{W}: Choose a color. Sungold Sentinel gains hexproof from that color until end of turn and can't be blocked by creatures of that color this turn. Activate only if you control three or more creatures with different powers.
 type=Creature
 subtype=Human Soldier
