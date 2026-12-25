@@ -7587,6 +7587,7 @@ MayAbility::MayAbility(GameObserver* observer, int _id, MTGAbility * _ability, M
 {
     triggered = 0;
     mClone = NULL;
+    fromTrigger = NULL;
 }
 
 void MayAbility::Update(float dt)
@@ -7594,6 +7595,13 @@ void MayAbility::Update(float dt)
     MTGAbility::Update(dt);
     if (!triggered && !game->getCurrentTargetChooser() && (!game->mLayers->actionLayer()->menuObject||game->mLayers->actionLayer()->menuObject == source))
     {
+        ActionLayer * layer = game->mLayers->actionLayer();
+        for (size_t i = 0; fromTrigger && layer->menuObject && i < layer->mObjects.size(); ++i)
+        {
+            MayAbility * other = dynamic_cast<MayAbility *>((ActionElement *) layer->mObjects[i]);
+            if (other && other != this && other->triggered && other->fromTrigger == fromTrigger)
+                return; //this one asks when the other one has its answer
+        }
         triggered = 1;
         if(Cond.size())
         {
@@ -7609,7 +7617,7 @@ void MayAbility::Update(float dt)
             if (!ta->getActionTc()->validTargetsExist() || ta->getActionTc()->maxtargets == 0)
                 return;
         }
-        game->mLayers->actionLayer()->setMenuObject(source, must);
+        game->mLayers->actionLayer()->setMenuObject(source, must, this);
         previousInterrupter = game->isInterrupting;
         game->mLayers->stackLayer()->setIsInterrupting(source->controller(), false);
     }

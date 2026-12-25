@@ -8616,6 +8616,8 @@ int GenericTriggeredAbility::resolve()
     if (ability->oneShot)
         return ability->resolve();
     MTGAbility * clone = ability->clone();
+    if (MayAbility * may = dynamic_cast<MayAbility *>(clone))
+        may->fromTrigger = this;
     clone->addToGame();
     return 1;
 }

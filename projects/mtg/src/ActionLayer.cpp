@@ -557,6 +557,9 @@ void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * ask
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
+        MayAbility * other = currentAction == asking ? NULL : dynamic_cast<MayAbility *>(currentAction);
+        if (other && other->fromTrigger && (!other->triggered || (asking && other->fromTrigger == asking->fromTrigger)))
+            continue; //the same trigger came twice: one question after the other
         if (currentAction->isReactingToTargetClick(object))
         {
             if(dynamic_cast<MTGAbility*>(currentAction)->getCost()||dynamic_cast<PermanentAbility*>(currentAction))

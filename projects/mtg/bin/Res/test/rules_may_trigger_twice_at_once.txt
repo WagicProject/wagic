@@ -1,0 +1,26 @@
+#Mind Rot makes the opponent discard two cards: Sangromancer asks twice
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Sangromancer
+hand:Mind Rot
+manapool:{2}{B}
+[PLAYER2]
+hand:Forest,Island
+[DO]
+Mind Rot
+p2
+choice 0
+Forest
+Island
+choice 0
+choice 0
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Sangromancer
+graveyard:Mind Rot
+life:26
+[PLAYER2]
+graveyard:Forest,Island
+[END]
