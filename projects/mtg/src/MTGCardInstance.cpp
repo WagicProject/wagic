@@ -702,6 +702,8 @@ void MTGCardInstance::forgetX()
         setX = -1; //convoke, improvise and delve leave the cost as it is
     if (setX < 0 || costBeforeX < 0 || cost->hasX() || cost->hasSpecificX())
         return;
+    if (cost->xColor > 0)
+        cost->remove(cost->xColor, setX);
     int added = cost->getCost(Constants::MTG_COLOR_ARTIFACT) - costBeforeX;
     if (added > 0)
         cost->remove(Constants::MTG_COLOR_ARTIFACT, added);

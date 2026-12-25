@@ -986,3 +986,4 @@ engine2_blocking_this.txt
 engine2_blocked_by_this.txt
 engine2_gomazoa.txt
 engine2_aura_on_creature.txt
+engine2_black_mana_on_x.txt

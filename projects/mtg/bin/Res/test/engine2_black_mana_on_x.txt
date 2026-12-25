@@ -1,0 +1,36 @@
+#Drain Life: X is paid with black mana, the other mana stays; so it is after the player changed their mind; Crypt Rats too
+[INIT]
+firstmain
+[PLAYER1]
+hand:Drain Life
+inplay:Crypt Rats
+manapool:{B}{B}{B}{B}{G}{G}{G}
+[PLAYER2]
+
+[DO]
+Drain Life
+choice 2
+show
+Drain Life
+show
+Drain Life
+choice 2
+show
+p2
+no
+no
+show
+Crypt Rats
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Drain Life,Crypt Rats
+life:21
+manapool:{G}{G}
+[PLAYER2]
+life:17
+[END]

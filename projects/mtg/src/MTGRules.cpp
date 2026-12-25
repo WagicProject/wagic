@@ -471,7 +471,7 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
         card->costBeforeX = cost->getCost(Constants::MTG_COLOR_ARTIFACT);
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(cost);
-        Xcost->add(Constants::MTG_COLOR_ARTIFACT, card->setX);
+        Xcost->add(cost->hasSpecificX() ? cost->xColor : Constants::MTG_COLOR_ARTIFACT, card->setX); //Drain Life: only black mana on X
         Xcost->remove(7, 1); //remove the X
         int discountx = 0; //Try to calculate the correct cost reduction for X.
         if(card->getReducedManaCost()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT) > 0){
