@@ -2932,8 +2932,8 @@ AACounter::AACounter(GameObserver* observer, int id, MTGCardInstance * source, M
                     while (_target->next)
                         _target = _target->next;
 
-                    
-                    if(_target->getCurrentZone() != _target->controller()->game->battlefield ||
+                    //a creature that has left the battlefield gets none (one that changed its controller has not left it)
+                    if(_target->getCurrentZone() != _target->controller()->game->battlefield &&
                         _target->getCurrentZone() != _target->controller()->opponent()->game->battlefield)
                     {
                         if(!_target->isFlipped && (power||toughness)) // Skipped control for flipped card to solve a bug on double faces cards (e.g. "Ashen Reaper").
