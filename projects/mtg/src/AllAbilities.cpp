@@ -1777,8 +1777,9 @@ int AADamager::resolve()
                 if(check->hasType(Subtypes::TYPE_PLANESWALKER))
                 {
                     this->redirected = true;
-                    MTGAbility * setWalker = this->clone();
+                    AADamager * setWalker = this->clone();
                     this->redirected = false;
+                    setWalker->who = TargetChooser::UNSET; //"opponent" would be the player again
                     setWalker->oneShot = true;
                     setWalker->target = check;
                     selection.push_back(setWalker);

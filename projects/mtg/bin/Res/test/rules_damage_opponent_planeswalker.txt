@@ -1,0 +1,25 @@
+#Guttersnipe, "2 damage to each opponent", asks: the player or the planeswalker. Player 1 chooses Jace Beleren (3 loyalty); then
+#Shock finishes him
+[INIT]
+firstmain
+[PLAYER1]
+hand:Divination
+inplay:Guttersnipe
+library:Forest,Forest,Forest
+manapool:{2}{U}
+[PLAYER2]
+inplay:Jace Beleren
+[DO]
+Divination
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Guttersnipe
+graveyard:Divination
+hand:*,*
+library:*
+[PLAYER2]
+inplay:Jace Beleren
+life:20
+[END]

@@ -958,3 +958,4 @@ rules_ward_against_an_ability.txt
 rules_ward_against_a_spell.txt
 rules_ward_with_a_sacrifice.txt
 rules_condition_beside_a_restriction.txt
+rules_damage_opponent_planeswalker.txt
