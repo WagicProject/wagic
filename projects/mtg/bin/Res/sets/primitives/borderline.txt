@@ -129039,7 +129039,7 @@ toughness=2
 [card]
 name=Wildwood Scourge
 auto=counter(1/1,X)
-auto=@totalcounteradded(1/1) from(other creature|mybattlefield) except(hydra):may counter(1/1) all(this)
+auto=@totalcounteradded(1/1) from(other creature[-hydra]|mybattlefield):counter(1/1) all(this)
 text=Wildwood Scourge enters with X +1/+1 counters on it. -- Whenever one or more +1/+1 counters are put on another non-Hydra creature you control, put a +1/+1 counter on Wildwood Scourge.
 mana={X}{G}
 type=Creature
