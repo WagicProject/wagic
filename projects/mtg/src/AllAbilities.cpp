@@ -3527,6 +3527,8 @@ int GenericChooseTypeColorName::resolve()
 {
     if (!target)
         return 0;
+    if (Spell * spell = dynamic_cast<Spell *>(target))
+        target = spell->source; //Vodalian Mystic: "target instant or sorcery spell becomes the color of your choice"
     if (!dynamic_cast<MTGCardInstance *>(target))
         target = source; //of a spell that has a player as target: the card keeps what is chosen
     vector<MTGAbility*>selection;
@@ -3634,6 +3636,8 @@ int AASetColorChosen::resolve()
         if(!abilityAltered)
             return 0;
         abilityAltered->canBeInterrupted = false;
+        if(_target != source && (_target->currentZone == game->players[0]->game->stack || _target->currentZone == game->players[1]->game->stack))
+            abilityAltered->target = _target; //the spell, and not what the spell has as its target
         if(abilityAltered->oneShot)
         {
             abilityAltered->resolve();

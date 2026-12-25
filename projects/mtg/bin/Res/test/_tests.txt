@@ -966,3 +966,4 @@ rules_colorless_mana_stays_black.txt
 rules_two_auras_from_the_library.txt
 rules_affinity_for_counters.txt
 rules_two_counters_unless_paid.txt
+rules_color_of_a_spell.txt

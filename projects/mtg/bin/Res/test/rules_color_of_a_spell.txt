@@ -1,0 +1,24 @@
+#Vodalian Mystic makes Shock black: White Knight has protection from black, so nothing happens to it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock
+manapool:{R}
+[PLAYER2]
+inplay:Vodalian Mystic,White Knight
+[DO]
+Shock
+White Knight
+no
+yes
+Vodalian Mystic
+Shock
+choice 3
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock
+[PLAYER2]
+inplay:Vodalian Mystic,White Knight
+[END]
