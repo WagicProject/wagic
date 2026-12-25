@@ -70,6 +70,11 @@ WEventCardTap::WEventCardTap(MTGCardInstance * card, bool before, bool after) :
     noTrigger = false;
 }
 
+WEventCardRegenerated::WEventCardRegenerated(MTGCardInstance * card) :
+    WEventCardUpdate(card)
+{
+}
+
 WEventCardTappedForMana::WEventCardTappedForMana(MTGCardInstance * card, bool before, bool after) :
     WEventCardUpdate(card), before(before), after(after)
 {
@@ -592,6 +597,12 @@ Targetable * WEventCardBlocked::getTarget(int target)
 }
 
 Targetable * WEventCardTap::getTarget(int target)
+{
+    if (target) return card;
+    return NULL;
+}
+
+Targetable * WEventCardRegenerated::getTarget(int target)
 {
     if (target) return card;
     return NULL;

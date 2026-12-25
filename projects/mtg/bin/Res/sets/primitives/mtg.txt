@@ -72036,7 +72036,8 @@ toughness=*
 [/card]
 [card]
 name=Matopi Golem
-auto={1}:regenerate && counter(-1/-1)
+auto={1}:regenerate
+auto=@regenerated(this):counter(-1/-1)
 text={1}: Regenerate Matopi Golem. When it regenerates this way, put a -1/-1 counter on it.
 mana={5}
 type=Artifact Creature

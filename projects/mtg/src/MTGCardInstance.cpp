@@ -825,6 +825,7 @@ int MTGCardInstance::triggerRegenerate()
         if (life < 1)
             return 0; //regeneration didn't work (wither ?)
     }
+    getObserver()->receiveEvent(NEW WEventCardRegenerated(this));
     return 1;
 }
 

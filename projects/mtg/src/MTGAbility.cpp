@@ -1325,6 +1325,10 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string wholeLine, int 
     if (TargetChooser *tc = parseSimpleTC(s,"tapped", card))
         return NEW TrCardTapped(observer, id, card, tc, true, once, limitOnceATurn);
 
+    //Card regenerated
+    if (TargetChooser *tc = parseSimpleTC(s,"regenerated", card))
+        return NEW TrCardRegenerated(observer, id, card, tc, once, limitOnceATurn);
+
     //Card Tapped for mana
     if (TargetChooser *tc = parseSimpleTC(s,"tappedformana", card))
         return NEW TrCardTappedformana(observer, id, card, tc, true, once, limitOnceATurn);

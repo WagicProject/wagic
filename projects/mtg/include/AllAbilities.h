@@ -300,6 +300,33 @@ public:
     }
 };
 
+class TrCardRegenerated: public Trigger
+{
+public:
+    bool limitOnceATurn;
+    TrCardRegenerated(GameObserver* observer, int id, MTGCardInstance * source, TargetChooser * tc, bool once = false, bool limitOnceATurn = false) :
+        Trigger(observer, id, source, once, tc), limitOnceATurn(limitOnceATurn)
+    {
+        triggeredTurn = -1;
+    }
+
+    int triggerOnEventImpl(WEvent * event)
+    {
+        WEventCardRegenerated * e = dynamic_cast<WEventCardRegenerated *> (event);
+        if (!e) return 0;
+        if (limitOnceATurn && triggeredTurn == game->turn)
+            return 0;
+        if (!tc->canTarget(e->card)) return 0;
+        triggeredTurn = game->turn;
+        return 1;
+    }
+
+    TrCardRegenerated * clone() const
+    {
+        return NEW TrCardRegenerated(*this);
+    }
+};
+
 class TrCardTappedformana: public Trigger
 {
 public:
@@ -7967,19 +7994,7 @@ public:
         MTGCardInstance * card = (MTGCardInstance *) target;
         if (card)
         {
-            if (!card->regenerateTokens)
-                return 0;
-            if (card->has(Constants::CANTREGEN))
-                return 0;
-            card->regenerateTokens--;
-            card->tap();
-            if(card->isCreature())
-            {
-                card->life = card->toughness;
-                card->initAttackersDefensers();
-                if (card->life < 1)
-                    return 0; //regeneration didn't work (wither ?)
-            }
+            return card->triggerRegenerate();
         }
         return 1;
     }

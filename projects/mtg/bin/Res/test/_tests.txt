@@ -971,3 +971,4 @@ engine2_blocked_this_turn.txt
 engine2_bestow_ability.txt
 engine2_coin_two_effects.txt
 engine2_two_snow_mana.txt
+engine2_regenerated.txt
