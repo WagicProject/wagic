@@ -148,6 +148,13 @@ struct WEventTargetPlayer : public WEvent {
   virtual Targetable * getTarget(int target);
 };
 
+//a copy of an instant or sorcery spell was made (it is not cast)
+struct WEventSpellCopied : public WEvent {
+  MTGCardInstance * card;
+  WEventSpellCopied(MTGCardInstance * card);
+  virtual Targetable * getTarget(int target);
+};
+
 //Event when a card gains/looses types
 struct WEventCardChangeType : public WEventCardUpdate {
   int type;

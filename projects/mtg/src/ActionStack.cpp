@@ -889,6 +889,8 @@ Spell * ActionStack::addSpell(MTGCardInstance * _source, TargetChooser * tc, Man
     }
     Spell * spell = NEW Spell(observer, mObjects.size(), _source, tc, mana, payResult);
     addAction(spell);
+    if (storm > 0 && _source->isSorceryorInstant())
+        observer->receiveEvent(NEW WEventSpellCopied(_source));
     if (spell->tc && spell->tc->targetter) //"when this becomes the target": now that the spell is cast
     {
         const vector<Targetable *> aims = spell->tc->getTargetsFrom();

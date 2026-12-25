@@ -11227,6 +11227,8 @@ int AACastCard::resolveSpell()
             {
                 spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, payResult, 0);
             }
+            if (asCopy && noEvent && copy->isSorceryorInstant())
+                game->receiveEvent(NEW WEventSpellCopied(copy)); //magecraft
             if (copy->has(Constants::STORM))
             {
                 int storm = source->controller()->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
@@ -11350,6 +11352,8 @@ int AACastCard::resolveSpell()
             else if(!flipped)
                 spell = game->mLayers->stackLayer()->addSpell(copy, NULL, NULL, payResult, 0);
         }
+        if (asCopy && noEvent && copy->isSorceryorInstant())
+            game->receiveEvent(NEW WEventSpellCopied(copy)); //magecraft
         if (copy->has(Constants::STORM))
         {
             int storm = targetController->game->stack->seenThisTurn("*", Constants::CAST_ALL) + caster->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);

@@ -189,16 +189,28 @@ public:
     bool sourceUntapped;
     bool isSuspended;
     bool limitOnceATurn;
+    bool orCopied; //"whenever you cast or copy an instant or sorcery spell"
     TrCardAddedToZone(GameObserver* observer, int id, MTGCardInstance * source, TargetZoneChooser * toTcZone, TargetChooser * toTcCard,
             TargetZoneChooser * fromTcZone = NULL, TargetChooser * fromTcCard = NULL, bool once = false, bool sourceUntapped = false, bool isSuspended = false, bool limitOnceATurn = false) :
         Trigger(observer, id, source, once), toTcZone(toTcZone), fromTcZone(fromTcZone), toTcCard(toTcCard), fromTcCard(fromTcCard), sourceUntapped(sourceUntapped), isSuspended(isSuspended), limitOnceATurn(limitOnceATurn)
     {
         triggeredTurn = -1;
+        orCopied = false;
     };
 
 
     int triggerOnEventImpl(WEvent * event)
     {
+        if (orCopied)
+            if (WEventSpellCopied * c = dynamic_cast<WEventSpellCopied*> (event))
+            {
+                if (limitOnceATurn && triggeredTurn == game->turn)
+                    return 0;
+                if (!toTcZone->targetsZone(c->card->controller()->game->stack) || !toTcCard->canTarget(c->card))
+                    return 0;
+                triggeredTurn = game->turn;
+                return 1;
+            }
         WEventZoneChange * e = dynamic_cast<WEventZoneChange*> (event);
         if (!e) return 0;
         if(sourceUntapped && source->isTapped() == 1)

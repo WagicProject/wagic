@@ -4646,7 +4646,7 @@ toughness=3
 [/card]
 [card]
 name=Archmage Emeritus
-auto=@movedto(*[instant;sorcery]|mystack):name(Draw 1 card) draw:1 controller
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Draw 1 card) draw:1 controller
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, draw a card.
 mana={2}{U}{U}
 type=Creature
@@ -19961,7 +19961,7 @@ subtype=Aura
 [/card]
 [card]
 name=Clever Lumimancer
-auto=@movedto(*[instant;sorcery]|mystack):2/2 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:2/2 ueot
 text=Magecraft-Whenever you cast or copy an instant or sorcery spell, Clever Lumimancer gets +2/+2 until end of turn.
 mana={W}
 type=Creature
@@ -26462,7 +26462,7 @@ type=Instant
 [/card]
 [card]
 name=Deekah, Fractal Theorist
-auto=@movedto(*[instant;sorcery]|mystack):name(Create Fractal) all(trigger[to]) transforms((,newability[token(Fractal^Creature Fractal^0/0^green^blue) and!( counter(1/1.manacost) )!])) oneshot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Create Fractal) all(trigger[to]) transforms((,newability[token(Fractal^Creature Fractal^0/0^green^blue) and!( counter(1/1.manacost) )!])) oneshot
 auto={3}{U}:name(Token gains unblockable) target(creature[token]|battlefield) transforms((,unblockable)) ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it, where X is that spell's mana value. -- {3}{U}: Target creature token can't be blocked this turn.
 mana={4}{U}
@@ -30160,7 +30160,7 @@ toughness=3
 [/card]
 [card]
 name=Dragonsguard Elite
-auto=@movedto(*[instant;sorcery]|mystack):name(Put 1/1 counter) counter(1/1)
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Put 1/1 counter) counter(1/1)
 auto={4}{G}{G}:name(Double 1/1 counters) thisforeach(counter{1/1.1}) counter(1/1)
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, put a +1/+1 counter on Dragonsguard Elite. -- {4}{G}{G}: Double the number of +1/+1 counters on Dragonsguard Elite.
 mana={1}{G}
@@ -32225,7 +32225,7 @@ toughness=2
 [/card]
 [card]
 name=Eager First-Year
-auto=@movedto(*[instant;sorcery]|mystack):1/0 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:1/0 ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, Eager First-Year gets +1/+0 until end of turn.
 mana={1}{W}
 type=Creature
@@ -33171,7 +33171,7 @@ type=Sorcery
 [/card]
 [card]
 name=Elemental Expressionist
-auto=@movedto(*[instant;sorcery]|mystack):name(Choose a creature) target(creature|mybattlefield) transforms((,newability[exiledeath],newability[@movedto(this|exile):token(Elemental^Creature Elemental^4/4^blue^red)])) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Choose a creature) target(creature|mybattlefield) transforms((,newability[exiledeath],newability[@movedto(this|exile):token(Elemental^Creature Elemental^4/4^blue^red)])) ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, choose target creature you control. Until end of turn, it gains "If this creature would leave the battlefield, exile it instead of putting it anywhere else" and "When this creature is put into exile, create a 4/4 blue and red Elemental creature token." (Each instance of that ability triggers separately.)
 mana={UR}{UR}{UR}{UR}
 type=Creature
@@ -37088,8 +37088,8 @@ anyzone={0}:doubleside(Awaken the Blood Avatar)
 autostack=if paid(alternative) then transforms((,newability[moveto(mygraveyard)],newability[activate castcard(copied named!:awaken the blood avatar:!)])) forever
 autohand={4}{B}{R}{S(creature|myBattlefield)} restriction{type(creature|mybattlefield)~morethan~0,can play sorcery,compare(isflipped)~equalto~1}:name(Sacrifice 1) transforms((,newability[activate castcard(copied named!:awaken the blood avatar:!)],newability[moveto(mygraveyard)])) forever
 autohand={2}{B}{R}{S(creature|myBattlefield)}{S(creature|myBattlefield)} restriction{type(creature|mybattlefield)~morethan~1,can play sorcery,compare(isflipped)~equalto~1}:name(Sacrifice 2) transforms((,newability[activate castcard(copied named!:awaken the blood avatar:!)],newability[moveto(mygraveyard)])) forever
-autohand={B}{R}{S(creature|myBattlefield)}{S(creature|myBattlefield)}{S(creature|myBattlefield)} restriction{type(creature|mybattlefield)~morethan~2,can play sorcery,compare(isflipped)~equalto~1}:name(Sacrifice 3) transforms((,newability[copied activate castcard(named!:awaken the blood avatar:!)],newability[moveto(mygraveyard)])) forever
-auto=@movedto(*[instant;sorcery]|mystack):name(Return creature) target(creature[-legendary]|mygraveyard) moveto(hand)
+autohand={B}{R}{S(creature|myBattlefield)}{S(creature|myBattlefield)}{S(creature|myBattlefield)} restriction{type(creature|mybattlefield)~morethan~2,can play sorcery,compare(isflipped)~equalto~1}:name(Sacrifice 3) transforms((,newability[activate castcard(copied named!:awaken the blood avatar:!)],newability[moveto(mygraveyard)])) forever
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Return creature) target(creature[-legendary]|mygraveyard) moveto(hand)
 text=Double strike -- Magecraft - Whenever you cast or copy an instant or sorcery spell, return target nonlegendary creature card from your graveyard to your hand. // {6}{B}{R} Awaken the Blood Avatar
 mana={1}{W}{B}{B}
 type=Legendary Creature
@@ -59721,7 +59721,7 @@ restriction=compare(isflipped)~equalto~0
 anyzone={0}:doubleside(Journey to the Oracle)
 autostack=if paid(alternative) then transforms((,newability[moveto(mygraveyard)],newability[activate castcard(copied named!:journey to the oracle:!)])) forever
 auto={D(*|myhand)}:moveto(hand)
-auto=@movedto(*[instant;sorcery]|mystack):name(Look top card) reveal:1 optionone target(land|reveal) moveto(mybattlefield) oneshot optiononeend optiontwo name(Cast for 1 or put back) target(*|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiontwoend afterrevealed all(tobecast|mylibrary) transforms((,newability[pay({1}) name(Cast for 1) activate castcard(normal)])) oneshot afterrevealedend revealend
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Look top card) reveal:1 optionone target(land|reveal) moveto(mybattlefield) oneshot optiononeend optiontwo name(Cast for 1 or put back) target(*|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiontwoend afterrevealed all(tobecast|mylibrary) transforms((,newability[pay({1}) name(Cast for 1) activate castcard(normal)])) oneshot afterrevealedend revealend
 text=Discard a card: Return Jadzi, Oracle of Arcavios to its owner's hand. -- Magecraft - Whenever you cast or copy an instant or sorcery spell, reveal the top card of your library. If it's a nonland card, you may cast it by paying 1 rather than paying its mana cost. If it's a land card, put it onto the battlefield. // {2}{G}{G} Journey to the Oracle
 mana={6}{U}{U}
 type=Legendary Creature
@@ -61491,7 +61491,7 @@ toughness=*
 [/card]
 [card]
 name=Karok Wrangler
-auto=@movedto(*[instant;sorcery]|mystack):name(Put 1/1 counter) target(creature|mybattlefield) counter(1/1)
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Put 1/1 counter) target(creature|mybattlefield) counter(1/1)
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, put a +1/+1 counter on target creature you control.
 mana={4}{G}
 type=Creature
@@ -65541,7 +65541,7 @@ toughness=2
 [/card]
 [card]
 name=Leonin Lightscribe
-auto=@movedto(*[instant;sorcery]|mystack):all(creature|mybattlefield) transforms((,newability[1/1])) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:all(creature|mybattlefield) transforms((,newability[1/1])) ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, creatures you control get +1/+1 until end of turn.
 mana={1}{W}
 type=Creature
@@ -67572,7 +67572,7 @@ toughness=2
 [/card]
 [card]
 name=Lorehold Apprentice
-auto=@movedto(*[instant;sorcery]|mystack):all(spirit|mybattlefield) transforms((,newability[{T}:name(Damage opponent) damage:1 opponent])) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:all(spirit|mybattlefield) transforms((,newability[{T}:name(Damage opponent) damage:1 opponent])) ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, until end of turn, Spirit creatures you control gain " {T}: This creature deals 1 damage to each opponent."
 mana={R}{W}
 type=Creature
@@ -67614,7 +67614,7 @@ type=Enchantment
 [card]
 name=Lorehold Pledgemage
 abilities=first strike
-auto=@movedto(*[instant;sorcery]|mystack):1/0 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:1/0 ueot
 text=First strike -- Magecraft - Whenever you cast or copy an instant or sorcery spell, Lorehold Pledgemage gets +1/+0 until end of turn.
 mana={1}{RW}{RW}
 type=Creature
@@ -78920,7 +78920,7 @@ other={U}{U}
 otherrestriction=type(*[instant;sorcery]|mygraveyard)~morethan~7
 restriction=type(*[instant;sorcery]|mygraveyard)~lessthan~8
 auto=_WARD8_
-auto=@movedto(*[instant;sorcery]|mystack):name(Choose creature) target(creature|battlefield) becomes(,8/8) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Choose creature) target(creature|battlefield) becomes(,8/8) ueot
 text=This spell costs {8} less to cast if you have eight or more instant and/or sorcery cards in your graveyard. -- Ward {8} -- Magecraft - Whenever you cast or copy an instant or sorcery spell, target creature has base power and toughness 8/8 until end of turn.
 mana={8}{U}{U}
 type=Legendary Creature
@@ -86197,8 +86197,8 @@ toughness=7
 [/card]
 [card]
 name=Prismari Apprentice
-auto=@movedto(*[instant;sorcery]|mystack):unblockable ueot
-auto=@movedto(*[instant;sorcery;manacost>=5]|mystack):counter(1/1)
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:unblockable ueot
+auto=@movedto(*[instant;sorcery;manacost>=5]|mystack) orcopied:counter(1/1)
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, Prismari Apprentice can't be blocked this turn. If that spell has mana value 5 or greater, put a +1/+1 counter on Prismari Apprentice.
 mana={U}{R}
 type=Creature
@@ -86238,7 +86238,7 @@ type=Instant
 [card]
 name=Prismari Pledgemage
 abilities=defender
-auto=@movedto(*[instant;sorcery]|mystack):transforms((,cantattack)) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:transforms((,cantattack)) ueot
 text=Defender -- Magecraft - Whenever you cast or copy an instant or sorcery spell, Prismari Pledgemage can attack this turn as though it didn't have defender.
 mana={UR}{UR}
 type=Creature
@@ -87664,7 +87664,7 @@ toughness=5
 [card]
 name=Quandrix Apprentice
 aicode=activate transforms((,newability[target(land[zpos<=3]|mylibrary) moveto(hand) and!( all(*[zpos<=3]|mylibrary) moveto(myreveal) and!( bottomoflibrary )! )!])) oneshot
-auto=@movedto(*[instant;sorcery]|mystack):name(Reveal top 3 cards) reveal:3 optionone name(Get a land) target(<upto:1>*[land]|reveal) moveto(hand) optiononeend optiontwo name(put on bottom) target(*|reveal) bottomoflibrary and!( all(*|reveal) bottomoflibrary )! optiontwoend revealend
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Reveal top 3 cards) reveal:3 optionone name(Get a land) target(<upto:1>*[land]|reveal) moveto(hand) optiononeend optiontwo name(put on bottom) target(*|reveal) bottomoflibrary and!( all(*|reveal) bottomoflibrary )! optiontwoend revealend
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, look at the top three cards of your library. You may reveal a land card from among them and put that card into your hand. Put the rest on the bottom of your library in any order.
 mana={G}{U}
 type=Creature
@@ -87711,7 +87711,7 @@ toughness=4
 [/card]
 [card]
 name=Quandrix Pledgemage
-auto=@movedto(*[instant;sorcery]|mystack):counter(1/1)
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:counter(1/1)
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, put a +1/+1 counter on Quandrix Pledgemage.
 mana={1}{GU}{GU}
 type=Creature
@@ -99278,8 +99278,8 @@ subtype=Aura
 [card]
 name=Sedgemoor Witch
 abilities=menace
-auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
-auto=@movedto(*[instant;sorcery]|mystack):name(Create Pest) token(Pest,Creature Pest,1/1,black,green) and!( transforms((,newability[_DIES_life:1 controller])) forever )!
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*|opponentstack) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Create Pest) token(Pest,Creature Pest,1/1,black,green) and!( transforms((,newability[_DIES_life:1 controller])) forever )!
 text=Menace -- Ward-Pay 3 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 3 life.) -- Magecraft - Whenever you cast or copy an instant or sorcery spell, create a 1/1 black and green Pest creature token with "When this creature dies, you gain 1 life."
 mana={2}{B}
 type=Creature
@@ -102924,7 +102924,7 @@ toughness=1
 [/card]
 [card]
 name=Silverquill Apprentice
-auto=@movedto(*[instant;sorcery]|mystack):name(Creature gains 1/0) target(creature) 1/0 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Creature gains 1/0) target(creature) 1/0 ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, target creature gets +1/+0 until end of turn.
 mana={W}{B}
 type=Creature
@@ -102959,7 +102959,7 @@ type=Sorcery
 [/card]
 [card]
 name=Silverquill Pledgemage
-auto=@movedto(*[instant;sorcery]|mystack):name(Choose one) transforms((,newability[choice name(Silverquill gains flying) all(this) flying ueot],newability[choice name(Silverquill gains lifelink) all(this) lifelink ueot])) oneshot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Choose one) transforms((,newability[choice name(Silverquill gains flying) all(this) flying ueot],newability[choice name(Silverquill gains lifelink) all(this) lifelink ueot])) oneshot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, Silverquill Pledgemage gains your choice of flying or lifelink until end of turn.
 mana={1}{WB}{WB}
 type=Creature
@@ -107212,7 +107212,7 @@ toughness=3
 [/card]
 [card]
 name=Spell Satchel
-auto=@movedto(*[instant;sorcery]|mystack):counter(0/0,1,Book)
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:counter(0/0,1,Book)
 auto={T}{C(0/0,-1,Book)}:name(Add 1 mana) add{C}
 auto={3}{T}{C(0/0,-3,Book)}:name(Draw 1 card) draw:1 controller
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, put a book counter on Spell Satchel. -- {T}, Remove a book counter from Spell Satchel: Add {C}. -- {3}, {T}, Remove three book counters from Spell Satchel: Draw a card.
@@ -110311,7 +110311,7 @@ toughness=4
 [card]
 name=Storm-Kiln Artist
 auto=foreach(artifact|mybattlefield) 1/0
-auto=@movedto(*[instant;sorcery]|mystack):name(Create Treasure) _TREASURE_
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Create Treasure) _TREASURE_
 text=Storm-Kiln Artist gets +1/+0 for each artifact you control. -- Magecraft - Whenever you cast or copy an instant or sorcery spell, create a Treasure token.
 mana={3}{R}
 type=Creature
@@ -112778,7 +112778,7 @@ toughness=1
 [card]
 name=Symmetry Sage
 abilities=flying
-auto=@movedto(*[instant;sorcery]|mystack):name(Creature has base power 2) target(creature|mybattlefield) transforms((,settoughness=2)) ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Creature has base power 2) target(creature|mybattlefield) transforms((,setpower=2)) ueot
 text=Flying -- Magecraft - Whenever you cast or copy an instant or sorcery spell, target creature you control has base power 2 until end of turn.
 mana={U}
 type=Creature
@@ -125034,8 +125034,8 @@ toughness=2
 [/card]
 [card]
 name=Veyran, Voice of Duality
-auto=@movedto(*[instant;sorcery]|mystack):1/1 ueot
-auto=@movedto(*[instant;sorcery]|mystack):1/1 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:1/1 ueot
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:1/1 ueot
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, Veyran, Voice of Duality gets +1/+1 until end of turn. -- If you casting or copying an instant or sorcery spell causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.
 mana={1}{U}{R}
 type=Legendary Creature
@@ -129773,7 +129773,7 @@ type=Instant
 [/card]
 [card]
 name=Witherbloom Apprentice
-auto=@movedto(*[instant;sorcery]|mystack):life:1 controller && life:-1 opponent
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:life:1 controller && life:-1 opponent
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, each opponent loses 1 life and you gain 1 life.
 mana={B}{G}
 type=Creature
@@ -129808,7 +129808,7 @@ type=Sorcery
 [/card]
 [card]
 name=Witherbloom Pledgemage
-auto=@movedto(*[instant;sorcery]|mystack):name(Gain 1 life) life:1 controller
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:name(Gain 1 life) life:1 controller
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, you gain 1 life.
 mana={3}{BG}{BG}
 type=Creature
@@ -131408,11 +131408,11 @@ toughness=9
 [card]
 name=Zaffai, Thunder Conductor
 aicode=activate transforms((,newability[all(*[zpos=1]|mylibrary) transforms((,newability[may name(Put on bottom of library) moveTo(myreveal) and!( bottomoflibrary )!])) oneshot])) oneshot
-auto=@movedto(*[instant;sorcery]|mystack):_SCRY1_
-auto=@movedto(instant[manacost>=5]|mystack):token(Elemental,Creature Elemental,4/4,blue,red)
-auto=@movedto(sorcery[manacost>=5]|mystack):token(Elemental,Creature Elemental,4/4,blue,red)
-auto=@movedto(instant[manacost>=10]|mystack):damage:10 opponent
-auto=@movedto(sorcery[manacost>=10]|mystack):damage:10 opponent
+auto=@movedto(*[instant;sorcery]|mystack) orcopied:_SCRY1_
+auto=@movedto(instant[manacost>=5]|mystack) orcopied:token(Elemental,Creature Elemental,4/4,blue,red)
+auto=@movedto(sorcery[manacost>=5]|mystack) orcopied:token(Elemental,Creature Elemental,4/4,blue,red)
+auto=@movedto(instant[manacost>=10]|mystack) orcopied:damage:10 opponent
+auto=@movedto(sorcery[manacost>=10]|mystack) orcopied:damage:10 opponent
 text=Magecraft - Whenever you cast or copy an instant or sorcery spell, scry 1. If that spell's mana value is 5 or greater, create a 4/4 blue and red Elemental creature token. If that spell's mana value is 10 or greater, Zaffai, Thunder Conductor deals 10 damage to an opponent chosen at random.
 mana={2}{U}{R}
 type=Legendary Creature
