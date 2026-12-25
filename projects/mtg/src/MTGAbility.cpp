@@ -1562,11 +1562,11 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string wholeLine, int 
 
     //shuffled library - controller of card
     if (TargetChooser * tc = parseSimpleTC(s, "shuffledof", card))
-        return NEW TrplayerShuffled(observer, id, card, tc, once, true, false);
+        return NEW TrplayerShuffled(observer, id, card, tc, once, true, false, limitOnceATurn);
 
     //shuffled library - opponent of card controller
     if (TargetChooser * tc = parseSimpleTC(s, "shuffledfoeof", card))
-        return NEW TrplayerShuffled(observer, id, card, tc, once, false, true);
+        return NEW TrplayerShuffled(observer, id, card, tc, once, false, true, limitOnceATurn);
 
     //drawn player - controller of card - dynamic version drawof(player) -> returns current controller even with exchange of card controller
     if (TargetChooser * tc = parseSimpleTC(s, "drawof", card))
