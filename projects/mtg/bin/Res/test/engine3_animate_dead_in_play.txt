@@ -1,0 +1,19 @@
+#Boonweaver Giant can't wear Animate Dead (it enchants a card in a graveyard): it goes to the graveyard (crashed)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Boonweaver Giant
+graveyard:Animate Dead
+manapool:{6}{W}
+[PLAYER2]
+[DO]
+Boonweaver Giant
+choice 0
+Animate Dead
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Boonweaver Giant
+graveyard:Animate Dead
+[PLAYER2]
+[END]

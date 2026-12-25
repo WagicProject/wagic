@@ -7008,6 +7008,13 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
     case 1143: //Animate Dead
     {
         AAnimateDead * a = NEW AAnimateDead(observer, _id, card, card->target);
+        if (!a->target) //enchants nothing
+        {
+            delete a;
+            card->target = NULL;
+            card->controller()->game->putInGraveyard(card);
+            break;
+        }
         observer->addObserver(a);
         card->target = ((MTGCardInstance *) a->target);
         break;
