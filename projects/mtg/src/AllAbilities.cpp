@@ -1051,6 +1051,14 @@ int GenericActivatedAbility::resolve()
         SAFE_DELETE(diff);
     }
     ability->target = target; //may have been updated...
+    ATransformer * change = dynamic_cast<ATransformer *> (ability);
+    if (change && (change->UYNT || change->UENT)) //"{cost}:transforms((..)) uynt": it has to go into the game to end there
+    {
+        ATransformer * used = change->clone();
+        used->target = target ? target : source;
+        used->addToGame();
+        return 1;
+    }
     if (ability)
         return ability->resolve();
     return 0;
