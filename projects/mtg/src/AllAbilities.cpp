@@ -9063,6 +9063,8 @@ int ALoseAbilities::addToGame()
             const map<Damageable *, MTGAbility *>& given = l ? l->abilities : t->skills;
             map<Damageable *, MTGAbility *>::const_iterator mine = given.find(_target);
             ATransformer * change = mine == given.end() ? NULL : dynamic_cast<ATransformer*> (mine->second);
+            if (t && mine != given.end() && dynamic_cast<APowerToughnessModifier *>(mine->second))
+                turned.push_back(mine->second); //the bonus of an Equipment or Aura is no ability of the creature
             if (!change)
                 continue;
             turned.push_back(change);
