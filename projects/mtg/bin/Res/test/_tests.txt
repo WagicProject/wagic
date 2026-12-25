@@ -962,3 +962,4 @@ rules_damage_opponent_planeswalker.txt
 rules_cast_without_paying.txt
 rules_scry_then_draw_once.txt
 rules_a_battle_is_a_card_type.txt
+rules_colorless_mana_stays_black.txt
