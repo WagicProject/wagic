@@ -7380,8 +7380,8 @@ AAWinGame::AAWinGame(GameObserver* observer, int _id, MTGCardInstance * card, Ta
 int AAWinGame::resolve()
 {
     Player * p = getPlayerFromDamageable((Damageable *) getTarget());
-    if (!p)
-        return 0;
+    if (!p) //given to a creature, "newability[@damagefoeof(player) from(this):wingame]"
+        p = source->controller();
 
     bool canwin = true;
 
