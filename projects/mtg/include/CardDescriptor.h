@@ -99,6 +99,7 @@ class CardDescriptor: public MTGCardInstance
   int CDattached;
   int CDblocked;
   bool hasAttacked; //this turn, also when the combat is over
+  bool hasBlocked;
   int CDcanProduceC;
   int CDcanProduceG;
   int CDcanProduceU;

@@ -130,6 +130,7 @@ public:
     int stillInUse();
     int didattacked;
     int attackedOnTurn; //"attacked this turn" is still true when the combat is over
+    int blockedOnTurn;
     int struckFirst; //in this combat: 0 no damage dealt yet, 1 it dealt first strike damage, 2 it did not when others did
     int cameInEndStepOf; //the turn in whose end step it entered: "at the next end step" is not this one
     int hurtTogether; //the combat damage (GameObserver::dealing) that took a counter from this phantom

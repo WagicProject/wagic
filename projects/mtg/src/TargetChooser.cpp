@@ -677,6 +677,8 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 //Attacker
                 if (attribute.find("hasattacked") != string::npos)
                     cd->hasAttacked = true;
+                else if (attribute.find("hasblocked") != string::npos)
+                    cd->hasBlocked = true;
                 else if (attribute.find("attacking") != string::npos)
                 {
                     if (minus)
