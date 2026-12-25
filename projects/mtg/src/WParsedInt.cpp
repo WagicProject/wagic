@@ -281,9 +281,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         }
         TargetChooserFactory tf(card->getObserver());
         TargetChooser * tc = tf.createTargetChooser(theType.c_str(),NULL);
-        tc->other = other;
+        if (tc)
+            tc->other = other;
         const bool notChosen = theType.find("chosentype") != string::npos || theType.find("chosencolor") != string::npos;
-        for (int i = 0; i < 2 && !notChosen; i++)
+        for (int i = 0; i < 2 && tc && !notChosen; i++)
         {
             Player * p = card->getObserver()->players[i];
             MTGGameZone * zones[] = { p->game->inPlay, p->game->graveyard, p->game->hand, p->game->library, p->game->exile, p->game->commandzone, p->game->sideboard };
@@ -380,9 +381,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         }
         TargetChooserFactory tf(card->getObserver());
         TargetChooser * tc = tf.createTargetChooser(theType.c_str(),NULL);
-        tc->other = other;
+        if (tc)
+            tc->other = other;
         int check = 0;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 2 && tc; i++)
         {
             Player * p = card->getObserver()->players[i];
             MTGGameZone * zones[] = { p->game->battlefield, p->game->graveyard, p->game->hand, p->game->library, p->game->exile, p->game->commandzone, p->game->sideboard, p->game->reveal, p->game->stack };

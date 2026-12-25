@@ -2548,7 +2548,12 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     found = s.find("ability$!");
-    if (found != string::npos && storedAbilityString.empty())
+    const size_t rolled = s.find("winability ") != string::npos ? s.find("winability ") : s.find("loseability ");
+    const bool readLater = (rolled != string::npos && found != string::npos && rolled < found); //what a die or a coin does is read when it has fallen
+    if (readLater)
+    {
+    }
+    else if (found != string::npos && storedAbilityString.empty())
     {
         size_t real_end = s.find("!$", found);
         size_t sIndex = found + 9;
@@ -2680,11 +2685,16 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         isTarget = false;
     else
         splitTarget = parseBetween(s, "target(", ")");
+    if (readLater && splitTarget.size() && splitTarget[0].rfind("ability$!") != string::npos
+        && splitTarget[0].find("!$", splitTarget[0].rfind("ability$!")) == string::npos)
+        splitTarget.clear(); //so is its target
 
     if (splitTarget.size())
     {
         TargetChooserFactory tcf(observer);
         tc = tcf.createTargetChooser(splitTarget[1], card);
+        if (!tc)
+            return NULL; //"creature[red],creature[blue]": a list takes only one [..]
         tcString = splitTarget[1];
 
         if (!isTarget)

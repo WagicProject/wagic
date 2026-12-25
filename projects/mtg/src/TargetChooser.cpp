@@ -1410,6 +1410,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             else
             {
                 delete (cd);
+                delete (tc);
                 return NULL;
             }
         }

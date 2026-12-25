@@ -3884,14 +3884,19 @@ int AASetCoin::resolve()
     {
         AbilityFactory af(game);
         abilityAltered = af.parseMagicLine(abilityWin, 0, NULL, _target);
-        abilityAltered->canBeInterrupted = false;
-        if(abilityAltered->oneShot)
+        if(!abilityAltered)
         {
+            DebugTrace("a die or a coin: cannot read " << abilityWin);
+        }
+        else if(abilityAltered->oneShot)
+        {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->resolve();
             SAFE_DELETE(abilityAltered);
         }
         else
         {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->addToGame();
         }
         MTGAbility * message = NEW MTGEventText(game,this->GetId(), source, "You Won The Flip");
@@ -3908,14 +3913,19 @@ int AASetCoin::resolve()
     {
         AbilityFactory af(game);
         abilityAltered = af.parseMagicLine(abilityLose, 0, NULL, _target);
-        abilityAltered->canBeInterrupted = false;
-        if(abilityAltered->oneShot)
+        if(!abilityAltered)
         {
+            DebugTrace("a die or a coin: cannot read " << abilityLose);
+        }
+        else if(abilityAltered->oneShot)
+        {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->resolve();
             SAFE_DELETE(abilityAltered);
         }
         else
         {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->addToGame();
         }
         MTGAbility * message = NEW MTGEventText(game,this->GetId(), source, "You Lost The Flip");
@@ -4044,14 +4054,19 @@ int AASetDie::resolve()
     {
         AbilityFactory af(game);
         abilityAltered = af.parseMagicLine(abilityWin, 0, NULL, _target);
-        abilityAltered->canBeInterrupted = false;
-        if(abilityAltered->oneShot)
+        if(!abilityAltered)
         {
+            DebugTrace("a die or a coin: cannot read " << abilityWin);
+        }
+        else if(abilityAltered->oneShot)
+        {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->resolve();
             SAFE_DELETE(abilityAltered);
         }
         else
         {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->addToGame();
         }
         msg << "Result is: " << roll << ". You Won The Die Roll";
@@ -4070,14 +4085,19 @@ int AASetDie::resolve()
     {
         AbilityFactory af(game);
         abilityAltered = af.parseMagicLine(abilityLose, 0, NULL, _target);
-        abilityAltered->canBeInterrupted = false;
-        if(abilityAltered->oneShot)
+        if(!abilityAltered)
         {
+            DebugTrace("a die or a coin: cannot read " << abilityLose);
+        }
+        else if(abilityAltered->oneShot)
+        {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->resolve();
             SAFE_DELETE(abilityAltered);
         }
         else
         {
+            abilityAltered->canBeInterrupted = false;
             abilityAltered->addToGame();
         }
         msg << "Result is: " << roll << ". You Lost The Die Roll";
