@@ -1,0 +1,35 @@
+#A creature that changed its controller gets +1/+1 counters like any other (CR 122.1): 3/3 with a counter deals 4
+[INIT]
+firstmain
+[PLAYER1]
+hand:Threaten,Battlegrowth
+manapool:{2}{R}{G}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Threaten
+Hill Giant
+no
+no
+Battlegrowth
+Hill Giant
+no
+no
+next
+next
+Hill Giant
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Threaten,Battlegrowth
+inplay:Hill Giant
+[PLAYER2]
+life:16
+[END]

@@ -1,0 +1,28 @@
+#"When Raving Oni-Slave leaves the battlefield, you lose 3 life if you don't control a Demon": the condition does not spoil "from(battlefield)" (3 life for entering, 3 for leaving)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Shock
+manapool:{R}{R}
+inplay:Raving Oni-Slave
+[PLAYER2]
+
+[DO]
+show
+Shock
+Raving Oni-Slave
+no
+no
+Shock
+Raving Oni-Slave
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:14
+graveyard:Shock,Shock,Raving Oni-Slave
+[PLAYER2]
+
+[END]

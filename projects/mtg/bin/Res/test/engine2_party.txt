@@ -1,0 +1,24 @@
+#Burakos (all four classes) and Samite Healer are a party of two, whoever came first: 2 combat damage and 2 life
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Samite Healer,566962
+[PLAYER2]
+
+[DO]
+next
+566962
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Samite Healer,566962,-566962,-566962
+[PLAYER2]
+life:16
+[END]

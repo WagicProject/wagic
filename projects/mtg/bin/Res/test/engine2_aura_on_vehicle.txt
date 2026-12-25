@@ -1,0 +1,22 @@
+#An Aura for a creature or Vehicle stays on a Vehicle without a crew (CR 303.4c)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Silken Strength
+manapool:{1}{G}
+inplay:Smuggler's Copter
+[PLAYER2]
+
+[DO]
+Silken Strength
+Smuggler's Copter
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Silken Strength,Smuggler's Copter
+[PLAYER2]
+
+[END]

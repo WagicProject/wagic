@@ -1,0 +1,26 @@
+#Torment of Venom on a creature of the opponent: its controller chooses and loses 3 life, not the caster
+[INIT]
+firstmain
+[PLAYER1]
+hand:Torment of Venom
+manapool:{2}{B}{B}
+[PLAYER2]
+inplay:Hill Giant
+hand:Forest
+[DO]
+Torment of Venom
+Hill Giant
+no
+no
+show
+choice 0
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Torment of Venom
+[PLAYER2]
+life:17
+graveyard:Hill Giant
+hand:Forest
+[END]

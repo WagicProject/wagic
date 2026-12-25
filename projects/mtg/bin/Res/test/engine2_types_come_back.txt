@@ -1,0 +1,35 @@
+#One with the Stars left: the creature is a creature again and attacks
+[INIT]
+firstmain
+[PLAYER1]
+hand:476310,Disenchant
+inplay:Grizzly Bears
+manapool:{3}{U}{1}{W}
+[PLAYER2]
+
+[DO]
+476310
+Grizzly Bears
+no
+no
+show
+Disenchant
+476310
+no
+no
+show
+next
+next
+Grizzly Bears
+next
+next
+next
+next
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:476310,Disenchant
+inplay:Grizzly Bears
+[PLAYER2]
+life:18
+[END]
