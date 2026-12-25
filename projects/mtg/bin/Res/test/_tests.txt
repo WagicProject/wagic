@@ -947,3 +947,4 @@ engine2_whose_library.txt
 engine2_blocked_stays.txt
 engine2_no_hand_limit.txt
 engine2_each_attacker.txt
+engine2_goad_again.txt
