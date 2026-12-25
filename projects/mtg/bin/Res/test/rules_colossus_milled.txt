@@ -1,0 +1,19 @@
+#Millstone: Darksteel Colossus under the Forest
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Millstone
+library:Darksteel Colossus,Forest
+manapool:{2}
+[PLAYER2]
+[DO]
+Millstone
+p1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Millstone
+library:Darksteel Colossus
+graveyard:Forest
+[PLAYER2]
+[END]

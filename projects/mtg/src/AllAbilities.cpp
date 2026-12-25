@@ -1988,16 +1988,13 @@ int AADepleter::resolve()
         }
         else
         {
-            for (int i = 0; i < numCards.getValue(); i++)
-            {
-                if (library->nb_cards)
-                {
-                    if (toexile)
-                        player->game->putInZone(library->cards[library->nb_cards - 1], library, player->game->exile);
-                    else
-                        player->game->putInZone(library->cards[library->nb_cards - 1], library, player->game->graveyard);
-                }
-            }
+            //all at once: Darksteel Colossus shuffles the library in between, and the other cards are still those of the top
+            vector<MTGCardInstance*> milled;
+            for (int i = library->nb_cards - 1; i >= 0 && (int)milled.size() < numCards.getValue(); --i)
+                milled.push_back(library->cards[i]);
+            for (size_t i = 0; i < milled.size(); ++i)
+                if (library->hasCard(milled[i]))
+                    player->game->putInZone(milled[i], library, toexile ? (MTGGameZone*)player->game->exile : player->game->graveyard);
         }
         if(andAbility)
         {

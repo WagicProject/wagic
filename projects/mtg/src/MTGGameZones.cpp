@@ -509,6 +509,7 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
     int doCopy = 1;
     bool shufflelibrary = false;
     bool bottomoflibrary = false;
+    bool replaced = false;
     bool inplaytoinplay = false;
     bool ripToken = false;
     if (card->discarderOwner)
@@ -533,9 +534,21 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         card->basicAbilities[(int)Constants::SHUFFLELIBRARYDEATH]))
         {
             to = g->players[i]->game->library;
+            replaced = true;
             shufflelibrary = card->basicAbilities[(int)Constants::SHUFFLELIBRARYDEATH];
             bottomoflibrary = card->basicAbilities[(int)Constants::BOTTOMLIBRARYDEATH];
         } 
+    }
+    if (replaced && from == to && from->hasCard(card)) //it is milled: it never leaves the library
+    {
+        if (shufflelibrary)
+            to->shuffle();
+        else
+        {
+            to->cards.erase(std::find(to->cards.begin(), to->cards.end(), card));
+            to->cards.insert(bottomoflibrary ? to->cards.begin() : to->cards.end(), card);
+        }
+        return card;
     }
     //Leyline of the Void, Yawgmoth's Agenda... effect...
     for(int i = 0; i < 2; ++i)

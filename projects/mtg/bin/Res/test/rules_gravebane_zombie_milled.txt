@@ -1,0 +1,19 @@
+#Gravebane Zombie milled stays on top, the Forest goes to the graveyard
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Millstone
+library:Swamp,Forest,Gravebane Zombie
+manapool:{2}
+[PLAYER2]
+[DO]
+Millstone
+p1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Millstone
+library:Swamp,Gravebane Zombie
+graveyard:Forest
+[PLAYER2]
+[END]

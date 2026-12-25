@@ -970,3 +970,6 @@ rules_color_of_a_spell.txt
 rules_sacrificed_token.txt
 rules_flashback_life_not_there.txt
 rules_other_cost_life_not_there.txt
+rules_colossus_milled.txt
+rules_colossus_milled_five.txt
+rules_gravebane_zombie_milled.txt
