@@ -1,0 +1,32 @@
+#Static Snare costs {1} less for each attacking creature, those of the opponent too
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Hill Giant,Grizzly Bears
+[PLAYER2]
+hand:Static Snare
+inplay:Forest,Plains,Swamp
+[DO]
+Hill Giant
+Grizzly Bears
+next
+show
+Forest
+Swamp
+Plains
+Static Snare
+show
+no
+no
+show
+choice 0
+Hill Giant
+show
+[ASSERT]
+combatblockers
+[PLAYER1]
+inplay:Grizzly Bears
+exile:Hill Giant
+[PLAYER2]
+inplay:Static Snare,Forest,Plains,Swamp
+[END]

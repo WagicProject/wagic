@@ -1635,6 +1635,8 @@ ManaCost * MTGCardInstance::computeNewCost(MTGCardInstance * card,ManaCost * Cos
             TargetChooserFactory tf(getObserver());
             TargetChooser * tc = tf.createTargetChooser("creature[attacking]", NULL);
             reduce = card->controller()->game->battlefield->countByCanTarget(tc);
+            if (!card->hasSubtype("equipment")) //Embercleave: "you control". Static Snare, Stone Idol Trap: "each attacking creature"
+                reduce += card->controller()->opponent()->game->battlefield->countByCanTarget(tc);
             SAFE_DELETE(tc);
         }
         else if (card->has(Constants::AFFINITYOPPONENTCREATURES))
