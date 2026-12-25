@@ -7775,8 +7775,8 @@ int ActivatedAbility::reactToClick(MTGCardInstance * card)
                 return 0;
             }
         }
-        ManaCost * previousManaPool = NEW ManaCost(player->getManaPool());
         cost->doPayExtra(); // Bring here brefore the normal payment to solve Snow Mana payment bug.
+        ManaCost * previousManaPool = NEW ManaCost(player->getManaPool()); //what the other costs took is no part of X (Hex Parasite)
         game->currentlyActing()->getManaPool()->pay(cost);
         SAFE_DELETE(abilityCost);
         abilityCost = previousManaPool->Diff(player->getManaPool());
@@ -7812,8 +7812,8 @@ int ActivatedAbility::reactToTargetClick(Targetable * object)
                 return 0;
             }
         }
-        ManaCost * previousManaPool = NEW ManaCost(player->getManaPool());
         cost->doPayExtra(); // Bring here brefore the normal payment to solve Snow Mana payment bug.
+        ManaCost * previousManaPool = NEW ManaCost(player->getManaPool()); //what the other costs took is no part of X (Hex Parasite)
         game->currentlyActing()->getManaPool()->pay(cost);
         SAFE_DELETE(abilityCost);
         abilityCost = previousManaPool->Diff(player->getManaPool());

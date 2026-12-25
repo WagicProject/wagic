@@ -972,3 +972,4 @@ engine2_bestow_ability.txt
 engine2_coin_two_effects.txt
 engine2_two_snow_mana.txt
 engine2_regenerated.txt
+engine2_x_and_phyrexian.txt
