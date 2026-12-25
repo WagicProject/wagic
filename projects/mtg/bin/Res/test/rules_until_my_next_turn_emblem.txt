@@ -1,0 +1,31 @@
+#Sorin, Solemn Visitor (386672), +1: "until your next turn, creatures you control get +1/+0 and gain lifelink". In the next own turn it is over: 3 + 2 damage
+[INIT]
+firstmain
+[PLAYER1]
+inplay:386672,Grizzly Bears
+library:Forest,Forest,Forest
+[PLAYER2]
+library:Forest,Forest,Forest
+[DO]
+386672
+choice 0
+goto attackers
+Grizzly Bears
+goto secondmain
+eot
+eot
+goto attackers
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+hand:*
+inplay:386672,Grizzly Bears
+library:*,*
+life:23
+[PLAYER2]
+hand:*
+library:*,*
+life:15
+[END]

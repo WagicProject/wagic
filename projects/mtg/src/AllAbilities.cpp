@@ -8371,6 +8371,7 @@ ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * sou
         colors.push_back(source->chooseacolor);
     }
     myCurrentTurn = 1000;
+    controllerId = -1;
     //this subkeyword adds a color without removing the existing colors.
     removemc = (sabilities.find("removemc") != string::npos);
     removeAllColors = (sabilities.find("removeallcolors") != string::npos);
@@ -8399,6 +8400,12 @@ ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * sou
     menu = stypes;
 }
 
+void untilTurnOf(MTGAbility * a, Player * p)
+{
+    if (ATransformer * change = dynamic_cast<ATransformer *>(a))
+        change->controllerId = p->getId();
+}
+
 void dontAskAgain(MTGAbility * a)
 {
     if (ATransformer * change = dynamic_cast<ATransformer *>(a))
@@ -8409,7 +8416,8 @@ int ATransformer::addToGame()
 {
     if(UYNT || UENT){
         myCurrentTurn = game->turn;
-        controllerId = source->controller()->getId();
+        if (controllerId < 0)
+            controllerId = source->controller()->getId();
     }
     MTGCardInstance * _target = NULL;
         Interruptible * action = (Interruptible *) target;
@@ -8715,7 +8723,7 @@ int ATransformer::destroy()
             for (unsigned int i = 0;i < newAbilities[_target].size(); i++)
             {
                 // The mutated cards probably cause a double free error and a crash, so for now they have been exluded...
-                if(newAbilities[_target].at(i) && !_target->mutation && _target->currentZone != _target->owner->game->library && !(_target->name == "" && (UYNT || UENT)))
+                if(newAbilities[_target].at(i) && !_target->mutation && _target->currentZone != _target->owner->game->library)
                 {
                     newAbilities[_target].at(i)->forceDestroy = 1;
                     newAbilities[_target].at(i)->removeFromGame();
