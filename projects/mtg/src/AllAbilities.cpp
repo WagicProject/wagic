@@ -4196,8 +4196,9 @@ int GenericPaidAbility::resolve()
 
         // hacky way to produce better MenuText
         AAFakeAbility* isFake = dynamic_cast< AAFakeAbility* >( baseAbility );
-        size_t findPayN = isFake ? isFake->named.find(" {value} mana") : string::npos;
-        if (findPayN != string::npos && optionalCost) {
+        const size_t findPayN = isFake && optionalCost ? isFake->named.find(" {value} mana") : string::npos;
+        if (findPayN != string::npos)
+        {
             stringstream parseN;
             parseN << optionalCost->getCost(Constants::MTG_COLOR_ARTIFACT);
             isFake->named.replace(findPayN + 1, 7, parseN.str());
