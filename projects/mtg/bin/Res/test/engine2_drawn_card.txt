@@ -1,0 +1,27 @@
+#Breathstealer's Crypt looks at each card that was drawn: Grizzly Bears first, then Forest: asked for the Bears (discarded here), not for the Forest
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Breathstealer's Crypt
+hand:Divination
+library:Craw Wurm,Pacifism,Raging Goblin
+manapool:{U}{2}
+[PLAYER2]
+[DO]
+Divination
+no
+no
+show
+choice 0
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Breathstealer's Crypt
+hand:Pacifism
+graveyard:Divination,Raging Goblin
+library:Craw Wurm
+[PLAYER2]
+[END]

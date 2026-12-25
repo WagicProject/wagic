@@ -110,8 +110,8 @@ WEventCardBlocked::WEventCardBlocked(MTGCardInstance * card,MTGCardInstance * op
 {
 }
 
-WEventcardDraw::WEventcardDraw(Player * player, int nb_cards) :
-    player(player), nb_cards(nb_cards)
+WEventcardDraw::WEventcardDraw(Player * player, int nb_cards, MTGCardInstance * card) :
+    player(player), nb_cards(nb_cards), card(card)
 {
 }
 
@@ -617,6 +617,12 @@ Targetable * WEventCardTappedForMana::getTarget(int target)
 Targetable * WEventCardManaProduced::getTarget(int target)
 {
     if (target) return card;
+    return NULL;
+}
+
+Targetable * WEventcardDraw::getTarget(int target)
+{
+    if (target == TARGET_TO) return card;
     return NULL;
 }
 

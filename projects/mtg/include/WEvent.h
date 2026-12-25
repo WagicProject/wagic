@@ -283,10 +283,12 @@ struct WEventBlockersChosen : public WEvent {
 };
 
 struct WEventcardDraw : public WEvent {
-    WEventcardDraw(Player * player,int nb_cards);
+    WEventcardDraw(Player * player,int nb_cards, MTGCardInstance * card = NULL);
     Player * player;
     int nb_cards;
+    MTGCardInstance * card; //the card that was drawn: trigger[to]
     using WEvent::getTarget;
+    virtual Targetable * getTarget(int target);
     virtual Targetable * getTarget(Player * player);
 };
 //event for a card draw ability resolving

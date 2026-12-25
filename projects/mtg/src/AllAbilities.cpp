@@ -4824,8 +4824,12 @@ int AADrawer::resolve()
         e = game->replacementEffects->replace(e);
         if(e)
         {
+            const size_t before = player->game->hand->cards.size();
             game->mLayers->stackLayer()->addDraw(player, numCards.getValue());
             game->mLayers->stackLayer()->resolve();
+            vector<MTGCardInstance *> drawn; //new cards are the last ones of the hand
+            for (size_t k = before; k < player->game->hand->cards.size(); ++k)
+                drawn.push_back(player->game->hand->cards[k]);
             for(int i = numCards.getValue(); i > 0;i--)
             {
                 player->drawCounter += 1;
@@ -4835,7 +4839,9 @@ int AADrawer::resolve()
                 {
                     game->currentPlayer->drawCounter = 0;//Reset drawCounter for pre-game draw
                 }
-                WEvent * e = NEW WEventcardDraw(player, 1);
+                const size_t which = numCards.getValue() - i;
+                MTGCardInstance * card = which < drawn.size() && player->game->hand->hasCard(drawn[which]) ? drawn[which] : NULL;
+                WEvent * e = NEW WEventcardDraw(player, 1, card);
                 game->receiveEvent(e);
             }
         }

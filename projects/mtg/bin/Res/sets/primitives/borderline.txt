@@ -13914,8 +13914,8 @@ toughness=2
 [/card]
 [card]
 name=Breathstealer's Crypt
-auto=@drawof(player):name(Check drawn card) transforms((,newability[name(Pay or discard) all(creature[zpos=type:*:myhand]|myhand) transforms((,newability[choice name(Discard creature) reject],newability[choice name(Pay 3 life) life:-3 controller])) oneshot])) oneshot
-auto=@drawfoeof(player):name(Check drawn card) transforms((,newability[name(Pay or discard) all(creature[zpos=type:*:opponenthand]|opponenthand) transforms((,newability[choice name(Discard creature) reject],newability[choice name(Pay 3 life) life:-3 controller])) oneshot])) oneshot
+auto=@drawof(player):name(Check drawn card) all(trigger[to]) transforms((,newability[if cantargetcard(creature|*) then transforms((,newability[choice name(Discard creature) reject],newability[choice name(Pay 3 life) life:-3 controller])) oneshot])) oneshot
+auto=@drawfoeof(player):name(Check drawn card) all(trigger[to]) transforms((,newability[if cantargetcard(creature|*) then transforms((,newability[choice name(Discard creature) reject],newability[choice name(Pay 3 life) life:-3 controller])) oneshot])) oneshot
 text=If a player would draw a card, instead they draw a card and reveals it. If it's a creature card, that player discards it unless they pay 3 life.
 mana={2}{U}{B}
 type=Enchantment
