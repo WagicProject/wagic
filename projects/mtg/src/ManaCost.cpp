@@ -1327,7 +1327,7 @@ int ManaPool::add(int color, int value, MTGCardInstance * source, bool extra)
         if(extra)
             e = NEW WEventEngageManaExtra(color, source, this);
         else
-            e = NEW WEventEngageMana(color, source, this);
+            e = NEW WEventEngageMana(color, source, this, i == 0, i == 0);
 
         player->getObserver()->receiveEvent(e);
     }
@@ -1353,7 +1353,8 @@ int ManaPool::add(ManaCost * _cost, MTGCardInstance * source)
     {
         for (int j = 0; j < _cost->getCost(i); j++)
         {
-            WEvent * e = NEW WEventEngageMana(i, source, this);
+            WEvent * e = NEW WEventEngageMana(i, source, this, first, j == 0);
+            first = false;
             player->getObserver()->receiveEvent(e);
         }
     }
