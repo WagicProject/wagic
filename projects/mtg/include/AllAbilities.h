@@ -3570,6 +3570,19 @@ public:
         a = NULL;
         return 1;
     }
+
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        ListMaintainerAbility::forget(gone);
+        if (a && gone.find(a) != gone.end())
+            a = NULL;
+    }
+
+    int destroy()
+    {
+        removeAbilityFromGame(); //"this(A) aslongas(X) EFFECT": without A there is no EFFECT either
+        return ListMaintainerAbility::destroy();
+    }
     /////////////////section required/////////////////////
     int added(MTGCardInstance *)
     {
