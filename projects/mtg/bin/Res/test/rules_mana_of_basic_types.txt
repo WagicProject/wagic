@@ -1,0 +1,17 @@
+#Squandered Resources: sacrifice a Forest, it could make green mana: {G}
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Squandered Resources,Forest
+[PLAYER2]
+[DO]
+Squandered Resources
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Squandered Resources
+graveyard:Forest
+manapool:{G}
+[PLAYER2]
+[END]

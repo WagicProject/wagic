@@ -948,3 +948,4 @@ rules_two_upkeeps.txt
 rules_life_from_a_modal_spell.txt
 rules_adventure_is_not_flash.txt
 rules_bestow_keeps_triggers.txt
+rules_mana_of_basic_types.txt
