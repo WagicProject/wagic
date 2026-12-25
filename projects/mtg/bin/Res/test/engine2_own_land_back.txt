@@ -1,0 +1,22 @@
+#Orcish Farmer: after your next untap step the Island is an Island again
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Orcish Farmer,Island
+[PLAYER2]
+[DO]
+Orcish Farmer
+choice 1
+Island
+eot
+eot
+goto firstmain
+Island
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Orcish Farmer,Island
+manapool:{U}
+[PLAYER2]
+[END]

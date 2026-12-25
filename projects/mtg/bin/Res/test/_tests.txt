@@ -1089,3 +1089,5 @@ engine2_drawn_card.txt
 engine2_damage_to_player_redirected.txt
 engine2_different_names.txt
 engine2_plasma_lives.txt
+engine2_own_land_swamp.txt
+engine2_own_land_back.txt

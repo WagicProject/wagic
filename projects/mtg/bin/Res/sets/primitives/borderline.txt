@@ -80499,7 +80499,8 @@ toughness=1
 [/card]
 [card]
 name=Orcish Farmer
-auto={T}:ueot loseabilities && losesubtypesof(land) && transforms((swamp)) target(land)
+auto={T}:name(Opponent's land becomes a Swamp) ueot loseabilities && losesubtypesof(land) && transforms((swamp)) target(land|opponentbattlefield)
+auto={T}:name(Your land becomes a Swamp) target(land|mybattlefield) transforms((,newability[losesubtypesof(land)],newability[becomes(swamp)])) uynt
 text={T}: Target land becomes a Swamp until its controller's next untap step.
 mana={1}{R}{R}
 type=Creature
