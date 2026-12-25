@@ -11079,10 +11079,26 @@ MTGCardInstance * AACastCard::makeCard()
     return card;
 }
 
+//A copy of a spell is not cast: storm and "the second spell you cast" do not count it
+static void notCast(MTGCardInstance * copy)
+{
+    if (!copy || !copy->currentZone)
+        return;
+    vector<MTGCardInstance *> & seen = copy->currentZone->cardsSeenThisTurn;
+    for (size_t i = seen.size(); i-- > 0;)
+        if (seen[i] == copy)
+        {
+            seen.erase(seen.begin() + i);
+            return;
+        }
+}
+
 int AACastCard::resolveSpell()
 {
     if (processed)
         return 0;
+    //"copied noevent" copies a spell on the stack, or the spell this belongs to; of a card in another zone (Isochron Scepter, Panoptic Mirror) the copy is cast
+    bool copiesASpell = asCopy && noEvent && !putinplay && cardNamed.size() && cardNamed != source->currentimprintName;
     MTGCardInstance * _target = (MTGCardInstance *) target;
     if(theNamedCard)
         _target = theNamedCard;
@@ -11094,6 +11110,7 @@ int AACastCard::resolveSpell()
     {
         if (_target->currentZone && _target->currentZone == _target->controller()->game->stack) //the copy has the same X and is kicked too
         {
+            copiesASpell = noEvent;
             if (costx <= 0)
                 costx = _target->castX;
             if (kicked <= 0 && _target->alternateCostPaid[ManaCost::MANA_PAID_WITH_KICKER] > 0)
@@ -11187,6 +11204,8 @@ int AACastCard::resolveSpell()
                 copy->MadnessPlay = true;
             if(asCopy) 
                 copy->isToken = 1; // Fixed a bug when using copied option with namedcard option.
+            if (copiesASpell)
+                notCast(copy);
             if(alternative)
                 copy->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] = 1;
             if(flashback)
@@ -11296,6 +11315,8 @@ int AACastCard::resolveSpell()
             copy->MadnessPlay = true;
         if(asCopy) 
             copy->isToken = 1; // Fixed a bug when using copied option for permanent.
+        if (copiesASpell)
+            notCast(copy);
         if(alternative)
             copy->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] = 1;
         if(flashback)
