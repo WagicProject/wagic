@@ -1942,6 +1942,8 @@ int GameObserver::targetListIsSet(MTGCardInstance * card)
             return 1;
         }
     }
+    if (!targetChooser->maxtargets) //"X target creatures" with X = 0: there is nothing to choose
+        return 1;
     if(targetChooser && targetChooser->validTargetsExist())
     {
         cardWaitingForTargets = card;
