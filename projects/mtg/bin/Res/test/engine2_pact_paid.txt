@@ -1,0 +1,37 @@
+#Pact of the Titan: in the next upkeep a question comes by itself, {4}{R} is paid from the lands and the game goes on
+[INIT]
+firstmain
+[PLAYER1]
+hand:130638
+library:Hill Giant,Hill Giant
+inplay:Mountain,Plains,Forest,Island,Swamp
+[PLAYER2]
+library:Ornithopter,Shock
+[DO]
+130638
+no
+no
+show
+eot
+goto upkeep
+show
+eot
+goto upkeep
+show
+choice 0
+Mountain
+Plains
+Forest
+Island
+Swamp
+show
+[ASSERT]
+upkeep
+[PLAYER1]
+library:Hill Giant,Hill Giant
+graveyard:130638
+inplay:Mountain,Plains,Forest,Island,Swamp,-130638
+[PLAYER2]
+library:Ornithopter
+hand:Shock
+[END]

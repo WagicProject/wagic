@@ -83931,7 +83931,7 @@ type=Instant
 [card]
 name=Pact of the Titan
 auto=token(Giant,Creature Giant,4/4,red)
-auto=if casted(this) then transforms((,newability[upcost[{4}{R};next upkeep] wingame opponent])) forever
+auto=if casted(this) then phaseaction[my upkeep once] pay[[{4}{R}]] name(Pay {4}{R}) name(Pay {4}{R}) name(Pay {4}{R}) donothing?name(Don't pay and lose the game) wingame opponent
 color=red
 text=Pact of the Titan is red. -- Put a 4/4 red Giant creature token onto the battlefield. -- At the beginning of your next upkeep, pay {4}{R}. If you don't, you lose the game.
 mana={0}
@@ -115428,7 +115428,7 @@ type=Instant
 name=Summoner's Pact
 aicode=activate target(creature[green]|mylibrary) moveto(hand)
 auto=name(search card) Reveal:type:*:mylibrary revealzone(mylibrary) optionone name(choose card) target(<1>creature[green]|reveal) transforms((,newability[all(other *|reveal) moveto(mylibrary) and!(shuffle)!],newability[moveto(hand)])) optiononeend optiontwo name(shuffle) bottomoflibrary target(<1>*|reveal) and!( all(*|reveal) bottomoflibrary and!(shuffle)! )! optiontwoend revealend
-auto=if casted(this) then transforms((,newability[upcost[{2}{G}{G};next upkeep] wingame opponent])) forever
+auto=if casted(this) then phaseaction[my upkeep once] pay[[{2}{G}{G}]] name(Pay {2}{G}{G}) name(Pay {2}{G}{G}) name(Pay {2}{G}{G}) donothing?name(Don't pay and lose the game) wingame opponent
 color=green
 text=Summoner's Pact is green. -- Search your library for a green creature card, reveal it, and put it into your hand. Then shuffle. -- At the beginning of your next upkeep, pay {2}{G}{G}. If you don't, you lose the game.
 mana={0}

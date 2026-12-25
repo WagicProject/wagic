@@ -2596,6 +2596,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     found = s.find("pay[[");
+    if (found != string::npos && s.find("phaseaction") < found)
+        found = string::npos; //the line of a phaseaction is read when its phase comes, with all it has: "at the beginning of your next upkeep, pay .."
     if (found != string::npos && storedPayString.empty())
     {
         vector<string> splitMayPaystr = parseBetween(s, "pay[[", " ", true);
@@ -4812,7 +4814,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (found != string::npos)
     {
         Damageable * d = spell ?  spell->getNextDamageableTarget() : NULL;
-        MTGAbility * a = NEW AAWinGame(observer, id, card, d, NULL, who);
+        AAWinGame * a = NEW AAWinGame(observer, id, card, d, NULL, who);
+        a->named = newName;
         a->oneShot = 1;
         return a;
     }

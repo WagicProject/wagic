@@ -2484,6 +2484,7 @@ public:
 class AAWinGame: public ActivatedAbilityTP
 {
 public:
+    string named; //the words of the card for a menu: "Don't pay and lose the game"
     AAWinGame(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target, ManaCost * _cost = NULL, int who =
             TargetChooser::UNSET);
     int resolve();
