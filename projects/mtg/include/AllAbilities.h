@@ -1629,6 +1629,13 @@ public:
 
     int triggerOnEventImpl(WEvent * event)
     {
+        if (WEventTargetPlayer * p = dynamic_cast<WEventTargetPlayer *> (event)) //"whenever you become the target"
+        {
+            if (beforeCost || (limitOnceATurn && triggeredTurn == game->turn)) return 0;
+            if (!tc->canTarget(p->player) || (fromTc && !fromTc->canTarget(p->source))) return 0;
+            triggeredTurn = game->turn;
+            return 1;
+        }
         WEventTarget * e = dynamic_cast<WEventTarget *> (event);
         if (!e || e->stage == (beforeCost ? WEventTarget::CAST : WEventTarget::CHOSEN)) return 0;
         if (limitOnceATurn && triggeredTurn == game->turn)

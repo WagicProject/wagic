@@ -140,6 +140,14 @@ struct WEventTarget : public WEventCardUpdate {
   virtual Targetable * getTarget(int target);
 };
 
+//a player became the target of a spell or ability
+struct WEventTargetPlayer : public WEvent {
+  Player * player;
+  MTGCardInstance * source;
+  WEventTargetPlayer(Player * player, MTGCardInstance * source);
+  virtual Targetable * getTarget(int target);
+};
+
 //Event when a card gains/looses types
 struct WEventCardChangeType : public WEventCardUpdate {
   int type;

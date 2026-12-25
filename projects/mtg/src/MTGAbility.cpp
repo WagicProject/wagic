@@ -7921,7 +7921,11 @@ int TargetAbility::reactToTargetClick(Targetable * object)
         {
             waitingForAnswer = 0;
             game->mLayers->actionLayer()->setCurrentWaitingAction(NULL);
-            return ActivatedAbility::reactToClick(source);
+            Player * aim = tc->targetter ? dynamic_cast<Player *>(object) : NULL;
+            const int result = ActivatedAbility::reactToClick(source);
+            if (result && aim)
+                game->receiveEvent(NEW WEventTargetPlayer(aim, source));
+            return result;
         }
         return 1;
     }
@@ -8071,7 +8075,7 @@ int TriggeredAbility::receiveEvent(WEvent * e)
         return 0;
     if (triggerOnEvent(e))
     {
-    if(dynamic_cast<WEventTarget*>(e))
+    if(dynamic_cast<WEventTarget*>(e) || dynamic_cast<WEventTargetPlayer*>(e))
     {
         //@targetted trigger as per mtg rules is a state based trigger
         //that resolves instantly before the event that targetted it.

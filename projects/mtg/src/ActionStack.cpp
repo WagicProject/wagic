@@ -893,8 +893,15 @@ Spell * ActionStack::addSpell(MTGCardInstance * _source, TargetChooser * tc, Man
     {
         const vector<Targetable *> aims = spell->tc->getTargetsFrom();
         for (size_t i = 0; i < aims.size(); ++i)
+        {
             if (MTGCardInstance * aim = dynamic_cast<MTGCardInstance *>(aims[i]))
                 observer->receiveEvent(NEW WEventTarget(aim, _source, WEventTarget::CAST));
+            else if (Player * aim = dynamic_cast<Player *>(aims[i]))
+                observer->receiveEvent(NEW WEventTargetPlayer(aim, _source));
+            else if (Spell * aim = dynamic_cast<Spell *>(aims[i]))
+                if (aim->source)
+                    observer->receiveEvent(NEW WEventTarget(aim->source, _source, WEventTarget::CAST));
+        }
     }
     if (!observer->players[0]->isAI() && _source->controller() == observer->players[0] && 0 == options[Options::INTERRUPTMYSPELLS].number)
     {

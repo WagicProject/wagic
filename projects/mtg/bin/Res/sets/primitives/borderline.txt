@@ -65612,6 +65612,7 @@ toughness=1
 name=Leovold, Emissary of Trest
 auto=@drawfoeof(player) restriction{compare(odrewcount)~morethan~1}:name(Opponent can't draw more than 1) transforms((,newability[all(*[zpos=type:*:opponenthand]|opponenthand) moveto(ownerlibrary)])) oneshot
 auto=@targeted(*|mybattlefield) from(*|opponentzones):may draw:1
+auto=@targeted(controller) from(*|opponentzones):may draw:1
 text=Each opponent can't draw more than one card each turn. -- Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, you may draw a card.
 mana={B}{G}{U}
 type=Legendary Creature
@@ -65794,8 +65795,7 @@ type=Enchantment
 name=Leyline of Combustion
 abilities=leyline
 auto=@targeted(*|mybattlefield) from(*|opponentzones):damage:2 opponent
-auto=@targeted(player) from(*|opponentbattlefield):damage:2 opponent
-auto=@targeted(player) from(*|opponentstack):damage:2 opponent
+auto=@targeted(controller) from(*|opponentzones):damage:2 opponent
 text=If Leyline of Combustion is in your opening hand, you may begin the game with it on the battlefield. -- Whenever you and/or at least one permanent you control becomes the target of a spell or ability an opponent controls, Leyline of Combustion deals 2 damage to that player.
 mana={2}{R}{R}
 type=Enchantment
@@ -89831,9 +89831,8 @@ toughness=4
 [/card]
 [card]
 name=Rayne, Academy Chancellor
-#missing parser for player/controller/opponent
-auto=this(auras >= 1) transforms((,newability[@targeted(*|mybattlefield) from(*|opponentzones):draw:2]))
-auto=this(auras < 1) transforms((,newability[@targeted(*|mybattlefield) from(*|opponentzones):draw:1]))
+auto=this(auras >= 1) transforms((,newability[@targeted(*|mybattlefield) from(*|opponentzones):may draw:2],newability[@targeted(controller) from(*|opponentzones):may draw:2]))
+auto=this(auras < 1) transforms((,newability[@targeted(*|mybattlefield) from(*|opponentzones):may draw:1],newability[@targeted(controller) from(*|opponentzones):may draw:1]))
 text=Whenever you or a permanent you control becomes the target of a spell or ability an opponent controls, you may draw a card. You may draw an additional card if Rayne, Academy Chancellor is enchanted.
 mana={2}{U}
 type=Legendary Creature

@@ -156,6 +156,11 @@ WEventTarget::WEventTarget(MTGCardInstance * card,MTGCardInstance * source, int 
 {
 }
 
+WEventTargetPlayer::WEventTargetPlayer(Player * player, MTGCardInstance * source) :
+    WEvent(),player(player),source(source)
+{
+}
+
 WEventCardChangeType::WEventCardChangeType(MTGCardInstance * card, int type, bool before, bool after) :
     WEventCardUpdate(card), type(type), before(before), after(after)
 {
@@ -471,6 +476,18 @@ Targetable * WEventTarget::getTarget(int target)
     {
     case TARGET_TO:
         return card;
+    case TARGET_FROM:
+        return source;
+    }
+    return NULL;
+}
+
+Targetable * WEventTargetPlayer::getTarget(int target)
+{
+    switch (target)
+    {
+    case TARGET_TO:
+        return player;
     case TARGET_FROM:
         return source;
     }
