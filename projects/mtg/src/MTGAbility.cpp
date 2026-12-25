@@ -8600,7 +8600,7 @@ int AManaProducer::isReactingToClick(MTGCardInstance * _card, ManaCost * mana)
         mana = game->currentlyActing()->getManaPool();
     //please do not condense the following, I broke it apart for readability, it was far to difficult to tell what exactly happened before with it all in a single line.
     //and far to prone to bugs.
-    if (_card == source)
+    if (_card == source && !source->has(Constants::NOACTIVATED) && !source->has(Constants::NOMANA))
     {
         if (!tap || (tap && (!source->isTapped() && !source->hasSummoningSickness())))
         {
