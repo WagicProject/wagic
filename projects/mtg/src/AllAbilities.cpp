@@ -6919,7 +6919,20 @@ int AARandomMover::resolve()
                     MTGCardInstance * copy = game->players[i]->game->putInZone(toMove, fromDest, game->players[i]->game->temp);
                     Spell * spell = NEW Spell(game, copy);
                     spell->resolve();
+                    MTGCardInstance * entered = spell->source;
                     delete spell;
+                    if (andAbility) //"put it onto the battlefield tapped"
+                    {
+                        MTGAbility * also = andAbility->clone();
+                        also->target = entered;
+                        if (also->oneShot)
+                        {
+                            also->resolve();
+                            SAFE_DELETE(also);
+                        }
+                        else
+                            also->addToGame();
+                    }
                     return 1;
                 }
             }
