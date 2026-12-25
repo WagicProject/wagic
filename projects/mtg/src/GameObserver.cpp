@@ -1224,6 +1224,10 @@ void GameObserver::enchantmentStatus()
                 card->auras = 0;
             }
         }
+    }
+    for (int i = 0; i < 2; i++) //only now: an Aura can be on a permanent of the other player
+    {
+        MTGGameZone * zone = players[i]->game->inPlay;
         for (int j = zone->nb_cards - 1; j >= 0; j--)
         {
             MTGCardInstance * card = zone->cards[j];
