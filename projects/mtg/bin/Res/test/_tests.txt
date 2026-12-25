@@ -967,3 +967,4 @@ engine2_chosen_color_of_others.txt
 engine2_equip_as_instant.txt
 engine2_discarded_into_play.txt
 engine2_protection_from_opponent.txt
+engine2_blocked_this_turn.txt
