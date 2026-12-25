@@ -86685,7 +86685,7 @@ type=Instant
 [/card]
 [card]
 name=Piety Charm
-auto=aslongas(aura|battlefield) choice destroy target(aura)
+auto=aslongas(aura[oncreature]|battlefield) choice destroy target(aura[oncreature])
 auto=aslongas(creature[soldier]|battlefield) choice target(creature[soldier]) 2/2 ueot
 auto=choice all(creature|myBattlefield) vigilance ueot
 text=Choose one - Destroy target Aura attached to a creature; or target Soldier creature gets +2/+2 until end of turn; or creatures you control gain vigilance until end of turn.
@@ -101719,8 +101719,8 @@ toughness=4
 [/card]
 [card]
 name=Seedling Charm
-auto=aslongas(aura|battlefield) choice moveTo(hand) target(aura)
-auto=aslongas(creature|battlefield) choice regenerate target(creature)
+auto=aslongas(aura[oncreature]|battlefield) choice moveTo(hand) target(aura[oncreature])
+auto=aslongas(creature[green]|battlefield) choice regenerate target(creature[green])
 auto=aslongas(creature|battlefield) choice trample target(creature)
 text=Choose one - Return target Aura attached to a creature to its owner's hand; or regenerate target green creature; or target creature gains trample until end of turn.
 mana={G}

@@ -982,3 +982,7 @@ engine2_none_ability.txt
 engine2_none_spell.txt
 engine2_none_there.txt
 engine2_permanent_you_own.txt
+engine2_blocking_this.txt
+engine2_blocked_by_this.txt
+engine2_gomazoa.txt
+engine2_aura_on_creature.txt

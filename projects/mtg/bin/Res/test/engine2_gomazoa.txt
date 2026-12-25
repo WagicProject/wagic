@@ -1,0 +1,34 @@
+#Gomazoa puts itself and the creature it blocks into the libraries, not one that another creature blocks
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Hill Giant,Grizzly Bears
+[PLAYER2]
+inplay:Gomazoa,Wall of Wood
+[DO]
+next
+Hill Giant
+Grizzly Bears
+next
+Gomazoa
+choice 0
+Wall of Wood
+Wall of Wood
+show
+Gomazoa
+show
+choice 1
+show
+no
+no
+show
+next
+[ASSERT]
+combatdamage
+[PLAYER1]
+inplay:Grizzly Bears
+library:Hill Giant
+[PLAYER2]
+inplay:Wall of Wood
+library:Gomazoa
+[END]

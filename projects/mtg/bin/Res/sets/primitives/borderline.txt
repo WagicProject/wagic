@@ -6572,7 +6572,7 @@ toughness=4
 [/card]
 [card]
 name=Autumn-Tail, Kitsune Sage
-auto={1}:target(aura|battlefield) activate castcard(normal)
+auto={1}:target(aura[oncreature]|battlefield) activate castcard(normal)
 text={1}: Attach target Aura attached to a creature to another creature.
 type=Legendary Creature
 subtype=Fox Wizard
@@ -7992,7 +7992,7 @@ type=Artifact
 [/card]
 [card]
 name=Barbed-Back Wurm
-auto=@combat(blocked) source(this) from(creature[green]):transforms((,newability[{B}:target(creature[green;blocking]) -1/-1])) ueot
+auto={B}:target(creature[green;blockingthis]) -1/-1
 text={B}: Target green creature blocking Barbed-Back Wurm gets -1/-1 until end of turn.
 mana={4}{B}
 type=Creature
@@ -23491,7 +23491,7 @@ subtype=Aura
 [/card]
 [card]
 name=Crown of the Ages
-auto={4}:target(aura|battlefield) activate castcard(normal)
+auto={4}{T}:target(aura[oncreature]|battlefield) activate castcard(normal)
 text={4}, {T}: Attach target Aura attached to a creature to another creature.
 mana={2}
 type=Artifact
@@ -27993,7 +27993,7 @@ type=Sorcery
 [/card]
 [card]
 name=Devout Harpist
-auto={T}:destroy target(aura)
+auto={T}:destroy target(aura[oncreature])
 text={T}: Destroy target Aura attached to a creature.
 mana={W}
 type=Creature
@@ -47067,7 +47067,7 @@ toughness=1
 [card]
 name=Goblin Javelineer
 abilities=haste
-auto=@combat(blocked) source(this):name(Damage blocking creature) damage:1 target(creature[blocking]|opponentbattlefield)
+auto=@combat(blocked,turnlimited) source(this):name(Damage blocking creature) damage:1 target(creature[blockingthis])
 text=Haste -- Whenever Goblin Javelineer becomes blocked, it deals 1 damage to target creature blocking it.
 mana={R}
 type=Creature
@@ -47187,8 +47187,8 @@ toughness=2
 [/card]
 [card]
 name=Goblin Snowman
-auto=@combat(blocking) source(this):preventAllCombatDamage to(this) && preventAllCombatDamage from(this)
-auto={T}:name(Deal 1 damage) damage:1 target(creature[blocked]|opponentBattlefield)
+auto=@combat(blocking) source(this):preventAllCombatDamage to(this) ueot && preventAllCombatDamage from(this) ueot
+auto={T}:name(Deal 1 damage) damage:1 target(creature[blockedbythis])
 text=Whenever Goblin Snowman blocks, prevent all combat damage that would be dealt to and dealt by it this turn. -- {T}: Goblin Snowman deals 1 damage to target creature it's blocking.
 mana={3}{R}
 type=Creature
@@ -47394,7 +47394,7 @@ toughness=3
 [/card]
 [card]
 name=Godo's Irregulars
-auto=@combat(blocked) source(this):all(this) transforms((,newability[{R}:damage:1 target(creature[blocking]|opponentbattlefield)])) ueot
+auto={R}:damage:1 target(creature[blockingthis])
 text={R}: Godo's Irregulars deals 1 damage to target creature blocking it.
 mana={R}
 type=Creature
@@ -47817,7 +47817,7 @@ toughness=2
 [card]
 name=Gomazoa
 abilities=defender,flying
-auto={T}:name(Put on library) transforms((,newability[moveto(mylibrary) and!( shuffle )!],newability[if cantargetcard(*[blocking]|*) then name(Put creature on library) name(Put creature on library) target(creature[blocked]|opponentbattlefield) moveto(ownerlibrary) and!( shuffle opponent )!])) oneshot
+auto={T}:name(Put on library) all(creature[blockedbythis]) moveto(ownerlibrary) and!( shuffle opponent )! && all(this) moveto(ownerlibrary) and!( shuffle )!
 text=Defender, flying -- {T}: Put Gomazoa and each creature it's blocking on top of their owners' libraries, then those players shuffle their libraries.
 mana={2}{U}
 type=Creature
@@ -63128,7 +63128,7 @@ toughness=3
 [/card]
 [card]
 name=Knight of Dusk
-auto={B}{B}:destroy target(creature[blocking]) limit:1
+auto={B}{B}:destroy target(creature[blockingthis])
 text={B}{B}: Destroy target creature blocking Knight of Dusk.
 mana={1}{B}{B}
 type=Creature
@@ -70599,7 +70599,7 @@ type=Instant
 [card]
 name=Master of Arms
 abilities=first strike
-auto=_ATTACKING_pay({1}{W}) tap target(creature[blocking]|opponentbattlefield)
+auto={1}{W}:tap target(creature[blockingthis])
 text=First strike -- {1}{W}: Tap target creature blocking Master of Arms.
 mana={2}{W}
 type=Creature
@@ -103354,7 +103354,7 @@ toughness=2
 [card]
 name=Sisters of Stone Death
 auto={G}:name(Opponent creature must block) target(creature|opponentBattlefield) transforms((,newability[mustblock])) ueot
-auto=@combat(blocking,attacking) source(this):transforms((,newability[{B}{G}:name(Exile opponent creature) target(creature[blocking;attacking]|opponentBattlefield) moveto(opponentexile) and!( counter(0/0.1.SistersExiled) notrg )!])) ueot
+auto={B}{G}:name(Exile opponent creature) name(Exile opponent creature) target(creature[blockingthis;blockedbythis]) moveto(opponentexile) and!( counter(0/0.1.SistersExiled) notrg )!
 auto={2}{B}:name(Return exiled creature) target(creature[counter{0/0.1.SistersExiled}]|opponentexile) moveTo(mybattlefield)
 text={G}: Target creature blocks Sisters of Stone Death this turn if able. -- {B}{G}: Exile target creature blocking or blocked by Sisters of Stone Death. -- {2}{B}: Put a creature card exiled with Sisters of Stone Death onto the battlefield under your control.
 mana={4}{B}{B}{G}{G}
@@ -109208,7 +109208,7 @@ toughness=5
 [card]
 name=Steadfast Armasaur
 abilities=vigilance
-auto=@combat(attacking,blocking) source(this):transforms((,newability[{1}{W}{T}:damage:toughness target(creature[attacking;blocking])])) ueot
+auto={1}{W}{T}:damage:toughness target(creature[blockingthis;blockedbythis])
 text=Vigilance -- {1}{W}, {T}: Steadfast Armasaur deals damage equal to its toughness to target creature blocking or blocked by it.
 mana={3}{W}
 type=Creature
@@ -118397,7 +118397,7 @@ toughness=1
 name=Tinder Wall
 abilities=defender
 auto={S}:add{R}{R}
-auto={R}{S}:damage:2 target(creature[blocked])
+auto={R}{S}:damage:2 target(creature[blockedbythis])
 text=Defender (This creature can't attack.) -- Sacrifice Tinder Wall: Add {R}{R}. -- {R}, Sacrifice Tinder Wall: It deals 2 damage to target creature it's blocking.
 mana={G}
 type=Creature
@@ -122984,7 +122984,7 @@ toughness=1+*
 [/card]
 [card]
 name=Urborg Panther
-auto=@combat(attacking) source(this):transforms((,newability[{B}{S}:destroy target(creature[blocking])])) ueot
+auto={B}{S}:destroy target(creature[blockingthis])
 auto={S(Feral Shadow|mybattlefield)}{S(Breathstealer|mybattlefield)}{S(Urborg Panther|mybattlefield)}:name(search card) reveal:plibrarycount optionone name(choose card) target(Spirit of the Night|reveal) moveto(ownerlibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(put back) target(<1>*|reveal) moveto(ownerlibrary) and!( all(*|reveal) moveto(ownerlibrary) and!(shuffle)! )! optiontwoend afterrevealed all(tobecast|mylibrary) moveto(ownerlibrary) and!(moveTo(myBattlefield))! afterrevealedend revealend
 text={B}, Sacrifice Urborg Panther: Destroy target creature blocking Urborg Panther. -- Sacrifice a creature named Feral Shadow, a creature named Breathstealer, and Urborg Panther: Search your library for a card named Spirit of the Night and put that card onto the battlefield. Then shuffle.
 mana={2}{B}
@@ -127014,7 +127014,7 @@ toughness=8
 [card]
 name=Wall of Corpses
 abilities=defender
-auto={B}{S}:if type(Wall of Corpses[blocking]|mybattlefield)~morethan~0 then destroy target(creature[blocked]|opponentbattlefield)
+auto={B}{S}:destroy target(creature[blockedbythis])
 text=Defender (This creature can't attack.) -- {B}, Sacrifice Wall of Corpses: Destroy target creature Wall of Corpses is blocking.
 mana={1}{B}
 type=Creature

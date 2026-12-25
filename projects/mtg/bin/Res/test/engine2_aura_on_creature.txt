@@ -1,0 +1,33 @@
+#Devout Harpist destroys an Aura attached to a creature, not one on a land
+[INIT]
+firstmain
+[PLAYER1]
+hand:Holy Strength,Wild Growth
+manapool:{G}{W}
+inplay:Devout Harpist,Forest,Grizzly Bears
+[PLAYER2]
+
+[DO]
+Wild Growth
+Forest
+no
+no
+Holy Strength
+Grizzly Bears
+no
+no
+show
+Devout Harpist
+Wild Growth
+Holy Strength
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Devout Harpist,Forest,Grizzly Bears,Wild Growth
+graveyard:Holy Strength
+[PLAYER2]
+
+[END]
