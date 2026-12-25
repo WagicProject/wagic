@@ -1288,7 +1288,7 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string wholeLine, int 
         if (found != string::npos)
         {
             end = s.find("|", found);
-            if (end == string::npos)
+            if (end == string::npos || end > s.find(")", found)) //one in "restriction{type(..|..)}" is not that of from( )
             {
                 fromTcCard = tcf.createTargetChooser("*", card);
                 found = found + 5;
