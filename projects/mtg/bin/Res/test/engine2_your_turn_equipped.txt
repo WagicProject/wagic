@@ -1,0 +1,23 @@
+#Knife: "as long as it's your turn, equipped creature gets +1/+0": once, not twice: Raging Goblin deals 2
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Knife,Raging Goblin
+manapool:{2}
+[PLAYER2]
+life:20
+[DO]
+Knife
+choice 1
+Raging Goblin
+goto combatattackers
+Raging Goblin
+goto secondmain
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Knife,Raging Goblin
+[PLAYER2]
+life:18
+[END]

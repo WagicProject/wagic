@@ -10741,8 +10741,17 @@ namespace
 {
     //"Whenever a creature enters, put a charge counter on Mace of the Valiant": this works since the Equipment is on the battlefield, once more
     //for the equipped creature would be twice. Only what changes the creature itself is needed (Diviner's Wand: 1/1 and flying)
+    //The same for "as long as it's your turn, equipped creature gets +1/+0" (Knife) and "equipped creatures you control get +1/+0" (Hexgold Hoverwings):
+    //teach( looks for the equipped creature itself, lord( for its creatures
     bool worksAlready(MTGAbility * a)
     {
+        if (dynamic_cast<ALord *> (a))
+            return true;
+        if (dynamic_cast<AThis *> (a) || dynamic_cast<AThisForEach *> (a) || dynamic_cast<AAsLongAs *> (a))
+        {
+            NestedAbility * nested = dynamic_cast<NestedAbility *> (a);
+            return nested && dynamic_cast<ATeach *> (nested->ability);
+        }
         GenericTriggeredAbility * triggered = dynamic_cast<GenericTriggeredAbility *> (a);
         if (!triggered || triggered->ofEquipped)
             return false;

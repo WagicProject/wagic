@@ -1084,3 +1084,4 @@ engine2_land_not_played.txt
 engine2_archive_trap.txt
 engine2_modified.txt
 engine2_time_counters.txt
+engine2_your_turn_equipped.txt
