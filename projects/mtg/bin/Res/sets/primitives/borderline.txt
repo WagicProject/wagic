@@ -52918,7 +52918,8 @@ type=Sorcery
 [/card]
 [card]
 name=Hex Parasite
-auto={X}{p(B)}:name(Remove counters) name(Remove counters) thisforeach(X>0) target(*[counter{any}]|battlefield) removesinglecountertype(1) && all(this) 1/0 ueot
+auto=@counterremoved(any) from(*[hexdrained]|battlefield):all(this) 1/0 ueot
+auto={X}{p(B)}:name(Remove counters) name(Remove counters) thisforeach(X>0) target(*[counter{any}]|battlefield) removesinglecountertype(1) && becomes(hexdrained) ueot
 text={X}{PB}: Remove up to X counters from target permanent. For each counter removed this way, Hex Parasite gets +1/+0 until end of turn. ({PB} can be paid with either {B} or 2 life.)
 mana={1}
 type=Artifact Creature
