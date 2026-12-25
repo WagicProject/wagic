@@ -988,3 +988,4 @@ engine2_gomazoa.txt
 engine2_aura_on_creature.txt
 engine2_black_mana_on_x.txt
 engine2_cast_from_graveyard.txt
+rules_fastbond_two.txt

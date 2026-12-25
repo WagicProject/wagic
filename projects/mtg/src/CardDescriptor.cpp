@@ -427,8 +427,9 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
     }
 
     //on the battlefield isFlipped is 0 again after the change (AAFlip::testDestroy): the name of the other side shows it
-    const bool isTransformed = card->isFlipped > 0 || (card->model && card->model->data && card->model->data->backSide.size()
-        && card->name == card->model->data->backSide);
+    //(looked at only when asked: a card of the catalogue, drawn as text, has no model)
+    const bool isTransformed = isFlipped && (card->isFlipped > 0 || (card->model && card->model->data && card->model->data->backSide.size()
+        && card->name == card->model->data->backSide));
     if ((isFlipped == -1 && isTransformed) || (isFlipped == 1 && !isTransformed))
     {
         match = NULL;
