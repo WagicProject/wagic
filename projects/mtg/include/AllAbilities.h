@@ -5664,7 +5664,8 @@ class ARedirectDamage: public MTGAbility
 {
 public:
     REDamageRedirection * re;
-    ARedirectDamage(GameObserver* observer, int id, MTGCardInstance * source);
+    bool playerOnly; //Pariah: the damage to its controller, to the enchanted creature
+    ARedirectDamage(GameObserver* observer, int id, MTGCardInstance * source, bool playerOnly = false);
     int addToGame();
     int destroy();
     ARedirectDamage * clone() const;

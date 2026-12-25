@@ -34169,8 +34169,7 @@ toughness=3
 [card]
 name=Empyrial Archangel
 abilities=flying,shroud
-abilities=cantlifelose
-auto=@damageof(player):life:thatmuch controller && damage:thatmuch all(this)
+auto=redirectplayerdamage
 text=Flying, shroud -- All damage that would be dealt to you is dealt to Empyrial Archangel instead.
 mana={4}{G}{W}{W}{U}
 type=Creature
@@ -82265,8 +82264,7 @@ toughness=3
 [card]
 name=Pariah
 target=creature
-auto=teach(creature) cantlifelose
-auto=teach(creature) transforms((,newability[@damageof(player):life:thatmuch controller && damage:thatmuch all(this)]))
+auto=redirectplayerdamage
 text=Enchant creature -- All damage that would be dealt to you is dealt to enchanted creature instead.
 mana={2}{W}
 type=Enchantment
@@ -82275,8 +82273,7 @@ subtype=Aura
 [card]
 name=Pariah's Shield
 auto={3}:equip
-auto=teach(creature) cantlifelose
-auto=teach(creature) transforms((,newability[@damageof(player):life:thatmuch controller && damage:thatmuch all(this)]))
+auto=redirectplayerdamage
 text=All damage that would be dealt to you is dealt to equipped creature instead. -- Equip {3}
 mana={5}
 type=Artifact
@@ -86733,9 +86730,8 @@ toughness=3
 [/card]
 [card]
 name=Protector of the Crown
-abilities=cantlifelose
 auto=_MONARCH_CONTROLLER_
-auto=@damageof(player):life:thatmuch controller && damage:thatmuch all(this)
+auto=redirectplayerdamage
 text=When Protector of the Crown enters, you become the monarch. -- All damage that would be dealt to you is dealt to Protector of the Crown instead.
 mana={5}{W}
 type=Creature

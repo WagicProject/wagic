@@ -26,8 +26,8 @@ void REDamagePrevention::prevented(int amount)
         then->addToGame();
 }
 
-REDamageRedirection::REDamageRedirection(MTGAbility * source) :
-    source(source)
+REDamageRedirection::REDamageRedirection(MTGAbility * source, bool playerOnly) :
+    source(source), playerOnly(playerOnly)
 {
 }
 
@@ -37,6 +37,16 @@ WEvent * REDamageRedirection::replace(WEvent *event)
     if (!e) return event;
     MTGCardInstance * shield = source->source;
     Damageable * hurt = e->damage->target;
+    if (playerOnly)
+    {
+        if (hurt != shield->controller() || shield->isPhased)
+            return event;
+        if (shield->hasSubtype(Subtypes::TYPE_AURA) || shield->hasSubtype(Subtypes::TYPE_EQUIPMENT))
+            shield = shield->target;
+        if (shield && !shield->isPhased && shield->isInPlay(shield->getObserver()))
+            e->damage->target = shield;
+        return event;
+    }
     if (hurt == shield || shield->isPhased || !shield->isInPlay(shield->getObserver())) return event;
     MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(hurt);
     if (hurt == shield->controller() || (card && card->controller() == shield->controller() && card->isInPlay(card->getObserver())))
