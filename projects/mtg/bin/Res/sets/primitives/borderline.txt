@@ -125931,7 +125931,7 @@ type=Sorcery
 [card]
 name=Vizier of Deferment
 abilities=flash
-auto=may (blink)ueot target(creature[hasattacked],creature[hasblocked])
+auto=may (blink)ueot target(creature[hasattacked;hasblocked])
 text=Flash -- When Vizier of Deferment enters, you may exile target creature if it attacked or blocked this turn. Return that card to the battlefield under its owner's control at the beginning of the next end step.
 mana={2}{W}
 type=Creature
