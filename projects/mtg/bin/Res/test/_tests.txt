@@ -968,3 +968,4 @@ engine2_equip_as_instant.txt
 engine2_discarded_into_play.txt
 engine2_protection_from_opponent.txt
 engine2_blocked_this_turn.txt
+engine2_bestow_ability.txt
