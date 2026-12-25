@@ -8521,6 +8521,16 @@ void dontAskAgain(MTGAbility * a)
         change->asked = true;
 }
 
+bool addUntilNextTurn(MTGAbility * a, MTGCardInstance * source)
+{
+    ATransformer * change = dynamic_cast<ATransformer *>(a);
+    if (!change || (!change->UYNT && !change->UENT))
+        return false;
+    change->addToGame();
+    change->controllerId = source->controller()->getId(); //"your" turn: not the one of the creature's controller (Kardur)
+    return true;
+}
+
 int ATransformer::addToGame()
 {
     if(UYNT || UENT){

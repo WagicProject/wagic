@@ -3190,7 +3190,10 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 return NULL;
             }
 
-            MTGAbility * a = parseMagicLine(s1, id, spell, card, false, activated); //activated lords usually force an end of turn ability
+            //activated lords usually force an end of turn ability; "all(..) transforms((..)) uynt" says itself how long it lasts (Elspeth, Storm Slayer)
+            const string duration = (i == 0 || i == 4) && s1.rfind("))") != string::npos ? s1.substr(s1.rfind("))")) : "";
+            const bool untilNextTurn = duration.find("ueot") == string::npos && (duration.find("uynt") != string::npos || duration.find("uent") != string::npos);
+            MTGAbility * a = parseMagicLine(s1, id, spell, card, false, activated && !untilNextTurn);
             if (!a)
             {
                 SAFE_DELETE(lordTargets);

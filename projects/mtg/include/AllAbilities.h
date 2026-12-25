@@ -3654,6 +3654,9 @@ public:
 void untilTurnOf(MTGAbility * a, Player * p);
 
 //Lords (Merfolk lord...) give power and toughness to OTHER creatures of their type, they can give them special abilities, regeneration
+//"All creatures ... until your next turn": puts it into the game, where it ends by itself. false: a lasts for something else
+bool addUntilNextTurn(MTGAbility * a, MTGCardInstance * source);
+
 class ALord: public ListMaintainerAbility, public NestedAbility
 {
 public:
@@ -3726,6 +3729,8 @@ public:
                 untilTurnOf(a, source->controller()); //"until your next turn" (Kardur) is not that of the changed card's controller
                 a->source = (MTGCardInstance *) d;
             }
+            if (oneShot && addUntilNextTurn(a, source))
+                return 1;
             if (oneShot)
             {
                 MTGAbility * wrapper = NEW GenericInstantAbility(game, 1, source, d, a);

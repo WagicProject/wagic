@@ -34048,7 +34048,7 @@ restriction=compare(isflipped)~equalto~0
 anyzone={0}:doubleside(Emeria, Shattered Skyclave)
 autohand={0}:restriction{can play land,compare(isflipped)~equalto~1} name(Emeria, Shattered Skyclave) name(Emeria, Shattered Skyclave) flip(Emeria, Shattered Skyclave) forcetype(land)
 auto=token(Angel,Creature Angel Warrior,4/4,flying,white)*2
-auto=all(creature[-angel]|myBattlefield) indestructible uynt
+auto=all(creature[-angel]|myBattlefield) transforms((,indestructible)) uynt
 text=Create two 4/4 white Angel Warrior creature tokens with flying. Non-Angel creatures you control gain indestructible until your next turn. // Emeria, Shattered Skyclave
 mana={4}{W}{W}{W}
 type=Sorcery
@@ -115411,7 +115411,7 @@ name=The Akroan War
 auto=name(Gain control of creature) target(creature|opponentbattlefield) steal
 auto=counter(0/0,1,Lore)
 auto=@each my firstmain:counter(0/0,1,Lore)
-auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}) lord(creature|opponentbattlefield) mustattack uynt
+auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}=) all(creature|opponentbattlefield) transforms((,mustattack)) uynt
 auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.3.Lore}) all(creature[tapped]) dynamicability<!mytgt powerstrike itself!> && sacrifice(this)
 text=(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.) -- I - Gain control of target creature for as long as The Akroan War remains on the battlefield. -- II - Until your next turn, creatures your opponents control attack each combat if able. -- III - Each tapped creature deals damage to itself equal to its power.
 mana={3}{R}

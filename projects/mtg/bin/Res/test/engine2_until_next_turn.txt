@@ -1,0 +1,28 @@
+#"Until your next turn" for all creatures: they are 1/1 in the turn of the opponent (Mass Diminish), and as they were in your next one
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mass Diminish
+manapool:{U}{U}
+[PLAYER2]
+inplay:Hill Giant,Air Elemental
+[DO]
+Mass Diminish
+p2
+no
+no
+eot
+goto attackers
+Hill Giant
+goto secondmain
+eot
+goto firstmain
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:19
+graveyard:Mass Diminish
+[PLAYER2]
+inplay:Hill Giant,Air Elemental
+[END]
