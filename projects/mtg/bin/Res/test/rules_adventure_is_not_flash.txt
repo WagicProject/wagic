@@ -1,0 +1,29 @@
+#Bonecrusher Giant has "Stomp", an instant, but the Giant itself is a creature without flash: in answer to a spell only Stomp can be
+#cast, so that is the first choice
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock
+manapool:{R}
+[PLAYER2]
+hand:Bonecrusher Giant // Stomp
+manapool:{2}{R}
+[DO]
+Shock
+p2
+no
+yes
+Bonecrusher Giant // Stomp
+choice 0
+p1
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock
+life:18
+[PLAYER2]
+exile:Bonecrusher Giant // Stomp
+manapool:{1}
+life:18
+[END]
