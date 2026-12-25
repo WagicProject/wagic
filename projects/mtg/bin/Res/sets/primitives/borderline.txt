@@ -12554,7 +12554,7 @@ toughness=5
 [card]
 name=Bonded Horncrest
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Bonded Horncrest can't attack or block alone.
 mana={3}{R}
 type=Creature
@@ -118756,7 +118756,7 @@ toughness=2
 [/card]
 [card]
 name=Toby, Beastie Befriender
-auto=create(beast:creature beast:4/4:white) and!( transforms((,newability[@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap],newability[@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap])) forever )!
+auto=create(beast:creature beast:4/4:white) and!( transforms((,newability[@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap],newability[@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap])) forever )!
 auto=aslongas(creature[token]|myBattlefield) lord(creature[token]|mybattlefield) flying >3
 text=When Toby, Beastie Befriender enters, create a 4/4 white Beast creature token with "This creature can't attack or block alone." -- As long as you control four or more creature tokens, creature tokens you control have flying.
 mana={2}{W}
@@ -130011,7 +130011,7 @@ toughness=1
 name=Wojek Bodyguard
 auto=_MENTOR_
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Mentor (Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.) -- Wojek Bodyguard can't attack or block alone.
 mana={2}{R}
 type=Creature

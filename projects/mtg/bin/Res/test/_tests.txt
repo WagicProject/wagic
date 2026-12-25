@@ -1099,3 +1099,5 @@ rules_wirefly_hive_coin.txt
 rules_fickle_efreet_coin.txt
 rules_skeleton_scavengers_cost.txt
 engine2_one_or_two.txt
+rules_blocks_alone_undone.txt
+rules_blocks_together.txt

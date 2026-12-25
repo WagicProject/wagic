@@ -1,0 +1,23 @@
+#Mogg Flunkies can't block alone: when it does, the block is undone and the attacker deals its damage.
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Hill Giant
+[PLAYER2]
+inplay:Mogg Flunkies
+[DO]
+Hill Giant
+next
+Mogg Flunkies
+next
+next
+next
+next
+[ASSERT]
+end
+[PLAYER1]
+inplay:Hill Giant
+[PLAYER2]
+inplay:Mogg Flunkies
+life:17
+[END]

@@ -35280,7 +35280,7 @@ type=Enchantment
 [card]
 name=Ember Beast
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Ember Beast can't attack or block alone.
 mana={2}{R}
 type=Creature
@@ -59776,7 +59776,7 @@ type=Instant
 [card]
 name=Jackal Familiar
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Jackal Familiar can't attack or block alone.
 mana={R}
 type=Creature
@@ -68830,7 +68830,7 @@ toughness=3
 name=Loyal Pegasus
 abilities=flying
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Flying -- Loyal Pegasus can't attack or block alone.
 mana={W}
 type=Creature
@@ -75478,7 +75478,7 @@ toughness=1
 [card]
 name=Mogg Flunkies
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Mogg Flunkies can't attack or block alone.
 mana={1}{R}
 type=Creature
@@ -82907,7 +82907,7 @@ toughness=1
 [card]
 name=Orcish Conscripts
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~lessthan~3}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~lessthan~3}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~lessthan~3}:all(this) removefromcombat(undo) && untap
 text=Orcish Conscripts can't attack unless at least two other creatures attack. -- Orcish Conscripts can't block unless at least two other creatures block.
 mana={R}
 type=Creature
@@ -90280,7 +90280,7 @@ toughness=2
 [card]
 name=Qal Sisma Behemoth
 auto=_ATTACKING_pay({2}) donothing?removefromcombat && untap
-auto=@combat(blocking) source(this):pay({2}) donothing?removefromcombat && untap
+auto=@combat(blocking) source(this):pay({2}) donothing?removefromcombat(undo) && untap
 text=Qal Sisma Behemoth can't attack or block unless you pay {2}.
 mana={2}{R}
 type=Creature

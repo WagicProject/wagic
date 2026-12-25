@@ -3579,7 +3579,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     found = s.find("removefromcombat");
     if (found != string::npos)
     {
-        MTGAbility * a = NEW ACombatRemoval(observer, id, card, target);
+        MTGAbility * a = NEW ACombatRemoval(observer, id, card, target, s.find("removefromcombat(undo)") != string::npos);
         a->oneShot = 1;
         return a;
     }

@@ -2439,8 +2439,9 @@ public:
 class ACombatRemoval: public ActivatedAbility
 {
 public:
-    ACombatRemoval(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target) :
-        ActivatedAbility(observer, _id, card)
+    bool undo; //removefromcombat(undo): it was not allowed to block ("can't block alone"), so what it blocked is not blocked
+    ACombatRemoval(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target, bool undo = false) :
+        ActivatedAbility(observer, _id, card), undo(undo)
     {
         target = _target;
     }
@@ -2450,6 +2451,8 @@ public:
         MTGCardInstance * _target = (MTGCardInstance *) target;
         if (_target)
         {
+            if (undo)
+                _target->setDefenser(NULL);
             _target->leaveCombat(); //what it blocked stays blocked
             _target->didattacked = 0;
             _target->didblocked = 0;
