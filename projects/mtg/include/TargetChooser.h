@@ -27,7 +27,6 @@ protected:
     int forceTargetListReady;
 public:
     int forceTargetListReadyByPlayer;
-    bool isUpTo; //"up to two": none is allowed
     const static int UNLITMITED_TARGETS = 1000;
     enum
     {

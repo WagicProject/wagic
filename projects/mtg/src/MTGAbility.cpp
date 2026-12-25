@@ -6638,7 +6638,7 @@ int AbilityFactory::magicText(int id, Spell * spell, MTGCardInstance * card, int
                 a->canBeInterrupted = false;
         }
 
-        if (spell && spell->tc && spell->tc->isUpTo && !spell->tc->getNbTargets() && isForTheTarget(a))
+        if (spell && spell->tc && spell->tc->canBeNone() && !spell->tc->getNbTargets() && isForTheTarget(a))
         {
             delete a;
             continue;

@@ -410,7 +410,7 @@ int DiscardRandomCost::doPay()
     MTGCardInstance * _target = (MTGCardInstance *) target;
     if (target)
     {
-        MTGCardInstance * discarded = _target->controller()->game->discardRandom(_target->controller()->game->hand, source);
+        MTGCardInstance * discarded = _target->controller()->game->discardRandom(_target->controller()->game->hand, source, isForCasting() ? source : NULL);
         source->storedCard = (discarded ? discarded : _target)->createSnapShot(); //Pyromancy asks for its mana value
         target = NULL;
         if (tc)
