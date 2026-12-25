@@ -1359,15 +1359,10 @@ public:
         if (!e) return 0;
         if (limitOnceATurn && triggeredTurn == game->turn)
             return 0;
-        MTGCardInstance * check = e->cardAfter;
-        MTGGameZone * oldZone = e->cardAfter->currentZone;
+        //the first copy after the battlefield: a token is already gone from the graveyard, too, and a card may be back somewhere
+        MTGCardInstance * check = e->card->next ? e->card->next : e->cardAfter;
+        MTGGameZone * oldZone = check->currentZone;
         check->currentZone = check->previousZone;
-        if (check->next && (check->next->currentZone|| check->isToken))
-        {
-            check = e->cardAfter->next;
-            oldZone = e->cardAfter->next->currentZone;
-            check->currentZone = e->cardAfter->next->previousZone;
-        }
         if (!tc->canTarget(check,true))
         {
             check->currentZone = oldZone;
@@ -1401,15 +1396,10 @@ public:
         if (!e) return 0;
         if (limitOnceATurn && triggeredTurn == game->turn)
             return 0;
-        MTGCardInstance * check = e->cardAfter;
-        MTGGameZone * oldZone = e->cardAfter->currentZone;
+        //the first copy after the battlefield: a token is already gone from the graveyard, too, and a card may be back somewhere
+        MTGCardInstance * check = e->card->next ? e->card->next : e->cardAfter;
+        MTGGameZone * oldZone = check->currentZone;
         check->currentZone = check->previousZone;
-        if (check->next && (check->next->currentZone|| check->isToken))
-        {
-            check = e->cardAfter->next;
-            oldZone = e->cardAfter->next->currentZone;
-            check->currentZone = e->cardAfter->next->previousZone;
-        }
         if (!tc->canTarget(check,true))
         {
             check->currentZone = oldZone;
