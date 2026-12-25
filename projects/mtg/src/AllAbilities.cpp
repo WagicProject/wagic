@@ -8434,7 +8434,18 @@ ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * sou
 
     PopulateAbilityIndexVector(abilities, sabilities);
     PopulateColorIndexVector(colors, sabilities);
-    if(sabilities.find("chosencolor") != string::npos)
+    string own = sabilities; //what is inside newability[..] is not about the color of the card
+    for (size_t open = own.find("["); open != string::npos; open = own.find("["))
+    {
+        size_t end = open;
+        for (int depth = 0; end < own.size(); ++end)
+            if (own[end] == '[')
+                ++depth;
+            else if (own[end] == ']' && --depth == 0)
+                break;
+        own.erase(open, end - open + 1);
+    }
+    if(own.find("chosencolor") != string::npos)
     {
         colors.push_back(source->chooseacolor);
     }

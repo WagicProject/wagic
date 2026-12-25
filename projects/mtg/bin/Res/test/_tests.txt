@@ -963,3 +963,4 @@ engine2_attacking_only.txt
 engine2_kindred_is_not_red.txt
 engine2_blinks_itself.txt
 engine2_shock_comes_back.txt
+engine2_chosen_color_of_others.txt
