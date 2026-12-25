@@ -937,3 +937,5 @@ rules_no_mana_ability_when_arrested.txt
 rules_mana_ability_from_a_lord.txt
 rules_addendum_on_the_opponent.txt
 rules_equipment_moved_with_counters.txt
+rules_line_after_an_unpaid_one.txt
+rules_two_lines_with_lists.txt

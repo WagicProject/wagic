@@ -2058,6 +2058,40 @@ MTGAbility * AbilityFactory::getCoreAbility(MTGAbility * a)
     return a;
 }
 
+namespace
+{
+    //Where the list of "transforms((" ends that begins at start: at the "))" that closes it, not at one inside, as in "tap(noevent))!"
+    size_t endOfTransforms(const string& s, size_t start)
+    {
+        int depth = 0;
+        for (size_t i = start; i < s.size(); ++i)
+        {
+            if (s[i] == '(')
+                ++depth;
+            else if (s[i] == ')' && --depth < 0)
+            {
+                if (i + 1 < s.size() && s[i + 1] == ')')
+                    return i;
+                break;
+            }
+        }
+        //a bracket is missing on the card: the first "))" that is not of a transforms inside
+        size_t end = s.find("))", start);
+        for (size_t at = s.find("transforms((", start); at != string::npos && end != string::npos && at < end; at = s.find("transforms((", at + 12))
+            end = s.find("))", end + 2);
+        return end;
+    }
+
+    void putBack(string& s, const vector<string>& inner, size_t& next)
+    {
+        for (size_t at = s.find("transforms(())"); at != string::npos && next < inner.size(); at = s.find("transforms(())", at))
+        {
+            s.insert(at + 12, inner[next]);
+            at += 12 + inner[next++].size();
+        }
+    }
+}
+
 //Parses a string and returns the corresponding MTGAbility object
 //Returns NULL if parsing failed
 //Beware, Spell CAN be null when the function is called by the AI trying to analyze the effects of a given card
@@ -2506,16 +2540,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         if(pos1 == string::npos)
             pos1 = s.find("loseability");
         if(pos1 == string::npos || found < pos1){
-            size_t real_end = s.find("))", found);
             size_t stypesStartIndex = found + 12;
-            for(unsigned int i = stypesStartIndex; i < s.size(); i++){
-                size_t pos2 = s.find("transforms((", i); // Try to handle transforms ability inside transforms keyword.
-                if(pos2 != string::npos && pos2 < real_end){
-                    i = pos2 + 11;
-                    real_end = s.find("))", real_end + 2);
-                } else
-                    break;
-            }
+            size_t real_end = endOfTransforms(s, stypesStartIndex);
             storedString.append(s.substr(stypesStartIndex, real_end - stypesStartIndex).c_str());
             s.erase(stypesStartIndex, real_end - stypesStartIndex);
         }
@@ -5288,16 +5314,18 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     found = s.find("transforms((");
     if (found != string::npos)
     {
-        string extraTransforms = "";
+        vector<string> inner; //the lists of the transforms inside this one: they have commas of their own
+        size_t nextInner = 0;
         string transformsParamsString = "";
         transformsParamsString.append(storedString);//the string between found and real end is removed at start.
         
-        found = transformsParamsString.find("transforms(("); // Try to handle transforms ability inside transforms keyword.
-        if (found != string::npos && extraTransforms.empty())
+        for (found = transformsParamsString.find("transforms(("); found != string::npos; found = transformsParamsString.find("transforms((", found + 12))
         {
-            size_t real_end = transformsParamsString.find("))", found);
-            size_t stypesStartIndex = found + 12;
-            extraTransforms.append(transformsParamsString.substr(stypesStartIndex, real_end - stypesStartIndex).c_str());
+            const size_t stypesStartIndex = found + 12;
+            const size_t real_end = endOfTransforms(transformsParamsString, stypesStartIndex);
+            if (real_end == string::npos)
+                break;
+            inner.push_back(transformsParamsString.substr(stypesStartIndex, real_end - stypesStartIndex));
             transformsParamsString.erase(stypesStartIndex, real_end - stypesStartIndex);
         }
         vector<string> effectParameters = split( transformsParamsString, ',');
@@ -5312,8 +5340,6 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         bool newAbilityFound = false;
         vector<string> newAbilitiesList;
         storedString.erase();
-        storedString.append(extraTransforms);
-        extraTransforms.erase();
         for (unsigned int i = 0 ; i < abilities.size() ; i++)
         {
             if(abilities[i].empty())
@@ -5338,16 +5364,13 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 size_t NewSkill = abilities[j].find("newability[");
                 size_t NewSkillEnd = abilities[j].find_last_of("]");
                 string newAbilities = abilities[j].substr(NewSkill + 11,NewSkillEnd - NewSkill - 11);
-                size_t pos = newAbilities.find("transforms(())"); // Try to handle transforms ability inside transforms keyword.
-                if(pos != string::npos)
-                    newAbilities.replace(pos, 14, "transforms((" + storedString + "))");
+                putBack(newAbilities, inner, nextInner);
                 newAbilitiesList.push_back(newAbilities);
                 newAbilityFound = true;
             }
         }
-        size_t pos = sabilities.find("transforms(())"); // Try to handle transforms ability inside transforms keyword.
-        if(pos != string::npos)
-            sabilities.replace(pos, 14, "transforms((" + storedString + "))");
+        nextInner = 0;
+        putBack(sabilities, inner, nextInner);
 
         if (oneShot || forceUEOT || forceForever)
             return NEW ATransformerInstant(observer, id, card, target, stypes, sabilities,newpower,newpowerfound,newtoughness,newtoughnessfound,newAbilitiesList,newAbilityFound,forceForever,untilYourNextTurn,untilYourNextEndTurn,newName);
@@ -6457,6 +6480,11 @@ int AbilityFactory::getAbilities(vector<MTGAbility *> * v, Spell * spell, MTGCar
             line = magicText;
             magicText = "";
         }
+        //what a line left here that gave no ability ("alternative ..." and it was not paid) went into the next line
+        storedString.clear();
+        storedAbilityString.clear();
+        storedAndAbility.clear();
+        storedPayString.clear();
         MTGAbility * a = parseMagicLine(line, result, spell, card, false, false, dest);
         if (a)
         {

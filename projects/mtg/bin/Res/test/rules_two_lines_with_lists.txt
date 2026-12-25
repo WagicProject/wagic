@@ -1,0 +1,24 @@
+#Ceremonial Knife: the equipped creature deals combat damage to a blocker, and a Blood token comes. (Its second line got the list that is inside
+#the first one and did nothing)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Ceremonial Knife,Grizzly Bears
+manapool:{2}
+[PLAYER2]
+inplay:Wall of Air
+[DO]
+Ceremonial Knife
+Grizzly Bears
+goto attackers
+Grizzly Bears
+goto blockers
+Wall of Air
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Ceremonial Knife,Grizzly Bears,*
+[PLAYER2]
+inplay:Wall of Air
+[END]

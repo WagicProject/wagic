@@ -1,0 +1,22 @@
+#Armed // Dangerous, Armed only: Grizzly Bears 3/3 with double strike hit for 6 (the line of Dangerous was not paid, but Armed got its text)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Armed // Dangerous
+inplay:Grizzly Bears
+manapool:{1}{R}
+[PLAYER2]
+[DO]
+Armed // Dangerous
+Grizzly Bears
+goto attackers
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Armed // Dangerous
+[PLAYER2]
+life:14
+[END]
