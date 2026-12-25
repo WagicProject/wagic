@@ -953,3 +953,4 @@ rules_my_battlefield_in_restrictions.txt
 rules_amass_a_new_army.txt
 rules_hexproof_from_a_colour.txt
 rules_improvise_with_own_artifacts.txt
+rules_initiative_from_the_other.txt

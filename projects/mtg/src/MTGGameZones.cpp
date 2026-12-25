@@ -1972,6 +1972,11 @@ bool MTGPlayerCards::parseLine(const string& s)
             battlefield->parseLine(s.substr(limiter+1));
             return true;
         }
+        else if (areaS.compare("commandzone") == 0)
+        {
+            commandzone->parseLine(s.substr(limiter+1));
+            return true;
+        }
         else if (areaS.compare("removedfromgame") == 0 || areaS.compare("exile") == 0)
         {
             removedFromGame->parseLine(s.substr(limiter+1));
