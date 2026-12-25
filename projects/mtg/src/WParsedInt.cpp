@@ -310,7 +310,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         if (splitRest.size())
         {
             AbilityFactory abf(target->getObserver());
-            int checkCond = abf.parseCastRestrictions(target,target->controller(),splitRest[1].c_str());
+            int checkCond = abf.parseCastRestrictions(card,card->controller(),splitRest[1].c_str());
             if(checkCond)
                 intValue = 1;
         }

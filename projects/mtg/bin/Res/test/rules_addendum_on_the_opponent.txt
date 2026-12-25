@@ -1,0 +1,22 @@
+#Summary Judgment in your main phase deals 5, also when the creature is the opponent's: Serra Angel dies
+[INIT]
+firstmain
+[PLAYER1]
+hand:Summary Judgment
+inplay:Icy Manipulator
+manapool:{2}{W}
+[PLAYER2]
+inplay:Serra Angel
+[DO]
+Icy Manipulator
+Serra Angel
+Summary Judgment
+Serra Angel
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Icy Manipulator
+graveyard:Summary Judgment
+[PLAYER2]
+graveyard:Serra Angel
+[END]

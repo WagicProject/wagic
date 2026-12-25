@@ -935,3 +935,4 @@ rules_flurry_equipment_once.txt
 rules_bestow_not_paid_too.txt
 rules_no_mana_ability_when_arrested.txt
 rules_mana_ability_from_a_lord.txt
+rules_addendum_on_the_opponent.txt
