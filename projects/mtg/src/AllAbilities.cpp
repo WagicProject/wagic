@@ -6292,7 +6292,7 @@ int AACloner::resolve()
     if(!clone)
         source = _target;
 
-    Player * targetPlayer = who == 1 ? source->controller()->opponent() : source->controller();
+    Player * targetPlayer = who == TargetChooser::OPPONENT ? source->controller()->opponent() : source->controller();
 
     int tokenize = 1;//tokenizer support for cloning
     if (targetPlayer->game->battlefield->hasAbility(Constants::TOKENIZER))
