@@ -1047,6 +1047,18 @@ int Ninja::doPay()
 
 //endbouncetargetcostforninja
 
+//The mana cost of the card, with the X that was chosen
+static ManaCost * costWithX(MTGCardInstance * source)
+{
+    ManaCost * cost = NEW ManaCost(source->getManaCost());
+    if (source->setX > -1 && cost->hasX())
+    {
+        cost->removeAll(Constants::NB_Colors);
+        cost->add(Constants::MTG_COLOR_ARTIFACT, source->setX);
+    }
+    return cost;
+}
+
 //Convoke
 Convoke * Convoke::clone() const
 {
@@ -1093,8 +1105,8 @@ int Convoke::isPaymentSet()
 
 ManaCost * Convoke::getReduction()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getConvertedCost();
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getConvertedCost();
     //each creature pays for one mana of its colour, the one with the fewest colours to choose from first, or else for {1}
     vector<Targetable*> left = tc->getTargetsFrom();
     while (left.size())
@@ -1170,8 +1182,8 @@ int Delve::canPay()
 
 int Delve::isPaymentSet()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT);
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getCost(Constants::MTG_COLOR_ARTIFACT);
     if (tc->getNbTargets())
     {
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
@@ -1197,7 +1209,7 @@ int Delve::doPay()
 {
     if (target && tc->getNbTargets())
     {
-        ManaCost * toReduce = NEW ManaCost(source->getManaCost());
+        ManaCost * toReduce = costWithX(source);
 
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
 
@@ -1238,8 +1250,8 @@ int Improvise::canPay()
 
 int Improvise::isPaymentSet()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT);
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getCost(Constants::MTG_COLOR_ARTIFACT);
     if (tc->getNbTargets())
     {
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
@@ -1265,7 +1277,7 @@ int Improvise::doPay()
 {
     if (target && tc->getNbTargets())
     {
-        ManaCost * toReduce = NEW ManaCost(source->getManaCost());
+        ManaCost * toReduce = costWithX(source);
 
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
 
@@ -1742,6 +1754,16 @@ void ExtraCosts::forget()
         costs[i]->target = NULL;
         costs[i]->tc->initTargets();
     }
+    if (source)
+        source->forgetX(); //X will be asked again too
+}
+
+ExtraCost * ExtraCosts::getSharer()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+        if (dynamic_cast<Convoke*>(costs[i]) || dynamic_cast<Improvise*>(costs[i]) || dynamic_cast<Delve*>(costs[i]))
+            return costs[i];
+    return NULL;
 }
 
 int ExtraCosts::isPaymentSet()

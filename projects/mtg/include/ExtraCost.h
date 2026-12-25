@@ -58,6 +58,7 @@ public:
   int canPayUnchosen(MTGCardInstance * card); //before anything is chosen: is there the life, the energy, the card to discard at random
   int doPay();
   int reset();
+  ExtraCost * getSharer(); //convoke, improvise or delve: they pay a part of the mana cost of the card itself
   int setAction(MTGAbility * _action, MTGCardInstance * _source);
   void Dump();
   ExtraCosts * clone() const;

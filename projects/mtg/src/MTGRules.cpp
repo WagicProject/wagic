@@ -920,11 +920,24 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
 
     Player * player = game->currentlyActing();
     ManaPool * playerMana = player->getManaPool();
+    //convoke, improvise and delve: the X is the one of the mana cost of the card, and ExtraCost.cpp lets it be paid
+    ExtraCost * sharer = alternateCost->extraCosts ? alternateCost->extraCosts->getSharer() : NULL;
+    const bool sharesX = sharer && card->getManaCost()->hasX();
+    if (sharesX)
+        alternateCost->removeAll(Constants::NB_Colors);
     ///////announce X cost///////
-    if ((alternateCost->hasX() || alternateCost->hasSpecificX()) && card->setX == -1)
+    if ((sharesX || alternateCost->hasX() || alternateCost->hasSpecificX()) && card->setX == -1)
     {
         vector<MTGAbility*>selection;
         int options = alternateCost->hasSpecificX()? 20 : (playerMana->getConvertedCost() - alternateCost->getConvertedCost()) + 1;
+        int first = 0;
+        if (sharesX)
+        {
+            sharer->tc->maxtargets = TargetChooser::UNLITMITED_TARGETS;
+            options = MAX(1, playerMana->getConvertedCost() + sharer->tc->countValidTargets() - card->getManaCost()->getConvertedCost() + 1);
+            if (options > 1 && !dynamic_cast<Convoke*>(sharer) && !card->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT))
+                first = 1; //nothing to pay with an artifact or with the graveyard when X is 0
+        }
         int discountx = 0; //Try to calculate the correct cost reduction for X.
         if(card->getReducedManaCost()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT) > 0){ 
             MTGCard * tmpcard = MTGCollection()->getCardByName(card->name);
@@ -938,10 +951,11 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
                 }
             }
         }
-        options += discountx;
+        if (!sharesX)
+            options += discountx;
         //you can set up to 20 for specific X, if you cant afford it, it cancels. I couldnt think of a equation that would 
         //give me the correct amount sorry.
-        for (int i = 0; i < options; ++i)
+        for (int i = first; i < options; ++i)
         {
             MTGAbility * setX = NEW AAWhatsX(game, game->mLayers->actionLayer()->getMaxId(), card, card, i, this);
             MTGAbility * setCardX = setX->clone();
@@ -957,6 +971,8 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
         }
         return 0;
     }
+    if (sharesX)
+        card->X = card->setX;
     ///////////////////////////////////////////////////////////////////////////////////////
     //////X is set, below we set sunburst for X if needed and cast or reset the card.//////
     //////107.3a If a spell or activated ability has a mana cost, alternative cost,  //////

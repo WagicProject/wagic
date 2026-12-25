@@ -3379,6 +3379,10 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                         hasOffering = true;
                     else if(dynamic_cast<Delve*> (extra->extraCosts->costs[i]))
                         hasDelve = true;
+                    else if(card->getManaCost()->hasX() && dynamic_cast<Improvise*> (extra->extraCosts->costs[i]))
+                        hasDelve = true; //X is asked first
+                    else if(card->getManaCost()->hasX() && dynamic_cast<Improvise*> (extra->extraCosts->costs[i]))
+                        hasDelve = true; //X is asked first
                 }
             }
             if(!hasOffering && !hasConvoke && !hasDelve){
