@@ -1,27 +1,31 @@
-#Tomik: "whenever an opponent attacks with creatures, if two or more .., that opponent loses 3 life", once each turn: the first attacker alone does not use it up
+#Gourmand's Talent: life gained at level 1 does not use up the once each turn of level 2
 [INIT]
-combatbegin
+firstmain
 [PLAYER1]
-inplay:Grizzly Bears,Hill Giant,Eager Cadet
+hand:Angel's Mercy,Angel's Mercy
+manapool:{2}{W}{W}{2}{G}{2}{W}{W}
+inplay:671148
 [PLAYER2]
-inplay:648985
-library:Forest,Island,Swamp
+
 [DO]
-next
-Grizzly Bears
-Hill Giant
-Eager Cadet
-next
+Angel's Mercy
+no
+no
+show
+671148
+no
+no
+show
+Angel's Mercy
 no
 no
 show
 [ASSERT]
-combatblockers
+firstmain
 [PLAYER1]
-life:17
-inplay:Grizzly Bears,Hill Giant,Eager Cadet
+life:34
+graveyard:Angel's Mercy,Angel's Mercy
+inplay:671148,-671148
 [PLAYER2]
-inplay:648985
-library:Forest,Island
-hand:Swamp
+
 [END]
