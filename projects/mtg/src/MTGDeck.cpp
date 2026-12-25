@@ -277,6 +277,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         if(key[5] == 'r')//otherrestrictions
         {
             string value = val;
+            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
             primitive->setOtherRestrictions(value);
         }
         else
@@ -332,6 +333,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         {
             if (!primitive) primitive = NEW CardPrimitive();
             string value = val;
+            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
             primitive->setRestrictions(value);
         }
         else if (key[1] == 'e' && key[2] == 't')

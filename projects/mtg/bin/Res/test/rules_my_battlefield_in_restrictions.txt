@@ -1,0 +1,22 @@
+#Foundry Helix, "if you sacrificed an artifact, you gain 4 life", asks for an artifact of your own: with only one of the opponent
+#there is no choice, the Mountain is sacrificed
+[INIT]
+firstmain
+[PLAYER1]
+hand:Foundry Helix
+inplay:Mountain
+manapool:{1}{R}{W}
+[PLAYER2]
+inplay:Ornithopter
+[DO]
+Foundry Helix
+Mountain
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Foundry Helix,Mountain
+[PLAYER2]
+inplay:Ornithopter
+life:16
+[END]
