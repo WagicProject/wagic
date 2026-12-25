@@ -1,0 +1,17 @@
+#Hamza, Guardian of Arashin costs {1} less for each creature you control with a +1/+1 counter: two Fertilids, so {2}{G}{W}
+[INIT]
+firstmain
+[PLAYER1]
+hand:627803
+inplay:Fertilid,Fertilid
+manapool:{2}{G}{W}
+[PLAYER2]
+[DO]
+627803
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:627803,Fertilid,Fertilid
+manapool:{0}
+[PLAYER2]
+[END]
