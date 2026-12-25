@@ -6640,6 +6640,12 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
         const vector<Targetable *> aims = spell->tc->getTargetsFrom();
         for (size_t i = 0; i < aims.size(); ++i)
         {
+            if (Player * who = dynamic_cast<Player *>(aims[i]))
+            {
+                if (!spell->tc->canTarget(who))
+                    spell->tc->removeTarget(who);
+                continue;
+            }
             MTGCardInstance * aim = dynamic_cast<MTGCardInstance *>(aims[i]);
             if (aim && (aim->isPhased || !spell->tc->canTarget(aim)))
                 spell->tc->removeTarget(aim);
@@ -6649,7 +6655,8 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
     if (noneLeft || spell->getNbTargets() == 1)
     {
         card->target = spell->getNextCardTarget();
-        if (noneLeft || (card->target && (!spell->tc->canTarget(card->target) || card->target->isPhased)))
+        Player * who = noneLeft || !spell->tc->targetter ? NULL : spell->getNextPlayerTarget();
+        if (noneLeft || (who && !spell->tc->canTarget(who)) || (card->target && (!spell->tc->canTarget(card->target) || card->target->isPhased)))
         {
             MTGPlayerCards * zones = card->controller()->game;
             zones->putInZone(card, spell->from, card->alternateCostPaid[ManaCost::MANA_PAID_WITH_FLASHBACK] > 0 ? static_cast<MTGGameZone *>(card->owner->game->exile) : card->owner->game->graveyard);
