@@ -54,6 +54,7 @@ public:
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);
+    bool castsWithoutPaying(MTGCardInstance * card); //"activate castcard(..)" waits for the targets of this card
     int checkCantCancel(){return cantCancel;};
     
     //Removes from game but does not move the element to garbage. The caller must take care of deleting the element.

@@ -343,6 +343,17 @@ int ActionLayer::cancelCurrentAction()
     return 1;
 }
 
+bool ActionLayer::castsWithoutPaying(MTGCardInstance * card)
+{
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        AACastCard * cast = dynamic_cast<AACastCard *>(static_cast<ActionElement *>(mObjects[i]));
+        if (cast && !cast->processed && card == (cast->theNamedCard ? static_cast<Targetable *>(cast->theNamedCard) : cast->target))
+            return true;
+    }
+    return false;
+}
+
 ActionElement * ActionLayer::isWaitingForAnswer()
 {
     if (currentWaitingAction && currentWaitingAction->waitingForAnswer)

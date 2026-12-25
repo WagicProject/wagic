@@ -1,0 +1,24 @@
+#Baral's Expertise: "you may cast a card from your hand without paying": Shock is free, the red mana stays in the pool
+[INIT]
+firstmain
+[PLAYER1]
+hand:Baral's Expertise,Shock
+manapool:{3}{U}{U}{R}
+[PLAYER2]
+inplay:Ornithopter
+[DO]
+Baral's Expertise
+Ornithopter
+Baral's Expertise
+choice 0
+Shock
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Baral's Expertise,Shock
+manapool:{R}
+[PLAYER2]
+hand:Ornithopter
+life:18
+[END]

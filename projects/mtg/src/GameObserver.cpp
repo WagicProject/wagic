@@ -1723,6 +1723,11 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
              put into play is hopefully the only ability causing that kind of trouble
              If the same kind of issue occurs with other abilities, let's think of a cleaner solution
              */
+            if (targetChooser && mLayers->actionLayer()->castsWithoutPaying(card))
+            {
+                toReturn = 1; //that ability casts it now. The rule for casting from the hand took the mana for it, too
+                break;
+            }
             if (targetChooser)
             {
                 MTGAbility * a = mLayers->actionLayer()->getAbility(card->paymenttype);
