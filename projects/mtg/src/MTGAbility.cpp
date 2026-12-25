@@ -716,7 +716,7 @@ int AbilityFactory::parseCastRestrictions(MTGCardInstance * card, Player * playe
         }
 
         check = restriction[i].find("discarded");
-        if(check != string::npos)
+        if(check != string::npos && restriction[i].find("[") > check) //"type(*[discarded]|mygraveyard)" asks for other cards
         {
             if(!card->discarded)
                 return 0;
