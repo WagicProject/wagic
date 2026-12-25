@@ -1,0 +1,25 @@
+#River of Tears: the Forest that Rampant Growth put onto the battlefield was not played: still {U}
+[INIT]
+firstmain
+[PLAYER1]
+hand:Rampant Growth
+inplay:River of Tears
+library:Craw Wurm,Forest
+manapool:{G}{G}
+[PLAYER2]
+[DO]
+Rampant Growth
+no
+no
+choice 0
+Forest
+River of Tears
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:River of Tears,Forest
+graveyard:Rampant Growth
+library:Craw Wurm
+manapool:{U}
+[PLAYER2]
+[END]

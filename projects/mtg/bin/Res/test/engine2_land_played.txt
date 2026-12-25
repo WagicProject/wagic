@@ -1,0 +1,17 @@
+#River of Tears: "if you played a land this turn, add {B} instead"
+[INIT]
+firstmain
+[PLAYER1]
+hand:Swamp
+inplay:River of Tears
+[PLAYER2]
+[DO]
+Swamp
+River of Tears
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:River of Tears,Swamp
+manapool:{B}
+[PLAYER2]
+[END]

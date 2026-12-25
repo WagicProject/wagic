@@ -93938,9 +93938,8 @@ subtype=Equipment
 [/card]
 [card]
 name=Rock Jockey
-restriction=type(land[fresh]|myBattlefield)~equalto~0
+restriction=compare(plandsplayed)~equalto~0
 auto=maxPlay(land)-99 controller ueot
-auto=phaseaction[upkeep once] maxPlay(land)+99 controller
 text=You can't cast Rock Jockey if you've played a land this turn. -- You can't play lands if you've cast Rock Jockey this turn.
 mana={2}{R}
 type=Creature

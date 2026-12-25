@@ -72768,10 +72768,11 @@ type=Instant
 [/card]
 [card]
 name=Mercadian Atlas
-auto=@each my end restriction{type(land[fresh]|mybattlefield)~lessthan~1}:may draw:1 controller
+auto=@each my end restriction{compare(plandsplayed)~equalto~0}:may draw:1 controller
 text=At the beginning of your end step, if you didn't play a land this turn, you may draw a card.
 mana={5}
 type=Artifact
+subtype=Book
 [/card]
 [card]
 name=Mercadian Bazaar
@@ -96071,8 +96072,8 @@ toughness=1
 [/card]
 [card]
 name=River of Tears
-auto=aslongas(land[fresh]|mybattlefield) {T}:add{B} >0
-auto=aslongas(land[fresh]|mybattlefield) {T}:add{U} <1
+auto=this(variable{plandsplayed}>0) {T}:add{B}
+auto=this(variable{plandsplayed}<1) {T}:add{U}
 text={T}: Add {U}. If you played a land this turn, add {B} instead.
 type=Land
 [/card]
