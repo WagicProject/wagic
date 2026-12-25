@@ -116090,7 +116090,7 @@ name=Surging Dementia
 target=player
 auto=ability$!name(discard) target(*|myhand) reject!$ targetedplayer
 aicode=activate target(<upto:4>Surging Dementia[zpos<=4]|mylibrary) castcard(normal)
-autostack=if casted(this) then reveal:4 optionone name(Cast Card) target(<upto:4>Surging Dementia|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(put on bottom) target(<4>*|reveal) bottomoflibrary optiontwoend afterrevealed all(tobecast|mylibrary) moveto(mylibrary) and!( activate castcard(normal) )! afterrevealedend revealend
+autostack=if casted(this) then reveal:4 revealzone(mylibrary) optionone name(Cast Card) target(<upto:4>Surging Dementia|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(put on bottom) target(<4>*|reveal) bottomoflibrary optiontwoend afterrevealed all(tobecast|mylibrary) moveto(mylibrary) and!( activate castcard(normal) )! afterrevealedend revealend
 text=Ripple 4 (When you cast this spell, you may reveal the top four cards of your library. You may cast any revealed cards with the same name as this spell without paying their mana costs. Put the rest on the bottom of your library.) -- Target player discards a card.
 mana={1}{B}
 type=Sorcery
