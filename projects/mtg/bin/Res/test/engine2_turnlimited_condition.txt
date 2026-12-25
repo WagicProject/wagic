@@ -1,0 +1,27 @@
+#Tomik: "whenever an opponent attacks with creatures, if two or more .., that opponent loses 3 life", once each turn: the first attacker alone does not use it up
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Grizzly Bears,Hill Giant,Eager Cadet
+[PLAYER2]
+inplay:648985
+library:Forest,Island,Swamp
+[DO]
+next
+Grizzly Bears
+Hill Giant
+Eager Cadet
+next
+no
+no
+show
+[ASSERT]
+combatblockers
+[PLAYER1]
+life:17
+inplay:Grizzly Bears,Hill Giant,Eager Cadet
+[PLAYER2]
+inplay:648985
+library:Forest,Island
+hand:Swamp
+[END]

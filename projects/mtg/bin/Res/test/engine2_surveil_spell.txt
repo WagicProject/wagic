@@ -1,0 +1,36 @@
+#"Whenever you surveil", with a spell: Thoughtbound Phantasm (2/2) gets its counter from Sinister Sabotage, which is in the graveyard by then
+[INIT]
+firstmain
+[PLAYER1]
+hand:Sinister Sabotage,Grizzly Bears
+inplay:Dimir Spybug
+library:Forest,Island,Swamp
+manapool:{1}{G}{1}{U}{U}
+[PLAYER2]
+
+[DO]
+Grizzly Bears
+yes
+Sinister Sabotage
+Grizzly Bears
+endinterruption
+show
+Swamp
+done
+show
+next
+next
+Dimir Spybug
+next
+next
+next
+next
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Swamp,Grizzly Bears,Sinister Sabotage
+library:Forest,Island
+inplay:Dimir Spybug
+[PLAYER2]
+life:18
+[END]

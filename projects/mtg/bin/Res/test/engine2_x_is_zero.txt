@@ -1,0 +1,21 @@
+#X = 0: "X target creatures" are none, Icy Blast for {U} asks for no target
+[INIT]
+firstmain
+[PLAYER1]
+hand:Icy Blast
+manapool:{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Icy Blast
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Icy Blast
+[PLAYER2]
+inplay:Hill Giant
+[END]

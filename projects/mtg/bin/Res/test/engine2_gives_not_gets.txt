@@ -1,0 +1,29 @@
+#Arwen makes another creature indestructible, not herself: she can be destroyed
+[INIT]
+firstmain
+[PLAYER1]
+hand:Murder
+inplay:617023,Grizzly Bears
+manapool:{1}{1}{B}{B}
+[PLAYER2]
+
+[DO]
+617023
+show
+Grizzly Bears
+no
+no
+show
+Murder
+617023
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Murder,617023
+inplay:Grizzly Bears
+[PLAYER2]
+
+[END]
