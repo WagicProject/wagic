@@ -8008,15 +8008,21 @@ int TargetAbility::reactToClick(MTGCardInstance * card)
             if (!tc) return 0; // Fix crash on mutating cards
             if (game->mLayers->actionLayer()->isWaitingForAnswer())
                 return 0; //another ability is still waiting for its target
+            if (tc->canBeNone() && !tc->validTargetsExist()) //"up to one target creature", and there is none: no question
+            {
+                tc->initTargets();
+                return ActivatedAbility::reactToClick(source);
+            }
             waitingForAnswer = 1;
             game->mLayers->actionLayer()->setCurrentWaitingAction(this);
             tc->initTargets();
+            tc->done = false; //it was still "no more targets" from the last time
             return 1;
         }
     }
     else
     {
-        const bool none = !tc->getNbTargets() && tc->canBeNone() && !tc->canTarget(source); //a click on the card itself: no target
+        const bool none = !tc->getNbTargets() && tc->canBeNone() && (tc->done || !tc->canTarget(source)); //a click on the card itself: no target
         if (card == source && (none || (tc->targetsReadyCheck() == TARGET_OK && !tc->targetMin) || tc->targetsReadyCheck() == TARGET_OK_FULL))
         {
             waitingForAnswer = 0;

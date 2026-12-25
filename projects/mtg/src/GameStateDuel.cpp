@@ -1023,7 +1023,7 @@ void GameStateDuel::Update(float dt)
                     if(game->getCurrentTargetChooser() && game->getCurrentTargetChooser()->source->controller() == game->currentlyActing()){
                         if(game->getCurrentTargetChooser()->getNbTargets() < 1) {
                             menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Select all Targets");
-                            if (game->getCurrentTargetChooser()->canBeNone() && !game->getCurrentTargetChooser()->canTarget(game->getCurrentTargetChooser()->source))
+                            if (game->getCurrentTargetChooser()->canBeNone())
                                 menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection"); //of none
                         }
                         else {
@@ -1889,7 +1889,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             setGamePhase(DUEL_STATE_CANCEL);
             break;
         case MENUITEM_CONFIRM_SELECT_ALL:
-            if(game->getCurrentTargetChooser()){
+            if(!game->chooseNoTarget() && game->getCurrentTargetChooser()){
                 game->getCurrentTargetChooser()->done = true;
                 game->getCurrentTargetChooser()->autoChoice = false;
                 if(game->getCurrentTargetChooser()->source)

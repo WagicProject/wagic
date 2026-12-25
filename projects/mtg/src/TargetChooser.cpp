@@ -42,9 +42,17 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
     const size_t oneTo = s.find("<oneto:");
     if (oneTo != string::npos)
     {
-        TargetChooser * tc = createTargetChooser(s.replace(oneTo, 7, "<upto:"), card, ability);
+        TargetChooser * tc = createTargetChooser(s.replace(oneTo, 7, "<atmost:"), card, ability);
         if (tc)
             tc->atLeastOne = true;
+        return tc;
+    }
+    const size_t upTo = s.find("<upto:");
+    if (upTo != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(upTo, 6, "<atmost:"), card, ability);
+        if (tc)
+            tc->upTo = true;
         return tc;
     }
 
@@ -173,6 +181,8 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             size_t idx = s.find(">");
             if(idx != string::npos){
                 string tmp = s.substr(several+1,idx-1);
+                if (tmp.find("atmost:") == 0)
+                    tmp = tmp.substr(7);
                 WParsedInt* parser = NEW WParsedInt(tmp, card);
                 maxtargets = parser->intValue;
                 SAFE_DELETE(parser);
@@ -250,15 +260,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             if (end != string::npos)
             {
                 howmany = s.substr(limit + 1, end - limit - 1);
-                size_t uptoamount= howmany.find("upto:");
+                size_t uptoamount= howmany.find("atmost:");
 
                 if(uptoamount != string::npos)
                 {
-                    howmany = s.substr(uptoamount + 6, end - uptoamount - 6);
+                    howmany = howmany.substr(uptoamount + 7);
                 }
                 else
                 {
-                    targetMin = true; //if upto: is not found, then we need to have a minimum of the amount....
+                    targetMin = true; //if atmost: is not found, then we need to have a minimum of the amount....
                 }
                 if (howmany.find("anyamount") != string::npos)
                 {
@@ -532,15 +542,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         if (end != string::npos)
         {
             howmany = s1.substr(limit + 1, end - limit - 1);
-            size_t uptoamount= howmany.find("upto:");
+            size_t uptoamount= howmany.find("atmost:");
 
             if(uptoamount != string::npos)
             {
-                howmany = s1.substr(uptoamount + 6, end - uptoamount - 6);
+                howmany = howmany.substr(uptoamount + 7);
             }
             else
             {
-                targetMin = true;//if upto: is not found, then we need to have a minimum of the amount....
+                targetMin = true;//if atmost: is not found, then we need to have a minimum of the amount....
             }
             
             if (howmany.find("anyamount") != string::npos)
@@ -1575,6 +1585,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     autoChoice = false;
     attemptsToFill = 0;
     atLeastOne = false;
+    upTo = false;
     totalIsPower = false;
     if(source)
         Owner = source->controller();

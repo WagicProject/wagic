@@ -2545,6 +2545,7 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
     }
     Player * target = forceTarget;
     int playerTargetedZone = 1;
+    bool sure = false; //what the effect is good for
     if (!target)
     {
         target = this;
@@ -2567,6 +2568,7 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
         {
             target = this->opponent();
         }
+        sure = cardEffect == BAKA_EFFECT_GOOD || cardEffect == BAKA_EFFECT_BAD;
         if(dynamic_cast<ProliferateChooser*> (tc))
             playerTargetedZone = 2;
     }
@@ -2657,6 +2659,9 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
     //so we try again to choose a target in the other player's field...
     //(Asked before cancelling: cancelling deletes the game's target chooser, which is the one in our hands when none
     //was given to us. Looking at the other field with it afterwards crashed the game.)
+    //"Destroy up to one target creature" with creatures on the own side only: none
+    if (sure && tc->canBeNone() && tc->maxtargets != TargetChooser::UNLITMITED_TARGETS && tc->targetsZone(target->opponent()->game->inPlay))
+        return finishTargets(tc);
     if (!forceTarget)
     {
         ActionLayer * layer = observer->mLayers->actionLayer();

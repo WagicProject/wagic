@@ -1069,3 +1069,5 @@ engine2_sure_combat.txt
 engine2_sure_leyline.txt
 engine2_sure_target.txt
 engine2_none_acts_on_nothing.txt
+engine2_none_of_one.txt
+engine2_none_of_one_spell.txt

@@ -299,6 +299,18 @@ int GameObserver::cancelCurrentAction()
     return mLayers->actionLayer()->cancelCurrentAction();
 }
 
+bool GameObserver::chooseNoTarget()
+{
+    TargetChooser * tc = getCurrentTargetChooser();
+    if (!tc || !tc->source || tc->getNbTargets() || !tc->canBeNone())
+        return false;
+    logAction(currentlyActing(), "notarget"); //not a click on the card: it may be a target itself
+    tc->done = true;
+    tc->autoChoice = false;
+    cardClick(tc->source, tc->source, false);
+    return true;
+}
+
 void GameObserver::nextCombatStep()
 {
     switch (combatStep)
@@ -2171,6 +2183,8 @@ bool GameObserver::processAction(const string& s)
     else if(s.find(string(p->game->library->getName())+"[") != string::npos)
         zone = p->game->library;
 
+    if (s == "p1.notarget" || s == "p2.notarget")
+        return chooseNoTarget();
     if(zone) {
         size_t begin = s.find("[")+1;
         size_t size = s.find("]")-begin;

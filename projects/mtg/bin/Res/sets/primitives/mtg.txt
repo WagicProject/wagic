@@ -62690,7 +62690,7 @@ type=Land
 [card]
 name=Key to the City
 auto={T}{D(*|myhand)}:name(Tap this card) donothing
-auto={T}{D(*|myhand)}:unblockable target(creature)
+auto={T}{D(*|myhand)}:unblockable target(<upto:1>creature)
 auto=@untapped(this):pay({2}) draw:1 controller
 text={T}, Discard a card: Up to one target creature can't be blocked this turn. -- Whenever Key to the City becomes untapped, you may pay {2}. If you do, draw a card.
 mana={2}
