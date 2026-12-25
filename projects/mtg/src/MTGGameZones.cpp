@@ -895,11 +895,15 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
 
 }
 
-void MTGPlayerCards::discardRandom(MTGGameZone * from, MTGCardInstance * _stored)
+void MTGPlayerCards::discardRandom(MTGGameZone * from, MTGCardInstance * _stored, MTGCardInstance * except)
 {
-    if (!from->nb_cards)
+    const vector<MTGCardInstance *>::iterator stays = std::find(from->cards.begin(), from->cards.end(), except);
+    const int nb = from->nb_cards - (stays != from->cards.end() ? 1 : 0);
+    if (nb <= 0)
         return;
-    int r = owner->getObserver()->getRandomGenerator()->random() % (from->nb_cards);
+    int r = owner->getObserver()->getRandomGenerator()->random() % nb;
+    if (r >= stays - from->cards.begin())
+        ++r;
     WEvent * e = NEW WEventCardDiscard(from->cards[r]);
     GameObserver * game = owner->getObserver();
     game->receiveEvent(e);

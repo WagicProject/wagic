@@ -441,13 +441,25 @@ int DiscardRandomCost::canPay()
     return 1;
 }
 
+bool DiscardRandomCost::isForCasting()
+{
+    ManaCost * cost = source ? source->getManaCost() : NULL;
+    if (!cost)
+        return false;
+    ManaCost * ways[] = { cost, cost->getKicker(), cost->getAlternative(), cost->getBuyback(), cost->getMorph() };
+    for (size_t i = 0; i < sizeof(ways) / sizeof(ways[0]); ++i)
+        if (ways[i] && ways[i]->extraCosts && std::find(ways[i]->extraCosts->costs.begin(), ways[i]->extraCosts->costs.end(), this) != ways[i]->extraCosts->costs.end())
+            return true;
+    return false;
+}
+
 int DiscardRandomCost::doPay()
 {
     MTGCardInstance * _target = (MTGCardInstance *) target;
     if (target)
     {
         source->storedCard = target->createSnapShot();
-        _target->controller()->game->discardRandom(_target->controller()->game->hand, source);
+        _target->controller()->game->discardRandom(_target->controller()->game->hand, source, isForCasting() ? source : NULL);
         target = NULL;
         if (tc)
             tc->initTargets();
@@ -1729,18 +1741,22 @@ int ExtraCosts::isPaymentSet()
     return 1;
 }
 
-int ExtraCosts::canPayLife(MTGCardInstance * card)
+int ExtraCosts::canPayUnchosen(MTGCardInstance * card)
 {
-    int life = 0, energy = 0;
+    int life = 0, energy = 0, discards = 0;
     for (size_t i = 0; i < costs.size(); ++i)
     {
         if (SpecificLifeCost * pays = dynamic_cast<SpecificLifeCost*>(costs[i]))
             life += pays->amount();
         else if (EnergyCost * uses = dynamic_cast<EnergyCost*>(costs[i]))
             energy += uses->amount();
+        else if (dynamic_cast<DiscardRandomCost*>(costs[i]))
+            ++discards;
     }
     Player * player = card->controller();
     if (energy > player->energyCount)
+        return 0;
+    if (discards && discards > player->game->hand->nb_cards - (player->game->hand->hasCard(card) ? 1 : 0))
         return 0;
     if (!life)
         return 1;

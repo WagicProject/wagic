@@ -1,0 +1,18 @@
+#Sonic Burst alone in the hand: there is no card to discard, it can not be cast
+[INIT]
+firstmain
+[PLAYER1]
+hand:Sonic Burst
+manapool:{1}{R}
+[PLAYER2]
+[DO]
+Sonic Burst
+Sonic Burst
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Sonic Burst
+manapool:{1}{R}
+[PLAYER2]
+[END]

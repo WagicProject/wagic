@@ -975,3 +975,6 @@ rules_colossus_milled_five.txt
 rules_gravebane_zombie_milled.txt
 rules_mana_drain_counts_x.txt
 rules_mana_drain_not_countered.txt
+rules_discard_at_random_cost.txt
+rules_discard_at_random_no_card.txt
+rules_life_in_mana_cost.txt

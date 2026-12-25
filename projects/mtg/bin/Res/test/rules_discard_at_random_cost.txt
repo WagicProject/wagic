@@ -1,0 +1,17 @@
+#Sonic Burst: the card discarded at random for it is the other card of the hand, and one click casts it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Sonic Burst,Forest
+manapool:{1}{R}
+[PLAYER2]
+[DO]
+Sonic Burst
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Sonic Burst,Forest
+[PLAYER2]
+life:16
+[END]

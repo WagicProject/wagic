@@ -54,7 +54,7 @@ public:
   void dropGone();
   int isPaymentSet();
   int canPay();
-  int canPayLife(MTGCardInstance * card); //before anything is chosen: the life and energy that the cost of this card names
+  int canPayUnchosen(MTGCardInstance * card); //before anything is chosen: is there the life, the energy, the card to discard at random
   int doPay();
   int reset();
   int setAction(MTGAbility * _action, MTGCardInstance * _source);
@@ -127,6 +127,7 @@ class DiscardRandomCost : public ExtraCost
 {
 public:
   DiscardRandomCost(TargetChooser *_tc = NULL);
+  bool isForCasting(); //the spell itself is still in the hand, and can't be discarded for it
   virtual int canPay();
   virtual int doPay();
   virtual DiscardRandomCost * clone() const;
