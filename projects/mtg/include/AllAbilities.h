@@ -1110,7 +1110,10 @@ public:
             return 0;
         //a spell has left the stack when its window is closed: the player surveiled with it all the same
         const bool spell = e->card->hasType(Subtypes::TYPE_INSTANT) || e->card->hasType(Subtypes::TYPE_SORCERY);
-        if (!tc->canTarget(e->card) && !(spell && tc->targetsZone(e->card->controller()->game->stack))) return 0;
+        //Grim Bauble was sacrificed for it, Wary Watchdog died: they are gone when the window is closed, too
+        const bool gone = !spell && !game->isInPlay(e->card);
+        MTGPlayerCards * zones = e->card->controller()->game;
+        if (!tc->canTarget(e->card) && !(spell && tc->targetsZone(zones->stack)) && !(gone && tc->targetsZone(zones->inPlay))) return 0;
         triggeredTurn = game->turn;
         return 1;
     }
