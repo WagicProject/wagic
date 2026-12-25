@@ -11243,6 +11243,8 @@ int AACastCard::resolveSpell()
         Player * targetController = _target->controller();
         Player * caster = source->controller();
         const bool own = (source == _target);
+        const bool choosesSource = game->targetChooser && game->targetChooser->source == _target;
+        const bool choosesTargetter = game->targetChooser && game->targetChooser->targetter == _target;
         const bool adventureCopy = asCopy && alternative && _target->has(Constants::ADVENTURE); //Chancellor of Tales: not the creature
         if (adventureCopy)
             _target->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] = 1;
@@ -11300,12 +11302,10 @@ int AACastCard::resolveSpell()
         if (game->targetChooser)
         {
             game->targetChooser->Owner = caster;
-            if (own)
-            {
+            if (own || choosesSource) //the card moved: what chose the targets is its new form, the old one may be deleted
                 game->targetChooser->source = copy;
-                if (game->targetChooser->targetter)
-                    game->targetChooser->targetter = copy;
-            }
+            if ((own && game->targetChooser->targetter) || choosesTargetter)
+                game->targetChooser->targetter = copy;
             if(putinplay)
             {
                 spell =  NEW Spell(game, 0, copy, game->targetChooser, NULL, payResult);
