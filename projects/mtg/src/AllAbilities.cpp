@@ -341,7 +341,14 @@ void MTGRevealingCards::Update(float dt)
         { 
             afterEffectActivated = true;
             abilityAfter = contructAbility(afterReveal);
-            game->addObserver(abilityAfter);
+            //"surveil", "draw:1 controller": nothing would ever resolve it in the list of abilities
+            if (abilityAfter && abilityAfter->oneShot && dynamic_cast<ActivatedAbility *>(abilityAfter))
+            {
+                abilityAfter->resolve();
+                SAFE_DELETE(abilityAfter);
+            }
+            else
+                game->addObserver(abilityAfter);
         }
         else
             this->removeFromGame();
@@ -1241,6 +1248,10 @@ AAExploresEvent::AAExploresEvent(GameObserver* observer, int _id, MTGCardInstanc
         int who) :
     ActivatedAbilityTP(observer, _id, _source, _target, _cost, who), card(_source)
 {
+    if (!target)
+        target = _source->controller();
+    if ((_source->hasType(Subtypes::TYPE_INSTANT) || _source->hasType(Subtypes::TYPE_SORCERY)) && _source->target)
+        card = _source->target; //"target creature you control explores"
 }
 
 int AAExploresEvent::resolve()
@@ -1313,6 +1324,8 @@ AASurveilEvent::AASurveilEvent(GameObserver* observer, int _id, MTGCardInstance 
         int who) :
     ActivatedAbilityTP(observer, _id, _source, _target, _cost, who), card(_source)
 {
+    if (!target)
+        target = _source->controller();
 }
 
 int AASurveilEvent::resolve()

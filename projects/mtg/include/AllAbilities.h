@@ -1080,7 +1080,9 @@ public:
         if (!e) return 0;
         if (limitOnceATurn && triggeredTurn == game->turn)
             return 0;
-        if (!tc->canTarget(e->card)) return 0;
+        //a spell has left the stack when its window is closed: the player surveiled with it all the same
+        const bool spell = e->card->hasType(Subtypes::TYPE_INSTANT) || e->card->hasType(Subtypes::TYPE_SORCERY);
+        if (!tc->canTarget(e->card) && !(spell && tc->targetsZone(e->card->controller()->game->stack))) return 0;
         triggeredTurn = game->turn;
         return 1;
     }
