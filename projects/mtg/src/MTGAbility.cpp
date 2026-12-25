@@ -3105,11 +3105,23 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     //Multiple abilities for ONE cost
-    found = s.find("&&");
+    string outside = s; //without the "&&" of what a coin or a die does
+    static const char * const parts[] = { "winability ", "winabilityend", "loseability ", "loseabilityend" };
+    for (int p = 0; p < 4; p += 2)
+        for (size_t from = outside.find(parts[p]); from != string::npos; from = outside.find(parts[p], from + 1))
+        {
+            const size_t end = outside.find(parts[p + 1], from);
+            for (size_t k = from; end != string::npos && k < end; ++k)
+                if (outside[k] == '&')
+                    outside[k] = '\1';
+        }
+    found = outside.find("&&");
     if (found != string::npos)
     {
         SAFE_DELETE(tc);
-        vector<string> multiEffects = split(s,'&');
+        vector<string> multiEffects = split(outside,'&');
+        for (size_t p = 0; p < multiEffects.size(); ++p)
+            std::replace(multiEffects[p].begin(), multiEffects[p].end(), '\1', '&');
         MultiAbility * multi = NEW MultiAbility(observer, id, card, target, NULL);
         for(unsigned int i = 0;i < multiEffects.size();i++)
         {
