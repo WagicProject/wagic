@@ -5413,8 +5413,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 newAbilityFound = true;
             }
         }
-        nextInner = 0;
-        putBack(sabilities, inner, nextInner);
+        //the inner list stays out of sabilities: its keywords and colours are not for this card (Case of the Shattered Pact flew for ever)
 
         if (oneShot || forceUEOT || forceForever)
             return NEW ATransformerInstant(observer, id, card, target, stypes, sabilities,newpower,newpowerfound,newtoughness,newtoughnessfound,newAbilitiesList,newAbilityFound,forceForever,untilYourNextTurn,untilYourNextEndTurn,newName);
