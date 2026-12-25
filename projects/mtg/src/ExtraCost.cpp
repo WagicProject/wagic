@@ -676,7 +676,7 @@ int SacLandsCost::doPay()
     for (int j = zone->nb_cards - 1; j >= 0; j--)
     {
         MTGCardInstance * card = zone->cards[j];
-        if(card->isLand() && !card->has(Constants::CANTBESACRIFIED))
+        if(card->isLand() && !card->has(Constants::CANTBESACRIFIED) && !card->has(Constants::NOSACASCOST))
         {        
             if (card)
             {
@@ -1302,7 +1302,7 @@ ExtraCost("Choose Creature to Offer", _tc), emerge(emerge)
 
 int Offering::canPay()
 {
-    if (target && target->has(Constants::CANTBESACRIFIED))
+    if (target && (target->has(Constants::CANTBESACRIFIED) || target->has(Constants::NOSACASCOST)))
         return 0;
     if (emerge)
     {
@@ -1444,7 +1444,7 @@ SacrificeCost::SacrificeCost(TargetChooser *_tc)
 
 int SacrificeCost::canPay()
 {
-    if (target && target->has(Constants::CANTBESACRIFIED))
+    if (target && (target->has(Constants::CANTBESACRIFIED) || target->has(Constants::NOSACASCOST)))
         return 0;
     return 1;
 }

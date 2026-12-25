@@ -992,3 +992,5 @@ rules_counters_under_humility.txt
 rules_enters_under_solemnity.txt
 rules_enters_under_blood_moon.txt
 rules_may_trigger_twice_at_once.txt
+rules_angel_of_jubilation_edict.txt
+rules_angel_of_jubilation_cost.txt
