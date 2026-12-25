@@ -1,0 +1,23 @@
+#As Foretold stays in play when its last time counter goes (Vampire Hexmage); only a card with vanishing is sacrificed
+[INIT]
+firstmain
+[PLAYER1]
+inplay:As Foretold,Vampire Hexmage
+[PLAYER2]
+[DO]
+eot
+eot
+goto firstmain
+show
+Vampire Hexmage
+As Foretold
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:As Foretold
+graveyard:Vampire Hexmage
+[PLAYER2]
+[END]
