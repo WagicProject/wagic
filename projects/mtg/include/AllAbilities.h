@@ -7008,6 +7008,8 @@ public:
                 {
                     who = targetedPlayer;
                 }
+                else if (targetingString.find("targetedplayer") != string::npos)
+                    who = source->playerTarget; //the trigger of an Aura on a player
                 if (targetingString.find("controller") != string::npos)
                     who = source->controller();
                 if (targetingString.find("opponent") != string::npos)

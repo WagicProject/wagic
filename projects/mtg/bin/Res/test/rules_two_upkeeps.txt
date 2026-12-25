@@ -1,0 +1,27 @@
+#Paradox Haze on player 1: two upkeeps, so Juzam Djinn deals 1 damage twice
+[INIT]
+firstmain
+[PLAYER1]
+hand:Paradox Haze
+inplay:Juzam Djinn
+library:Forest,Forest,Forest
+manapool:{2}{U}
+[PLAYER2]
+library:Forest,Forest,Forest
+[DO]
+Paradox Haze
+p1
+eot
+eot
+goto firstmain
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:*
+inplay:Paradox Haze,Juzam Djinn
+library:*,*
+life:18
+[PLAYER2]
+hand:*
+library:*,*
+[END]
