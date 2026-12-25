@@ -930,3 +930,4 @@ rules_heroic.txt
 rules_heroic_not_the_opponent.txt
 rules_protection_filter.txt
 rules_less_than.txt
+rules_x_when_cast.txt
