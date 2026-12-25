@@ -279,6 +279,7 @@ public:
     }
     int triggeredTurn; //the turn of its last event, for "turnlimited"
     int multiplies; //not a trigger at all: "it deals double that damage instead" (Furnace of Rath), "you gain twice that much life instead"
+    bool oneOrMore; //"whenever one or more ..": not again while its last one still waits on the stack
     bool mayTrigger();
     int triggerOnEvent(WEvent * event);
     virtual int triggerOnEventImpl(WEvent * event) = 0;

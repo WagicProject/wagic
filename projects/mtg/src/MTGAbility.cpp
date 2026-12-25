@@ -2628,6 +2628,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (splitTrigger.size())
     {
         TriggeredAbility * trigger = parseTrigger(splitTrigger[1], s, id, spell, card, target);
+        if (Trigger * all = dynamic_cast<Trigger *>(trigger))
+            all->oneOrMore = splitTrigger[1].find("oneormore") != string::npos;
         if (Trigger * instead = dynamic_cast<Trigger *>(trigger))
             instead->multiplies = splitTrigger[1].find(" doubled") != string::npos ? 2 : splitTrigger[1].find(" tripled") != string::npos ? 3 : 1;
         if (splitTrigger[1].find("restriction{") != string::npos)//using other/cast restrictions for abilities.
@@ -8152,7 +8154,7 @@ ostream& TriggeredAbility::toString(ostream& out) const
 
 // Trigger
 Trigger::Trigger(GameObserver* observer, int id, MTGCardInstance * source, bool once, TargetChooser * _tc)
-    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true), triggeredTurn(-1), multiplies(1)
+    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true), triggeredTurn(-1), multiplies(1), oneOrMore(false)
 {
     tc = _tc;
 }
@@ -8591,6 +8593,17 @@ int GenericTriggeredAbility::trigger()
 
 int GenericTriggeredAbility::triggerOnEvent(WEvent * e)
 {
+    Trigger * one = dynamic_cast<Trigger *>(t);
+    if (one && one->oneOrMore)
+    {
+        ActionStack * stack = game->mLayers->stackLayer();
+        for (size_t i = 0; i < stack->mObjects.size(); ++i)
+        {
+            StackAbility * waits = dynamic_cast<StackAbility *>(stack->mObjects[i]);
+            if (waits && waits->ability == this && waits->state == NOT_RESOLVED)
+                return 0; //the cards of one mill, one discard, one Wrath go one by one, before the first of these resolves
+        }
+    }
     if (t->triggerOnEvent(e))
     {
         targets.push(getTriggerTarget(e, ability));

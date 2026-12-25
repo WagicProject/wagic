@@ -20073,7 +20073,7 @@ subtype=Background
 [/card]
 [card]
 name=Cloakwood Swarmkeeper
-auto=@movedTo(*[token]|myBattlefield):name(Gathered Swarm) counter(1/1)
+auto=@movedTo(*[token]|myBattlefield) oneormore:name(Gathered Swarm) counter(1/1)
 text=Gathered Swarm - Whenever one or more tokens enter the battlefield under your control, put a +1/+1 counter on Cloakwood Swarmkeeper.
 mana={G}
 type=Creature
@@ -27451,7 +27451,7 @@ type=Instant
 [/card]
 [card]
 name=Desecrated Tomb
-auto=@movedto(creature|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard):create(bat:creature bat:1/1:black:flying)
+auto=@movedto(creature|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard) oneormore:create(bat:creature bat:1/1:black:flying)
 text=Whenever one or more creature cards leave your graveyard, create a 1/1 black Bat creature token with flying.
 mana={3}
 type=Artifact
@@ -27925,7 +27925,7 @@ type=Sorcery
 [/card]
 [card]
 name=Devourer of Memory
-auto=@movedTo(*|myGraveyard) from(myLibrary):1/1 && unblockable ueot
+auto=@movedTo(*|myGraveyard) from(myLibrary) oneormore:1/1 ueot && unblockable ueot
 auto={1}{U}{B}:deplete:1 controller
 text=Whenever one or more cards are put into your graveyard from your library, Devourer of Memory gets +1/+1 until end of turn and can't be blocked this turn. -- {1}{U}{B}: Put the top card of your library into your graveyard.
 mana={U}{B}
@@ -42792,7 +42792,7 @@ type=Instant
 [/card]
 [card]
 name=Fuming Effigy
-auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard):name(Deals 1 damage) damage:1 opponent
+auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard) oneormore:name(Deals 1 damage) damage:1 opponent
 text=Whenever one or more cards leave your graveyard, Fuming Effigy deals 1 damage to each opponent.
 mana={3}{R}
 type=Creature
@@ -88028,7 +88028,7 @@ type=Sorcery
 [card]
 name=Quintorius, Field Historian
 auto=lord(spirit|mybattlefield) 1/0
-auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard):name(Create Spirit) token(Spirit,Creature Spirit,3/2,white,red)
+auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard) oneormore:name(Create Spirit) token(Spirit,Creature Spirit,3/2,white,red)
 text=Spirits you control get +1/+0. -- Whenever one or more cards leave your graveyard, create a 3/2 red and white Spirit creature token.
 mana={3}{R}{W}
 type=Legendary Creature
@@ -99412,7 +99412,7 @@ toughness=2
 name=Seer of Stolen Sight
 abilities=menace
 aicode=activate transforms((,newability[surveil],newability[all(*[zpos<=psurveiloffsetplus1plusend]|mylibrary) transforms((,newability[if compare(genrand2)~equalto~1 then moveto(mygraveyard)])) oneshot])) oneshot
-auto=@movedto(*[creature;artifact]|graveyard) from(myBattlefield):_SURVEIL1_
+auto=@movedto(*[creature;artifact]|graveyard) from(myBattlefield) oneormore:_SURVEIL1_
 text=Menace (This creature can't be blocked except by two or more creatures.) -- Whenever one or more artifacts and/or creatures you control are put into a graveyard from the battlefield, surveil 1. (Look at the top card of your library. You may put that card into your graveyard.)
 mana={2}{B}
 type=Creature
@@ -102224,7 +102224,7 @@ toughness=2
 [/card]
 [card]
 name=Sidisi, Brood Tyrant
-auto=@movedTo(creature|myGraveyard) from(mylibrary):_ZOMBIETOKEN_
+auto=@movedTo(creature|myGraveyard) from(mylibrary) oneormore:_ZOMBIETOKEN_
 auto=deplete:3 controller
 auto=_ATTACKING_deplete:3 controller
 text=Whenever Sidisi, Brood Tyrant enters or attacks, put the top three cards of your library into your graveyard. -- Whenever one or more creature cards are put into your graveyard from your library, put a 2/2 black Zombie creature token onto the battlefield.
@@ -109980,7 +109980,7 @@ toughness=1
 [card]
 name=Stonebound Mentor
 aicode=activate transforms((,newability[all(*[zpos<=1]|mylibrary) transforms((,newability[may name(Put on bottom of library) moveto(myreveal) and!( bottomoflibrary )!])) oneshot])) oneshot
-auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard):name(Scry 1) _SCRY1_
+auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard) oneormore:name(Scry 1) _SCRY1_
 text=Whenever one or more cards leave your graveyard, scry 1.
 mana={1}{R}{W}
 type=Creature
@@ -117332,7 +117332,7 @@ type=Artifact
 [/card]
 [card]
 name=Thran Vigil
-auto=@movedto(creature|mystack,mycommandzone,mylibrary,mybattlefield,mysideboard,myexile) from(mygraveyard):name(Put 1/1 counter) target(creature|myBattlefield) counter(1/1)
+auto=@movedto(*[artifact;creature]|myhand,mystack,mycommandzone,mylibrary,mybattlefield,mysideboard,myexile) from(mygraveyard) oneormore restriction{compare(controllerturn)~morethan~0}:name(Put 1/1 counter) target(creature|myBattlefield) counter(1/1)
 text=Whenever one or more artifact and/or creature cards leave your graveyard during your turn, put a +1/+1 counter on target creature you control.
 mana={1}{B}
 type=Enchantment
@@ -118600,7 +118600,7 @@ toughness=6
 [card]
 name=Titania, Voice of Gaea
 abilities=reach
-auto=@movedto(land|mygraveyard):life:2
+auto=@movedto(land|mygraveyard) oneormore:life:2
 auto=@each my upkeep restriction{type(land|mygraveyard)~morethan~3}:notaTarget(Argoth^ Sanctum of Nature|mybattlefield) meld(Titania, Gaea Incarnate)
 text=Reach -- Whenever one or more land cards are put into your graveyard from anywhere, you gain 2 life. -- At the beginning of your upkeep, if there are four or more land cards in your graveyard and you both own and control Titania, Voice of Gaea and a land named Argoth, Sanctum of Nature, exile them, then meld them into Titania, Gaea Incarnate.
 mana={1}{G}{G}
@@ -119368,12 +119368,13 @@ toughness=2
 [card]
 name=Tormod, the Desecrator
 abilities=partner
-auto=@movedto(*|battlefield) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
-auto=@movedto(*|hand) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
-auto=@movedto(*|library) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
-auto=@movedto(*|exile) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
-auto=@movedto(*|sideboard) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
-auto=@movedto(*|commandzone) from(mygraveyard):_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|battlefield) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|hand) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|library) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|exile) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|sideboard) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|commandzone) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
+auto=@movedto(*|stack) from(mygraveyard) oneormore:_ZOMBIETOKEN_ and!( tap(noevent) )!
 text=Whenever one or more cards leave your graveyard, create a tapped 2/2 black Zombie creature token. -- Partner (You can have two commanders if both have partner.)
 mana={3}{B}
 type=Legendary Creature
@@ -121055,7 +121056,7 @@ toughness=4
 [/card]
 [card]
 name=Turntimber Sower
-auto=@movedto(land|mygraveyard):create(plant:creature plant:0/1:green)
+auto=@movedto(land|mygraveyard) oneormore:create(plant:creature plant:0/1:green)
 auto={G}{S(creature|myBattlefield)}{S(creature|myBattlefield)}{S(creature|myBattlefield)}:target(land|mygraveyard) moveto(hand)
 text=Whenever one or more land cards are put into your graveyard from anywhere, create a 0/1 green Plant creature token. -- {G}, Sacrifice three creatures: Return target land card from your graveyard to your hand.
 mana={2}{G}
@@ -123611,8 +123612,8 @@ toughness=1
 [/card]
 [card]
 name=Valley Questcaller
-auto=@movedTo(other *[rabbit;bat;birds;mouse]|myBattlefield):_SCRY1_
-auto=lord(other *[rabbit;bat;birds;mouse]|myBattlefield) 1/1
+auto=@movedTo(other *[rabbit;bat;bird;mouse]|myBattlefield) oneormore:_SCRY1_
+auto=lord(other *[rabbit;bat;bird;mouse]|myBattlefield) 1/1
 text=Whenever one or more other Rabbits, Bats, Birds, and/or Mice you control enter, scry 1. -- Other Rabbits, Bats, Birds, and Mice you control get +1/+1.
 mana={1}{W}
 type=Creature
@@ -129104,7 +129105,7 @@ toughness=2
 [card]
 name=Willow Geist
 abilities=trample
-auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard):name(Put 1/1 counter) counter(1/1)
+auto=@movedto(*|mybattlefield,mystack,myhand,mylibrary,mysideboard,myexile,mycommandzone) from(mygraveyard) oneormore:name(Put 1/1 counter) counter(1/1)
 auto=_DIES_name(Gain life) life:p controller
 text=Trample -- Whenever one or more cards leave your graveyard, put a +1/+1 counter on Willow Geist. -- When Willow Geist dies, you gain life equal to its power.
 type=Creature
@@ -131594,7 +131595,7 @@ toughness=4
 [card]
 name=Zellix, Sanity Flayer
 abilities=backgroundpartner
-auto=@movedto(creature|graveyard) from(library):name(Create horror) token(Horror,Creature Horror,1/1,black)
+auto=@movedto(creature|graveyard) from(library) oneormore:name(Create horror) token(Horror,Creature Horror,1/1,black)
 auto={1}{T}:name(You mill 3 cards) deplete:3 controller
 auto={1}{T}:name(Opponent mills 3 cards) deplete:3 opponent
 text=Hive Mind - Whenever a player mills one or more creature cards, you create a 1/1 black Horror creature token. -- {1}, {T}: Target player mills three cards. -- Choose a Background (You can have a Background as a second commander.)
