@@ -1,0 +1,27 @@
+#Heroic asks for a spell that you cast: the opponent's Giant Growth gives no counter: 1/2 + 3/3 = 4/5
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Favored Hoplite
+[PLAYER2]
+hand:Giant Growth
+inplay:Forest
+[DO]
+goto attackers
+Favored Hoplite
+next
+yes
+Forest
+Giant Growth
+Favored Hoplite
+endinterruption
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Favored Hoplite
+[PLAYER2]
+inplay:Forest
+graveyard:Giant Growth
+life:16
+[END]

@@ -1848,9 +1848,16 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string wholeLine, int 
     //when card becomes the target of a spell or ability
     if (TargetChooser * tc = parseSimpleTC(s, "targeted", card))
     {
-        TargetChooser *fromTc = parseSimpleTC(s, "from", card);
+        const bool beforeCost = s.find(" beforecost") != string::npos;
+        string from = s;
+        if (!beforeCost) //the spell has left the zone it is cast from, it is on the stack (heroic)
+        {
+            from = cReplaceString(from, "mycastingzone", "mycastingzone,mystack");
+            from = cReplaceString(from, "opponentcastingzone", "opponentcastingzone,opponentstack");
+        }
+        TargetChooser *fromTc = parseSimpleTC(from, "from", card);
         TrTargeted * targeted = NEW TrTargeted(observer, id, card, tc, fromTc, 0, once, limitOnceATurn);
-        targeted->beforeCost = s.find(" beforecost") != string::npos;
+        targeted->beforeCost = beforeCost;
         return targeted;
     }
 
