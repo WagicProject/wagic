@@ -1,0 +1,41 @@
+#Radiance on a colorless creature is about that creature only: a second colorless one does not get haste from Surge of Zeal
+[INIT]
+firstmain
+[PLAYER1]
+hand:Surge of Zeal,Ornithopter,Phyrexian Walker,Memnite
+manapool:{R}{W}
+[PLAYER2]
+
+[DO]
+Ornithopter
+no
+no
+Phyrexian Walker
+no
+no
+Memnite
+no
+no
+show
+Surge of Zeal
+Ornithopter
+no
+no
+show
+next
+next
+Memnite
+Ornithopter
+next
+next
+next
+next
+show
+[ASSERT]
+end
+[PLAYER1]
+inplay:Ornithopter,Phyrexian Walker,Memnite
+graveyard:Surge of Zeal
+[PLAYER2]
+
+[END]

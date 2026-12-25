@@ -1174,7 +1174,12 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         if (attribute.find("notshare!") != string::npos)                       
                             cd->mode = CardDescriptor::CD_NOR;
                         else
+                        {
                             cd->mode = CardDescriptor::CD_OR;
+                            cd->colors &= 0x3E; //the five colors: two artifacts share none
+                            if (!cd->colors)
+                                cd->onlyCard = card->target ? card->target : card;
+                        }
                     }
                     else if( CDtype.find("types") != string::npos )
                     {

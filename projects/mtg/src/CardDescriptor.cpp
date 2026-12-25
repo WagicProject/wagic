@@ -27,6 +27,7 @@ CardDescriptor::CardDescriptor()
     zposComparisonMode = COMPARISON_NONE;
     zposition = -1;
     topCreature = 0;
+    onlyCard = NULL;
     hasKickerCost = 0;
     hasConvokeCost = 0;
     hasFlashbackCost = 0;
@@ -313,6 +314,8 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
 MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
 {
     MTGCardInstance * match = card;
+    if (onlyCard && card != onlyCard)
+        return NULL;
     if (topCreature)
     {
         if (!card->currentZone || !card->hasType(Subtypes::TYPE_CREATURE))
