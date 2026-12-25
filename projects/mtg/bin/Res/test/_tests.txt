@@ -950,3 +950,4 @@ rules_adventure_is_not_flash.txt
 rules_bestow_keeps_triggers.txt
 rules_mana_of_basic_types.txt
 rules_my_battlefield_in_restrictions.txt
+rules_amass_a_new_army.txt

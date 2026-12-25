@@ -1,0 +1,19 @@
+#Orcish Medicine, Amass Orcs 1 without an Army: a 0/0 Army comes with its +1/+1 counter at once and lives
+[INIT]
+firstmain
+[PLAYER1]
+hand:Orcish Medicine
+inplay:Grizzly Bears
+manapool:{1}{B}
+[PLAYER2]
+[DO]
+Orcish Medicine
+Grizzly Bears
+choice 0
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears,*
+graveyard:Orcish Medicine
+[PLAYER2]
+[END]
