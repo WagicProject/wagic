@@ -80,7 +80,7 @@ class TestSuite : public TestSuiteGame
 private:
     int currentfile;
     int nbfiles;
-    string files[1024];
+    vector<string> files;
 
     void cleanup();
     vector<boost::thread*> mWorkerThread;
