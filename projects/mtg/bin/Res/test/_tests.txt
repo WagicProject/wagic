@@ -981,3 +981,4 @@ rules_life_in_mana_cost.txt
 rules_torment_of_venom_chooser.txt
 rules_frogify_keeps_bonus.txt
 rules_embalmed_has_mana_value_0.txt
+rules_savage_stomp_with_a_dinosaur.txt

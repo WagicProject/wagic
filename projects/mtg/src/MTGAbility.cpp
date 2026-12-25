@@ -2981,6 +2981,17 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
 
         size_t header = kThisKeywords[i].size();
         size_t end = s.find(")", found + header);
+        if (i == 2) //while(restriction{type(dinosaur|mybattlefield)~morethan~0})
+        {
+            int open = 1;
+            for (size_t p = found + header; p < s.size() && open; ++p)
+            {
+                if (s[p] == '(')
+                    ++open;
+                else if (s[p] == ')' && !--open)
+                    end = p;
+            }
+        }
         string s1;
         if (found == 0 || end != s.size() - 1)
         {
@@ -3024,7 +3035,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
                 oneShot = true;
             }
             found = s.find("while ");
-            if (found != string::npos)
+            if (found != string::npos || (i == 2 && dynamic_cast<AAlterCost *>(a))) //Savage Stomp in the hand: asked all the time
                 oneShot = false;
 
             Damageable * _target = NULL;
