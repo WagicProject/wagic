@@ -436,7 +436,7 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         match = NULL;
     }
 
-    if ((fresh == -1 && card->fresh) || (fresh == 1 && !card->fresh))
+    if ((fresh == -1 && card->fresh == 1) || (fresh == 1 && card->fresh != 1) || (fresh == 2 && !card->fresh))
     {
         match = NULL;
     }

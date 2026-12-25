@@ -3451,13 +3451,12 @@ int MTGUnearthRule::receiveEvent(WEvent * event)
     {
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card->previous;
-        if (e->from == e->card->controller()->game->battlefield && e->to == e->card->controller()->game->graveyard)
+        if (e->to == e->card->controller()->game->graveyard)
         {
-            e->card->fresh = 1;
-        }
-        if (e->from == e->card->controller()->game->stack && e->to == e->card->controller()->game->graveyard) // Apply fresh attribute for new casted spells
-        {
-            e->card->fresh = 1;
+            e->card->fresh = 2; //"from anywhere": discarded, milled. Only [freshany] counts these
+            for (int i = 0; i < 2; i++) //a stolen creature dies too, and goes to its owner
+                if (e->from == game->players[i]->game->battlefield || e->from == game->players[i]->game->stack)
+                    e->card->fresh = 1; //[fresh]
         }
         if (e->to == e->card->controller()->game->battlefield)
         {

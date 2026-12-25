@@ -908,7 +908,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                     }
                     else
                     {
-                        cd->unsecuresetfresh(1);
+                        cd->unsecuresetfresh(attribute.find("freshany") != string::npos ? 2 : 1);
                     }
                 }
                 else if (attribute.find("recent") != string::npos)

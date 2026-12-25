@@ -264,7 +264,7 @@ toughness=6
 [/card]
 [card]
 name=Abyssal Harvester
-auto={T}:moveTo(exile) target(creature[fresh]|graveyard) and!(clone and!( transforms((Nightmare,newability[moveTo(exile) all(other Nightmare[token]|myBattlefield)])))!)! restriction{type(creature[fresh]|graveyard)~morethan~0}
+auto={T}:moveTo(exile) target(creature[freshany]|graveyard) and!(clone and!( transforms((Nightmare,newability[moveTo(exile) all(other Nightmare[token]|myBattlefield)])))!)! restriction{type(creature[freshany]|graveyard)~morethan~0}
 text={T}: Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control.
 mana={1}{B}{B}
 type=Creature
@@ -14594,7 +14594,7 @@ toughness=5
 [/card]
 [card]
 name=Broodrage Mycoid
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then create(fungus:creature fungus:1/1:black:cantblock)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then create(fungus:creature fungus:1/1:black:cantblock)
 text=At the beginning of your end step, if you descended this turn, create a 1/1 black Fungus creature token with "This creature can't block." (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={3}{B}
 type=Creature
@@ -15952,7 +15952,7 @@ type=Sorcery
 [/card]
 [card]
 name=Canonized in Blood
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then counter(1/1) target(creature|myBattlefield)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then counter(1/1) target(creature|myBattlefield)
 auto={5}{B}{B}{S}:create(vampire demon:creature vampire demon:4/3:white:black:flying)
 text=At the beginning of your end step, if you descended this turn, put a +1/+1 counter on target creature you control. (You descended if a permanent card was put into your graveyard from anywhere.) -- {5}{B}{B}, Sacrifice Canonized in Blood: Create a 4/3 white and black Vampire Demon creature token with flying.
 mana={1}{B}
@@ -16625,7 +16625,7 @@ subtype=Case
 [card]
 name=Case of the Gorgon's Kiss
 auto=may destroy target(creature[damaged])
-auto=@each my end restriction{type(creature[fresh]|graveyard)~morethan~2}:becomes(Solved) forever
+auto=@each my end restriction{type(creature[freshany]|graveyard)~morethan~2}:becomes(Solved) forever
 auto=this(cantargetcard(*[Solved]) transforms((Gorgon creature,setpower=4,settoughness=4,deathtouch,lifelink)) forever)
 text=When this Case enters, destroy up to one target creature that was dealt damage this turn. -- To solve - Three or more creature cards were put into graveyards from anywhere this turn. (If unsolved, solve at the beginning of your end step.) -- Solved - This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types.
 mana={B}
@@ -18714,7 +18714,7 @@ toughness=5
 [card]
 name=Child of the Volcano
 abilities=trample
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then counter(1/1)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then counter(1/1)
 text=Trample -- At the beginning of your end step, if you descended this turn, put a +1/+1 counter on Child of the Volcano. (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={3}{R}
 type=Creature
@@ -20065,7 +20065,7 @@ toughness=4
 [/card]
 [card]
 name=Cloakwood Hermit
-auto=lord(creature[iscommander]|mybattlefield) transforms((,newability[@each my end restriction{type(creature[fresh]|mygraveyard)~morethan~0}:name(Create 2 squirrels) token(Squirrel^Creature Squirrel^1/1^green)*2 and!( tap(noevent) )!]))
+auto=lord(creature[iscommander]|mybattlefield) transforms((,newability[@each my end restriction{type(creature[freshany]|mygraveyard)~morethan~0}:name(Create 2 squirrels) token(Squirrel^Creature Squirrel^1/1^green)*2 and!( tap(noevent) )!]))
 text=Commander creatures you own have "At the beginning of your end step, if a creature card was put into your graveyard from anywhere this turn, create two tapped 1/1 green Squirrel creature tokens."
 mana={2}{G}
 type=Legendary Enchantment
@@ -22290,7 +22290,7 @@ name=Corpses of the Lost
 auto=lord(skeleton|myBattlefield) 1/0
 auto=lord(skeleton|myBattlefield) haste
 auto=create(skeleton pirate:creature skeleton pirate:2/2:black)
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then pay({L:1}) moveto(hand)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then pay({L:1}) moveto(hand)
 text=Skeletons you control get +1/+0 and have haste. -- When Corpses of the Lost enters, create a 2/2 black Skeleton Pirate creature token. -- At the beginning of your end step, if you descended this turn, you may pay 1 life. If you do, return Corpses of the Lost to its owner's hand. (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={2}{B}
 type=Enchantment
@@ -26520,7 +26520,7 @@ toughness=2
 [card]
 name=Deep Goblin Skulltaker
 abilities=menace
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then counter(1/1)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then counter(1/1)
 text=Menace -- At the beginning of your end step, if you descended this turn, put a +1/+1 counter on Deep Goblin Skulltaker. (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={2}{B}
 type=Creature
@@ -34682,7 +34682,7 @@ type=Sorcery
 [/card]
 [card]
 name=Enterprising Scallywag
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then _TREASURE_
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then _TREASURE_
 text=At the beginning of your end step, if you descended this turn, create a Treasure token. (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={1}{R}
 type=Creature
@@ -42173,7 +42173,7 @@ type=Sorcery
 [card]
 name=Fraying Sanity
 target=player
-auto=@each end:name(Mill cards) deplete:type:*[fresh]:targetedpersonsgraveyard targetedplayer
+auto=@each end:name(Mill cards) deplete:type:*[freshany]:targetedpersonsgraveyard targetedplayer
 text=Enchant player -- At the beginning of each end step, enchanted player puts the top X cards of their library into their graveyard, where X is the number of cards put into that graveyard from anywhere this turn.
 mana={2}{U}
 type=Enchantment
@@ -43733,7 +43733,7 @@ toughness=3
 [card]
 name=Garna, the Bloodflame
 abilities=flash
-auto=moveto(hand) all(creature[fresh]|graveyard)
+auto=moveto(hand) all(creature[freshany]|mygraveyard)
 auto=lord(other creature|myBattlefield) haste
 text=Flash -- When Garna, the Bloodflame enters, return to your hand all creature cards in your graveyard that were put there from anywhere this turn. -- Other creatures you control have haste.
 mana={3}{B}{R}
@@ -75185,7 +75185,7 @@ toughness=3
 name=Myojin of Grim Betrayal
 auto=if casted(this) then counter(0/0.1.Indestructible)
 auto=this(counter{0/0.1.Indestructible}) indestructible
-auto={C(0/0,-1,Indestructible)}:moveTo(myBattlefield) all(creature[fresh]|graveyard)
+auto={C(0/0,-1,Indestructible)}:moveTo(myBattlefield) all(creature[freshany]|graveyard)
 text=Myojin of Grim Betrayal enters with an indestructible counter on it if you cast it from your hand. -- Remove an indestructible counter from Myojin of Grim Betrayal: Put onto the battlefield under your control all creature cards in all graveyards that were put there from anywhere this turn.
 mana={5}{B}{B}{B}
 type=Legendary Creature
@@ -89392,7 +89392,7 @@ name=Raphael, Fiendish Savior
 abilities=flying
 auto=lord(other *[demon;devil;imp;tiefling]|myBattlefield) 1/1
 auto=lord(other *[demon;devil;imp;tiefling]|myBattlefield) lifelink
-auto=@each end restriction{type(creature[fresh]|mygraveyard)~morethan~0}:create(devil:creature devil:1/1:red) and!( transforms((,newability[@movedto(this|mygraveyard):damage:1 target(anytarget)])) forever )!
+auto=@each end restriction{type(creature[freshany]|mygraveyard)~morethan~0}:create(devil:creature devil:1/1:red) and!( transforms((,newability[@movedto(this|mygraveyard):damage:1 target(anytarget)])) forever )!
 text=Flying -- Other Demons, Devils, Imps, and Tieflings you control get +1/+1 and have lifelink. -- At the beginning of each end step, if a creature card was put into your graveyard from anywhere this turn, create a 1/1 red Devil creature token with "When this creature dies, it deals 1 damage to any target."
 mana={3}{B}{R}
 type=Legendary Creature
@@ -94974,7 +94974,7 @@ toughness=1
 [card]
 name=Ruin-Lurker Bat
 abilities=flying,lifelink
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then _SCRY1_
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then _SCRY1_
 text=Flying, lifelink -- At the beginning of your end step, if you descended this turn, scry 1. (You descended if a permanent card was put into your graveyard from anywhere.)
 mana={W}
 type=Creature
@@ -108778,7 +108778,7 @@ type=Sorcery
 [card]
 name=Stalactite Stalker
 abilities=menace
-auto=@each my end:if type(*[-instant;-sorcery;fresh]|mygraveyard)~morethan~0 then counter(1/1)
+auto=@each my end:if type(*[-instant;-sorcery;freshany]|mygraveyard)~morethan~0 then counter(1/1)
 auto={2}{B}{S}:target(creature) -power/-power ueot
 text=Menace -- At the beginning of your end step, if you descended this turn, put a +1/+1 counter on Stalactite Stalker. -- {2}{B}, Sacrifice Stalactite Stalker: Target creature gets -X/-X until end of turn, where X is Stalactite Stalker's power.
 mana={B}
@@ -116348,7 +116348,7 @@ subtype=Sphere
 name=The Mycotyrant
 abilities=trample
 anyzone=type:*[Fungus;Saproling]:myBattlefield/type:*[Fungus;Saproling]:myBattlefield cdaactive
-auto=@each my end:foreach(*[-instant;-sorcery&fresh]|mygraveyard) create(fungus:creature fungus:1/1:black:cantblock)
+auto=@each my end:foreach(*[-instant;-sorcery&freshany]|mygraveyard) create(fungus:creature fungus:1/1:black:cantblock)
 text=Trample -- The Mycotyrant's power and toughness are each equal to the number of creatures you control that are Fungi and/or Saprolings. -- At the beginning of your end step, create X 1/1 black Fungus creature tokens with "This creature can't block," where X is the number of times you descended this turn. (You descend each time a permanent card is put into your graveyard from anywhere.)
 mana={1}{B}{G}
 type=Legendary Creature
