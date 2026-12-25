@@ -224,7 +224,8 @@ public:
 class SnowCost : public ExtraCost
 {
 public:
-    SnowCost();
+    int nth; //of the snow mana in the cost
+    SnowCost(int nth = 1);
     virtual int isPaymentSet();
     virtual int canPay();
     virtual int doPay();

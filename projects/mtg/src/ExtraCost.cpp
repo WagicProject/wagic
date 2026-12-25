@@ -138,37 +138,32 @@ SnowCost * SnowCost::clone() const
     return ec;
 }
 
-SnowCost::SnowCost() :
-ExtraCost("Snow Mana")
+SnowCost::SnowCost(int nth) :
+ExtraCost("Snow Mana"), nth(nth)
 {
+}
+
+//the snow mana of this color that is still in the pool
+static int unspentSnow(Player * player, int color)
+{
+    ManaPool * pool = player->getManaPool();
+    switch (color)
+    {
+    case Constants::MTG_COLOR_GREEN: return MIN(player->snowManaG, pool->getCost(color));
+    case Constants::MTG_COLOR_BLUE: return MIN(player->snowManaU, pool->getCost(color));
+    case Constants::MTG_COLOR_RED: return MIN(player->snowManaR, pool->getCost(color));
+    case Constants::MTG_COLOR_BLACK: return MIN(player->snowManaB, pool->getCost(color));
+    case Constants::MTG_COLOR_WHITE: return MIN(player->snowManaW, pool->getCost(color));
+    default: return MIN(player->snowManaC, pool->getCost(Constants::MTG_COLOR_ARTIFACT) + pool->getCost(Constants::MTG_COLOR_WASTE));
+    }
 }
 
 int SnowCost::isPaymentSet()
 {
-    if (source->controller()->getManaPool()->getConvertedCost())
-    {
-        int result = 0;
-        result += source->controller()->snowManaG;
-        result += source->controller()->snowManaU;
-        result += source->controller()->snowManaR;
-        result += source->controller()->snowManaB;
-        result += source->controller()->snowManaW;
-        result += source->controller()->snowManaC;
-        if (result)
-        {
-            if ((source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{1}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaG && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{g}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaU && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{u}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaR && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{r}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaB && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{b}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaW && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{w}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{c}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))))
-                return 1;
-            else
-                return 0;
-        }
-    }
-    return 0;
+    int result = 0;
+    for (int i = 0; i <= Constants::MTG_COLOR_WHITE; ++i)
+        result += unspentSnow(source->controller(), i);
+    return result >= nth ? 1 : 0; //the second {i} of a cost needs a second snow mana
 }
 
 int SnowCost::canPay()
@@ -176,60 +171,17 @@ int SnowCost::canPay()
     return isPaymentSet();
 }
 
+//the mana itself is paid with the rest of the cost
 int SnowCost::doPay()
 {
-    if (source->controller()->getManaPool()->getConvertedCost())
-    {
-        int result = 0;
-        result += source->controller()->snowManaG;
-        result += source->controller()->snowManaU;
-        result += source->controller()->snowManaR;
-        result += source->controller()->snowManaB;
-        result += source->controller()->snowManaW;
-        result += source->controller()->snowManaC;
-        if (result)
+    Player * player = source->controller();
+    int * snow[] = { &player->snowManaC, &player->snowManaG, &player->snowManaU, &player->snowManaR, &player->snowManaB, &player->snowManaW };
+    for (int i = 0; i <= Constants::MTG_COLOR_WHITE; ++i)
+        if (unspentSnow(player, i) > 0)
         {
-            // Avoided double payments for Snow Mana cost
-            if (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{1}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{1}",NULL,source));
-                source->controller()->snowManaC -= 1;
-            }
-            else if (source->controller()->snowManaG && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{g}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{g}",NULL,source));
-                source->controller()->snowManaG -= 1;
-            }
-            else if (source->controller()->snowManaU && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{u}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{u}",NULL,source));
-                source->controller()->snowManaU -= 1;
-            }
-            else if (source->controller()->snowManaR && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{r}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{r}",NULL,source));
-                source->controller()->snowManaR -= 1;
-            }
-            else if (source->controller()->snowManaB && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{b}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{b}",NULL,source));
-                source->controller()->snowManaB -= 1;
-            }
-            else if (source->controller()->snowManaW && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{w}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{w}",NULL,source));
-                source->controller()->snowManaW -= 1;
-            }
-            else if (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{c}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{c}",NULL,source));
-                source->controller()->snowManaC -= 1;
-            }
-            else
-                return 0;
+            *snow[i] -= 1;
             return 1;
         }
-    }
     return 0;
 }
 

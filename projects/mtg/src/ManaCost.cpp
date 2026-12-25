@@ -305,7 +305,11 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                         {
                             SAFE_DELETE(tc);
                             manaCost->add(0,1);
-                            manaCost->addExtraCost(NEW SnowCost);
+                            int nth = 1;
+                            for (size_t k = 0; manaCost->extraCosts && k < manaCost->extraCosts->costs.size(); ++k)
+                                if (dynamic_cast<SnowCost*>(manaCost->extraCosts->costs[k]))
+                                    ++nth;
+                            manaCost->addExtraCost(NEW SnowCost(nth));
                         }
                         break;
                     case 'q':

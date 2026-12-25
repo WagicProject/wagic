@@ -1,0 +1,34 @@
+#{S}{S} needs two snow mana: with one the ability is not offered, and the second snow land can still be tapped
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Hailstorm Valkyrie,Snow-Covered Swamp,Swamp,Snow-Covered Forest
+[PLAYER2]
+
+[DO]
+Snow-Covered Swamp
+Swamp
+Hailstorm Valkyrie
+show
+Snow-Covered Forest
+show
+Hailstorm Valkyrie
+no
+no
+show
+goto attackers
+Hailstorm Valkyrie
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Hailstorm Valkyrie,Snow-Covered Swamp,Swamp,Snow-Covered Forest
+[PLAYER2]
+life:16
+[END]
