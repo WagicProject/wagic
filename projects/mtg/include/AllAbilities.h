@@ -5540,13 +5540,8 @@ public:
     int addToGame()
     {
         MTGCardInstance * _target = (MTGCardInstance *) target;
-        for (int i = 0; i < amount; i++)
-        {
-            if (_target->controller()->opponent()->damaged() > 0)
-            {
-                _target->counters->addCounter(1, 1);
-            }
-        }
+        if (_target->controller()->opponent()->damaged() > 0)
+            _target->counters->addPlusOnes(amount, _target);
         return MTGAbility::addToGame();
     }
 
@@ -7293,7 +7288,7 @@ public:
                     {
                         if(enters->card != source && (enters->card->power > source->power || enters->card->toughness > source->toughness))
                         {
-                            source->counters->addCounter(1,1);
+                            source->counters->addPlusOnes(1, source);
                         }
                     }
                 }

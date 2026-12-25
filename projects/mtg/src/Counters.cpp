@@ -152,6 +152,17 @@ int Counters::addCounter(const char * _name, int _power, int _toughness, bool _n
     return mCount;
 }
 
+void Counters::addPlusOnes(int n, MTGCardInstance * _source)
+{
+    if (n <= 0)
+        return;
+    for (int i = 0; i < n; i++)
+        addCounter("", 1, 1, false, false, _source);
+    WEventTotalCounters * w = NEW WEventTotalCounters(this, "", 1, 1, true, false, n, false, _source);
+    w->targetCard = target;
+    target->getObserver()->receiveEvent(w);
+}
+
 int Counters::addCounter(int _power, int _toughness)
 {
     return addCounter("", _power, _toughness, false);
