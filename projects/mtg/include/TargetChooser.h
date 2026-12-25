@@ -47,6 +47,7 @@ public:
     bool done;
     bool autoChoice; // added to allow choice from game menu.
     bool targetMin;
+    bool onlyOpponents; //"hexproof from red": what the opponent has
     bool validTargetsExist(int maxTarget = 1);
     int attemptsToFill;
     string belongsToAbility;

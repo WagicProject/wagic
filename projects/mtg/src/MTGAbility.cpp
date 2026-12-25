@@ -2978,13 +2978,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         {
             ThisDescriptor * td = NULL;
             string thisDescriptorString = s.substr(found + header, end - found - header);
-            vector<string> splitRest = parseBetween(s, "restriction{", "}");
-            if (splitRest.size())
-            {
-
-
-            }
-            else
+            if (i != 2) //"while restriction{..}" is the condition itself
             {
                 ThisDescriptorFactory tdf;
                 td = tdf.createThisDescriptor(observer, thisDescriptorString);
@@ -5575,6 +5569,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         if (!fromTc)
             return NULL;
         fromTc->setAllZones();
+        fromTc->onlyOpponents = splitCantTarget[1].find("|opponentzones") != string::npos;
         if (!activated)
         {
             if (((card->hasType(Subtypes::TYPE_INSTANT) || card->hasType(Subtypes::TYPE_SORCERY)) && !forceForever && !untilYourNextEndTurn && !untilYourNextTurn) || forceUEOT)

@@ -1519,6 +1519,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     maxtargets = _maxtargets;
     other = _other;
     targetMin = _targetMin;
+    onlyOpponents = false;
     done = false;
     autoChoice = false;
     attemptsToFill = 0;

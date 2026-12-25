@@ -36,7 +36,7 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
             start = s.find_first_of("{");
             if(s.find_first_of("{") != string::npos && start > 0)
             {
-                string value = s.substr(start -1,end);
+                string value = s.substr(start - 1, end ? 2 : 0);
                 if(value == "n{")//"restrictio n{m orbid} would read the n{m as {m} millcost
                     return manaCost;
                 else if(value == "e{")//"variable{ test fix
@@ -252,7 +252,7 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                     case 'n': //return unblocked attacker cost
                         {
                             TargetChooserFactory tcf(g);
-                            tc = tcf.createTargetChooser("creature|myBattlefield", c);
+                            tc = tcf.createTargetChooser("creature|mybattlefield", c);
                             manaCost->addExtraCost(NEW Ninja(tc));
                             break;
                         }
@@ -261,23 +261,23 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                             TargetChooserFactory tcf(g);
                             if (value == "kgoblin")
                             {
-                                tc = tcf.createTargetChooser("creature[goblin]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[goblin]|mybattlefield", c);
                             }
                             else if (value == "kfox")
                             {
-                                tc = tcf.createTargetChooser("creature[fox]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[fox]|mybattlefield", c);
                             }
                             else if (value == "kmoonfolk")
                             {
-                                tc = tcf.createTargetChooser("creature[moonfolk]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[moonfolk]|mybattlefield", c);
                             }
                             else if (value == "krat")
                             {
-                                tc = tcf.createTargetChooser("creature[rat]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[rat]|mybattlefield", c);
                             }
                             else if (value == "ksnake")
                             {
-                                tc = tcf.createTargetChooser("creature[snake]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[snake]|mybattlefield", c);
                             }
                             //TODO iterate subtypes of creatures
                             manaCost->addExtraCost(NEW Offering(tc));
@@ -298,7 +298,7 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                         if(value == "improvise")
                         {
                             if(!tc)
-                                tc = tcf.createTargetChooser("artifact[-tapped]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("artifact[-tapped]|mybattlefield", c);
                             manaCost->addExtraCost(NEW Improvise(tc));
                         }
                         else

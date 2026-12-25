@@ -831,7 +831,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     }
     else if (s == "mycolorlesspoolcount" || s == "opponentcolorlesspoolcount")
     {
-        intValue = (s == "mycolorlesspoolcount")?target->controller()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT):target->controller()->opponent()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT);
+        intValue = (s == "mycolorlesspoolcount")?target->controller()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_WASTE):target->controller()->opponent()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_WASTE);
     }
     else if (s == "p" || s == "power")
     {
@@ -1269,7 +1269,7 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
     if (s == "mybattlefieldcardtypes" || s == "oppbattlefieldcardtypes" || s == "allbattlefieldcardtypes")//Count number of card types on battlefield
     {
         intValue = 0;
-        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0;
+        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0, bc = 0;
         if(s == "allbattlefieldcardtypes") {
             for (int j = 0; j < 2; j++) {
                 MTGGameZone * checkZone = card->getObserver()->players[j]->game->inPlay;
@@ -1290,10 +1290,10 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
                 if(cardHasTypeinZone("artifact",checkZone))
                     ac = 1;
                 if(cardHasTypeinZone("battle",checkZone))
-                    ac = 1;
+                    bc = 1;
             }
         } else {
-            MTGGameZone * checkZone = (s.find("oppbattlefieldcardtypes")!=string::npos)?card->getObserver()->opponent()->game->inPlay:card->controller()->game->inPlay;
+            MTGGameZone * checkZone = (s.find("oppbattlefieldcardtypes")!=string::npos)?card->controller()->opponent()->game->inPlay:card->controller()->game->inPlay;
             if(cardHasTypeinZone("planeswalker",checkZone))
                 pc = 1;
             if(cardHasTypeinZone("kindred",checkZone))
@@ -1311,14 +1311,14 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
             if(cardHasTypeinZone("artifact",checkZone))
                 ac = 1;
             if(cardHasTypeinZone("battle",checkZone))
-                ac = 1;
+                bc = 1;
         }
-        intValue = pc+tc+sc+lc+ic+ec+cc+ac;
+        intValue = pc+tc+sc+lc+ic+ec+cc+ac+bc;
     }
     else if (s == "mygravecardtypes" || s == "oppgravecardtypes" || s == "allgravecardtypes")//Count number of card types in graveyards
     {
         intValue = 0;
-        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0;
+        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0, bc = 0;
         if(s == "allgravecardtypes") {
             for (int j = 0; j < 2; j++) {
                 MTGGameZone * checkZone = card->getObserver()->players[j]->game->graveyard;
@@ -1339,10 +1339,10 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
                 if(cardHasTypeinZone("artifact",checkZone))
                     ac = 1;
                 if(cardHasTypeinZone("battle",checkZone))
-                    ac = 1;
+                    bc = 1;
             }
         } else {
-            MTGGameZone * checkZone = (s.find("oppgravecardtypes")!=string::npos)?card->getObserver()->opponent()->game->graveyard:card->controller()->game->graveyard;
+            MTGGameZone * checkZone = (s.find("oppgravecardtypes")!=string::npos)?card->controller()->opponent()->game->graveyard:card->controller()->game->graveyard;
             if(cardHasTypeinZone("planeswalker",checkZone))
                 pc = 1;
             if(cardHasTypeinZone("kindred",checkZone))
@@ -1360,9 +1360,9 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
             if(cardHasTypeinZone("artifact",checkZone))
                 ac = 1;
             if(cardHasTypeinZone("battle",checkZone))
-                ac = 1;
+                bc = 1;
         }
-        intValue = pc+tc+sc+lc+ic+ec+cc+ac;
+        intValue = pc+tc+sc+lc+ic+ec+cc+ac+bc;
     }
     else if (s.find("totcnt") != string::npos) //Return the total amount of all specific counters on each card (use "anycnt" to count all of them e.g. Deepwood Denizen)
     {

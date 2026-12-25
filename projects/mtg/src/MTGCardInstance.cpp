@@ -2108,6 +2108,8 @@ int MTGCardInstance::CantBeTargetby(MTGCardInstance * card)
 {
     for (size_t i = 0; i < canttarget.size(); i++)
     {
+        if (canttarget[i]->onlyOpponents && canttarget[i]->source && card->controller() == canttarget[i]->source->controller())
+            continue;
         if (canttarget[i]->canTarget(card))
             return 1;
     }

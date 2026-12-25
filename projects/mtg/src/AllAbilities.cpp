@@ -1109,10 +1109,10 @@ AAAlterPoison::AAAlterPoison(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AAAlterPoison::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(!pTarget->inPlay()->hasAbility(Constants::POISONSHROUD) || poison < 0){
             _target->poisonCount += poison;
             if(pTarget->poisonCount < 0)
@@ -1233,10 +1233,10 @@ AAExploresEvent::AAExploresEvent(GameObserver* observer, int _id, MTGCardInstanc
 
 int AAExploresEvent::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             WEvent * e = NEW WEventCardExplored(card);
@@ -1269,10 +1269,10 @@ AABoastEvent::AABoastEvent(GameObserver* observer, int _id, MTGCardInstance * _s
 
 int AABoastEvent::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             WEvent * e = NEW WEventCardBoasted(card);
@@ -1305,10 +1305,10 @@ AASurveilEvent::AASurveilEvent(GameObserver* observer, int _id, MTGCardInstance 
 
 int AASurveilEvent::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             WEvent * e = NEW WEventCardSurveiled(card);
@@ -1341,10 +1341,10 @@ AAAlterSurveilOffset::AAAlterSurveilOffset(GameObserver* observer, int _id, MTGC
 
 int AAAlterSurveilOffset::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             pTarget->surveilOffset += surveilOffset;
@@ -1379,10 +1379,10 @@ AAAlterDevotionOffset::AAAlterDevotionOffset(GameObserver* observer, int _id, MT
 
 int AAAlterDevotionOffset::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             pTarget->devotionOffset += devotionOffset;
@@ -1417,10 +1417,10 @@ AAAlterDungeonCompleted::AAAlterDungeonCompleted(GameObserver* observer, int _id
 
 int AAAlterDungeonCompleted::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             source = pTarget->game->putInSideboard(source);
@@ -1459,10 +1459,10 @@ AAAlterYidaroCount::AAAlterYidaroCount(GameObserver* observer, int _id, MTGCardI
 
 int AAAlterYidaroCount::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             pTarget->yidaroCount += yidarocount;
@@ -1498,10 +1498,10 @@ AAAlterRingTemptations::AAAlterRingTemptations(GameObserver* observer, int _id, 
 
 int AAAlterRingTemptations::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             pTarget->ringTemptations += temptations;
@@ -1555,10 +1555,10 @@ AAAlterMonarch::AAAlterMonarch(GameObserver* observer, int _id, MTGCardInstance 
 
 int AAAlterMonarch::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             if(!pTarget->monarch){
@@ -1595,10 +1595,10 @@ AAAlterInitiative::AAAlterInitiative(GameObserver* observer, int _id, MTGCardIns
 
 int AAAlterInitiative::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             pTarget->initiative = 1;
@@ -1633,10 +1633,10 @@ AAAlterEnergy::AAAlterEnergy(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AAAlterEnergy::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             if(!pTarget->inPlay()->hasAbility(Constants::ENERGYSHROUD) || energy < 0){
@@ -1678,10 +1678,10 @@ AAAlterExperience::AAAlterExperience(GameObserver* observer, int _id, MTGCardIns
 
 int AAAlterExperience::resolve()
 {
-    Damageable * _target = (Damageable *) getTarget();
+    Player * pTarget = getPlayerFromTarget(getTarget()); //of a card (Sabertooth Cobra: "ability$!") its controller
+    Damageable * _target = pTarget;
     if (_target)
     {
-        Player * pTarget = (Player*)_target;
         if(pTarget)
         {
             if(!pTarget->inPlay()->hasAbility(Constants::EXPSHROUD) || experience < 0){
@@ -6850,6 +6850,8 @@ int AARandomMover::resolve()
             MTGCardInstance *newTarget = p->game->putInZone(toMove, fromDest, toDest);
             if(newTarget)
             {
+                if (fromDest == toDest && toDest == p->game->library)
+                    p->game->backFromTemp(newTarget); //no shuffle follows: it would be lost
                 if(andAbility)
                 {
                     MTGAbility * andAbilityClone = andAbility->clone();
@@ -8420,7 +8422,7 @@ int ATransformer::addToGame()
             controllerId = source->controller()->getId();
     }
     MTGCardInstance * _target = NULL;
-        Interruptible * action = (Interruptible *) target;
+    Interruptible * action = dynamic_cast<Interruptible *> (target);
     if (action && action->type == ACTION_SPELL && action->state == NOT_RESOLVED)
     {
         Spell * spell = (Spell *) action;
@@ -8431,7 +8433,7 @@ int ATransformer::addToGame()
     }
     else
     {
-        _target = (MTGCardInstance *) target;
+        _target = dynamic_cast<MTGCardInstance *> (target); //a player becomes nothing
     }
 
     if (!_target)
@@ -8664,7 +8666,7 @@ int ATransformer::destroy()
     if(aForever)
         return 0;
         
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *> (target);
     if (_target)
     {
         while (_target->next)
