@@ -8138,7 +8138,7 @@ ostream& TriggeredAbility::toString(ostream& out) const
 
 // Trigger
 Trigger::Trigger(GameObserver* observer, int id, MTGCardInstance * source, bool once, TargetChooser * _tc)
-    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true), multiplies(1)
+    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true), triggeredTurn(-1), multiplies(1)
 {
     tc = _tc;
 }
@@ -8150,13 +8150,20 @@ int  Trigger::triggerOnEvent(WEvent * event) {
     //Abilities don't work if the card is phased
     if(source->isPhased) return 0;
 
+    const int before = triggeredTurn;
     if (!triggerOnEventImpl(event))
         return 0;
+
+    if (!mayTrigger()) //the event does not count, the right one may still come this turn
+    {
+        triggeredTurn = before;
+        return 0;
+    }
 
     if(mOnce && mActiveTrigger)
         mActiveTrigger = false;
 
-    return mayTrigger();
+    return 1;
 }
 
 bool Trigger::mayTrigger()

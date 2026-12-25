@@ -277,6 +277,7 @@ public:
     {
         return 0; //This is a trigger, this function should not be called
     }
+    int triggeredTurn; //the turn of its last event, for "turnlimited"
     int multiplies; //not a trigger at all: "it deals double that damage instead" (Furnace of Rath), "you gain twice that much life instead"
     bool mayTrigger();
     int triggerOnEvent(WEvent * event);
