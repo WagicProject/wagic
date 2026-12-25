@@ -2645,6 +2645,8 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
                 if (potentialTargets.empty())
                     return finishTargets(tc);
             }
+            if (!checkOnly && tc->differentNames)
+                keepDifferentNames(potentialTargets);
             if(!checkOnly)
                 return clickMultiTarget(tc, potentialTargets);
             return int(potentialTargets.size());//return the actual amount of targets ai will atempt to select.
@@ -2686,6 +2688,20 @@ int AIPlayerBaka::finishTargets(TargetChooser * tc)
     tc->forceTargetListReadyByPlayer = 1;
     observer->cardClick(tc->source, 0, false);
     return 1;
+}
+
+//"Cards with different names": the first one of each name
+void AIPlayerBaka::keepDifferentNames(vector<Targetable*>& targets)
+{
+    set<string> names;
+    vector<Targetable*> kept;
+    for (size_t i = 0; i < targets.size(); ++i)
+    {
+        MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(targets[i]);
+        if (!card || names.insert(card->getLCName()).second)
+            kept.push_back(targets[i]);
+    }
+    targets.swap(kept);
 }
 
 //Any number of cards with a limit on their total: the most valuable ones that fit, the best first

@@ -38,6 +38,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         return tc;
     }
     if (!s.size()) return NULL;
+    //<differentnames:upto:4>, <differentnames:anyamount>: no two of them with the same name
+    const size_t different = s.find("<differentnames:");
+    if (different != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(different, 16, "<"), card, ability);
+        if (tc)
+            tc->differentNames = true;
+        return tc;
+    }
     //<oneto:2> is "one or two", <upto:2> may be none
     const size_t oneTo = s.find("<oneto:");
     if (oneTo != string::npos)
@@ -1587,6 +1596,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     atLeastOne = false;
     upTo = false;
     totalIsPower = false;
+    differentNames = false;
     if(source)
         Owner = source->controller();
     else
@@ -1648,7 +1658,16 @@ bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
 bool TargetChooser::fitsTotal(Targetable * target)
 {
     MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target);
-    if (totalLimit.empty() || !card || alreadyHasTarget(target))
+    if (!card || alreadyHasTarget(target))
+        return true;
+    if (differentNames)
+        for (size_t i = 0; i < targets.size(); ++i)
+        {
+            MTGCardInstance * chosen = dynamic_cast<MTGCardInstance *>(targets[i]);
+            if (chosen && chosen->getLCName() == card->getLCName())
+                return false;
+        }
+    if (totalLimit.empty())
         return true;
     int total = totalIsPower ? card->power : card->getManaCost()->getConvertedCost();
     for (size_t i = 0; i < targets.size(); ++i)

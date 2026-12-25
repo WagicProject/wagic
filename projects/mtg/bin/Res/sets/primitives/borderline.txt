@@ -32617,14 +32617,7 @@ type=Sorcery
 [card]
 name=Ecological Appreciation
 abilities=exiledeath
-auto=count(type:*:myhand)
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~3 then if compare(countedamount)~morethan~3 then choice name(Search 4 creatures) name(Search 4 creatures) name(Search 4 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) and!( name(Search other 2 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(myBattlefield) )! )! )!
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~2 then if compare(countedamount)~morethan~3 then choice name(Search 3 creatures) name(Search 3 creatures) name(Search 3 creatures) target(creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(myBattlefield) and!( name(Search other 2 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) )! )! )!
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~3 then if compare(countedamount)~lessthan~4 then choice name(Search 4 creatures) name(Search 4 creatures) name(Search 4 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(myBattlefield) and!( name(Search other 2 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) )! )! )!
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~2 then if compare(countedamount)~lessthan~4 then choice name(Search 3 creatures) name(Search 3 creatures) name(Search 3 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) and!( name(Search another creature) target(creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(myBattlefield) )! )! )!
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~1 then choice name(Search 2 creatures) name(Search 2 creatures) target(<2>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) and!( shuffle )! )!
-auto=if compare(type:creature:mylibraryplustype:creature:mygraveyardplusend)~morethan~0 then choice name(Search 1 creature) name(Search 1 creature) target(creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myreveal) and!( moveto(mylibrary) and!( shuffle )! )!
-auto=choice name(Don't search any creature) donothing
+auto=name(Search up to 4 creatures) target(<differentnames:upto:4>creature[manacost<=fullpaid]|mylibrary,mygraveyard) moveto(myexile) and!( transforms((tobechosen,newability[if type(tobechosen|myexile)~lessthan~2 then ability$!name(Shuffle a creature into library) name(Shuffle a creature into library) target(tobechosen|opponentexile) moveto(ownerlibrary) and!( name(Shuffle another creature into library) target(tobechosen|opponentexile) moveto(ownerlibrary) and!( all(tobechosen|opponentexile) moveto(ownerbattlefield) && shuffle )! )!$ opponent])) ueot )!
 text=Search your library and graveyard for up to four creature cards with different names that each have mana value X or less and reveal them. An opponent chooses two of those cards. Shuffle the chosen cards into your library and put the rest onto the battlefield. Exile Ecological Appreciation.
 mana={X}{2}{G}
 type=Sorcery
@@ -32777,7 +32770,7 @@ toughness=1
 [/card]
 [card]
 name=Eerie Ultimatum
-auto=moveto(mybattlefield) target(<anyamount>*|mygraveyard)
+auto=moveto(mybattlefield) target(<differentnames:anyamount>*[-instant;-sorcery]|mygraveyard)
 text=Return any number of permanent cards with different names from your graveyard to the battlefield.
 mana={W}{W}{B}{B}{B}{G}{G}
 type=Sorcery

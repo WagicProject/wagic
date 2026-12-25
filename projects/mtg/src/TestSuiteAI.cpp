@@ -228,6 +228,16 @@ int TestSuiteAI::Act(float)
     }
     else if (action.compare("notarget") == 0)
         observer->chooseNoTarget(); //"Confirm Selection" with nothing chosen
+    else if (action.compare("confirm") == 0)
+    {
+        //"Confirm Selection": fewer cards than there could be
+        if (TargetChooser * tc = observer->getCurrentTargetChooser())
+        {
+            tc->done = true;
+            tc->autoChoice = false;
+            observer->cardClick(tc->source, tc->source);
+        }
+    }
     else if (action.compare("unpay") == 0)
         observer->mLayers->actionLayer()->CheckUserInput(JGE_BTN_SEC); //the player gives up a cost
     else if (action.compare("mulligan") == 0)

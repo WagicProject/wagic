@@ -76,6 +76,7 @@ class AIPlayerBaka: public AIPlayer{
     virtual int chooseBlockers();
     int finishTargets(TargetChooser * tc);
     void keepWithinTotal(TargetChooser * tc, vector<Targetable*>& targets);
+    void keepDifferentNames(vector<Targetable*>& targets);
     enum { kMostActsInAStep = 60 };
     int mActsTurn, mActsPhase, mActs; //how many things were done in this step of this turn
     virtual int canFirstStrikeKill(MTGCardInstance * card, MTGCardInstance *ennemy);
