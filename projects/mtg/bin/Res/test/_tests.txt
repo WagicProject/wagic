@@ -986,3 +986,4 @@ rules_not_a_hydra.txt
 rules_cards_with_cycling.txt
 rules_manifested_creature_enters.txt
 rules_copy_of_an_adventure.txt
+rules_token_was_a_copy.txt

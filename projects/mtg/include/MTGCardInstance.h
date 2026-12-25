@@ -151,6 +151,7 @@ public:
     MTGGameZone * getCurrentZone();
     MTGGameZone * previousZone;
     MTGCardInstance * tokCard;
+    MTGCardInstance * tokOrig; //what this token was before it became a copy
     MTGCardInstance * previous;
     MTGCardInstance * next;
     MTGCardInstance * auraParent;

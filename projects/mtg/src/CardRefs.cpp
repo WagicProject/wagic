@@ -97,6 +97,7 @@ void CardRefs::follow(MTGCardInstance* card)
     add(card->hauntedCard);
     add(card->revealedLast);
     add(card->tokCard);
+    add(card->tokOrig);
     add(card->getManaCost());
     for (size_t i = 0; i < card->backupTargets.size(); ++i)
         add(card->backupTargets[i]);

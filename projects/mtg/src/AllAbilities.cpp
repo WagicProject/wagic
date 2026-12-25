@@ -2387,8 +2387,11 @@ int AACopier::resolve()
         if(options.find("keepname") != string::npos){ // Keep the original name after the copy. (e.g. "Olag, Ludevic's Hubris")
             keepname = source->getName();
         }
+        if (source->isToken && !source->isACopier)
+            source->tokOrig = source->tokCard;
         if(tokencopied && !_target->isACopier && !_target->getMTGId())
         {
+            source->nameOrig = source->name;
             source->copy(_target->tokCard, nolegend);
             //if the token doesn't have cda/dynamic pt then allow this...
             if(!_target->isCDA)
@@ -5397,13 +5400,18 @@ int AAFlip::resolve()
         GameObserver * game = _target->getObserver();
         if(flipStats.size())
         {
+            const bool undoes = flipStats == "myorigname";
             if(flipStats == "myorigname" && _target->nameOrig != "") 
                 flipStats = _target->nameOrig; // Added to undo the copy effect at end of turn for a generic card (e.g. Shapeshifter transformations).
             else if(flipStats == "chosenname" && _target->chooseaname != "") 
                 flipStats = _target->chooseaname; // Added to allow the transformation of a card in a choosen name.
             else if(flipStats == "backside" && _target->backSide != "") 
                 flipStats = _target->backSide; // Added to allow the transformation of a card in its backside (e.g. Werewolves transformations).
-            MTGCard * fcard = MTGCollection()->getCardByName(flipStats, _target->setId);
+            MTGCard * fcard = undoes && _target->isToken && _target->tokOrig && _target->tokOrig->getMTGId() <= 0 ? _target->tokOrig : NULL;
+            if (fcard)
+                fcard->data = _target->tokOrig; //a Soldier token is no card of the collection
+            else
+                fcard = MTGCollection()->getCardByName(flipStats, _target->setId);
             if(!fcard) return 0;
             MTGCardInstance * myFlip = NEW MTGCardInstance(fcard, _target->controller()->game);
             MTGCardInstance * myParent = NULL;
