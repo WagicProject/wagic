@@ -11185,38 +11185,42 @@ int AACastCard::resolveSpell()
         MTGCardInstance * copy = NULL;
         const int targetX = _target->X; //moving a copy or a token deletes it: _target is not there any more below
         Player * targetController = _target->controller();
+        Player * caster = source->controller();
+        const bool own = (source == _target);
         if ((normal || asNormalMadness) || !_target->isSorceryorInstant())
         {
             if (putinplay  && _target->isPermanent())
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
             else if (asCopy && _target->isPermanent()){
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
         }
         else
         {
             if (putinplay && _target->isPermanent())
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with double activation of card abilities.
             else if (asCopy && _target->isPermanent()){
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, caster->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
-                copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
+                copy = _target->controller()->game->putInZone(_target, _target->currentZone, caster->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
         }
         if(!copy){
             this->forceDestroy = true;
             processed = true;
             return 0;
         }
-        copy->changeController(source->controller(), true);
+        if (own)
+            source = copy; //an Aura that comes from the top of the library: the card is deleted when it moves
+        copy->changeController(caster, true);
         if(asNormalMadness)
             copy->MadnessPlay = true;
         if(asCopy) 
@@ -11236,7 +11240,13 @@ int AACastCard::resolveSpell()
         }
         if (game->targetChooser)
         {
-            game->targetChooser->Owner = source->controller();
+            game->targetChooser->Owner = caster;
+            if (own)
+            {
+                game->targetChooser->source = copy;
+                if (game->targetChooser->targetter)
+                    game->targetChooser->targetter = copy;
+            }
             if(putinplay)
             {
                 spell =  NEW Spell(game, 0, copy, game->targetChooser, NULL, payResult);
@@ -11258,7 +11268,7 @@ int AACastCard::resolveSpell()
         }
         if (copy->has(Constants::STORM))
         {
-            int storm = targetController->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
+            int storm = targetController->game->stack->seenThisTurn("*", Constants::CAST_ALL) + caster->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
             
             for (int i = storm; i > 1; i--)
             {
