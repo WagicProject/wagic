@@ -29,7 +29,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
     }
     if (!s.size()) return NULL;
 
-    int zones[10];
+    int zones[40];
     int nbzones = 0;
     size_t found;
     bool other = false;
@@ -286,7 +286,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         string s2;
         s1 = s.substr(0, found);
         s2 = s.substr(found + 1);
-        while (s2.size())
+        while (s2.size() && nbzones < 30) //one word is at most eight zones
         {
             replace(s2.begin(), s2.end(), '^', ','); // To allow the usage of ^ instead of , char (e.g. target multiple zones within transforms keyword)
             found = s2.find(",");
@@ -1846,8 +1846,8 @@ void TypeTargetChooser::addType(const char * _type)
 
 void TypeTargetChooser::addType(int type)
 {
-    types[nbtypes] = type;
-    nbtypes++;
+    types.push_back(type);
+    nbtypes = types.size();
 }
 
 bool TypeTargetChooser::canTarget(Targetable * target,bool withoutProtections)
@@ -2026,10 +2026,7 @@ bool TargetZoneChooser::isOnlyAChoice() const
 
 int TargetZoneChooser::init(int * _zones, int _nbzones)
 {
-    for (int i = 0; i < _nbzones; i++)
-    {
-        zones[i] = _zones[i];
-    }
+    zones.assign(_zones, _zones + _nbzones);
     nbzones = _nbzones;
     return nbzones;
 }

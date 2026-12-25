@@ -117,7 +117,7 @@ public:
 class TargetZoneChooser: public TargetChooser
 {
 public:
-    int zones[15];
+    vector<int> zones;
     int nbzones;
     int init(int * _zones, int _nbzones);
     bool targetsZone(MTGGameZone * z);
@@ -149,7 +149,7 @@ class TypeTargetChooser: public TargetZoneChooser
 {
 public:
     int nbtypes;
-    int types[10];
+    vector<int> types; //as many as the card names
     bool withoutProtections;
     TypeTargetChooser(GameObserver *observer, const char * _type, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);
     TypeTargetChooser(GameObserver *observer, const char * _type, int * _zones, int nbzones, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);
