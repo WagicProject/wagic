@@ -28934,7 +28934,7 @@ subtype=Aura
 [/card]
 [card]
 name=Despotic Scepter
-auto={T}:bury target(*|myBattlefield)
+auto={T}:bury target(*[youown])
 text={T}: Destroy target permanent you own. It can't be regenerated.
 mana={1}
 type=Artifact
@@ -81483,7 +81483,7 @@ type=Artifact
 [/card]
 [card]
 name=Obelisk of Undoing
-auto={6}{T}:moveto(hand) target(*|myBattlefield)
+auto={6}{T}:moveto(hand) target(*[youown]|myBattlefield)
 text={6}, {T}: Return target permanent you own and control to your hand.
 mana={1}
 type=Artifact
@@ -99514,10 +99514,10 @@ toughness=1
 [/card]
 [card]
 name=Saving Grasp
-target=creature|mybattlefield
+target=creature[youown]
 auto=moveTo(hand)
 flashback={W}
-text=Return target creature card you own to your hand. -- Flashback {W}
+text=Return target creature you own to your hand. -- Flashback {W}
 mana={U}
 type=Instant
 [/card]
@@ -118471,7 +118471,7 @@ toughness=1
 [/card]
 [card]
 name=Tel-Jilad Stylus
-auto={T}:bottomoflibrary target(*|mybattlefield)
+auto={T}:bottomoflibrary target(*[youown])
 text={T}: Put target permanent you own on the bottom of your library.
 mana={1}
 type=Artifact

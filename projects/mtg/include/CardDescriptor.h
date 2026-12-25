@@ -100,6 +100,11 @@ class CardDescriptor: public MTGCardInstance
   int CDblocked;
   bool hasAttacked; //this turn, also when the combat is over
   bool hasBlocked;
+  MTGCardInstance * blocksThis; //"creature blocking this creature"
+  MTGCardInstance * blockedByThis; //"creature this creature is blocking"
+  bool onCreature; //"Aura attached to a creature"
+  Player * ownedBy; //"you own"
+  bool notOwned;
   int CDcanProduceC;
   int CDcanProduceG;
   int CDcanProduceU;

@@ -1,0 +1,29 @@
+#Despotic Scepter destroys a permanent you own, also when the opponent controls it, and not one you took from the opponent
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Despotic Scepter,Grizzly Bears
+hand:Act of Treason
+manapool:{2}{R}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Act of Treason
+Hill Giant
+no
+no
+show
+Despotic Scepter
+Hill Giant
+Grizzly Bears
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Despotic Scepter,Hill Giant
+graveyard:Act of Treason,Grizzly Bears
+[PLAYER2]
+
+[END]

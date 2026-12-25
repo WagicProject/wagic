@@ -1284,7 +1284,7 @@ toughness=1
 [card]
 name=Agent of Treachery
 auto=moveTo(myBattlefield) target(*|opponentBattlefield)
-auto=@each my end:ability$!name(Choose one) choice name(You control 3 or more permanents you don't own) draw:3 controller _ choice name(You don't control 3 or more permanents you don't own) donothing!$ controller
+auto=@each my end:if type(*[-youown]|mybattlefield)~morethan~2 then draw:3 controller
 text=When Agent of Treachery enters, gain control of target permanent. -- At the beginning of your end step, if you control three or more permanents you don't own, draw three cards.
 mana={5}{U}{U}
 type=Creature
@@ -65225,7 +65225,7 @@ name=Leave // Chance
 abilities=hasaftermath
 otherrestriction=can play sorcery
 flashback={3}{R} name(Chance)
-auto=ifnot paid(flashback) then target(<anyamount>*|mybattlefield) moveto(hand)
+auto=ifnot paid(flashback) then target(<anyamount>*[youown]) moveto(hand)
 auto=if paid(flashback) then target(<anyamount>*|myhand) reject and!(draw:1)!
 text=Return any number of target permanents you own to your hand. -- Aftermath (Cast this spell only from your graveyard. Then exile it.) Discard any number of cards, then draw that many cards.
 mana={1}{W}
@@ -71121,7 +71121,7 @@ toughness=2
 [card]
 name=Meneldor, Swift Savior
 abilities=flying
-auto=@combatdamaged(player) from(this):may name(Exile a creature) target(creature|mybattlefield) moveto(myexile) and!( moveto(mybattlefield) )!
+auto=@combatdamaged(player) from(this):may name(Exile a creature) target(creature[youown]) moveto(myexile) and!( moveto(mybattlefield) )!
 text=Flying -- Whenever Meneldor, Swift Savior deals combat damage to a player, exile up to one target creature you own, then return it to the battlefield under your control.
 mana={3}{U}
 type=Legendary Creature
@@ -83433,7 +83433,7 @@ toughness=4
 [card]
 name=Phenomenon Investigators
 auto=choice name(Believe) transforms((,newability[counter(0/0.1.Believe)],newability[@movedto(creature[-token]|graveyard) from(mybattlefield):create(horror:horror enchantment creature:2/2:black)])) forever
-auto=choice name(Doubt) transforms((,newability[counter(0/0.1.Doubt)],newability[@each my end:may moveto(hand) target(*[-land]|myBattlefield)] )) forever
+auto=choice name(Doubt) transforms((,newability[counter(0/0.1.Doubt)],newability[@each my end:may target(*[-land;youown]) moveto(hand) and!( draw:1 controller )!])) forever
 text=As Phenomenon Investigators enters, choose Believe or Doubt. -- - Believe - Whenever a nontoken creature you control dies, create a 2/2 black Horror enchantment creature token. -- - Doubt - At the beginning of your end step, you may return a nonland permanent you own to your hand. If you do, draw a card.
 mana={2}{U}{B}
 type=Creature
@@ -104779,9 +104779,9 @@ toughness=8
 [/card]
 [card]
 name=Slip On the Ring
-target=creature|myBattlefield
+target=creature[youown]
+auto=moveto(exile) and!(moveto(mybattlefield))!
 auto=ability$!name(The ring tempts you) _RINGTEMPTS_!$ controller
-autostack=name(Exile creature) moveto(myexile) and!( moveto(mybattlefield) )!moveto(myexile) and!( moveto(mybattlefield) )!
 text=Exile target creature you own, then return it to the battlefield under your control. The Ring tempts you.
 mana={1}{W}
 type=Instant
@@ -108700,7 +108700,7 @@ toughness=3
 [/card]
 [card]
 name=Staff of Compleation
-auto={T}{L:1}:destroy target(*|myBattlefield)
+auto={T}{L:1}:destroy target(*[youown])
 auto={T}{L:2}:Add{W}
 auto={T}{L:2}:Add{U}
 auto={T}{L:2}:Add{B}
@@ -112567,7 +112567,7 @@ auto=teach(creature) protection from green
 auto=teach(creature) protection from white
 auto=teach(creature) 2/2
 auto=@combatdamaged(player) from(mytgt):may name(Search basic land) target(land[basic]|mylibrary) moveto(mybattlefield)
-auto=@combatdamaged(player) from(mytgt):may name(Exile a creature) target(creature|myBattlefield) moveto(exile) and!( transforms((,newability[moveto(myBattlefield)])) oneshot )!
+auto=@combatdamaged(player) from(mytgt):may name(Exile a creature) target(creature[youown]) moveto(exile) and!( transforms((,newability[moveto(myBattlefield)])) oneshot )!
 text=Equipped creature gets +2/+2 and has protection from green and from white. -- Whenever equipped creature deals combat damage to a player, exile up to one target creature you own, then search your library for a basic land card. Put both cards onto the battlefield under your control, then shuffle. -- Equip {2}
 mana={3}
 type=Artifact

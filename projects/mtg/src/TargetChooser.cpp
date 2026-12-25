@@ -688,6 +688,17 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                     cd->hasAttacked = true;
                 else if (attribute.find("hasblocked") != string::npos)
                     cd->hasBlocked = true;
+                else if (attribute.find("blockingthis") != string::npos)
+                    cd->blocksThis = card;
+                else if (attribute.find("blockedbythis") != string::npos)
+                    cd->blockedByThis = card;
+                else if (attribute.find("oncreature") != string::npos)
+                    cd->onCreature = true;
+                else if (attribute.find("youown") != string::npos)
+                {
+                    cd->ownedBy = card ? card->controller() : NULL;
+                    cd->notOwned = minus;
+                }
                 else if (attribute.find("attacking") != string::npos)
                 {
                     if (minus)
