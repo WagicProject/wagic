@@ -1,0 +1,20 @@
+#New Perspectives with seven cards in hand: Renewed Faith can be cycled for {0}
+[INIT]
+firstmain
+[PLAYER1]
+inplay:New Perspectives
+hand:Renewed Faith,Shock,Ornithopter,Hill Giant
+library:Forest,Swamp,Island,Plains,Mountain
+[PLAYER2]
+[DO]
+Renewed Faith
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:New Perspectives
+graveyard:Renewed Faith
+hand:Shock,Ornithopter,Hill Giant,Swamp,Island,Plains,Mountain
+library:Forest
+[PLAYER2]
+[END]

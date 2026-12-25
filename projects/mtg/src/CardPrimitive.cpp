@@ -338,6 +338,8 @@ void CardPrimitive::addMagicText(string value)
 void CardPrimitive::addMagicText(string value, string key)
 {
     std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+    if (key == "hand" && value.find("{cycle}") != string::npos)
+        basicAbilities[Constants::CYCLING] = 1; //for "a card with cycling"
     if (magicTexts[key].size())
         magicTexts[key].append("\n");
     magicTexts[key].append(value);
