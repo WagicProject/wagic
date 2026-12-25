@@ -1,0 +1,25 @@
+#Testing "can't cast spells during your turn" against an answer: Grand Abolisher, the opponent has a Lightning Bolt
+#During your turn, your opponents can't cast spells
+[INIT]
+firstmain
+[PLAYER1]
+hand:Grizzly Bears
+inplay:Grand Abolisher
+manapool:{G}{G}
+[PLAYER2]
+hand:Lightning Bolt
+manapool:{R}
+[DO]
+Grizzly Bears
+no
+yes
+Lightning Bolt
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grand Abolisher,Grizzly Bears
+[PLAYER2]
+hand:Lightning Bolt
+manapool:{R}
+[END]

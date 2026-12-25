@@ -925,3 +925,4 @@ rules_flashback_countered.txt
 rules_two_token_doublers.txt
 rules_primal_vigor_season.txt
 rules_persist_token.txt
+rules_no_spells_in_my_turn.txt
