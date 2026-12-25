@@ -425,6 +425,16 @@ void GameObserver::shuffleLibrary(Player* p)
 }
 
 
+//Doomsday: the library is nothing but the cards that were just chosen and put there "in any order"
+static bool hasChosenOrder(Player * p)
+{
+    const vector<MTGCardInstance *>& cards = p->game->library->cards;
+    for (size_t i = 0; i < cards.size(); ++i)
+        if (cards[i]->previousZone != p->game->reveal)
+            return false;
+    return !cards.empty();
+}
+
 int GameObserver::forceShuffleLibraries()
 {
     int result = 0;
@@ -432,7 +442,8 @@ int GameObserver::forceShuffleLibraries()
     {
         if (players[i]->game->library->needShuffle)
         {
-            shuffleLibrary(players[i]);
+            if (!hasChosenOrder(players[i]))
+                shuffleLibrary(players[i]);
             players[i]->game->library->needShuffle = false;
             ++result;
         }
