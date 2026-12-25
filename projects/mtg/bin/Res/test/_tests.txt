@@ -938,3 +938,4 @@ engine2_entered_last_turn.txt
 engine2_gives_not_gets.txt
 engine2_enchanted_opponent.txt
 engine2_evolve_counts.txt
+engine2_toxic_combat_damage.txt
