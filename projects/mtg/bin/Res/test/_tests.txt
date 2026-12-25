@@ -973,3 +973,5 @@ rules_other_cost_life_not_there.txt
 rules_colossus_milled.txt
 rules_colossus_milled_five.txt
 rules_gravebane_zombie_milled.txt
+rules_mana_drain_counts_x.txt
+rules_mana_drain_not_countered.txt

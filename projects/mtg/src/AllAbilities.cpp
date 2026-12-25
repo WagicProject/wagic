@@ -4481,7 +4481,11 @@ int AAFizzler::resolve()
     MTGCardInstance* sCard = NULL;
     if (sTarget)
         sCard = sTarget->source;
-    if (!sCard || !sTarget || (sCard->has(Constants::NOFIZZLE) && !spellMover))
+    if (!sCard || !sTarget)
+        return 0;
+    if (!source->storedCard && !spellMover)
+        source->storedCard = sCard; //Mana Drain, Access Denied: their second sentence counts also when the spell can't be countered
+    if (sCard->has(Constants::NOFIZZLE) && !spellMover)
         return 0;
     if (sCard->has(Constants::NOFIZZLEALTERNATIVE) && (sCard->alternateCostPaid[ManaCost::MANA_PAID_WITH_ALTERNATIVE] && !spellMover)) // No fizzle if card has been paid with alternative cost.
         return 0;

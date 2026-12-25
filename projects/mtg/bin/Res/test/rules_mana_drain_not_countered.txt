@@ -1,0 +1,30 @@
+#Mana Drain on Carnage Tyrant, that can't be countered: six mana in the next main phase
+[INIT]
+firstmain
+[PLAYER1]
+hand:Carnage Tyrant
+manapool:{4}{G}{G}
+[PLAYER2]
+hand:Mana Drain
+library:Forest
+manapool:{U}{U}
+[DO]
+Carnage Tyrant
+no
+yes
+Mana Drain
+Carnage Tyrant
+endinterruption
+eot
+next
+next
+next
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Carnage Tyrant
+[PLAYER2]
+graveyard:Mana Drain
+hand:Forest
+manapool:{c}{c}{c}{c}{c}{c}
+[END]

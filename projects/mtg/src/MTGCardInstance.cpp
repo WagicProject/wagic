@@ -1174,6 +1174,8 @@ int MTGCardInstance::manaValue()
 {
     if (currentZone && currentZone == controller()->game->stack)
         return myconvertedcost + castX;
+    if (!currentZone && next && observer && (next->previousZone == observer->players[0]->game->stack || next->previousZone == observer->players[1]->game->stack))
+        return myconvertedcost + castX; //the countered spell as it last was: Mana Drain, Access Denied
     if (isMorphed && observer && isInPlay(observer))
         return 0;
     return myconvertedcost;
