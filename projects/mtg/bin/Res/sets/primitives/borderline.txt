@@ -3362,7 +3362,7 @@ toughness=4
 [/card]
 [card]
 name=Anim Pakal, Thousandth Moon
-auto=@combat(attacking) source(*[-Gnome]|mybattlefield) turnlimited:thisforeach(counter{1/1}) create(gnome artifact:creature gnome artifact:1/1:battleready)
+auto=@combat(attacking) source(*[-Gnome]|mybattlefield) turnlimited:thisforeach(counter{1/1}) create(gnome:creature gnome artifact:1/1:battleready)
 auto=@combat(attacking) source(*[-Gnome]|mybattlefield) turnlimited:counter(1/1)
 text=Whenever you attack with one or more non-Gnome creatures, put a +1/+1 counter on Anim Pakal, then create X 1/1 colorless Gnome artifact creature tokens that are tapped and attacking, where X is the number of +1/+1 counters on Anim Pakal.
 mana={1}{R}{W}
