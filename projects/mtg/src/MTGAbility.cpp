@@ -7424,7 +7424,12 @@ int MTGAbility::testDestroy()
     if(!game->isInPlay(source))
         return 1;
     if(target && !dynamic_cast<Player*>(target) && !game->isInPlay((MTGCardInstance *) target))
-        return 1;
+    {
+        //a card with bestow becomes a creature again, and keeps what it does itself
+        if (!dynamic_cast<TriggeredAbility *>(this) || !source->getManaCost()->getBestow() || (source->hasSubtype(Subtypes::TYPE_AURA) && !source->isBestowed))
+            return 1;
+        target = source;
+    }
     return 0;
 }
 
