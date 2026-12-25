@@ -87506,7 +87506,7 @@ type=Enchantment
 [/card]
 [card]
 name=Pyromancy
-auto={D}{3}:name(Deal damage) transforms((,newability[all(*[zpos=type:*:mygraveyard]|mygraveyard) transforms((,newability[name(Damage creature or player) damage:manacost target(anytarget)])) oneshot])) oneshot
+auto={3}{D}:damage:storedmanacost target(anytarget)
 text={3}, Discard a card at random: Pyromancy deals damage to target creature or player equal to the mana value of the discarded card.
 mana={2}{R}{R}
 type=Enchantment

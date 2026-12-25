@@ -1,0 +1,24 @@
+#Pyromancy: the damage is the mana value of the card that was discarded at random
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Pyromancy
+hand:Shivan Dragon
+manapool:{3}
+[PLAYER2]
+
+[DO]
+Pyromancy
+show
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Pyromancy
+graveyard:Shivan Dragon
+[PLAYER2]
+life:14
+[END]

@@ -977,3 +977,4 @@ engine2_two_mana_land.txt
 engine2_mana_doubled.txt
 engine2_only_spells.txt
 engine2_paired_again.txt
+engine2_random_discard_value.txt
