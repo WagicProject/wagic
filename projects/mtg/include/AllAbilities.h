@@ -4276,9 +4276,11 @@ public:
     int who;
     MTGCardInstance * myDummy;
     Player * abilityReciever;
-    ATargetedAbilityCreator(GameObserver* observer, int _id, MTGCardInstance * _source, Targetable *, ManaCost * _cost,string _name, string abilityToAdd, int who = 0) :
+    ATargetedAbilityCreator(GameObserver* observer, int _id, MTGCardInstance * _source, Targetable * _target, ManaCost * _cost,string _name, string abilityToAdd, int who = 0) :
     ActivatedAbility(observer, _id, _source, _cost, 0),name(_name),sabilities(abilityToAdd), who(who), myDummy(NULL), abilityReciever(NULL)
     {
+        if (_target && who == TargetChooser::TARGET_CONTROLLER)
+            target = _target; //Torment of Venom: it is not the spell's own controller that chooses
     }
 
     int resolve()
