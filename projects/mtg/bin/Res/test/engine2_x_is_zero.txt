@@ -8,6 +8,7 @@ manapool:{U}
 inplay:Hill Giant
 [DO]
 Icy Blast
+choice 0
 show
 no
 no

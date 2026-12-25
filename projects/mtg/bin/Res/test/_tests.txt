@@ -932,3 +932,4 @@ engine2_aura_on_vehicle.txt
 engine2_party.txt
 engine2_types_come_back.txt
 engine2_discarded_this_turn.txt
+engine2_x_is_zero.txt
