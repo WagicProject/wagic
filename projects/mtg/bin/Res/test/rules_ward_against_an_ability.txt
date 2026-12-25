@@ -1,0 +1,18 @@
+#Ward {2}: the ability of Prodigal Sorcerer is countered when nobody pays, and Tomakul Honor Guard lives
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Prodigal Sorcerer
+[PLAYER2]
+inplay:Tomakul Honor Guard
+[DO]
+Prodigal Sorcerer
+Tomakul Honor Guard
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Prodigal Sorcerer
+[PLAYER2]
+inplay:Tomakul Honor Guard
+[END]

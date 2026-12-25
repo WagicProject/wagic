@@ -225,6 +225,7 @@ public:
     int setIsInterrupting(Player * player, bool log = true);
     int count( int type = 0 , int state = 0 , int display = -1);
     Interruptible * getActionElementFromCard(MTGCardInstance * card);
+    Interruptible * getWaitingAbilityOf(MTGCardInstance * card); //the latest one
     Interruptible * getPrevious(Interruptible * next, int type = 0, int state = 0 , int display = -1);
     int getPreviousIndex(Interruptible * next, int type = 0, int state = 0 , int display = -1);
     Interruptible * getNext(Interruptible * previous, int type = 0, int state = 0 , int display = -1);

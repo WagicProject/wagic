@@ -12996,7 +12996,7 @@ toughness=5
 [card]
 name=Boreal Elemental
 abilities=flying
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying -- Spells your opponents cast that target Boreal Elemental cost {2} more to cast.
 mana={4}{U}
 type=Creature
@@ -18468,7 +18468,7 @@ toughness=5
 [/card]
 [card]
 name=Charix, the Raging Isle
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto={3}:type:island:myBattlefield/-type:island:myBattlefield ueot
 text=Spells your opponents cast that target Charix, the Raging Isle cost {2} more to cast. -- {3}:Charix gets +X/-X until end of turn, where X is the number of Islands you control.
 mana={2}{U}{U}
@@ -42617,7 +42617,7 @@ type=Snow Instant
 [/card]
 [card]
 name=Frost Titan
-auto=@targeted(this) from(opponent) beforecost:target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(opponent) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto=target(*) transforms((,newability[tap],newability[frozen]))
 auto=_ATTACKING_target(*) transforms((,newability[tap],newability[frozen]))
 text=Whenever Frost Titan becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}. -- Whenever Frost Titan enters or attacks, tap target permanent. It doesn't untap during its controller's next untap step.
@@ -48598,7 +48598,7 @@ name=Graveyard Glutton
 abilities=nightbound
 backside=Graveyard Trespasser
 auto=if type(*[day;night]|battlefield)~equalto~0 then if type(*[nonight]|battlefield)~equalto~0 then name(It becomes night) name(It becomes night) name(It becomes night) activate castcard(noevent named!:Night:!)
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=may name(Exile 2 cards) target(<upto:2>*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 auto=_ATTACKING_may name(Exile 2 cards) target(<upto:2>*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 text=Ward-Discard a card. -- Whenever Graveyard Glutton enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life. -- Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.) // Graveyard Trespasser
@@ -48625,7 +48625,7 @@ backside=Graveyard Glutton
 restriction=compare(isflipped)~equalto~0
 anyzone={0}:doubleside(backside)
 auto=if type(*[day;night]|battlefield)~equalto~0 then name(It becomes day) activate castcard(noevent named!:Day:!)
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=may name(Exile a card) target(*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 auto=_ATTACKING_may name(Exile a card) target(*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 text=Ward-Discard a card. -- Whenever Graveyard Trespasser enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life. -- Daybound (If a player casts no spells during their own turn, it becomes night next turn.) // Graveyard Glutton
@@ -50570,8 +50570,8 @@ type=Land
 name=Hall of Storm Giants
 auto=if compare(type:land:myBattlefield)~morethan~2 then tap(noevent)
 auto={T}:add{U}
-auto={5}{U}:name(Becomes giant) transforms((Creature Giant,setpower=7,settoughness=7,newability[becomes(^^blue) ueot],newability[@targeted(this) from(*|opponentzones):choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentstack) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot])) ueot
-text=If you control two or more other lands, Hall of Storm Giants enters tapped. -- {T}: Add {U}. -- {5}{U}: Until end of turn, Hall of Storm Giants becomes a 7/7 blue Giant creature with ward {3}. it's still a land. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)
+auto={5}{U}:name(Becomes giant) transforms((Creature Giant,setpower=7,settoughness=7,newability[becomes(^^blue) ueot],newability[@targeted(this) from(*|opponentzones):all(trigger[from]) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot])) ueot
+text=If you control two or more other lands, Hall of Storm Giants enters tapped. -- {T}: Add {U}. -- {5}{U}: Until end of turn, Hall of Storm Giants becomes a 7/7 blue Giant creature with ward {3}. It's still a land. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)
 type=Land
 [/card]
 [card]
@@ -60912,7 +60912,7 @@ type=Instant
 [/card]
 [card]
 name=Kaervek's Torch
-autostack=@targeted(this) from(*[instant;sorcery]|opponentcastingzone):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+autostack=@targeted(this) from(*[instant;sorcery]|opponentcastingzone):all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto=name(Damage any target) name(Damage any target) damage:X target(anytarget)
 text=As long as Kaervek's Torch is on the stack, spells that target it cost {2} more to cast. -- Kaervek's Torch deals X damage to any target.
 mana={X}{R}
@@ -68996,7 +68996,7 @@ toughness=1
 [card]
 name=Maha, Its Feathers Night
 abilities=flying,trample
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=lord(creature|opponentBattlefield) transforms((,newability[settoughness=1]))
 text=Flying, trample -- Ward-Discard a card. -- Creatures your opponents control have base toughness 1.
 mana={3}{B}{B}
@@ -72468,26 +72468,26 @@ toughness=3
 [/card]
 [card]
 name=Minthara, Merciless Soul
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~1}:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~2}:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~3}:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~4}:choice name(This spell costs 4 more) name(This spell costs 4 more) target(*|opponentzones) transforms((,newability[pay[[{4}]] name(pay 4 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~5}:choice name(This spell costs 5 more) name(This spell costs 5 more) target(*|opponentzones) transforms((,newability[pay[[{5}]] name(pay 5 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~6}:choice name(This spell costs 6 more) name(This spell costs 6 more) target(*|opponentzones) transforms((,newability[pay[[{6}]] name(pay 6 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~7}:choice name(This spell costs 7 more) name(This spell costs 7 more) target(*|opponentzones) transforms((,newability[pay[[{7}]] name(pay 7 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~8}:choice name(This spell costs 8 more) name(This spell costs 8 more) target(*|opponentzones) transforms((,newability[pay[[{8}]] name(pay 8 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~9}:choice name(This spell costs 9 more) name(This spell costs 9 more) target(*|opponentzones) transforms((,newability[pay[[{9}]] name(pay 9 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~10}:choice name(This spell costs 10 more) name(This spell costs 10 more) target(*|opponentzones) transforms((,newability[pay[[{10}]] name(pay 10 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~11}:choice name(This spell costs 11 more) name(This spell costs 11 more) target(*|opponentzones) transforms((,newability[pay[[{11}]] name(pay 11 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~12}:choice name(This spell costs 12 more) name(This spell costs 12 more) target(*|opponentzones) transforms((,newability[pay[[{12}]] name(pay 12 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~13}:choice name(This spell costs 13 more) name(This spell costs 13 more) target(*|opponentzones) transforms((,newability[pay[[{13}]] name(pay 13 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~14}:choice name(This spell costs 14 more) name(This spell costs 14 more) target(*|opponentzones) transforms((,newability[pay[[{14}]] name(pay 14 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~15}:choice name(This spell costs 15 more) name(This spell costs 15 more) target(*|opponentzones) transforms((,newability[pay[[{15}]] name(pay 15 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~16}:choice name(This spell costs 16 more) name(This spell costs 16 more) target(*|opponentzones) transforms((,newability[pay[[{16}]] name(pay 16 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~17}:choice name(This spell costs 17 more) name(This spell costs 17 more) target(*|opponentzones) transforms((,newability[pay[[{17}]] name(pay 17 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~18}:choice name(This spell costs 18 more) name(This spell costs 18 more) target(*|opponentzones) transforms((,newability[pay[[{18}]] name(pay 18 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~19}:choice name(This spell costs 19 more) name(This spell costs 19 more) target(*|opponentzones) transforms((,newability[pay[[{19}]] name(pay 19 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~morethan~19}:choice name(This spell costs 20 more) name(This spell costs 20 more) target(*|opponentzones) transforms((,newability[pay[[{20}]] name(pay 20 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~1}:all(trigger[from]) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~2}:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~3}:all(trigger[from]) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~4}:all(trigger[from]) transforms((,newability[pay[[{4}]] name(pay 4 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~5}:all(trigger[from]) transforms((,newability[pay[[{5}]] name(pay 5 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~6}:all(trigger[from]) transforms((,newability[pay[[{6}]] name(pay 6 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~7}:all(trigger[from]) transforms((,newability[pay[[{7}]] name(pay 7 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~8}:all(trigger[from]) transforms((,newability[pay[[{8}]] name(pay 8 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~9}:all(trigger[from]) transforms((,newability[pay[[{9}]] name(pay 9 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~10}:all(trigger[from]) transforms((,newability[pay[[{10}]] name(pay 10 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~11}:all(trigger[from]) transforms((,newability[pay[[{11}]] name(pay 11 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~12}:all(trigger[from]) transforms((,newability[pay[[{12}]] name(pay 12 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~13}:all(trigger[from]) transforms((,newability[pay[[{13}]] name(pay 13 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~14}:all(trigger[from]) transforms((,newability[pay[[{14}]] name(pay 14 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~15}:all(trigger[from]) transforms((,newability[pay[[{15}]] name(pay 15 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~16}:all(trigger[from]) transforms((,newability[pay[[{16}]] name(pay 16 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~17}:all(trigger[from]) transforms((,newability[pay[[{17}]] name(pay 17 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~18}:all(trigger[from]) transforms((,newability[pay[[{18}]] name(pay 18 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~19}:all(trigger[from]) transforms((,newability[pay[[{19}]] name(pay 19 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~morethan~19}:all(trigger[from]) transforms((,newability[pay[[{20}]] name(pay 20 mana) donothing?fizzle])) oneshot
 auto=@each my end restriction{revolt}:name(Put experience counter) counter(0/0,1,Experience)
 auto=@each my end restriction{revolt}:alterexperience:1 controller
 auto=lord(creature|mybattlefield) pexperience/0 nonstatic
@@ -77650,7 +77650,7 @@ name=Nine-Fingers Keene
 abilities=menace
 aicode=activate transforms((,newability[if type(*[gate;zpos<=9]|mylibrary)~morethan~0 then target(*[gate;zpos<=9]|mylibrary) moveto(mybattlefield) and!( if type(*[gate]|mybattlefield)~morethan~8 then all(*[zpos<=9]|mylibrary) moveto(hand) else all(*[zpos<=9]|mylibrary) moveto(myreveal) and!( bottomoflibrary )! )!],newability[if type(*[gate;zpos<=9]|mylibrary)~equalto~0 then if type(*[gate]|mybattlefield)~morethan~8 then all(*[zpos<=9]|mylibrary) moveto(hand) else all(*[zpos<=9]|mylibrary) moveto(myreveal) and!( bottomoflibrary )!])) ueot
 auto=@combatdamaged(player) from(this):name(Look top 9 cards) reveal:9 optionone name(Put gate in play) target(<upto:1>*[gate]|reveal) moveto(mybattlefield) optiononeend optiontwo if type(*[gate]|mybattlefield)~morethan~8 then name(Put in hand) all(*|myreveal) moveto(hand) else name(Put On Bottom) target(*|reveal) bottomoflibrary and!( all(*|myreveal) bottomoflibrary )! bottomoflibrary optiontwoend revealend
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
 text=Menace -- Ward-Pay 9 life. -- Whenever Nine-Fingers Keene deals combat damage to a player, look at the top nine cards of your library. You may put a Gate card from among them onto the battlefield. Then if you control nine or more Gates, put the rest into your hand. Otherwise, put the rest on the bottom of your library in a random order.
 mana={1}{B}{G}{U}
 type=Legendary Creature
@@ -81540,7 +81540,7 @@ type=Instant
 [card]
 name=Ovika, Enigma Goliath
 abilities=flying
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs 3 mana and 3 life more) name(This spell costs 3 mana and 3 life more) target(*|opponentzones) transforms((,newability[pay[[{3}{L:3}]] name(pay 3 mana and 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{3}{L:3}]] name(pay 3 mana and 3 life) donothing?fizzle])) oneshot
 auto=@movedTo(*[-creature]|mystack):name(Create goblin) all(trigger[to]) transforms((,newability[name(Create goblin) token(Phyrexian Goblin^Creature Phyrexian Goblin^1/1^red)*manacost and!( transforms((,haste)) ueot )!])) ueot
 text=Flying -- Ward {3}, Pay 3 life. -- Whenever you cast a noncreature spell, create X 1/1 red Phyrexian Goblin creature tokens, where X is the mana value of that spell. They gain haste until end of turn.
 mana={5}{U}{R}
@@ -83626,26 +83626,26 @@ name=Phyrexian Fleshgorger
 abilities=lifelink,menace
 other={1}{B}{B} name(Prototype)
 auto=alternative becomes(,3/3,black)
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~1}:choice name(This spell costs 1 life more) name(This spell costs 1 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:1}]] name(pay 1 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~2}:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~3}:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~4}:choice name(This spell costs 4 life more) name(This spell costs 4 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:4}]] name(pay 4 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~5}:choice name(This spell costs 5 life more) name(This spell costs 5 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:5}]] name(pay 5 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~6}:choice name(This spell costs 6 life more) name(This spell costs 6 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:6}]] name(pay 6 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~7}:choice name(This spell costs 7 life more) name(This spell costs 7 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~8}:choice name(This spell costs 8 life more) name(This spell costs 8 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:8}]] name(pay 8 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~9}:choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~10}:choice name(This spell costs 10 life more) name(This spell costs 10 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:10}]] name(pay 10 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~11}:choice name(This spell costs 11 life more) name(This spell costs 11 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:11}]] name(pay 11 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~12}:choice name(This spell costs 12 life more) name(This spell costs 12 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:12}]] name(pay 12 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~13}:choice name(This spell costs 13 life more) name(This spell costs 13 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:13}]] name(pay 13 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~14}:choice name(This spell costs 14 life more) name(This spell costs 14 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:14}]] name(pay 14 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~15}:choice name(This spell costs 15 life more) name(This spell costs 15 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:15}]] name(pay 15 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~16}:choice name(This spell costs 16 life more) name(This spell costs 16 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:16}]] name(pay 16 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~17}:choice name(This spell costs 17 life more) name(This spell costs 17 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:17}]] name(pay 17 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~18}:choice name(This spell costs 18 life more) name(This spell costs 18 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:18}]] name(pay 18 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~19}:choice name(This spell costs 19 life more) name(This spell costs 19 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:19}]] name(pay 19 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~morethan~19}:choice name(This spell costs 20 life more) name(This spell costs 20 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:20}]] name(pay 20 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~1}:all(trigger[from]) transforms((,newability[pay[[{L:1}]] name(pay 1 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~2}:all(trigger[from]) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~3}:all(trigger[from]) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~4}:all(trigger[from]) transforms((,newability[pay[[{L:4}]] name(pay 4 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~5}:all(trigger[from]) transforms((,newability[pay[[{L:5}]] name(pay 5 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~6}:all(trigger[from]) transforms((,newability[pay[[{L:6}]] name(pay 6 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~7}:all(trigger[from]) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~8}:all(trigger[from]) transforms((,newability[pay[[{L:8}]] name(pay 8 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~9}:all(trigger[from]) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~10}:all(trigger[from]) transforms((,newability[pay[[{L:10}]] name(pay 10 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~11}:all(trigger[from]) transforms((,newability[pay[[{L:11}]] name(pay 11 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~12}:all(trigger[from]) transforms((,newability[pay[[{L:12}]] name(pay 12 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~13}:all(trigger[from]) transforms((,newability[pay[[{L:13}]] name(pay 13 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~14}:all(trigger[from]) transforms((,newability[pay[[{L:14}]] name(pay 14 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~15}:all(trigger[from]) transforms((,newability[pay[[{L:15}]] name(pay 15 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~16}:all(trigger[from]) transforms((,newability[pay[[{L:16}]] name(pay 16 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~17}:all(trigger[from]) transforms((,newability[pay[[{L:17}]] name(pay 17 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~18}:all(trigger[from]) transforms((,newability[pay[[{L:18}]] name(pay 18 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~19}:all(trigger[from]) transforms((,newability[pay[[{L:19}]] name(pay 19 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~morethan~19}:all(trigger[from]) transforms((,newability[pay[[{L:20}]] name(pay 20 life) donothing?fizzle])) oneshot
 text=Prototype {1}{B}{B} - 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.) -- Menace, lifelink -- Ward-Pay life equal to Phyrexian Fleshgorger's power.
 mana={7}
 type=Artifact Creature
@@ -87224,7 +87224,7 @@ type=Enchantment
 name=Purging Stormbrood // Absorb Essence
 abilities=flying,asflash
 restriction=can play creature
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(Pay 2 life) name(Pay 2 life) target(*|opponentzones) transforms((,newability[pay[[{L:2}]] name(Pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{L:2}]] name(Pay 2 life) donothing?fizzle])) oneshot
 auto=may removeallcounters(all) target(creature|battlefield)
 other={1}{W} name(Omen:Absorb Essence)
 auto=alternative target(creature) transforms((,newability[2/2],newability[lifelink],newability[hexproof])) ueot
@@ -87304,7 +87304,7 @@ type=Instant
 [/card]
 [card]
 name=Pursued Whale
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
 auto=token(Pirate Pur) opponent
 text=When Pursued Whale enters, each opponent creates a 1/1 red Pirate creature token with "This creature can't block" and "Creatures you control attack each combat if able." -- Spells your opponents cast that target Pursued Whale cost 3 more to cast.
 mana={5}{U}{U}
@@ -90041,7 +90041,7 @@ type=Instant
 [card]
 name=Reality Smasher
 abilities=trample,haste
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 text=({C} represents colorless mana.) -- Trample, haste -- Whenever Reality Smasher becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card.
 mana={4}{C}
 type=Creature
@@ -97141,7 +97141,7 @@ toughness=3
 [/card]
 [card]
 name=Saruman of Many Colors
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a discard) name(This spell costs a discard) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(enchantment|myhand)~morethan~0 then choice name(Discard an enchantment) name(Discard an enchantment) target(enchantment|myhand) reject],newability[if type(*[instant;sorcery]|myhand)~morethan~0 then choice name(Discard an instant or sorcery) name(Discard an instant or sorcery) target(*[instant;sorcery]|myhand) reject])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(enchantment|myhand)~morethan~0 then choice name(Discard an enchantment) name(Discard an enchantment) target(enchantment|myhand) reject],newability[if type(*[instant;sorcery]|myhand)~morethan~0 then choice name(Discard an instant or sorcery) name(Discard an instant or sorcery) target(*[instant;sorcery]|myhand) reject])) oneshot
 auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1,type(*|opponentlibrary)~morethan~0}:name(Opponent mills 2 cards) all(trigger[to]) transforms((,newability[deplete:2 opponent],newability[name(Exile and cast copy) name(Exile and cast copy) target(*[enchantment;instant;sorcery;manacost<=manacost]|opponentgraveyard) moveto(opponentexile) and!( activate castcard(copied) )!])) oneshot
 text=Ward-Discard an enchantment, instant, or sorcery card. -- Whenever you cast your second spell each turn, each opponent mills two cards. When one or more cards are milled this way, exile target enchantment, instant, or sorcery card with equal or lesser mana value than that spell from an opponent's graveyard. Copy the exiled card. You may cast the copy without paying its mana cost.
 mana={3}{W}{U}{B}
@@ -97330,7 +97330,7 @@ toughness=9
 [/card]
 [card]
 name=Sauron, the Dark Lord
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(artifact[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary artifact) name(Sacrifice a legendary artifact) target(artifact[legendary]|mybattlefield) sacrifice],newability[if type(creature[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary creature) name(Sacrifice a legendary creature) target(creature[legendary]|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(artifact[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary artifact) name(Sacrifice a legendary artifact) target(artifact[legendary]|mybattlefield) sacrifice],newability[if type(creature[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary creature) name(Sacrifice a legendary creature) target(creature[legendary]|mybattlefield) sacrifice])) oneshot
 auto=@movedTo(*|opponentstack):name(Amass orcs 1) ability$!name(Amass orcs 1) _AMASSORC1_!$ controller
 auto=@combatdamaged(player) from(army|mybattlefield):name(The ring tempts you) ability$!name(The ring tempts you) _RINGTEMPTS_!$ controller
 auto=@ringtemptedof(player):may name(Discard and draw) discard:type:*:myhand controller && draw:4 controller
@@ -99279,7 +99279,7 @@ subtype=Aura
 [card]
 name=Sedgemoor Witch
 abilities=menace
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*|opponentstack) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
 auto=@movedto(*[instant;sorcery]|mystack):name(Create Pest) token(Pest,Creature Pest,1/1,black,green) and!( transforms((,newability[_DIES_life:1 controller])) forever )!
 text=Menace -- Ward-Pay 3 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 3 life.) -- Magecraft - Whenever you cast or copy an instant or sorcery spell, create a 1/1 black and green Pest creature token with "When this creature dies, you gain 1 life."
 mana={2}{B}
@@ -107160,7 +107160,7 @@ toughness=1
 [card]
 name=Spectral Snatcher
 abilities=cycling
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 autohand={2}{cycle}:name(Search swamp) target(swamp|mylibrary) moveto(hand)
 text=Ward-Discard a card. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player discards a card.) -- Swampcycling {2} ({2}, Discard this card: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.)
 mana={4}{B}{B}
@@ -107487,7 +107487,7 @@ toughness=3
 [card]
 name=Sphinx of New Prahv
 abilities=flying,vigilance
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying, vigilance -- Spells your opponents cast that target Sphinx of New Prahv cost 2 more to cast.
 mana={W}{W}{U}{U}
 type=Creature
@@ -113012,7 +113012,7 @@ toughness=3
 name=Syr Elenora, the Discerning
 anyzone=type:*:myhand/4 cdaactive
 auto=draw:1 controller
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Syr Elenora, the Discerning's power is equal to the number of cards in your hand. -- When Syr Elenora enters, draw a card. -- Spells your opponents cast that target Syr Elenora cost 2 more to cast.
 mana={3}{U}{U}
 type=Legendary Creature
@@ -116608,7 +116608,7 @@ toughness=3
 [/card]
 [card]
 name=The Tarrasque
-auto=if casted(this) then transforms((,haste,newability[@targeted(this) from(*|opponentstack):choice name(This spell costs 10 more) name(This spell costs 10 more) target(*|opponentstack) transforms((,newability[pay[[{10}]] name(pay 10 mana) donothing?fizzle])) oneshot])) forever
+auto=if casted(this) then transforms((,haste,newability[@targeted(this) from(*|opponentstack):all(trigger[from]) transforms((,newability[pay[[{10}]] name(pay 10 mana) donothing?fizzle])) oneshot])) forever
 auto=_ATTACKING_name(Fight defending creature) target(creature|opponentbattlefield) dynamicability<!powerstrike eachother!>
 text=The Tarrasque has haste and ward {10} as long as it was cast. -- Whenever The Tarrasque attacks, it fights target creature defending player controls.
 mana={6}{G}{G}{G}
@@ -118357,7 +118357,7 @@ toughness=1
 [/card]
 [card]
 name=Timothar, Baron of Bats
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=@movedto(other vampire[-token]|mygraveyard) from(mybattlefield):may name(Pay and create bat) pay({1}) name(Pay and create bat) token(Bat,Creature Bat,1/1,black,flying) and!( transforms((,newability[all(creature[zpos=findlasttypecreature]|mygraveyard) imprint],newability[this(variable{hasevict}>0) transforms((,newability[@combatdamaged(player) from(this):name(Sacrifice) sacrifice and!( name(Return exiled creature) target(creature[evictname]|exile) moveto(myBattlefield) and!( tap(noevent) )! )!]))])) forever )!
 auto=@movedto(other vampire[-token]|opponentgraveyard) from(mybattlefield):may name(Pay and create bat) pay({1}) name(Pay and create bat) token(Bat,Creature Bat,1/1,black,flying) and!( transforms((,newability[all(creature[zpos=oppofindlasttypecreature]|opponentgraveyard) imprint],newability[this(variable{hasevict}>0) transforms((,newability[@combatdamaged(player) from(this):name(Sacrifice) sacrifice and!( name(Return exiled creature) target(creature[evictname]|exile) moveto(myBattlefield) and!( tap(noevent) )! )!]))])) forever )!
 text=Ward-Discard a card. -- Whenever another nontoken Vampire you control dies, you may pay {1} and exile it. If you do, create a 1/1 black Bat creature token with flying. It gains "When this creature deals combat damage to a player, sacrifice it and return the exiled card to the battlefield tapped."
@@ -121705,7 +121705,7 @@ toughness=5
 [card]
 name=Ulamog's Dreadsire
 abilities=vigilance
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*[manacost>=1]|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*[manacost>=1]|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*[manacost>=1]|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*[manacost>=1]|mybattlefield) sacrifice])) oneshot
 auto={T}:create(eldrazi:creature eldrazi:10/10)
 text=Vigilance -- Ward-Sacrifice a permanent with mana value 1 or greater. -- {T}: Create a 10/10 colorless Eldrazi creature token.
 mana={10}
@@ -124294,7 +124294,7 @@ toughness=2
 [card]
 name=Vein Ripper
 abilities=flying
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(creature|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(creature|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(creature|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(creature|mybattlefield) sacrifice])) oneshot
 auto=@movedTo(creature|graveyard) from(battlefield):life:2 controller
 auto=@movedTo(creature|graveyard) from(battlefield):target(opponent) life:-2 targetedplayer
 text=Flying -- Ward-Sacrifice a creature. -- Whenever a creature dies, target opponent loses 2 life and you gain 2 life.
@@ -128434,7 +128434,7 @@ toughness=1
 [card]
 name=Westgate Regent
 abilities=flying
-auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:all(trigger[from]) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=@combatdamaged(player) from(this):name(Put 1/1 counters) counter(1/1,thatmuch)
 text=Flying -- Ward-Discard a card. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player discards a card.) -- Whenever Westgate Regent deals combat damage to a player, put that many +1/+1 counters on it.
 mana={3}{B}{B}
@@ -131007,7 +131007,7 @@ toughness=5
 [/card]
 [card]
 name=Ygra, Eater of All
-auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(Food|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(Food|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:all(trigger[from]) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(Food|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(Food|mybattlefield) sacrifice])) oneshot
 auto=lord(other creature) transforms((Food artifact,newability[{2}{T}{S}:life:3]))
 auto=@movedto(graveyard) from(Food|battlefield):counter(1/1,2)
 text=Ward-Sacrifice a Food. -- Other creatures are Food artifacts in addition to their other types and have "{2}, {T}, Sacrifice this permanent: You gain 3 life." -- Whenever a Food is put into a graveyard from the battlefield, put two +1/+1 counters on Ygra, Eater of All.

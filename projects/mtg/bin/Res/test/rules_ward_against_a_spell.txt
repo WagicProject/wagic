@@ -1,0 +1,21 @@
+#Ward {2}: Shock on Tomakul Honor Guard is countered when nobody pays. Player 1 is not asked which of the own cards costs more
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock
+inplay:Grizzly Bears
+manapool:{R}
+[PLAYER2]
+inplay:Tomakul Honor Guard
+[DO]
+Shock
+Tomakul Honor Guard
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Shock
+[PLAYER2]
+inplay:Tomakul Honor Guard
+[END]

@@ -4426,6 +4426,14 @@ int AAFizzler::resolve()
     }
     else if(MTGCardInstance * cTarget = dynamic_cast<MTGCardInstance *>(target))
     {
+        if (game->isInPlay(cTarget)) //ward against an ability of a permanent
+        {
+            Interruptible * waiting = stack->getWaitingAbilityOf(cTarget);
+            if (!waiting)
+                return 0;
+            stack->Fizzle(waiting, source, fizzleMode);
+            return 1;
+        }
         //ai targeted using an ability on a card to fizzle.
         target = stack->getActionElementFromCard(cTarget);
     }

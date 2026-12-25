@@ -1092,6 +1092,17 @@ int ActionStack::count(int type, int state, int display)
     return result;
 }
 
+Interruptible * ActionStack::getWaitingAbilityOf(MTGCardInstance * card)
+{
+    for (size_t i = mObjects.size(); i-- > 0;)
+    {
+        Interruptible * action = static_cast<Interruptible *>(mObjects[i]);
+        if (action && action->type == ACTION_ABILITY && action->state == NOT_RESOLVED && static_cast<StackAbility *>(action)->ability->source == card)
+            return action;
+    }
+    return NULL;
+}
+
 Interruptible * ActionStack::getActionElementFromCard(MTGCardInstance * card)
 {
 
