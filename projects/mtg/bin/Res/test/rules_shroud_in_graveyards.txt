@@ -1,0 +1,25 @@
+#Ground Seal: cards in graveyards can't be the targets: Raise Dead finds nothing
+[INIT]
+firstmain
+[PLAYER1]
+hand:Raise Dead
+inplay:Ground Seal
+graveyard:Grizzly Bears
+library:Forest,Forest,Forest
+manapool:{B}
+[PLAYER2]
+library:Forest,Forest,Forest
+[DO]
+Raise Dead
+Grizzly Bears
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Raise Dead,*
+inplay:Ground Seal
+graveyard:Grizzly Bears
+library:*,*
+manapool:{B}
+[PLAYER2]
+library:*,*,*
+[END]

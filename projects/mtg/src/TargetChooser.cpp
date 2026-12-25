@@ -1568,6 +1568,11 @@ bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
                     return targetter->bypassTC;
             }
         }
+        else if (source && targetter && !withoutProtections && observer->isInGrave(card)) //only what others give it: its own abilities do not work there
+        {
+            if (card->has(Constants::SHROUD) && card->model && !card->model->data->basicAbilities[Constants::SHROUD]) return targetter->bypassTC;
+            if (card->CantBeTargetby(targetter)) return targetter->bypassTC;
+        }
         return true;
     }
     else if (dynamic_cast<Interruptible *>(target))
