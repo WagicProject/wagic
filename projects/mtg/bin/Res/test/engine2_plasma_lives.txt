@@ -1,0 +1,19 @@
+#Primal Plasma lives until its size is chosen (toughness * was 0)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Primal Plasma
+manapool:{U}{3}
+[PLAYER2]
+[DO]
+Primal Plasma
+no
+no
+choice 1
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Primal Plasma
+[PLAYER2]
+[END]
