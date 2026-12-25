@@ -5804,32 +5804,34 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
     
     //Gain/loose simple Ability
-    for (int j = 0; j < Constants::NB_BASIC_ABILITIES; j++)
+    int keyword = -1;
+    for (int j = 0; j < Constants::NB_BASIC_ABILITIES; j++) //the longest name that fits: "nolifegainopponent" is not "nolifegain"
+        if (s.find(Constants::MTGBasicAbilities[j]) <= 1 && (keyword < 0 || strlen(Constants::MTGBasicAbilities[j]) > strlen(Constants::MTGBasicAbilities[keyword])))
+            keyword = j;
+    if (keyword >= 0)
     {
+        const int j = keyword;
         found = s.find(Constants::MTGBasicAbilities[j]);
-        if (found == 0 || found == 1)
+        int modifier = 0;
+        if(s.find("absorb") || s.find("flanking"))
+            modifier += 1;
+        else
+            modifier = 1;
+
+        if (found > 0 && s[found - 1] == '-')
+            modifier = 0;
+        else if(found > 0  && s[found - 1] == '-' && (s.find("absorb") || s.find("flanking")))
+            modifier -= 1;
+
+        if (!activated)
         {
-            int modifier = 0;
-            if(s.find("absorb") || s.find("flanking"))
-                modifier += 1;
-            else
-                modifier = 1;
-
-            if (found > 0 && s[found - 1] == '-')
-                modifier = 0;
-            else if(found > 0  && s[found - 1] == '-' && (s.find("absorb") || s.find("flanking")))
-                modifier -= 1;
-
-            if (!activated)
+            if (((card->hasType(Subtypes::TYPE_INSTANT) || card->hasType(Subtypes::TYPE_SORCERY)) && !forceForever && !untilYourNextEndTurn && !untilYourNextTurn) || forceUEOT)
             {
-                if (((card->hasType(Subtypes::TYPE_INSTANT) || card->hasType(Subtypes::TYPE_SORCERY)) && !forceForever && !untilYourNextEndTurn && !untilYourNextTurn) || forceUEOT)
-                {
-                    return NEW AInstantBasicAbilityModifierUntilEOT(observer, id, card, target, j, modifier);
-                }
-                return NEW ABasicAbilityModifier(observer, id, card, target, j, modifier);
+                return NEW AInstantBasicAbilityModifierUntilEOT(observer, id, card, target, j, modifier);
             }
-            return NEW ABasicAbilityAuraModifierUntilEOT(observer, id, card, target, NULL, j, modifier);
+            return NEW ABasicAbilityModifier(observer, id, card, target, j, modifier);
         }
+        return NEW ABasicAbilityAuraModifierUntilEOT(observer, id, card, target, NULL, j, modifier);
     }
 
     //Untapper (Ley Druid...)
