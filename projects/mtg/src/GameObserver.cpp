@@ -1644,7 +1644,12 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
         }
         //an ability asks for its target while a card still waits for its own (the legend rule, when an Aura comes back at the same
         //time): the click is for the ability, the one that is shown. It went to the card, and neither of them ever got its target
-        if (targetChooser && !mExtraPayment && mLayers->actionLayer()->getCurrentTargetChooser())
+        TargetChooser * asked = mLayers->actionLayer()->getCurrentTargetChooser();
+        //also while something is paid, that is another ability (annihilator, when a land was about to go back for Soratami Rainshaper;
+        //the cards of a window): the click went to the payment, that did not want it, and the question stayed for ever
+        const bool besidePayment = asked && mExtraPayment && mLayers->actionLayer()->isWaitingForAnswer() != mExtraPayment->action
+            && asked->targetsReadyCheck() != TARGET_OK_FULL;
+        if (besidePayment || (targetChooser && !mExtraPayment && asked))
         {
             toReturn = card ? mLayers->actionLayer()->reactToClick(card) : mLayers->actionLayer()->reactToTargetClick(object);
             break;

@@ -1,0 +1,37 @@
+#Annihilator asks for two sacrifices while a land is about to go back for Soratami Rainshaper: first the sacrifices, then the payment goes on (the clicks went nowhere)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Eldrazi Conscription
+inplay:Hill Giant
+library:Swamp
+manapool:{8}
+[PLAYER2]
+inplay:Soratami Rainshaper,Island,Mountain,Forest,Bad Moon,Glorious Anthem
+[DO]
+Eldrazi Conscription
+Hill Giant
+goto attackers
+Hill Giant
+next
+p2
+Island
+Mountain
+Forest
+Soratami Rainshaper
+choice 1
+choice 0
+Bad Moon
+Glorious Anthem
+Island
+Soratami Rainshaper
+[ASSERT]
+combatblockers
+[PLAYER1]
+inplay:Eldrazi Conscription,Hill Giant
+library:*
+[PLAYER2]
+inplay:Soratami Rainshaper,Mountain,Forest
+graveyard:Bad Moon,Glorious Anthem
+hand:Island
+[END]
