@@ -1580,6 +1580,28 @@ AAAlterRingTemptations::~AAAlterRingTemptations()
     SAFE_DELETE(andAbility);
 }
 
+AAShieldsDown::AAShieldsDown(GameObserver* observer, int _id, MTGCardInstance * _source) :
+    ActivatedAbility(observer, _id, _source)
+{
+    oneShot = 1;
+}
+
+int AAShieldsDown::resolve()
+{
+    game->shieldsDown = game->turn;
+    return 1;
+}
+
+const string AAShieldsDown::getMenuText()
+{
+    return _("No prevention").c_str();
+}
+
+AAShieldsDown * AAShieldsDown::clone() const
+{
+    return NEW AAShieldsDown(*this);
+}
+
 //AA Monarch
 AAAlterMonarch::AAAlterMonarch(GameObserver* observer, int _id, MTGCardInstance * _source, Targetable * _target, ManaCost * _cost,
         int who) :

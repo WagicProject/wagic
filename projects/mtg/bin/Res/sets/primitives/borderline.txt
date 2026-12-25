@@ -1901,10 +1901,10 @@ toughness=1
 [/card]
 [card]
 name=Alchemist's Gambit
-#MISSING:Damage can't be prevented
 abilities=exiledeath
 other={4}{U}{U}{R} name(Cleave)
 auto=turns:+1 controller
+auto=phaseaction[my untap once] shieldsdown
 auto=ifnot paid(alternative) then emblem transforms((,newability[@each my upkeep:phaseaction[end once] winGame opponent])) forever dontremove
 text=Cleave {4}{U}{U}{R} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.) -- Take an extra turn after this one. During that turn, damage can't be prevented. [At the beginning of that turn's end step, you lose the game.] -- Exile Alchemist's Gambit.
 mana={1}{R}{R}
@@ -5388,6 +5388,7 @@ toughness=1
 name=Arrow Storm
 target=anytarget
 auto=ifnot raid then damage:4
+auto=if raid then all(this|mystack) surehit
 auto=if raid then damage:5
 text=Arrow Storm deals 4 damage to target creature or player. -- Raid - If you attacked with a creature this turn, instead Arrow Storm deals 5 damage to that creature or player and the damage can't be prevented.
 mana={3}{R}{R}
@@ -7767,6 +7768,7 @@ toughness=4
 name=Banefire
 target=anytarget
 auto=this(X>4) nofizzle
+auto=this(X>4) all(this|mystack) surehit
 auto=damage:X
 text=Banefire deals X damage to target creature or player. -- If X is 5 or more, Banefire can't be countered and the damage can't be prevented.
 mana={X}{R}
@@ -12693,11 +12695,11 @@ name=Bonecrusher Giant // Stomp
 abilities=adventure,asflash
 restriction=can play creature
 other={1}{R} name(Adventure)
-#MISSING: damage can't be prevented
+auto=alternative shieldsdown
 auto=alternative name(Deals 2 damage) name(Deals 2 damage) damage:2 target(anytarget)
 auto=alternative _ADVENTURE_
-auto=@targeted(this) from(*|opponentzones):name(Deals 2 damage) damage:2 opponent
-auto=@targeted(this) from(*|myzones):name(Deals 2 damage) damage:2 controller
+auto=@targeted(this) from(*|opponentcastingzone,opponentstack):name(Deals 2 damage) damage:2 opponent
+auto=@targeted(this) from(*|mycastingzone,mystack):name(Deals 2 damage) damage:2 controller
 text=Whenever Bonecrusher Giant becomes the target of a spell, Bonecrusher Giant deals 2 damage to that spell's controller. // Damage can't be prevented this turn. Stomp deals 2 damage to any target.
 mana={2}{R}
 type=Creature
@@ -27075,8 +27077,8 @@ type=Instant
 [card]
 name=Demonfire
 target=anytarget
-auto=aslongas(*|myhand) shadow <1
 auto=exiledeath
+auto=if type(*|myhand)~equalto~0 then all(this|mystack) surehit
 auto=damage:X
 text=Demonfire deals X damage to target creature or player. If a creature dealt damage this way would die this turn, exile it instead. -- Hellbent - If you have no cards in hand, Demonfire can't be countered and the damage can't be prevented.
 mana={X}{R}
@@ -35923,8 +35925,7 @@ toughness=2
 [/card]
 [card]
 name=Everlasting Torment
-#MISSING:Damage can't be prevented
-abilities=nolifegain,nolifegainopponent
+abilities=nolifegain,nolifegainopponent,noshields
 auto=lord(creature|battlefield) transforms((,newability[undamageable],newability[_ENRAGE_counter(-1/-1.thatmuch)]))
 text=Players can't gain life. -- Damage can't be prevented. -- All damage is dealt as though its source had wither. (A source with wither deals damage to creatures in the form of -1/-1 counters.)
 mana={2}{BR}
@@ -36583,7 +36584,7 @@ type=Enchantment
 [/card]
 [card]
 name=Excruciator
-#MISSING: damage can't be prevented
+abilities=surehit
 text=Damage that would be dealt by Excruciator can't be prevented.
 mana={6}{R}{R}
 type=Creature
@@ -38581,8 +38582,8 @@ toughness=5
 [/card]
 [card]
 name=Fear, Fire, Foes!
-#MISSING:Damage can't be prevented
 target=creature
+auto=shieldsdown
 auto=damage:fullpaid && all(other creature|targetcontrollerbattlefield) damage:1
 text=Damage can't be prevented this turn. Fear, Fire, Foes! deals X damage to target creature and 1 damage to each other creature with the same controller.
 mana={X}{R}
@@ -40606,7 +40607,7 @@ toughness=3
 [/card]
 [card]
 name=Flames of the Blood Hand
-#MISSING:damage can't be prevented
+abilities=surehit
 auto=choice name(Damage opponent) damage:4 opponent && all(*|mybattlefield) transforms((,newability[nolifegainopponent])) ueot && all(*|opponentbattlefield) transforms((,newability[nolifegain])) ueot
 auto=choice name(Damage yourself) damage:4 controller && all(*|mybattlefield) transforms((,newability[nolifegain])) ueot && all(*|opponentbattlefield) transforms((,newability[nolifegainopponent])) ueot
 text=Flames of the Blood Hand deals 4 damage to target player. The damage can't be prevented. If that player would gain life this turn, that player gains no life instead.
@@ -57798,10 +57799,10 @@ toughness=1
 [/card]
 [card]
 name=Insult // Injury
-#MISSING: damage can't be prevented
 abilities=hasaftermath
 otherrestriction=type(creature|battlefield)~morethan~0
 flashback={2}{R} name(Injury)
+auto=ifnot paid(flashback) then shieldsdown
 auto=ifnot paid(flashback) then token(Insult Emblem,Emblem,0/0,shroud,indestructible,notrigger,unearth) and!( transforms((,newability[@damaged(planeswalker|opponentBattlefield) from(*|*) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(creature|opponentBattlefield) from(*|*) doubled:damage:thatmuch all(trigger[to])],newability[@damagefoeof(player) from(*|*) doubled:damage:thatmuch opponent],newability[@damaged(planeswalker|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(creature|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damageof(player) from(*|myzones) doubled:damage:thatmuch controller])) ueot )!
 auto=if paid(flashback) then choice name(Damage creature) name(Damage creature) damage:2 target(creature|battlefield) && ability$!name(Damage player) name(Damage player) damage:2 target(player)!$ controller
 text=Damage can't be prevented this turn. If a source you control would deal damage this turn, it deals double that damage instead. -- Aftermath (Cast this spell only from your graveyard. Then exile it.) Injury deals 2 damage to target creature and 2 damage to target player.
@@ -64876,8 +64877,8 @@ type=Sorcery
 [/card]
 [card]
 name=Lava Burst
-#MISSING: damage can't be prevented
 target=anytarget
+auto=if cantargetcard(creature|battlefield) then unshielded
 auto=damage:X
 text=Lava Burst deals X damage to target creature or player. If Lava Burst would deal damage to a creature, that damage can't be prevented or dealt instead to another creature or player.
 mana={X}{R}
@@ -65831,8 +65832,7 @@ type=Enchantment
 [/card]
 [card]
 name=Leyline of Punishment
-#MISSING: Damage can't be prevented
-abilities=leyline,nolifegain,nolifegainopponent
+abilities=leyline,nolifegain,nolifegainopponent,noshields
 text=If Leyline of Punishment is in your opening hand, you may begin the game with it on the battlefield. -- Players can't gain life. -- Damage can't be prevented.
 mana={2}{R}{R}
 type=Enchantment
@@ -66291,6 +66291,7 @@ name=Lightning Surge
 target=anytarget
 flashback={5}{R}{R}
 auto=if type(*|mygraveyard)~lessthan~7 then damage:4
+auto=_THRESHOLD_ all(this|mystack) surehit
 auto=_THRESHOLD_ damage:6
 text=Lightning Surge deals 4 damage to target creature or player. -- Threshold - If seven or more cards are in your graveyard, instead Lightning Surge deals 6 damage to that creature or player and the damage can't be prevented. -- Flashback {5}{R}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)
 mana={3}{R}{R}
@@ -69391,7 +69392,7 @@ type=Sorcery
 [/card]
 [card]
 name=Malignus
-#MISSING: Damage can't be prevented
+abilities=surehit
 anyzone=halfupopponentlifetotal/halfupopponentlifetotal cdaactive
 text=Malignus's power and toughness are each equal to half the highest life total among your opponents, rounded up. -- Damage that would be dealt by Malignus can't be prevented.
 mana={3}{R}{R}
@@ -84097,7 +84098,7 @@ toughness=2
 [/card]
 [card]
 name=Pinpoint Avalanche
-#MISSING: damage can't be prevented
+abilities=surehit
 target=creature
 auto=damage:4
 text=Pinpoint Avalanche deals 4 damage to target creature. The damage can't be prevented.
@@ -87400,6 +87401,7 @@ type=Instant
 [card]
 name=Pyrewood Gearhulk
 abilities=menace,vigilance
+auto=shieldsdown
 auto=all(other creature|myBattlefield) 2/2
 auto=all(other creature|myBattlefield) vigilance
 auto=all(other creature|myBattlefield) menace 
@@ -87910,7 +87912,7 @@ name=Questing Beast
 abilities=vigilance,deathtouch,haste
 auto=cantbeblockedby(creature[power<=2])
 auto=@combatdamagefoeof(player) from(this):damage:thatmuch target(planeswalker|opponentbattlefield)
-#MISSING: damage can't be prevented
+auto=lord(creature|myBattlefield) surecombat
 text=Vigilance, deathtouch, haste -- Questing Beast can't be blocked by creatures with power 2 or less. -- Combat damage that would be dealt by creatures you control can't be prevented. -- Whenever Questing Beast deals combat damage to an opponent, it deals that much damage to target planeswalker that player controls.
 mana={2}{G}{G}
 type=Legendary Creature
@@ -103879,9 +103881,9 @@ toughness=1
 [/card]
 [card]
 name=Skullcrack
-#MISSING:Damage can't be prevented
 target=player
-auto=transforms((,newability[nolifegain],newability[nolifegainopponent])) ueot
+auto=all(*|battlefield) transforms((,newability[nolifegain],newability[nolifegainopponent])) ueot
+auto=shieldsdown
 auto=damage:3
 text=Players can't gain life this turn. Damage can't be prevented this turn. Skullcrack deals 3 damage to target player.
 mana={1}{R}
@@ -111793,7 +111795,7 @@ toughness=2
 [/card]
 [card]
 name=Sunspine Lynx
-abilities=nolifegain,nolifegainopponent
+abilities=nolifegain,nolifegainopponent,noshields
 auto=damage:type:land[-basic]:mybattlefield controller
 auto=damage:type:land[-basic]:opponentbattlefield opponent
 text=Players can't gain life. -- Damage can't be prevented. -- When Sunspine Lynx enters, it deals damage to each player equal to the number of nonbasic lands that player controls.
@@ -122788,8 +122790,8 @@ toughness=3
 [/card]
 [card]
 name=Unstable Footing
-#MISSING: Damage can't be prevented is not supported ATM
 kicker={3}{R}
+auto=shieldsdown
 auto=if paid(kicker) then damage:5 target(player)
 text=Kicker {3}{R} (You may pay an additional {3}{R} as you cast this spell.) -- Damage can't be prevented this turn. If Unstable Footing was kicked, it deals 5 damage to target player.
 mana={R}
@@ -123189,10 +123191,10 @@ type=Artifact
 [/card]
 [card]
 name=Urza's Rage
-#MISSING: damage can't be prevented not supported ATM
 target=anytarget
 abilities=nofizzle
 kicker={8}{R}
+auto=if paid(kicker) then all(this|mystack) surehit
 auto=damage:3
 auto=if paid(kicker) then damage:7
 text=Kicker {8}{R} (You may pay an additional {8}{R} as you cast this spell.) -- Urza's Rage can't be countered. -- Urza's Rage deals 3 damage to target creature or player. If Urza's Rage was kicked, instead it deals 10 damage to that creature or player and the damage can't be prevented.
@@ -128493,8 +128495,7 @@ toughness=4
 [/card]
 [card]
 name=Whippoorwill
-#MISSING: damage can't be prevented
-auto={G}{G}{T}:name(Creature can't be regenerated) target(creature) transforms((,newability[cantregen],newability[exiledeath])) ueot
+auto={G}{G}{T}:name(Creature can't be regenerated) target(creature) transforms((,newability[cantregen],newability[exiledeath],unshielded)) ueot
 text={G}{G}, {T}: Target creature can't be regenerated this turn. Damage that would be dealt to that creature this turn can't be prevented or dealt instead to another creature or player. When the creature dies this turn, exile the creature.
 mana={G}
 type=Creature
@@ -128898,8 +128899,8 @@ type=Instant
 [/card]
 [card]
 name=Wild Slash
-#MISSING:Damage can't be prevented is not supported ATM
 target=anytarget
+auto=_FEROCIOUS_ shieldsdown
 auto=damage:2
 text=Ferocious - If you control a creature with power 4 or greater, damage can't be prevented this turn. -- Wild Slash deals 2 damage to target creature or player.
 mana={R}

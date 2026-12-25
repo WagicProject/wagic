@@ -270,7 +270,11 @@ const char* Constants::MTGBasicAbilities[] = {
     "canloyaltyasinst", // Can activate loyalty abilities as instant (e.g. "The Wandering Emperor").
     "canplayenchantmentlibrarytop", // May play enchantments from top
 	"affinitytwoalldeadcreatures", // Costs {2} less to cast for each creature that died this turn
-    "nosacascost" // Can't be sacrificed as a cost, but by effects (e.g. "Angel of Jubilation").
+    "nosacascost", // Can't be sacrificed as a cost, but by effects (e.g. "Angel of Jubilation").
+    "surehit", // The damage it deals can't be prevented (e.g. "Excruciator")
+    "surecombat", // The combat damage it deals can't be prevented (e.g. "Questing Beast")
+    "unshielded", // Damage that is dealt to it can't be prevented (e.g. "Whippoorwill")
+    "noshields" // As long as it is on the battlefield no damage can be prevented (e.g. "Leyline of Punishment"). "This turn": the ability shieldsdown
 };
 
 map<string,int> Constants::MTGBasicAbilitiesMap;

@@ -1,0 +1,25 @@
+#Questing Beast: combat damage of your creatures can't be prevented by Holy Day
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Questing Beast,Hill Giant,Plains
+hand:Holy Day
+[PLAYER2]
+[DO]
+goto attackers
+Questing Beast
+Hill Giant
+Plains
+Holy Day
+no
+no
+show
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Questing Beast,Hill Giant,Plains
+graveyard:Holy Day
+[PLAYER2]
+life:13
+[END]

@@ -73,6 +73,7 @@ class GameObserver{
   CombatStep combatStep;
   int dealing; //counts the times damage is dealt together (combat), negative in between
   int turn;
+  int shieldsDown; //the turn in which damage can't be prevented (Skullcrack), -1: none
   int forceShuffleLibraries();
   int targetListIsSet(MTGCardInstance * card);
   PhaseRing * phaseRing;

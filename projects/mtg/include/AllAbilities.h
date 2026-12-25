@@ -5045,6 +5045,16 @@ public:
     ~AAAlterRingTemptations();
 };
 
+//"Damage can't be prevented this turn"
+class AAShieldsDown: public ActivatedAbility
+{
+public:
+    AAShieldsDown(GameObserver* observer, int _id, MTGCardInstance * _source);
+    int resolve();
+    const string getMenuText();
+    AAShieldsDown * clone() const;
+};
+
 //Monarch
 class AAAlterMonarch: public ActivatedAbilityTP
 {

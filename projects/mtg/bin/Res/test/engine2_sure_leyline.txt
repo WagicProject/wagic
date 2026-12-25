@@ -1,0 +1,33 @@
+#Leyline of Punishment: no damage can be prevented while it is there; Phantom Nantuko still loses its counter
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Leyline of Punishment
+hand:851,Shock,Shock
+manapool:{W}{R}{R}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+851
+choice 1
+p2
+no
+no
+Shock
+p2
+no
+no
+Shock
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Leyline of Punishment
+graveyard:851,Shock,Shock
+[PLAYER2]
+life:16
+inplay:Craw Wurm
+[END]

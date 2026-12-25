@@ -65,6 +65,21 @@ static void rememberDamageToPlayer(MTGCardInstance * source, Damageable * target
     }
 }
 
+//"Damage can't be prevented this turn", "damage that would be dealt by this can't be prevented" ...
+bool Damage::canBePrevented()
+{
+    if (observer->shieldsDown == observer->turn)
+        return false;
+    if (source && (source->has(Constants::SUREHIT) || (typeOfDamage == DAMAGE_COMBAT && source->has(Constants::SURECOMBAT))))
+        return false;
+    if (target && target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && ((MTGCardInstance *) target)->has(Constants::UNSHIELDED))
+        return false;
+    for (size_t i = 0; i < observer->players.size(); ++i)
+        if (observer->players[i]->inPlay()->hasAbility(Constants::NOSHIELDS))
+            return false;
+    return true;
+}
+
 int Damage::resolve()
 {
     if (damage < 0)
@@ -95,13 +110,14 @@ int Damage::resolve()
     //reserved for culmulitive absorb ability coding
 
     //prevent next damage-----------------------------
-    if (target->preventable > 0)
+    const bool sure = !canBePrevented();
+    if (target->preventable > 0 && !sure)
     {
         int preventing = MIN(target->preventable, damage);
         damage -= preventing;
         target->preventable -= preventing;
     }
-    else
+    else if (!sure)
     {
         target->preventable = 0;
     }
@@ -110,28 +126,29 @@ int Damage::resolve()
         damage *= observer->mLayers->actionLayer()->multiplier(e);
     //-------------------------------------------------
     //Ajani Steadfast ---
-    if(target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && (((MTGCardInstance*)target)->hasType("planeswalker") || ((MTGCardInstance*)target)->hasType("battle")) && ((MTGCardInstance*)target)->controller()->forcefield)
+    if(target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && (((MTGCardInstance*)target)->hasType("planeswalker") || ((MTGCardInstance*)target)->hasType("battle")) && ((MTGCardInstance*)target)->controller()->forcefield && !sure)
         damage = 1;
     if (target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE)
     {
         MTGCardInstance * _target = (MTGCardInstance *) target;
-        if ((_target)->protectedAgainst(source))
+        if (!sure && (_target)->protectedAgainst(source))
             damage = 0;
         //rulings = 10/4/2004    The damage prevention ability works even if it has no counters, as long as some effect keeps its toughness above zero.
         //these creature are essentially immune to damage. however 0/-1 effects applied through lords or counters can kill them.
-        if ((_target)->has(Constants::PROTECTIONFROMCOLOREDSPELLS))
+        if (!sure && (_target)->has(Constants::PROTECTIONFROMCOLOREDSPELLS))
         {//damage is prevented as long as the damage source is a spell on the stack...
             if((source->currentZone == source->controller()->opponent()->game->stack||source->currentZone == source->controller()->game->stack) && (source->hasColor(1)||source->hasColor(2)||source->hasColor(3)||source->hasColor(4)||source->hasColor(5)))
                 damage = 0;
         }
         if ((_target)->has(Constants::PHANTOM))
         {
-            damage = 0;
+            if (!sure) //the counter goes in any case
+                damage = 0;
             if (observer->dealing <= 0 || _target->hurtTogether != observer->dealing) //once for all that is dealt together
                 (_target)->counters->removeCounter(1, 1);
             _target->hurtTogether = observer->dealing;
         }
-        if ((_target)->has(Constants::ABSORB))
+        if (!sure && (_target)->has(Constants::ABSORB))
         {
             damage -=  (_target)->basicAbilities[(int)Constants::ABSORB];
             if(damage < 0)
@@ -145,7 +162,7 @@ int Damage::resolve()
             }
             damage = 0;
         }
-        if ((_target)->has(Constants::VIGOR))
+        if (!sure && (_target)->has(Constants::VIGOR))
         {
             for (int j = damage; j > 0; j--)
             {
@@ -153,7 +170,7 @@ int Damage::resolve()
             }
             damage = 0;
         }
-        if ((_target)->has(Constants::NONCOMBATVIGOR) && typeOfDamage != DAMAGE_COMBAT)
+        if (!sure && (_target)->has(Constants::NONCOMBATVIGOR) && typeOfDamage != DAMAGE_COMBAT)
         {
             for (int j = damage; j > 0; j--)
             {
@@ -167,7 +184,8 @@ int Damage::resolve()
             {
                 (_target)->counters->removeCounter(1, 1);
             }
-            damage = 0;
+            if (!sure)
+                damage = 0;
         }
         if (!damage)
         {
@@ -179,7 +197,7 @@ int Damage::resolve()
     }
     if (target->type_as_damageable == Damageable::DAMAGEABLE_PLAYER)
     {//Ajani Steadfast
-        if(((Player*)target)->forcefield)
+        if(((Player*)target)->forcefield && !sure)
             damage = 1;
         if(source->has(Constants::LIBRARYEATER) && typeOfDamage == 1)
         {

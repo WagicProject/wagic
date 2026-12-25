@@ -1,0 +1,38 @@
+#Skullcrack and Demonfire without cards in hand: the damage goes through Healing Salve
+[INIT]
+firstmain
+[PLAYER1]
+hand:851,851,Skullcrack,Demonfire
+manapool:{W}{W}{R}{R}{R}{R}{R}{R}{R}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+851
+choice 1
+p2
+no
+no
+851
+choice 1
+Craw Wurm
+no
+no
+Skullcrack
+p2
+no
+no
+show
+Demonfire
+choice 4
+Craw Wurm
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:851,851,Skullcrack,Demonfire
+[PLAYER2]
+life:17
+exile:Craw Wurm
+[END]

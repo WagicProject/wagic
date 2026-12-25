@@ -1064,3 +1064,7 @@ engine2_storm_copies.txt
 engine2_exile_instead.txt
 engine2_last_loyalty_counter.txt
 engine2_aura_leaves.txt
+engine2_sure_spell.txt
+engine2_sure_combat.txt
+engine2_sure_leyline.txt
+engine2_sure_target.txt

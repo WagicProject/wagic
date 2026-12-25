@@ -21504,7 +21504,7 @@ toughness=2
 [/card]
 [card]
 name=Combust
-abilities=nofizzle
+abilities=nofizzle,surehit
 target=creature[blue;white]
 auto=damage:5
 text=Combust can't be countered by a spell or ability. -- Combust deals 5 damage to target blue or white creature. This damage can't be prevented.

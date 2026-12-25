@@ -52,6 +52,7 @@ WEvent * REDamagePrevention::replace(WEvent *event)
     if (!e) return event;
     Damage *d = e->damage;
     if (d->typeOfDamage != typeOfDamage && typeOfDamage != Damage::DAMAGE_ALL_TYPES) return event;
+    if (!d->canBePrevented()) return event; //the shield is not used up
     if ((!tcSource || tcSource->canTarget(d->source)) && (!tcTarget || tcTarget->canTarget(d->target)))
     {
         if (ofEach.size())

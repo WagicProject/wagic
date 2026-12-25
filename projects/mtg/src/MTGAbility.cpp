@@ -4592,6 +4592,10 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         return a;
     }
 
+    //damage can't be prevented this turn
+    if (s.find("shieldsdown") != string::npos)
+        return NEW AAShieldsDown(observer, id, card);
+
     //becomes monarch
     vector<string> splitMonarch = parseBetween(s, "becomesmonarch", " ", false);
     if (splitMonarch.size())

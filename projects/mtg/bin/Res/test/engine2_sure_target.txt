@@ -1,0 +1,27 @@
+#Lava Burst: sure for a creature, not for a player
+[INIT]
+firstmain
+[PLAYER1]
+hand:Healing Salve,Lava Burst
+manapool:{W}{R}{R}{R}{R}{R}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+Healing Salve
+choice 1
+Craw Wurm
+no
+no
+Lava Burst
+choice 4
+Craw Wurm
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Healing Salve,Lava Burst
+[PLAYER2]
+graveyard:Craw Wurm
+[END]
