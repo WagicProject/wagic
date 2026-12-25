@@ -1273,7 +1273,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                             cd->CDnocolor = 1;
                     }
 
-                    if (attribute.find("chosencolor") != string::npos)
+                    if (card && attribute.find("chosencolor") != string::npos)
                     {
                         attributefound = 1;
                         if (minus)
@@ -1282,7 +1282,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                             cd->setColor(card->chooseacolor);
                     }
 
-                    if (attribute.find("chosentype") != string::npos)
+                    if (card && attribute.find("chosentype") != string::npos)
                     {
                         attributefound = 1;
                         if (minus)
