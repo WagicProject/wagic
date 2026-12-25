@@ -329,6 +329,7 @@ public:
 class TargetAbility : public ActivatedAbility, public NestedAbility
 {
 public:
+    static bool sNextTarget; //the ability is done for its second target, its third ..: "whenever you proliferate" is once for all
     TargetAbility(GameObserver* observer, int id, MTGCardInstance * card, TargetChooser * _tc,ManaCost * _cost = NULL, int _playerturnonly = 0, string castRestriction = "");
     TargetAbility(GameObserver* observer, int id, MTGCardInstance * card,ManaCost * _cost = NULL, int _playerturnonly = 0, string castRestriction = "");
     ~TargetAbility();

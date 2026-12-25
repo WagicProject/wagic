@@ -1,0 +1,35 @@
+#"Whenever you proliferate" is once for all the permanents that were chosen (Scheming Aspirant)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Steady Progress
+manapool:{2}{U}
+inplay:Scheming Aspirant,Triskelion,Clockwork Beetle
+library:Forest,Island
+[PLAYER2]
+
+[DO]
+Steady Progress
+no
+no
+show
+choice 0
+Triskelion
+Clockwork Beetle
+show
+done
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:22
+graveyard:Steady Progress
+inplay:Scheming Aspirant,Triskelion,Clockwork Beetle
+library:Forest
+hand:Island
+[PLAYER2]
+life:18
+[END]

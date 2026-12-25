@@ -3508,7 +3508,7 @@ int AAProliferate::resolve()
             a->resolve();
         }
     }
-    if(!notrigger){
+    if(!notrigger && !TargetAbility::sNextTarget){
         WEventplayerProliferated * e = NEW WEventplayerProliferated(source->controller());
         e->source = source;
         game->receiveEvent(e);
