@@ -1068,3 +1068,4 @@ engine2_sure_spell.txt
 engine2_sure_combat.txt
 engine2_sure_leyline.txt
 engine2_sure_target.txt
+engine2_none_acts_on_nothing.txt

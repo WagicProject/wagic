@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include <string.h>
 
 #include "MTGAbility.h"
 #include "CardRefs.h"
@@ -6426,6 +6427,29 @@ int AbilityFactory::computeX(Spell * spell, MTGCardInstance * card)
     return 0;
 }
 
+//"Return up to two target creatures": with no target chosen a line without a target of its own would act on the spell itself.
+//Is this such a line (moveto(hand), tap && life:4)? Not "draw:1 controller", "create(..)", "all(..) .."
+static bool needsTheTargetOfTheSpell(string s)
+{
+    std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+    s = s.substr(0, min(s.find("&&"), s.find(" and!("))); //what follows belongs to each target: "sacrifice && add{1}"
+    if (s.find("targetcontroller") == string::npos
+        && (s.find("target(") != string::npos || s.find("all(") != string::npos || s.find(" controller") != string::npos || s.find(" opponent") != string::npos))
+        return false;
+    if (s.find("activate castcard(") != string::npos)
+        return true;
+    size_t begin = s.find_first_not_of(' ');
+    while (begin != string::npos && s.compare(begin, 5, "name(") == 0)
+        begin = s.find_first_not_of(' ', min(s.find(')', begin), s.size() - 1) + 1);
+    if (begin == string::npos)
+        return false;
+    static const char * const acts[] = { "moveto(", "destroy", "bury", "sacrifice", "tap", "untap", "(blink)", "damage:", "life:", "draw:", "token(", "counter(", "add{" };
+    for (size_t i = 0; i < sizeof(acts) / sizeof(acts[0]); ++i)
+        if (s.compare(begin, strlen(acts[i]), acts[i]) == 0)
+            return true;
+    return false;
+}
+
 int AbilityFactory::getAbilities(vector<MTGAbility *> * v, Spell * spell, MTGCardInstance * card, int id, MTGGameZone * dest)
 {
     if (!card && spell)
@@ -6544,7 +6568,7 @@ int AbilityFactory::getAbilities(vector<MTGAbility *> * v, Spell * spell, MTGCar
     int result = id;
 
     magicText = AutoLineMacro::Process(magicText);
-
+    const bool noTarget = spell && !dest && spell->tc && !spell->tc->getNbTargets() && (spell->tc->canBeNone() || !spell->tc->maxtargets);
 
     while (magicText.size())
     {
@@ -6564,6 +6588,8 @@ int AbilityFactory::getAbilities(vector<MTGAbility *> * v, Spell * spell, MTGCar
         storedAbilityString.clear();
         storedAndAbility.clear();
         storedPayString.clear();
+        if (noTarget && needsTheTargetOfTheSpell(line))
+            continue;
         MTGAbility * a = parseMagicLine(line, result, spell, card, false, false, dest);
         if (a)
         {
