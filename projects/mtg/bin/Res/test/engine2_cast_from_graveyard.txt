@@ -1,0 +1,50 @@
+#Breathless Knight gets its counter and Archfiend's Vessel becomes a Demon when they are cast from the graveyard; a Vessel from the hand stays as it is
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Breathless Knight,681868
+hand:485411,Shock
+inplay:295419,236468
+manapool:{1}{W}{B}{B}{B}{R}{R}
+[PLAYER2]
+
+[DO]
+485411
+no
+no
+show
+295419
+show
+choice 1
+Breathless Knight
+no
+no
+show
+Breathless Knight
+no
+no
+show
+236468
+681868
+no
+no
+show
+681868
+no
+no
+show
+Shock
+Breathless Knight
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock
+exile:681868
+inplay:Breathless Knight,485411,295419,236468,-681868
+manapool:{R}
+[PLAYER2]
+
+[END]
