@@ -473,6 +473,8 @@ void GameObserver::startGame(GameType gtype, Rules * rules)
 
     if (rules) 
         rules->initGame(this);
+    for (size_t i = 0; i < players.size(); ++i)
+        players[i]->lastShuffleTurn = -1; //the shuffling before the duel is none of the first turn (Archive Trap)
 
     //Preload images from hand
     if (!players[0]->isAI())

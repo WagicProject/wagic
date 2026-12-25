@@ -261,6 +261,7 @@ void Player::takeMulligan()
         currentPlayerZones->library);
 
     currentPlayerZones->library->shuffle(); //Shuffle
+    lastShuffleTurn = -1; //still before the duel
 
     for (int i = 0; i < 7 && currentPlayerZones->library->nb_cards > 0; i++)
         game->drawFromLibrary(); //Always draw seven
@@ -297,6 +298,7 @@ void Player::serumMulligan()
         currentPlayerZones->exile);
 
     currentPlayerZones->library->shuffle(); //Shuffle
+    lastShuffleTurn = -1;
     
     for (int i = 0; i < (cardsinhand); i++)
         game->drawFromLibrary();

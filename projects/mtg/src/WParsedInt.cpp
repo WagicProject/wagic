@@ -1475,6 +1475,8 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "plastshlturn" || s == "olastshlturn")
     {
         intValue = (s == "plastshlturn")?card->controller()->lastShuffleTurn:card->controller()->opponent()->lastShuffleTurn;
+        if (intValue < 0)
+            intValue = 1000000; //never: less than 0 would be read as 0, and that is the first turn
     }
     else if (s == "hasprey" || s == "dualfaced" || s == "withpartner" || s == "totaldmg")
     {
