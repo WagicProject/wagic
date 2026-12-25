@@ -1,0 +1,19 @@
+#The embalmed Angel of Sanctions has mana value 0: Ratchet Bomb without counters destroys it
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Angel of Sanctions
+inplay:Ratchet Bomb
+manapool:{5}{W}
+[PLAYER2]
+[DO]
+Angel of Sanctions
+Ratchet Bomb
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Ratchet Bomb
+exile:Angel of Sanctions
+[PLAYER2]
+[END]
