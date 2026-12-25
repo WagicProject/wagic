@@ -1,0 +1,32 @@
+#Psychogenic Probe deals 2 damage for a Diabolic Tutor, not 2 for each card that goes back
+[INIT]
+firstmain
+[PLAYER1]
+inplay:46582
+hand:Diabolic Tutor
+manapool:{2}{B}{B}
+library:Forest,Forest,Forest,Forest,Swamp
+[PLAYER2]
+
+[DO]
+Diabolic Tutor
+no
+no
+show
+choice 0
+Swamp
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:18
+hand:Swamp
+library:Forest,Forest,Forest,Forest
+graveyard:Diabolic Tutor
+inplay:46582
+[PLAYER2]
+
+[END]
