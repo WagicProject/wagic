@@ -8272,6 +8272,38 @@ bool ListMaintainerAbility::canTarget(MTGGameZone * zone)
     return false;
 }
 
+//What an ability remembers about "once each turn"
+static void usesOf(MTGAbility * a, MTGCardInstance * card, vector<int *> & uses)
+{
+    if (!a)
+        return;
+    if (ATransformer * change = dynamic_cast<ATransformer *>(a))
+    {
+        map<Damageable *, vector<MTGAbility *> >::iterator mine = change->newAbilities.find(card);
+        for (size_t i = 0; mine != change->newAbilities.end() && i < mine->second.size(); ++i)
+            usesOf(mine->second[i], card, uses);
+    }
+    else if (GenericTriggeredAbility * triggered = dynamic_cast<GenericTriggeredAbility *>(a))
+    {
+        if (Trigger * t = dynamic_cast<Trigger *>(triggered->t))
+            uses.push_back(&t->triggeredTurn);
+    }
+    else if (ActivatedAbility * activated = dynamic_cast<ActivatedAbility *>(a))
+        uses.push_back(&activated->counters);
+}
+
+static void usesOfGiven(ListMaintainerAbility * giver, MTGCardInstance * card, vector<int *> & uses)
+{
+    ALord * lord = dynamic_cast<ALord *>(giver);
+    ATeach * teach = lord ? NULL : dynamic_cast<ATeach *>(giver);
+    if (!lord && !teach)
+        return;
+    const map<Damageable *, MTGAbility *> & given = lord ? lord->abilities : teach->skills;
+    map<Damageable *, MTGAbility *>::const_iterator mine = given.find(card);
+    if (mine != given.end())
+        usesOf(mine->second, card, uses);
+}
+
 void ListMaintainerAbility::updateTargets()
 {
     //remove invalid ones
@@ -8287,11 +8319,18 @@ void ListMaintainerAbility::updateTargets()
 
     std::sort(temp.begin(), temp.end(), MTGCardInstance::isOlder);
     std::set<MTGCardInstance *> stays;
+    map<MTGCardInstance *, vector<int> > usedBefore; //a card that only changed gets its abilities again: "once each turn" stays used (Stalwart Successor)
     for (size_t t = 0; t < temp.size(); ++t)
     {
         MTGCardInstance * card = temp[t];
         if (canBeInList(card))
+        {
             stays.insert(card);
+            vector<int *> uses;
+            usesOfGiven(this, card, uses);
+            for (size_t u = 0; u < uses.size(); ++u)
+                usedBefore[card].push_back(*uses[u]);
+        }
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
@@ -8331,6 +8370,14 @@ void ListMaintainerAbility::updateTargets()
         renewing = stays.count(card) != 0;
         added(card);
         renewing = false;
+        map<MTGCardInstance *, vector<int> >::const_iterator before = usedBefore.find(card);
+        if (before != usedBefore.end())
+        {
+            vector<int *> uses;
+            usesOfGiven(this, card, uses);
+            for (size_t u = 0; uses.size() == before->second.size() && u < uses.size(); ++u)
+                *uses[u] = before->second[u];
+        }
     }
 
     temp.clear();

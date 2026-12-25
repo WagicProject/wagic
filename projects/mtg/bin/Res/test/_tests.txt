@@ -1063,3 +1063,4 @@ rules_up_to_two_targets_none_there.txt
 rules_up_to_two_targets_own_effect.txt
 rules_interlude_under_humility.txt
 rules_annihilator_while_paying.txt
+rules_once_each_turn_from_a_lord.txt
