@@ -945,3 +945,4 @@ rules_until_my_next_turn_emblem.txt
 rules_emblem_of_the_second_player.txt
 rules_shroud_in_graveyards.txt
 rules_two_upkeeps.txt
+rules_life_from_a_modal_spell.txt

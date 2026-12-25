@@ -200,9 +200,9 @@ int Player::gainOrLoseLife(int value, MTGCardInstance* source)
     //Send life event to listeners
     WEvent * lifed = NULL;
     if(source  && source->name.empty() && source->storedSourceCard) // Fix for life gained inside ability$!!$ keyword.
-        lifed = NEW WEventLife(this, value, source->storedSourceCard);
+        lifed = NEW WEventLife(this, value, source->storedSourceCard->afterTheStack());
     else
-        lifed = NEW WEventLife(this, value, source);
+        lifed = NEW WEventLife(this, value, source ? source->afterTheStack() : source);
     observer->receiveEvent(lifed);
 
     return value;

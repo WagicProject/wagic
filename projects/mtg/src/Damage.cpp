@@ -29,6 +29,8 @@ void Damage::init(MTGCardInstance * _source, Damageable * _target, int _damage, 
         source = _source->storedSourceCard;
     else
         source = _source;
+    if (source)
+        source = source->afterTheStack();
 
     if (_damage < 0)
         _damage = 0; //Negative damages cannot happen

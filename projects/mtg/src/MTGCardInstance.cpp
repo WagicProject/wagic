@@ -2092,6 +2092,15 @@ int MTGCardInstance::removeCantBeTarget(TargetChooser * tc, int erase)
     return 0;
 }
 
+MTGCardInstance * MTGCardInstance::afterTheStack()
+{
+    MTGCardInstance * card = this;
+    if (hasType(Subtypes::TYPE_INSTANT) || hasType(Subtypes::TYPE_SORCERY))
+        while (!card->currentZone && card->next)
+            card = card->next;
+    return card;
+}
+
 int MTGCardInstance::CantBeTargetby(MTGCardInstance * card)
 {
     for (size_t i = 0; i < canttarget.size(); i++)

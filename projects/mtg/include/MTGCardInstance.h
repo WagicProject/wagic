@@ -259,6 +259,7 @@ public:
     int addCantBeTarget(TargetChooser * tc);
     int removeCantBeTarget(TargetChooser *tc, int erase = 0);
     int CantBeTargetby(MTGCardInstance * card);
+    MTGCardInstance * afterTheStack(); //an instant or sorcery whose choice was made when it had left the stack: the card where it is now
 
     vector<TargetChooser *>cantBeBlockedBys;
     vector<TargetChooser *>cantBeBlockerOfs;

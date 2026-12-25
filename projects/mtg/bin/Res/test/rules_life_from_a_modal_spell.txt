@@ -1,0 +1,23 @@
+#Healing Salve (a choice) is a white instant: Firesong and Sunspeaker deals 3
+[INIT]
+firstmain
+[PLAYER1]
+hand:Healing Salve
+inplay:Firesong and Sunspeaker
+manapool:{W}
+[PLAYER2]
+[DO]
+Healing Salve
+choice 0
+p1
+choice 0
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Firesong and Sunspeaker
+graveyard:Healing Salve
+life:23
+[PLAYER2]
+life:17
+[END]
