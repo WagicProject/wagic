@@ -3098,6 +3098,13 @@ int MTGSoulbondRule::receiveEvent(WEvent * event)
         for (size_t i = soulbonders.size(); i-- > 0;)
             if (!game->isInPlay(soulbonders[i])) //it left; reach() kept it until now
                 soulbonders.erase(soulbonders.begin() + i);
+        for (int i = 0; i < 2; i++) //whose partner is gone can be paired again, also with the partner that comes back at once
+        {
+            MTGGameZone * zone = game->players[i]->game->inPlay;
+            for (size_t k = 0; k < zone->cards.size(); ++k)
+                if (zone->cards[k]->myPair && !game->isInPlay(zone->cards[k]->myPair))
+                    zone->cards[k]->myPair = NULL;
+        }
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card;
         if (!card || !card->isCreature()) return 0;
