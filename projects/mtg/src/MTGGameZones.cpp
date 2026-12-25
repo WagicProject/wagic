@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 
+#include "ActionStack.h"
 #include "CardSelector.h"
 #include "MTGGameZones.h"
 #include "Player.h"
@@ -514,6 +515,17 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
     bool ripToken = false;
     if (card->discarderOwner)
         discarderOwner = card->discarderOwner;
+    //Obstinate Baloth: the opponent's spell makes you discard it, and it enters the battlefield with all that it does then
+    if (discarderOwner && card->has(Constants::DISCARDTOPLAYBYOPPONENT) && discarderOwner == card->controller()->opponent() && !asCopy
+        && from == card->controller()->game->hand && (to == g->players[0]->game->graveyard || to == g->players[1]->game->graveyard))
+    {
+        Spell * spell = NEW Spell(g, putInZone(card, from, card->controller()->game->temp));
+        spell->resolve();
+        copy = spell->source;
+        copy->discarderOwner = NULL; //when it dies, it dies
+        SAFE_DELETE(spell);
+        return copy;
+    }
     if (g->players[0]->game->battlefield->hasName("Rest in Peace")||g->players[1]->game->battlefield->hasName("Rest in Peace"))
         ripToken = true;
     //Madness or Put in Play...

@@ -1,0 +1,27 @@
+#Obstinate Baloth, discarded for Hymn to Tourach, enters the battlefield with its 4 life, and later dies like other creatures
+[INIT]
+firstmain
+[PLAYER1]
+hand:Hymn to Tourach,Doom Blade
+manapool:{B}{B}{1}{B}
+[PLAYER2]
+hand:Obstinate Baloth,Forest
+[DO]
+Hymn to Tourach
+p2
+no
+no
+show
+Doom Blade
+Obstinate Baloth
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Hymn to Tourach,Doom Blade
+[PLAYER2]
+life:24
+graveyard:Obstinate Baloth,Forest
+[END]

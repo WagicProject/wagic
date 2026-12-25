@@ -965,3 +965,4 @@ engine2_blinks_itself.txt
 engine2_shock_comes_back.txt
 engine2_chosen_color_of_others.txt
 engine2_equip_as_instant.txt
+engine2_discarded_into_play.txt
