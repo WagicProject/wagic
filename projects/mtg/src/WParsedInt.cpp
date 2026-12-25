@@ -709,6 +709,19 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         MTGCardInstance * attacked = target->isAttacking ? dynamic_cast<MTGCardInstance *>(target->isAttacking) : NULL;
         intValue = (attacked && attacked->hasType(Subtypes::TYPE_BATTLE))?1:0;
     }
+    else if (s == "planeswalkersattacked")//how many of its controller's planeswalkers creatures attack now
+    {
+        MTGGameZone * walkers = card->controller()->inPlay();
+        MTGGameZone * enemies = card->controller()->opponent()->inPlay();
+        intValue = 0;
+        for (int w = 0; w < walkers->nb_cards; ++w)
+            for (int c = 0; walkers->cards[w]->hasType(Subtypes::TYPE_PLANESWALKER) && c < enemies->nb_cards; ++c)
+                if (enemies->cards[c]->attacker && enemies->cards[c]->isAttacking == walkers->cards[w])
+                {
+                    ++intValue;
+                    break;
+                }
+    }
     else if (s == "attackedbattle")//it attacked a battle this turn
     {
         intValue = (target->attackedBattleTurn == target->getObserver()->turn)?1:0;
