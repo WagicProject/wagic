@@ -984,3 +984,4 @@ rules_embalmed_has_mana_value_0.txt
 rules_savage_stomp_with_a_dinosaur.txt
 rules_not_a_hydra.txt
 rules_cards_with_cycling.txt
+rules_manifested_creature_enters.txt

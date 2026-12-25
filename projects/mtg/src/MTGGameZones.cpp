@@ -608,6 +608,7 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         card->controller()->numOfCommandCast++;
     }
 
+    const bool faceDown = card->isMorphed && card->morphed; //(a token that waited in "temp" is deleted below)
     if (!(copy = from->removeCard(card, doCopy)))
         return NULL; //ERROR
     if ((to == g->players[0]->game->inPlay || to == g->players[1]->game->inPlay) && g->getCurrentGamePhase() == MTG_PHASE_ENDOFTURN && !inplaytoinplay)
@@ -817,6 +818,16 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
             if(ret->exerted)
                 ret->exerted = false;
         }
+    }
+    if (faceDown && doCopy && !inplaytoinplay && (to == g->players[0]->game->battlefield || to == g->players[1]->game->battlefield)
+        && from != g->players[0]->game->stack && from != g->players[1]->game->stack) //manifested: what sees it enter sees a 2/2 without color
+    {
+        copy->setColor(0, 1);
+        copy->types.clear();
+        copy->setType("Creature");
+        copy->basicAbilities.reset();
+        copy->setPower(2);
+        copy->setToughness(2);
     }
     if(!asCopy)
     {
