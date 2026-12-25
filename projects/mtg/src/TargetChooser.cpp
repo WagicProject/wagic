@@ -574,6 +574,12 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
     while (s1.size())
     {
         found = s1.find(",");
+        const size_t bracket = s1.find("[");
+        if (found != string::npos && bracket < found) //a comma inside [ ] belongs to a name: *[-Torbran, Thane of Red Fell;red]
+        {
+            const size_t bracketEnd = s1.find("]", bracket);
+            found = bracketEnd == string::npos ? bracketEnd : s1.find(",", bracketEnd);
+        }
         string typeName;
         if (found != string::npos)
         {
@@ -1489,7 +1495,9 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             }
             else
             {
-                ((TypeTargetChooser *) tc)->addType(typeName.c_str());
+                TypeTargetChooser * types = dynamic_cast<TypeTargetChooser *>(tc);
+                if (types) //not after "creature[..]": that is a chooser of another kind
+                    types->addType(typeName.c_str());
                 tc->maxtargets = maxtargets;
             }
         }

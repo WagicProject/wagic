@@ -779,7 +779,9 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         intValue = 0;
         WParsedInt * value = NEW WParsedInt(s.substr(7).c_str(), NULL, card);
         if(value){
-            intValue = std::rand() % value->getValue();
+            const int choices = value->getValue();
+            if (choices) //"genrandtype:*:myhand" with an empty hand: 0
+                intValue = std::rand() % choices;
             SAFE_DELETE(value);
         }
     }
