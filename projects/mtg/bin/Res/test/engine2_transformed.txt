@@ -1,0 +1,30 @@
+#Mutagen Connoisseur gets +1/+0 for a permanent that has transformed (Convicted Killer after a turn without spells)
+[INIT]
+untap
+[PLAYER1]
+inplay:Mutagen Connoisseur,Convicted Killer
+library:Forest,Island,Swamp
+[PLAYER2]
+library:Plains,Mountain,Wastes
+[DO]
+goto firstmain
+show
+goto attackers
+Mutagen Connoisseur
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Mutagen Connoisseur,Convicted Killer
+library:Forest,Island
+hand:Swamp
+[PLAYER2]
+life:19
+library:Plains,Mountain,Wastes
+[END]
