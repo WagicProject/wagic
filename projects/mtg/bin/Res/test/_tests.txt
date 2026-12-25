@@ -960,3 +960,4 @@ engine2_spent_mana_stays_spent.txt
 engine2_convoke_x_targets.txt
 engine2_transformed.txt
 engine2_attacking_only.txt
+engine2_kindred_is_not_red.txt

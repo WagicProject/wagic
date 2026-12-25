@@ -10,6 +10,16 @@
 #include "WEvent.h"
 #include "AllAbilities.h"
 
+//"red" is not a word of "kindred"
+static bool hasWord(const string& text, const string& word)
+{
+    for (size_t found = text.find(word); found != string::npos; found = text.find(word, found + 1))
+        if ((!found || !isalpha((unsigned char) text[found - 1]))
+            && (found + word.size() >= text.size() || !isalpha((unsigned char) text[found + word.size()])))
+            return true;
+    return false;
+}
+
 TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInstance * card, MTGAbility * ability)
 {
     //<totalmana:n> and <totalpower:n>: any number of cards that together have at most n
@@ -1257,7 +1267,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                     const bool isProtection = attribute.find("protection from ") != string::npos; //[protection from red] is not a red card
                     for (int cid = 1; cid < Constants::NB_Colors - 1 && !isProtection; cid++)
                     { 
-                        if (attribute.find(Constants::MTGColorStrings[cid]) != string::npos)
+                        if (hasWord(attribute, Constants::MTGColorStrings[cid]))
                         {
                             attributefound = 1;
                             if (minus)

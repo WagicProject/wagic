@@ -1,0 +1,29 @@
+#A filter with [-kindred] finds red cards: Spectral Arcanist casts Shock
+[INIT]
+firstmain
+[PLAYER1]
+hand:Spectral Arcanist
+graveyard:Shock
+manapool:{3}{U}
+[PLAYER2]
+
+[DO]
+Spectral Arcanist
+no
+no
+show
+choice 0
+Shock
+show
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Spectral Arcanist
+exile:Shock
+[PLAYER2]
+life:18
+[END]
