@@ -3847,7 +3847,7 @@ int GenericFlipACoin::resolve()
     }
     if(selection.size())
     {
-        MTGAbility * a1 = NEW MenuAbility(game, this->GetId(), target, source,false,selection);
+        MTGAbility * a1 = NEW MenuAbility(game, this->GetId(), target, source,true,selection);
         game->mLayers->actionLayer()->currentActionCard = (MTGCardInstance *)target;
         a1->resolve();
     }
