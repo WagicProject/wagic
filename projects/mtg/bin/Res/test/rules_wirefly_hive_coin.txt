@@ -1,0 +1,17 @@
+#Wirefly Hive: a won flip gives a Wirefly
+[INIT]
+firstmain
+seed 1
+[PLAYER1]
+inplay:Wirefly Hive
+manapool:{3}
+[PLAYER2]
+[DO]
+Wirefly Hive
+choice 0
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Wirefly Hive,*
+[PLAYER2]
+[END]
