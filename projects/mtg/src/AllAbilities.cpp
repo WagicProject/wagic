@@ -5438,6 +5438,14 @@ int AAFlip::resolve()
         while (_target->next)
             _target = _target->next;
 
+        //Nothing to turn over: Copy Enchantment was The Dragon-Kami Reborn, and in exile it is itself again. It stays there
+        //(it was taken out of its zone first, and was in no zone from then on)
+        if (!_target->currentZone || (flipStats == "backside" && _target->backSide == ""))
+        {
+            game->removeObserver(this);
+            return 0;
+        }
+
         MTGGameZone * currentZone = NULL;
         if(forcetype != "" && _target) // Added to flip Modal Double Faced cards (e.g. Zendikar Rising).
         {

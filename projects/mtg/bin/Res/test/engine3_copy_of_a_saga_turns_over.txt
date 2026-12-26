@@ -1,0 +1,34 @@
+#Copy Enchantment as a copy of Azusa's Many Journeys: chapter III exiles it, and it has no other side. It stays in exile (it was in no zone, and crashed)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Copy Enchantment
+library:Craw Wurm,Craw Wurm,Craw Wurm,Craw Wurm,Craw Wurm
+manapool:{2}{U}
+[PLAYER2]
+inplay:Azusa's Many Journeys
+library:Terror,Terror,Terror,Terror,Terror
+[DO]
+Copy Enchantment
+choice 0
+Azusa's Many Journeys
+eot
+eot
+eot
+eot
+next
+next
+next
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Copy Enchantment
+hand:*,*
+library:*,*,*
+life:23
+[PLAYER2]
+inplay:Likeness of the Seeker
+hand:*,*
+library:*,*,*
+life:23
+[END]
