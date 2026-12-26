@@ -216,7 +216,9 @@ void MTGRevealingCards::Update(float dt)
         //if any carddisplays are open, dont do anything until theyre closed, then wait your turn if multiple reveals trigger.
         return;
     }
-    if (game->mLayers->actionLayer()->menuObject || game->LPWeffect)
+    //LPWeffect stays until nothing waits on the stack, and what waits there may need this window to close first:
+    //an empty window closes at once (Incoming! brought a second Orah, whose trigger waited)
+    if (game->mLayers->actionLayer()->menuObject || (game->LPWeffect && !(initCD && zone->cards.empty())))
         return;//dont do any of this if a menuobject exist.
     if (!source->getObserver()->mLayers->actionLayer()->getCurrentTargetChooser() && !revealDisplay && !initCD)
     {

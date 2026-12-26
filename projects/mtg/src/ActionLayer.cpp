@@ -99,6 +99,9 @@ void ActionLayer::cleanGarbage(bool all)
     {
         //an ability that gave out others keeps a list of them, and used to touch it again after they were gone
         const std::set<ActionElement *> gone(garbage.begin(), garbage.end());
+        for (size_t i = 0; i < menuAbilities.size(); ++i)
+            if (gone.count(menuAbilities[i]))
+                menuAbilities[i] = NULL;
         for (size_t i = 0; i < mObjects.size(); ++i)
             if (mObjects[i])
                 static_cast<ActionElement *>(mObjects[i])->forget(gone);
@@ -559,6 +562,8 @@ void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * ask
 
     SAFE_DELETE(abilitiesMenu);
     abilitiesTriggered = NULL;
+    menuAbilities.clear();
+    vector<ActionElement *> triggeredAbilities;
 
     abilitiesMenu = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, object->getDisplayName().c_str());
     abilitiesTriggered = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, object->getDisplayName().c_str());
@@ -574,6 +579,7 @@ void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * ask
             if(dynamic_cast<MTGAbility*>(currentAction)->getCost()||dynamic_cast<PermanentAbility*>(currentAction))
             {
                 abilitiesMenu->Add(i, currentAction->getMenuText());
+                menuAbilities.push_back(currentAction);
             }
             else
             {
@@ -585,6 +591,7 @@ void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * ask
                 //a triggered or may ability as it leads to exploits.
                 //only exception is perminent abilities such as "cast card normally" which can share the menu with autohand=
                 abilitiesTriggered->Add(i, currentAction->getMenuText());
+                triggeredAbilities.push_back(currentAction);
             }
         }
     }
@@ -592,6 +599,7 @@ void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * ask
     {
         SAFE_DELETE(abilitiesMenu);
         abilitiesMenu = abilitiesTriggered;
+        menuAbilities = triggeredAbilities;
     }
     else
     {
@@ -613,6 +621,7 @@ void ActionLayer::setCustomMenuObject(Targetable * object, bool must,vector<MTGA
     }
     menuObject = object;
     SAFE_DELETE(abilitiesMenu);
+    menuAbilities.clear();
     abilitiesMenu = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, customName.size()?customName.c_str():object->getDisplayName().c_str());
     currentActionCard = NULL;
     abilitiesMenu->isMultipleChoice = false;
@@ -651,10 +660,12 @@ void ActionLayer::doReactTo(int menuIndex)
 void ActionLayer::ButtonPressed(int, int controlid)
 {
     stringstream stream;
+    ActionElement * chosen = NULL;
     for(size_t i = 0; i < abilitiesMenu->mObjects.size(); i++)
     {   // this computes the reverse from the doReactTo method
         if(abilitiesMenu->mObjects[i]->GetId() == controlid)
         {
+            chosen = menuAbility(i);
             stream << "choice " << i;
             observer->logAction(observer->currentActionPlayer, stream.str());
             break;
@@ -665,14 +676,13 @@ void ActionLayer::ButtonPressed(int, int controlid)
     {
         return ButtonPressedOnMultipleChoice();
     }
-    if (controlid >= 0 && controlid < static_cast<int>(mObjects.size()))
+    if (chosen && getIndexOf(chosen) != -1)
     {
-        ActionElement * currentAction = (ActionElement *) mObjects[controlid];
-        currentAction->reactToTargetClick(menuObject);
+        chosen->reactToTargetClick(menuObject);
         menuObject = 0;
         currentActionCard = NULL;
     }
-    else if (controlid == kCancelMenuID)
+    else if (controlid == kCancelMenuID || controlid >= 0) //or this ability is gone: it can't be used any more, and the menu must not stay
     {
         observer->mLayers->stackLayer()->endOfInterruption(false);
         menuObject = 0;

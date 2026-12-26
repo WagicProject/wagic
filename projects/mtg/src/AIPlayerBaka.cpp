@@ -2801,7 +2801,9 @@ int AIPlayerBaka::selectMenuOption()
                 if(object->abilitiesMenu->mObjects[k]->GetId() <= 0)
                     continue;
 
-                MTGAbility * checkEff = (MTGAbility *)object->mObjects[object->abilitiesMenu->mObjects[k]->GetId()];
+                MTGAbility * checkEff = (MTGAbility *)object->menuAbility(k);
+                if (!checkEff || object->getIndexOf(checkEff) == -1)
+                    continue;
                 int checked = getEfficiency(checkEff);
                 if(checked > 60 && checked > checkedLast)
                 {
