@@ -1798,6 +1798,9 @@ int MTGCardInstance::DangerRanking()
 
 int MTGCardInstance::setAttacker(int value)
 {
+    //a copy that comes attacking may have died on arrival (0/0, the legend rule): combat kept it in its list after it was deleted
+    if (value && observer && !isInPlay(observer))
+        return 0;
     Targetable * previousTarget = NULL;
     Targetable * target = NULL;
     Player * p = controller()->opponent();
