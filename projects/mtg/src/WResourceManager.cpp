@@ -863,7 +863,6 @@ void ResourceManagerImpl::InitFonts(const std::string& inLang)
         LoadWFont("pspf3", 16, Fonts::MENU_FONT);
         LoadWFont("f3", 16, Fonts::MENU_FONT);
         LoadWFont("magic", 16, Fonts::MAGIC_FONT);
-        LoadWFont("smallface", 12, Fonts::SMALLFACE_FONT);
 
         idOffset = Fonts::kSingleByteFontOffset;
     }
@@ -874,7 +873,6 @@ void ResourceManagerImpl::InitFonts(const std::string& inLang)
         LoadWFont("simon", 12, Fonts::MAIN_FONT);
         LoadWFont("f3", 16, Fonts::MENU_FONT);
         LoadWFont("magic", 16, Fonts::MAGIC_FONT);
-        LoadWFont("smallface", 12, Fonts::SMALLFACE_FONT);
 
         idOffset = Fonts::kSingleByteFontOffset;
     }
@@ -893,7 +891,7 @@ void ResourceManagerImpl::InitFonts(const std::string& inLang)
     LoadWFont("f3", 16, Fonts::MENU_FONT + idOffset);
     LoadWFont("magic", 16, Fonts::MAGIC_FONT + idOffset);
 #endif
-    LoadWFont("smallface", 7, Fonts::SMALLFACE_FONT + idOffset);
+    //(Fonts::SMALLFACE_FONT: see GetWFont)
 }
 
 int ResourceManagerImpl::ReloadWFonts()
@@ -910,15 +908,14 @@ int ResourceManagerImpl::ReloadWFonts()
 
 WFont* ResourceManagerImpl::LoadWFont(const string& inFontname, int inFontHeight, int inFontID)
 {
-    WFont* font = GetWFont(inFontID);
-    if (font)
-    {
-        return font;
-    }
+    FontMap::iterator loaded = mWFontMap.find(inFontID);
+    if (loaded != mWFontMap.end())
+        return loaded->second;
 
     string mFontName = inFontname + mFontFileExtension;
     string path = graphicsFile(mFontName);
 
+    WFont* font;
     if (mFontFileExtension == kExtension_font)
         font = NEW WUFont(inFontID, path.c_str(), inFontHeight, true);
     else if (mFontFileExtension == kExtension_gbk)
@@ -937,6 +934,14 @@ WFont* ResourceManagerImpl::GetWFont(int id)
     if (iter != mWFontMap.end())
     {
         font = iter->second;
+    }
+    else if (mWFontMap.size() && (id == Fonts::SMALLFACE_FONT || id == Fonts::SMALLFACE_FONT + (int) Fonts::kSingleByteFontOffset))
+    {
+        //Only a story can ask for this one. In Chinese and Japanese it takes 0.9 MB, so it is not there before
+        const bool large = id == Fonts::SMALLFACE_FONT && mWFontMap.count(Fonts::MAIN_FONT + Fonts::kSingleByteFontOffset);
+        mFontFileExtension = !large ? kExtension_png : options[Options::LANG].str == "cn" ? kExtension_gbk : kExtension_font;
+        font = LoadWFont("smallface", large ? 12 : 7, id);
+        mFontFileExtension = kExtension_png;
     }
     return font;
 }
