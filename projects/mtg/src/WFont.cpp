@@ -295,9 +295,10 @@ int WFBFont::PreCacheChar(const u8 *ch)
 
     code = this->GetCode(ch, &charLength);
     if (doubleWidthChar(ch) && mIndex) code = mIndex[code]; // mGBCode[] stores the final code.
+    const int key = doubleWidthChar(ch) ? code : -2 - code; // the 4 of the small letters is not the letter 52 of the large ones
 
     if (mGBCode[mCurr] != -1) for (int i = 0; i < mCacheSize; i++)
-        if (mGBCode[i] == code) return i;
+        if (mGBCode[i] == key) return i;
 
     int index = mCurr++;
     if (mCurr >= mCacheSize) mCurr = 0;
@@ -372,7 +373,7 @@ int WFBFont::PreCacheChar(const u8 *ch)
         y++;
     }
 
-    mGBCode[index] = code;
+    mGBCode[index] = key;
 
 #if defined (PSP)
     sceKernelDcacheWritebackAll();
@@ -693,9 +694,10 @@ int WGBKFont::PreCacheChar(const u8 *ch)
     u8 gray;
 
     code = this->GetCode(ch, &charLength);
+    const int key = GBKDoubleWidthChar(ch) ? code : -2 - code; // the 4 of the small letters is not the letter 52 of the large ones
 
     if (mGBCode[mCurr] != -1) for (int i = 0; i < mCacheSize; i++)
-        if (mGBCode[i] == code) return i;
+        if (mGBCode[i] == key) return i;
 
     int index = mCurr++;
     if (mCurr >= mCacheSize) mCurr = 0;
@@ -771,7 +773,7 @@ int WGBKFont::PreCacheChar(const u8 *ch)
         y++;
     }
 
-    mGBCode[index] = code;
+    mGBCode[index] = key;
 
 #if defined (PSP)
     sceKernelDcacheWritebackAll();
