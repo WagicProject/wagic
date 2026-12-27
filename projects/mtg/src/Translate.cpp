@@ -11,12 +11,62 @@ namespace
         Before(const string& text) : text(text) {}
         bool operator()(unsigned int a, unsigned int b) const { return strcmp(&text[a], &text[b]) < 0; }
     };
+
+    //Characters 0x80 to 0xFF of Windows-1252, which holds those of Latin-1
+    const char * const kPlain[128] = {
+        "", "", "'", "f", "\"", "...", "", "", "^", "", "S", "'", "OE", "", "Z", "",
+        "", "'", "'", "\"", "\"", "-", "-", "-", "~", "", "s", "'", "oe", "", "z", "Y",
+        " ", "", "c", "", "", "", "|", "", "", "", "a", "\"", "", "", "", "",
+        "", "", "2", "3", "'", "u", "", "-", "", "1", "o", "\"", "1/4", "1/2", "3/4", "",
+        "A", "A", "A", "A", "A", "A", "Ae", "C", "E", "E", "E", "E", "I", "I", "I", "I",
+        "D", "N", "O", "O", "O", "O", "O", "x", "O", "U", "U", "U", "U", "Y", "Th", "ss",
+        "a", "a", "a", "a", "a", "a", "ae", "c", "e", "e", "e", "e", "i", "i", "i", "i",
+        "d", "n", "o", "o", "o", "o", "o", "/", "o", "u", "u", "u", "u", "y", "th", "y" };
+
+    //The character that starts here, as plain letters. Reads UTF-8 and Windows-1252. at goes to its last byte
+    string plain(const string& text, size_t& at, size_t end, bool umlauts)
+    {
+        unsigned int c = (unsigned char) text[at];
+        const unsigned int second = at + 1 < end ? (unsigned char) text[at + 1] : 0;
+        const unsigned int third = at + 2 < end ? (unsigned char) text[at + 2] : 0;
+        if ((c == 0xC2 || c == 0xC3) && (second & 0xC0) == 0x80)
+        {
+            c = (c - 0xC2) * 64 + second;
+            ++at;
+        }
+        else if (c == 0xC5 && (second == 0x92 || second == 0x93)) //OE, oe
+        {
+            ++at;
+            return second == 0x92 ? "OE" : "oe";
+        }
+        else if (c == 0xE2 && second == 0x80 && (third & 0xC0) == 0x80) //dashes, quotation marks and dots
+        {
+            at += 2;
+            return third <= 0x95 ? "-" : third <= 0x9B ? "'" : third <= 0x9F ? "\"" : third == 0xA6 ? "..." : "";
+        }
+        if (umlauts)
+            switch (c)
+            {
+            case 0xC4: return "Ae";
+            case 0xD6: return "Oe";
+            case 0xDC: return "Ue";
+            case 0xE4: return "ae";
+            case 0xF6: return "oe";
+            case 0xFC: return "ue";
+            }
+        return kPlain[c - 128];
+    }
+
+    int hex(char c)
+    {
+        return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+    }
 }
 
-void Dictionary::read(const string& contents, bool pagebreaks)
+void Dictionary::read(const string& contents, Letters letters, bool pagebreaks)
 {
     mText.reserve(mText.size() + contents.size() + 1);
-    for (size_t start = 0; start < contents.size();)
+    for (size_t start = contents.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0; start < contents.size();) //some start with a mark
     {
         size_t end = contents.find('\n', start);
         if (end == string::npos) end = contents.size();
@@ -27,7 +77,27 @@ void Dictionary::read(const string& contents, bool pagebreaks)
         {
             mStarts.push_back(mText.size());
             for (size_t i = start; i < end; ++i)
-                mText += i == middle ? '\0' : pagebreaks && contents[i] == '@' ? '\n' : contents[i];
+            {
+                const char c = contents[i];
+                if (i == middle)
+                    mText += '\0';
+                else if (c == '\\' && i + 1 < end && contents[i + 1] == 'n')
+                {
+                    mText += '\n';
+                    ++i;
+                }
+                else if (c == '\\' && i + 3 < end && contents[i + 1] == 'x' && hex(contents[i + 2]) >= 0 && hex(contents[i + 3]) >= 0)
+                {
+                    mText += (char) (hex(contents[i + 2]) * 16 + hex(contents[i + 3]));
+                    i += 3;
+                }
+                else if (pagebreaks && c == '@')
+                    mText += '\n';
+                else if ((c & 0x80) && i > middle && letters != AS_THEY_ARE)
+                    mText += plain(contents, i, end, letters == PLAIN_UMLAUTS);
+                else
+                    mText += c;
+            }
             mText += '\0';
         }
         start = next;
@@ -122,6 +192,7 @@ Translator::Translator()
 {
     initDone = false;
     neofont = false;
+    letters = Dictionary::AS_THEY_ARE;
     //init();
 }
 
@@ -135,7 +206,7 @@ void Translator::load(const string& filename, Dictionary& dictionary)
 #if defined DEBUG_TRANSLATE
         checkMisses = 1;
 #endif
-        dictionary.read(contents);
+        dictionary.read(contents, letters);
     }
 
 #if defined DEBUG_TRANSLATE
@@ -178,7 +249,7 @@ void Translator::initDecks()
     {
         initDone = true;
         // Note: general language files don't include any line-break infomation
-        deckValues.read(contents, true);
+        deckValues.read(contents, letters, true);
     }
 }
 
@@ -199,8 +270,10 @@ void Translator::init()
             neofont = true;
         else
             neofont = false;
+        letters = neofont ? Dictionary::AS_THEY_ARE : lang == "de" ? Dictionary::PLAIN_UMLAUTS : Dictionary::PLAIN;
         initDone = true;
         load(name, values);
+        load("lang/" + lang + "_more.txt", values); //for a language whose file is not UTF-8 or ASCII
     }
 
     initCards();

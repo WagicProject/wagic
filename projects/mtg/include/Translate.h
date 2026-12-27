@@ -16,7 +16,12 @@ using namespace std;
 class Dictionary
 {
 public:
-    void read(const string& contents, bool pagebreaks = false); //adds the lines of a file. With pagebreaks an @ starts a new line
+    //Adds the lines of a file. \n stands for a new line, and with pagebreaks an @ too. \xB0 is the character with that number: so
+    //a file with Chinese characters can be plain ASCII, which every way of sending it leaves as it is.
+    //The fonts for European languages have no letters with accents, and left them out. With umlauts ("ue") or without, they come
+    //as plain letters
+    enum Letters { AS_THEY_ARE, PLAIN, PLAIN_UMLAUTS };
+    void read(const string& contents, Letters letters = AS_THEY_ARE, bool pagebreaks = false);
     void add(const string& from, const string& to);
     const char * find(const string& text) const; //NULL if there is none
     void clear();
@@ -33,6 +38,8 @@ class Translator
 protected:
     static Translator * mInstance;
     bool initDone;
+
+    Dictionary::Letters letters;
 
     void load(const string& filename, Dictionary& dictionary);
 public:
