@@ -63,45 +63,63 @@ namespace
     }
 }
 
-void Dictionary::read(const string& contents, Letters letters, bool pagebreaks)
+//The text of a file. Where letters stay as they are nothing gets longer, and it is changed where it lies: the cards in Chinese
+//are 1.1 MB, and there is no room for them twice
+void Dictionary::read(string& contents, Letters letters, bool pagebreaks)
 {
-    mText.reserve(mText.size() + contents.size() + 1);
-    for (size_t start = contents.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0; start < contents.size();) //some start with a mark
+    const bool inPlace = mText.empty() && letters == AS_THEY_ARE;
+    if (inPlace)
     {
-        size_t end = contents.find('\n', start);
-        if (end == string::npos) end = contents.size();
+        if (contents.empty() || contents[contents.size() - 1] != '\n') contents += '\n';
+        mText.swap(contents);
+    }
+    else
+        mText.reserve(mText.size() + contents.size() + 1);
+    const string& from = inPlace ? mText : contents;
+    const size_t size = from.size();
+    size_t at = inPlace ? 0 : mText.size(); //where the next letter goes
+#define PUT(c) do { if (inPlace) mText[at] = (c); else mText += (c); ++at; } while (0)
+    for (size_t start = from.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0; start < size;) //some start with a mark
+    {
+        size_t end = from.find('\n', start);
+        if (end == string::npos) end = size;
         const size_t next = end + 1;
-        if (end > start && contents[end - 1] == '\r') --end; //Handle DOS files
-        const size_t middle = contents.find('=', start);
+        if (end > start && from[end - 1] == '\r') --end; //Handle DOS files
+        const size_t middle = from.find('=', start);
         if (middle + 1 < end) //(where the translation is empty, the English text is shown)
         {
-            mStarts.push_back(mText.size());
+            mStarts.push_back(at);
             for (size_t i = start; i < end; ++i)
             {
-                const char c = contents[i];
+                const char c = from[i];
                 if (i == middle)
-                    mText += '\0';
-                else if (c == '\\' && i + 1 < end && contents[i + 1] == 'n')
+                    PUT('\0');
+                else if (c == '\\' && i + 1 < end && from[i + 1] == 'n')
                 {
-                    mText += '\n';
+                    PUT('\n');
                     ++i;
                 }
-                else if (c == '\\' && i + 3 < end && contents[i + 1] == 'x' && hex(contents[i + 2]) >= 0 && hex(contents[i + 3]) >= 0)
+                else if (c == '\\' && i + 3 < end && from[i + 1] == 'x' && hex(from[i + 2]) >= 0 && hex(from[i + 3]) >= 0)
                 {
-                    mText += (char) (hex(contents[i + 2]) * 16 + hex(contents[i + 3]));
+                    PUT((char) (hex(from[i + 2]) * 16 + hex(from[i + 3])));
                     i += 3;
                 }
                 else if (pagebreaks && c == '@')
-                    mText += '\n';
+                    PUT('\n');
                 else if ((c & 0x80) && i > middle && letters != AS_THEY_ARE)
-                    mText += plain(contents, i, end, letters == PLAIN_UMLAUTS);
+                {
+                    mText += plain(from, i, end, letters == PLAIN_UMLAUTS);
+                    at = mText.size();
+                }
                 else
-                    mText += c;
+                    PUT(c);
             }
-            mText += '\0';
+            PUT('\0');
         }
         start = next;
     }
+#undef PUT
+    if (inPlace) mText.resize(at);
     sort();
 }
 

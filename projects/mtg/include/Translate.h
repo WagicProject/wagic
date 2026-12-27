@@ -21,7 +21,7 @@ public:
     //The fonts for European languages have no letters with accents, and left them out. With umlauts ("ue") or without, they come
     //as plain letters
     enum Letters { AS_THEY_ARE, PLAIN, PLAIN_UMLAUTS };
-    void read(const string& contents, Letters letters = AS_THEY_ARE, bool pagebreaks = false);
+    void read(string& contents, Letters letters = AS_THEY_ARE, bool pagebreaks = false);
     void add(const string& from, const string& to);
     const char * find(const string& text) const; //NULL if there is none
     void clear();
