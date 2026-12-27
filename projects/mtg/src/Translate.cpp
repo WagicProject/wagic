@@ -73,7 +73,7 @@ void Dictionary::read(const string& contents, Letters letters, bool pagebreaks)
         const size_t next = end + 1;
         if (end > start && contents[end - 1] == '\r') --end; //Handle DOS files
         const size_t middle = contents.find('=', start);
-        if (middle < end)
+        if (middle + 1 < end) //(where the translation is empty, the English text is shown)
         {
             mStarts.push_back(mText.size());
             for (size_t i = start; i < end; ++i)

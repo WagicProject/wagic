@@ -2084,7 +2084,7 @@ void WGuiFilterItem::updateValue()
             mParent->subMenu->Add(FILTER_ALPHA, "First Letter");
             delMenu = false;
         }
-        if (!mNew) mParent->subMenu->Add(-2, "Remove");
+        if (!mNew) mParent->subMenu->Add(-2, translateAs("Remove", "button"));
         mParent->subMenu->Add(kCancelMenuID, "Cancel");
         if (delMenu)
         {

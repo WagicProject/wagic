@@ -890,10 +890,10 @@ void GameStateDeckViewer::renderOnScreenBasicInfo()
     WCardFilter * wc = mView->deck()->getFiltersRoot();
 
     if (wc)
-        sprintf(buffer, "%s %i of %i cards (%i unique)", (mView->deck() == myDeck) ? "DECK: " : " ", nowCopies, allCopies,
+        sprintf(buffer, _("%s %i of %i cards (%i unique)").c_str(), (mView->deck() == myDeck) ? _("DECK: ").c_str() : " ", nowCopies, allCopies,
                 mView->deck()->getCount(WSrcDeck::FILTERED_UNIQUE));
     else
-        sprintf(buffer, "%s%i cards (%i unique)", (mView->deck() == myDeck) ? "DECK: " : " ", allCopies,
+        sprintf(buffer, _("%s%i cards (%i unique)").c_str(), (mView->deck() == myDeck) ? _("DECK: ").c_str() : " ", allCopies,
                 mView->deck()->getCount(WSrcDeck::UNFILTERED_UNIQUE));
 
     float w = mFont->GetStringWidth(buffer);
