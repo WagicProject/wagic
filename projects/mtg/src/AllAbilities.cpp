@@ -1753,7 +1753,7 @@ const string AADamager::getMenuText()
         if(d.size())
         {
             WParsedInt parsedNum(d, NULL, source);
-            return _("Deal " + parsedNum.getStringValue() + " Damage to Player").c_str();
+            return _("Deal %s Damage to Player", parsedNum.getStringValue());
         }
         return "Damage Player";
     }
@@ -1761,7 +1761,7 @@ const string AADamager::getMenuText()
     if(d.size())
     {
         WParsedInt parsedNum(d, NULL, source);
-        return _("Deal " + parsedNum.getStringValue() + " Damage").c_str();
+        return _("Deal %s Damage", parsedNum.getStringValue());
     }
     return "Damage";
 }
@@ -1935,7 +1935,7 @@ const string AADepleter::getMenuText()
         if(nbcardsStr.size())
         {
             WParsedInt parsedNum(nbcardsStr, NULL, source);
-            return _("Ingest " + parsedNum.getStringValue()).c_str();
+            return _("Ingest %s", parsedNum.getStringValue());
         }
         return "Ingest";
     }
@@ -1943,7 +1943,7 @@ const string AADepleter::getMenuText()
     if(nbcardsStr.size())
     {
         WParsedInt parsedNum(nbcardsStr, NULL, source);
-        return _("Deplete " + parsedNum.getStringValue()).c_str();
+        return _("Deplete %s", parsedNum.getStringValue());
     }
     return "Deplete";
 }
@@ -2101,7 +2101,7 @@ AAModTurn::AAModTurn(GameObserver* observer, int _id, MTGCardInstance * card, Ta
     {
         WParsedInt numTurns(nbTurnStr, NULL, source);
         if(numTurns.getValue() > 0)
-            return _("Take " + numTurns.getStringValue() + " Extra Turn(s)").c_str();
+            return _("Take %s Extra Turn(s)", numTurns.getStringValue());
         else
             return "Skip A Turn(s)";
     }
@@ -4627,7 +4627,7 @@ const string AADrawer::getMenuText()
     if(nbcardsStr.size())
     {
         WParsedInt parsedNum(nbcardsStr, NULL, source);
-        return _("Draw " + parsedNum.getStringValue()).c_str();
+        return _("Draw %s", parsedNum.getStringValue());
     }
     return "Draw";
 }
@@ -6749,7 +6749,7 @@ const string AARandomDiscarder::getMenuText()
     if(nbcardsStr.size())
     {
         WParsedInt parsedNum(nbcardsStr, NULL, source);
-        return _("Discard " + parsedNum.getStringValue() + " at random").c_str();
+        return _("Discard %s at random", parsedNum.getStringValue());
     }
     return "Discard Random";
 }
@@ -9224,7 +9224,7 @@ const string AAttackSetCost::getMenuText()
     if(number.size())
     {
         WParsedInt parsedNum(number, NULL, source);
-        return _("Pay " + parsedNum.getStringValue() + " to attack").c_str();
+        return _("Pay %s to attack", parsedNum.getStringValue());
     }
     return "Attack Cost";
 }
@@ -9273,7 +9273,7 @@ const string ABlockSetCost::getMenuText()
     if(number.size())
     {
         WParsedInt parsedNum(number, NULL, source);
-        return _("Pay " + parsedNum.getStringValue() + " to block").c_str();
+        return _("Pay %s to block", parsedNum.getStringValue());
     }
     return "Block Cost";
 }

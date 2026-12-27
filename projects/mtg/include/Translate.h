@@ -63,6 +63,11 @@ public:
 };
 
 string _(string toTranslate);
+/// A text with a number in it: "Draw %s". A language may also have a line for one number ("Draw 1")
+string _(const char * text, const string& number);
+/// A word that means something else here than in other places, or than a card of that name. The line of the language file is
+/// "Clear (button)=...", and "Clear=..." where there is none
+string translateAs(const string& text, const char * meaning);
 
 extern bool neofont;
 #endif

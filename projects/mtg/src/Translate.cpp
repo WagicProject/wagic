@@ -286,4 +286,21 @@ string _(string toTranslate)
     return t->translate(toTranslate);
 }
 
+string _(const char * text, const string& number)
+{
+    string format = text;
+    const string whole = string(format).replace(format.find("%s"), 2, number);
+    const string line = _(whole);
+    if (line != whole) return line;
+    format = _(format);
+    const size_t at = format.find("%s");
+    return at == string::npos ? whole : format.replace(at, 2, number);
+}
+
+string translateAs(const string& text, const char * meaning)
+{
+    const string key = text + " (" + meaning + ")", line = _(key);
+    return line == key ? _(text) : line;
+}
+
 bool neofont;

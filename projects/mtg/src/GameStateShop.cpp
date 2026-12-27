@@ -179,7 +179,7 @@ string GameStateShop::descPurchase(int controlId, bool tiny)
     if (mInventory[controlId] <= 0)
     {
         if (tiny)
-            sprintf(buffer, _("SOLD OUT").c_str(), name.c_str());
+            return _("SOLD OUT");
         else
             sprintf(buffer, _("%s : SOLD OUT").c_str(), name.c_str());
         return buffer;
