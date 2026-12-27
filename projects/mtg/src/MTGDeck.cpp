@@ -759,12 +759,8 @@ CardPrimitive * MTGAllCards::addPrimitive(CardPrimitive * primitive, MTGCard * c
         return NULL;
     }
     //translate cards text
-    Translator * t = Translator::GetInstance();
-    map<string,string>::iterator it = t->tempValues.find(primitive->name);
-    if (it != t->tempValues.end())
-    {
-        primitive->setText(it->second);
-    }
+    if (const char * text = Translator::GetInstance()->tempValues.find(primitive->name))
+        primitive->setText(text);
 
     //Legacy:
     //For the Deck editor, we need Lands and Artifact to be colors...

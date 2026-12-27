@@ -3,6 +3,7 @@
 
 #include <string>
 #include <map>
+#include <vector>
 
 #if defined _DEBUG
 #define DEBUG_TRANSLATE
@@ -10,17 +11,34 @@
 
 using namespace std;
 
+/* The lines "text=translation" of a language, in one piece of memory: a map with two strings for each line took
+   five times as much, up to 3 MB of the PSP's memory. The last line about a text counts. */
+class Dictionary
+{
+public:
+    void read(const string& contents, bool pagebreaks = false); //adds the lines of a file. With pagebreaks an @ starts a new line
+    void add(const string& from, const string& to);
+    const char * find(const string& text) const; //NULL if there is none
+    void clear();
+
+private:
+    string mText; //each text and its translation, both with a 0 at their end
+    vector<unsigned int> mStarts; //where each text begins, in alphabetical order
+
+    void sort();
+};
+
 class Translator
 {
 protected:
     static Translator * mInstance;
     bool initDone;
 
-    void load(string filename, map<string, string> * dictionary);
+    void load(const string& filename, Dictionary& dictionary);
 public:
-    map<string, string> values;
-    map<string, string> tempValues;
-    map<string, string> deckValues;
+    Dictionary values;
+    Dictionary tempValues;
+    Dictionary deckValues;
 #if defined DEBUG_TRANSLATE
     map<string,int> missingValues;
     map<string,int> dontCareValues;
