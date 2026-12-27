@@ -107,6 +107,24 @@ static inline int charWidth(const u8 s)
 
 JRenderer * WFBFont::mRenderer = NULL;
 
+namespace
+{
+    //Texts without such a letter are written with the font for them; in others ("3 cards") that font would skip the rest
+    bool hasWideLetter(const char * s)
+    {
+        for (; *s; ++s)
+            if ((unsigned char) *s >= 0x80) return true;
+        return false;
+    }
+
+    //(a letter that is cut off at the end of the text does not lead beyond it)
+    const u8 * after(const u8 * s, int bytes)
+    {
+        while (bytes-- > 0 && *s) ++s;
+        return s;
+    }
+}
+
 WLBFont::WLBFont(int inFontID, const char *fontname, int lineheight, bool useVideoRAM) :
     WFont(inFontID)
 {
@@ -368,8 +386,8 @@ int WFBFont::PreCacheChar(const u8 *ch)
 
 void WFBFont::DrawString(const char *s, float x, float y, int align, float leftOffset, float width)
 {
-    u8 * str = (u8 *) s;
-    if (*str < 0x80)
+    const u8 * str = (const u8 *) s;
+    if (!hasWideLetter(s))
     {
         // tricky:  the single byte font is always mFontID + kSingleByteFontOffset!
         // See WResourceManager::InitFonts()
@@ -410,7 +428,7 @@ void WFBFont::DrawString(const char *s, float x, float y, int align, float leftO
 
     mRenderer->BindTexture(mTexture);
 
-    u8 * src = str;
+    const u8 * src = str;
     float xx = x;
     float yy = y;
     int index = 0;
@@ -457,7 +475,7 @@ void WFBFont::DrawString(const char *s, float x, float y, int align, float leftO
                 int mana = this->GetMana(src);
                 bool doubleW = doubleWidthChar(src);
                 index = PreCacheChar(src);
-                src += charWidth(*src);
+                src = after(src, charWidth(*src));
 
                 // fix for leftoffset and width's setting
                 float xPos, yPos, charW, charHeight;
@@ -558,17 +576,17 @@ void WFBFont::SetColor(PIXEL_TYPE color)
 
 float WFBFont::GetStringWidth(const char *s) const
 {
-    u8 * src = (u8 *) s;
+    const u8 * src = (const u8 *) s;
     int width = 0;
 
-    if (doubleWidthChar(src))
+    if (hasWideLetter(s))
     {
         while (*src != 0)
         {
             // Add the number of single-char widths according to whether
             // this is a single or double-width char.
             width += (doubleWidthChar(src)) ? 2 : 1;
-            src += charWidth(*src);
+            src = after(src, charWidth(*src));
         }
         return width * mFontSize * mScale / 2;
     }
@@ -767,8 +785,8 @@ int WGBKFont::PreCacheChar(const u8 *ch)
 
 void WGBKFont::DrawString(const char *s, float x, float y, int align, float leftOffset, float width)
 {
-    unsigned char c = *(unsigned short *) s & 0xFF;
-    if (ISGBK(c) || (s[1] == ':' && s[2] == ' '))
+    unsigned char c = (unsigned char) *s;
+    if (hasWideLetter(s) || (c && s[1] == ':' && s[2] == ' '))
     {
     }
     else
@@ -782,7 +800,7 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
         return;
     }
 
-    u8 * str = (u8 *) s;
+    const u8 * str = (const u8 *) s;
 
     // (0, 0) refers to the center of the word, so fix it to the upper-left corner
     x += (mFontSize * mScale) / 2;
@@ -812,7 +830,7 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
 
     mRenderer->BindTexture(mTexture);
 
-    u8 * src = str;
+    const u8 * src = str;
     float xx = x;
     float yy = y;
     int index = 0;
@@ -868,7 +886,7 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
                 { // 2-bytes char
                     mana = this->GetMana(src);
                     index = PreCacheChar(src);
-                    src += 2;
+                    src = after(src, 2);
                     dualByteFont = true;
                 }
                 else
@@ -966,11 +984,9 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
 
 float WGBKFont::GetStringWidth(const char *s) const
 {
-    unsigned char c = *(unsigned short *) s & 0xFF;
-
-    if (ISGBK(c))
+    if (hasWideLetter(s))
     {
-        u8 * src = (u8 *) s;
+        const u8 * src = (const u8 *) s;
         float xx = 0;
         bool dualByteFont = true;
 
@@ -978,7 +994,7 @@ float WGBKFont::GetStringWidth(const char *s) const
         {
             if (*src > 0x80)
             { // Chinese and Japanese
-                src += 2;
+                src = after(src, 2);
                 dualByteFont = true;
             }
             else
