@@ -40,6 +40,105 @@ namespace
         return cosf(2 * M_PI * (value - 35) / 256.0f);
     }
 
+    //A symbol with something written on it, as generic mana (on a plain disc: the sign on the colorless ball of the theme would
+    //hide it) or mana that can be paid with life (on its color). size 1 is as large as the balls of 32 points
+    void drawWrittenSymbol(WFont * font, const string& text, int icon, float x, float y, float size, int alpha)
+    {
+        JRenderer * renderer = JRenderer::GetInstance();
+        if (!icon)
+            renderer->FillCircle(x, y, 14 * size, ARGB(alpha, 186, 179, 170));
+        else if (manaIcons[icon].get())
+        {
+            renderer->RenderQuad(manaIcons[icon].get(), x, y, 0, size, size);
+            renderer->FillCircle(x, y, 9.5f * size, ARGB(alpha * 2 / 3, 235, 230, 220));
+        }
+        const float scale = font->GetScale();
+        const PIXEL_TYPE color = font->GetColor();
+        font->SetColor(ARGB(alpha, 0, 0, 0));
+        font->SetScale(1);
+        const float width = font->GetStringWidth(text.c_str()), height = font->GetHeight();
+        const float fit = std::min(31 * size / height, 22 * size / width);
+        font->SetScale(fit);
+        font->DrawString(text, x - width * fit / 2, y - height * 0.41f * fit + 0.5f); //the middle of a digit is there
+        font->SetScale(scale);
+        font->SetColor(color);
+    }
+
+    int iconOf(char letter)
+    {
+        const size_t at = string("cgurbw").find(letter); //in the order of the colors
+        return at == string::npos || at >= manaIcons.size() ? -1 : (int) at;
+    }
+
+    //One symbol of a rules text: "T", "2", "G", "G/W", "(g/w)", "WB", "R/P", "p(R)". False if it is none
+    bool drawSymbolInText(WFont * font, const string& token, float x, float y, float size, int alpha)
+    {
+        string name;
+        for (size_t i = 0; i < token.size(); ++i)
+            if (!strchr("()/", token[i])) name += (char) tolower((unsigned char) token[i]);
+        if (name.empty() || name.size() > 3) return false;
+        const bool number = name.find_first_not_of("0123456789") == string::npos;
+        if (number || (name.size() == 1 && strchr("xyztqes", name[0])))
+        {
+            if (!number) name[0] = (char) toupper(name[0]);
+            drawWrittenSymbol(font, name, 0, x, y, size, alpha);
+            return true;
+        }
+        if (name.size() == 1)
+        {
+            if (iconOf(name[0]) < 0 || !manaIcons[iconOf(name[0])].get()) return false;
+            JRenderer::GetInstance()->RenderQuad(manaIcons[iconOf(name[0])].get(), x, y, 0, size, size);
+            return true;
+        }
+        if (name.size() != 2) return false;
+        if (name[0] == 'p') std::swap(name[0], name[1]);
+        const int second = iconOf(name[1]);
+        if (name[1] == 'p' && iconOf(name[0]) > 0) //mana or 2 life
+        {
+            drawWrittenSymbol(font, "P", iconOf(name[0]), x, y, size, alpha);
+            return true;
+        }
+        const int first = iconOf(name[0]);
+        if (second < 0 || (first < 0 && !isdigit((unsigned char) name[0]))) return false;
+        const float part = size * 0.72f, shift = 5 * size;
+        if (first < 0)
+            drawWrittenSymbol(font, name.substr(0, 1), 0, x - shift, y - shift, part, alpha);
+        else if (manaIcons[first].get())
+            JRenderer::GetInstance()->RenderQuad(manaIcons[first].get(), x - shift, y - shift, 0, part, part);
+        if (manaIcons[second].get())
+            JRenderer::GetInstance()->RenderQuad(manaIcons[second].get(), x + shift, y + shift, 0, part, part);
+        return true;
+    }
+
+    //A line of a rules text, with pictures for {T}, {2} or {G}. (The fonts for Chinese and Japanese draw their own.)
+    void drawRules(WFont * font, const string& line, float x, float y, int alpha)
+    {
+        if (neofont)
+        {
+            font->DrawString(line, x, y);
+            return;
+        }
+        const float scale = font->GetScale(), side = 12 * scale;
+        size_t start = 0;
+        while (start < line.size())
+        {
+            const size_t open = line.find('{', start);
+            const size_t close = open == string::npos ? string::npos : line.find('}', open);
+            const string before = line.substr(start, close == string::npos ? string::npos : open - start);
+            font->DrawString(before, x, y);
+            x += font->GetStringWidth(before.c_str());
+            if (close == string::npos) break;
+            const string token = line.substr(open + 1, close - open - 1);
+            if (drawSymbolInText(font, token, x + side / 2, y + font->GetHeight() * scale * 0.45f, side / 30, alpha))
+                x += side;
+            else
+            {
+                font->DrawString("(" + token + ")", x, y);
+                x += font->GetStringWidth(("(" + token + ")").c_str());
+            }
+            start = close + 1;
+        }
+    }
 }
 
 CardGui::CardGui(MTGCardInstance* card, float x, float y)
@@ -712,7 +811,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
                 unsigned i = 0;
                 unsigned h = neofont ? 14 : 11;
                 for (std::vector<string>::const_iterator it = txt.begin(); it != txt.end(); ++it, ++i)
-                    font->DrawString(_(it->c_str()), x + (Carditem->mPosX - BigWidth / 2) * pos.actZ, pos.actY + (-BigHeight / 2 + Carditem->mPosY + h * i) * pos.actZ);
+                    drawRules(font, _(*it), x + (Carditem->mPosX - BigWidth / 2) * pos.actZ, pos.actY + (-BigHeight / 2 + Carditem->mPosY + h * i) * pos.actZ, (int) pos.actA);
             }
             else if (Carditem->mName == "mana")
             {
@@ -787,10 +886,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
                 {
                     char buffer[10];
                     sprintf(buffer, "%d", cost);
-                    renderer->RenderQuad(manaIcons[0].get(), x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + (yOffset) * pos.actZ, 0, 0.4f * pos.actZ,
-                        0.4f * pos.actZ);
-                    float w = font->GetStringWidth(buffer);
-                    font->DrawString(buffer, x + (-12 * j + (Carditem->mPosX +1) - w / 2) * pos.actZ, pos.actY + (yOffset - 5) * pos.actZ);
+                    drawWrittenSymbol(font, buffer, 0, x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + yOffset * pos.actZ, 0.4f * pos.actZ, (int) pos.actA);
                     ++j;
                 }
                 //Has X?
@@ -798,10 +894,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
                 {
                     char buffer[10];
                     sprintf(buffer, "X");
-                    renderer->RenderQuad(manaIcons[0].get(), x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + (yOffset) * pos.actZ, 0, 0.4f * pos.actZ,
-                        0.4f * pos.actZ);
-                    float w = font->GetStringWidth(buffer);
-                    font->DrawString(buffer, x + (-12 * j + (Carditem->mPosX + 1) - w / 2) * pos.actZ, pos.actY + (yOffset - 5) * pos.actZ);
+                    drawWrittenSymbol(font, buffer, 0, x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + yOffset * pos.actZ, 0.4f * pos.actZ, (int) pos.actA);
                 }
     
             }
@@ -1021,7 +1114,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
                 unsigned i = 0;
                 unsigned h = neofont ? 14 : 11;
                 for (std::vector<string>::const_iterator it = txt.begin(); it != txt.end(); ++it, ++i)
-                    font->DrawString(it->c_str(), x + (Carditem->mPosX - BigWidth / 2) * pos.actZ, imgBottom + (Carditem->mPosY + h * i) * pos.actZ);
+                    drawRules(font, *it, x + (Carditem->mPosX - BigWidth / 2) * pos.actZ, imgBottom + (Carditem->mPosY + h * i) * pos.actZ, (int) pos.actA);
             }
             else if (Carditem->mName == "mana")
             {
@@ -1096,10 +1189,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
                 {
                     char buffer[10];
                     sprintf(buffer, "%d", cost);
-                    renderer->RenderQuad(manaIcons[0].get(), x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + (yOffset) * pos.actZ, 0, 0.4f * pos.actZ,
-                        0.4f * pos.actZ);
-                    float w = font->GetStringWidth(buffer);
-                    font->DrawString(buffer, x + (-12 * j + (Carditem->mPosX +1) - w / 2) * pos.actZ, pos.actY + (yOffset - 5) * pos.actZ);
+                    drawWrittenSymbol(font, buffer, 0, x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + yOffset * pos.actZ, 0.4f * pos.actZ, (int) pos.actA);
                     ++j;
                 }
                 //Has X?
@@ -1107,10 +1197,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
                 {
                     char buffer[10];
                     sprintf(buffer, "X");
-                    renderer->RenderQuad(manaIcons[0].get(), x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + (yOffset) * pos.actZ, 0, 0.4f * pos.actZ,
-                        0.4f * pos.actZ);
-                    float w = font->GetStringWidth(buffer);
-                    font->DrawString(buffer, x + (-12 * j + (Carditem->mPosX + 1) - w / 2) * pos.actZ, pos.actY + (yOffset - 5) * pos.actZ);
+                    drawWrittenSymbol(font, buffer, 0, x + (-12 * j + Carditem->mPosX) * pos.actZ, pos.actY + yOffset * pos.actZ, 0.4f * pos.actZ, (int) pos.actA);
                 }
     
             }
