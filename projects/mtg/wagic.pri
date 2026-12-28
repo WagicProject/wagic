@@ -73,6 +73,7 @@ SOURCES += \
         src/CardBurn.cpp\
         src/Binders.cpp\
         src/GameStateBinders.cpp\
+        src/PlayScreen.cpp\
         src/DeckShare.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
@@ -156,7 +157,6 @@ SOURCES += \
         src/TargetChooser.cpp\
         src/TargetsList.cpp\
         src/Tasks.cpp\
-        src/TextScroller.cpp\
         src/CoverArt.cpp\
         src/BinderCover.cpp\
         src/DeckBoxes.cpp\
@@ -254,7 +254,6 @@ HEADERS  += \
         include/CardDisplay.h\
         include/GameStateShop.h\
         include/MTGPack.h\
-        include/TextScroller.h\
         include/GameStateStory.h\
         include/MTGRules.h\
         include/ThisDescriptor.h\

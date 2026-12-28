@@ -12,11 +12,11 @@ class GameStateStory: public GameState, public JGuiListener
 private:
     StoryFlow * flow;
     SimpleMenu * menu;
-    vector<string> stories;
-    void loadStoriesMenu(const char * root);
+    void leave();
 public:
     GameStateStory(GameApp* parent);
     ~GameStateStory();
+    static vector<string> stories(); //the folders of the campaigns there are
     void Start();
     void End();
     void Update(float dt);

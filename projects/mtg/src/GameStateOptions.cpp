@@ -291,7 +291,7 @@ void GameStateOptions::Update(float dt)
                     mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
                 mAfterSave = 0;
                 mState = SHOW_OPTIONS;
-                GameStateMenu::genNbCardsStr();
+                GameStateMenu::refreshCredits();
                 break;
             case WGuiBase::CONFIRM_NEED:
                 optionsTabs->yieldFocus();

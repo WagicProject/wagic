@@ -119,7 +119,7 @@ namespace
     struct CopyHead
     {
         u32 magic, sum;
-        int edge;
+        int pack, edge; //pack: how large the zip was that the picture came from
         u16 side, columns, rows, unused;
     };
 
@@ -129,6 +129,17 @@ namespace
         name << kFolder << "/" << card->getMTGId() << "_" << crop << "_" << (int) (width + 0.5f) << "x" << (int) (height + 0.5f)
              << "_" << options[Options::ACTIVE_THEME].str << ".art";
         return name.str();
+    }
+
+    int packSize(MTGCard * card)
+    {
+        const string set = setlist[card->setId];
+        izfstream file;
+        if (!JFileSystem::GetInstance()->openForRead(file, "sets/" + set + "/" + set + ".zip"))
+            return 0;
+        const int size = JFileSystem::GetInstance()->GetFileSize(file);
+        file.close();
+        return size;
     }
 
     size_t bytesOf(int side, int rows)
@@ -145,7 +156,7 @@ namespace
     }
 
     //NULL: there is none, or it is damaged
-    JTexture * readCopy(const string& name, int& edge)
+    JTexture * readCopy(const string& name, MTGCard * card, bool check, int& edge)
     {
         string contents;
         CopyHead head;
@@ -156,7 +167,7 @@ namespace
             return NULL;
         const size_t bytes = bytesOf(head.side, head.rows);
         const char * dots = contents.data() + sizeof(head);
-        if (contents.size() != sizeof(head) + bytes || sumOf(dots, bytes) != head.sum)
+        if (contents.size() != sizeof(head) + bytes || sumOf(dots, bytes) != head.sum || (check && packSize(card) != head.pack))
             return NULL;
         JTexture * art = JRenderer::GetInstance()->CreateTexture(head.side, head.side / 2);
         if (!art) return NULL;
@@ -170,13 +181,14 @@ namespace
         return art;
     }
 
-    void writeCopy(const string& name, const JTexture * art, int edge)
+    void writeCopy(const string& name, MTGCard * card, const JTexture * art, int edge)
     {
         JFileSystem * files = JFileSystem::GetInstance();
         const size_t bytes = bytesOf(art->mTexWidth, art->mHeight);
         CopyHead head;
         head.magic = kMagic;
         head.sum = sumOf((const char *) art->mBits, bytes);
+        head.pack = packSize(card);
         head.edge = edge;
         head.side = (u16) art->mTexWidth;
         head.columns = (u16) art->mWidth;
@@ -213,7 +225,7 @@ namespace
     }
 }
 
-CoverArt::CoverArt(bool several, bool copies) :
+CoverArt::CoverArt(bool several, Copies copies) :
     mSeveral(several), mCopies(copies), mFor(-1), mAt(-10), mTime(0)
 {
 }
@@ -253,6 +265,13 @@ void CoverArt::makeRoom()
     }
 }
 
+bool CoverArt::fetch(MTGCard * card, Crop crop, float width, float height)
+{
+    Art art;
+    return !card || options[Options::DISABLECARDS].number || find(card, crop, width, height, art)
+        || WResourceManager::Instance()->RetrieveError() == CACHE_ERROR_404 || mPieces[std::make_pair(card->getMTGId(), (int) crop)].asked > 3;
+}
+
 bool CoverArt::find(MTGCard * card, Crop crop, float width, float height, Art& art, bool ask, bool small)
 {
     if (!card) return false;
@@ -264,10 +283,10 @@ bool CoverArt::find(MTGCard * card, Crop crop, float width, float height, Art& a
     WResourceManager * pictures = WResourceManager::Instance();
     JQuadPtr whole;
 #ifdef PSP
-    if (!piece.art && mCopies && !piece.looked && !options[Options::DISABLECARDS].number)
+    if (!piece.art && mCopies != NONE && !piece.looked && !options[Options::DISABLECARDS].number)
     {
         piece.looked = true;
-        piece.art = readCopy(copyName(card, crop, width, height), piece.edge);
+        piece.art = readCopy(copyName(card, crop, width, height), card, mCopies == CHECKED, piece.edge);
         if (piece.art)
             piece.since = mTime - 1; //nothing to wait for: it does not come in slowly
     }
@@ -305,8 +324,8 @@ bool CoverArt::find(MTGCard * card, Crop crop, float width, float height, Art& a
                 piece.asked = 4; //it can't be made: not tried again
                 ready = false;
             }
-            else if (mCopies)
-                writeCopy(copyName(card, crop, width, height), piece.art, piece.edge);
+            else if (mCopies != NONE)
+                writeCopy(copyName(card, crop, width, height), card, piece.art, piece.edge);
 #endif
         }
         if (ready && piece.since <= 0)

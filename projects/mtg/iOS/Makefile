@@ -114,6 +114,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/PlayGuiObject.cpp\
     ../src/PlayGuiObjectController.cpp\
     ../src/PlayRestrictions.cpp\
+    ../src/PlayScreen.cpp\
     ../src/Pos.cpp\
     ../src/PriceList.cpp\
     ../src/ReplacementEffects.cpp\
@@ -129,7 +130,6 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/TargetChooser.cpp\
     ../src/TargetsList.cpp\
     ../src/Tasks.cpp\
-    ../src/TextScroller.cpp\
     ../src/CoverArt.cpp\
     ../src/BinderCover.cpp\
     ../src/Binders.cpp\

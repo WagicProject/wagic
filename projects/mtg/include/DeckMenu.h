@@ -5,6 +5,7 @@
 #define _DeckMenu_H_
 
 #include <string>
+#include <map>
 #include "WFont.h"
 #include "hge/hgeparticle.h"
 #include "DeckMetaData.h"
@@ -15,10 +16,12 @@
 class DeckPanel
 {
 public:
-    DeckPanel() : mRest(0), mAge(0), mDeck(NULL), mArt(false, true) {}
+    explicit DeckPanel(CoverArt::Copies copies = CoverArt::KEPT) : mRest(0), mAge(0), mDeck(NULL), mArt(false, copies) {}
     void update(bool same, float dt); //same: the cursor is still on the same deck
     void render(DeckMetaData * deck, const string& name, const string& text, bool boxes);
     void picture(DeckMetaData * deck, float x, float y, bool boxes);
+    //Loads what picture() shows, and it does not wait for the cursor to rest then. False: the art on the box is still on its way
+    bool fetch(DeckMetaData * deck, bool boxes);
 
 private:
     JQuadPtr portrait(DeckMetaData * deck);
@@ -66,6 +69,7 @@ protected:
     virtual void renderMore(float) {} //under the text of an entry that is not a deck, from this height on
     bool mShowBoxes;           //each deck of the list has a deck box, drawn on the right
     int mPersonalizeId;        //what the listener gets when Square is pressed on a deck; 0: no such button
+    std::map<int, string> mNotes; //entries that are not decks can have a few short lines in the box of the deck statistics
 
 public:
     bool mAutoTranslate;
@@ -103,6 +107,8 @@ public:
     //The player's own decks: each one has a box, shown on the right. With an id, Square opens "Personalize" for the deck under the
     //cursor: that is for the deck editor; where a deck is picked for a duel the box is only shown
     void showDeckBoxes(int personalizeId = 0);
+    //A few short lines for an entry that is not a deck, shown at the top right, where a deck has its statistics
+    void setNote(int id, const string& note) { mNotes[id] = note; }
     using JGuiController::Add;
     virtual void Add(int id, const string& Text, const string& desc = "", bool forceFocus = false, DeckMetaData *deckMetaData = NULL);
     virtual void Close();

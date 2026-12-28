@@ -23,11 +23,20 @@ struct RulesMenuCmp{
     }
 } RulesMenuCmp_;
 
+//(some systems list the files with their folder, or in capitals)
+bool Rules::isFile(const string& name) const
+{
+    string file = filename;
+    std::transform(file.begin(), file.end(), file.begin(), ::tolower);
+    return file.size() >= name.size() && file.compare(file.size() - name.size(), name.size(), name) == 0
+        && (file.size() == name.size() || file[file.size() - name.size() - 1] == '/');
+}
+
 Rules * Rules::getRulesByFilename(string _filename)
 {
     for (size_t i = 0; i < RulesList.size(); ++i)
     {
-        if (RulesList[i]->filename == _filename)
+        if (RulesList[i]->isFile(_filename))
             return RulesList[i];
     }
     return NULL;

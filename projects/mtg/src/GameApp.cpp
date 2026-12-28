@@ -42,7 +42,6 @@ bool GameApp::HasMusic = true;
 JMusic * GameApp::music = NULL;
 string GameApp::currentMusicFile = "";
 string GameApp::systemError = "";
-char GameApp::mynbcardsStr[512] = {0};
 int GameApp::mycredits = 0;
 
 vector<JQuadPtr > manaIcons;
@@ -78,6 +77,7 @@ GameApp::GameApp() :
     players[0] = PLAYER_TYPE_CPU;
     players[1] = PLAYER_TYPE_CPU;
     gameType = GAME_TYPE_CLASSIC;
+    menuPlace = MENU_PLACE_MAIN;
 
     mCurrentState = NULL;
     mNextState = NULL;
@@ -560,7 +560,7 @@ void GameApp::DoTransition(int trans, int tostate, float dur, bool animonly)
             if (tb->bAnimationOnly)
             {
                 //A screen that is still fading in was left already. That fade goes nowhere: the way out was forgotten, and the
-                //screen, which believed itself on its way, took no button any more. Now it turns round into a fade out
+                //screen, which believed itself on its way (the Play screen), took no button any more. Now it turns round into a fade out
                 tb->bAnimationOnly = false;
                 tb->mElapsed = MAX(0.0f, tb->mDuration - tb->mElapsed);
                 ((TransitionFade*) tb)->mReversed = false;

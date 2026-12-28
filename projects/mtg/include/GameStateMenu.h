@@ -2,18 +2,21 @@
 #define _GAME_STATE_MENU_H_
 
 #include <JGui.h>
+#include <JFileSystem.h>
 #include <dirent.h>
 #include "GameState.h"
 #include "SimpleMenu.h"
-#include "TextScroller.h"
 #include "MTGDeck.h"
+
+class PlayScreen;
 
 class GameStateMenu: public GameState, public JGuiListener
 {
 private:
-    TextScroller * scroller;
-    int scrollerSet;
-    int mPercentComplete;
+    PlayScreen * playScreen; //"Play"
+    int mPlayWaits; //since when it waits for its pictures, behind the main menu; 0: it does not
+    void openPlayScreen();
+    void readAhead();
     JGuiController* mGuiController;
     SimpleMenu* subMenuController;
     SimpleMenu* gameTypeMenu;
@@ -39,8 +42,6 @@ private:
 
     int mReadConf;
     float timeIndex;
-    void fillScroller();
-    void readAhead();
 
     void setLang(int id);
     string getLang(string s);
@@ -52,8 +53,6 @@ private:
     void ensureMGuiController(); //creates the MGuiController if it doesn't exist
     string loadRandomWallpaper(); //loads a list of string of textures that can be randolmy shown on the loading screen
 
-    void RenderTopMenu();
-    int gamePercentComplete();
 public:
 
     GameStateMenu(GameApp* parent);
@@ -68,7 +67,7 @@ public:
 
     int nextSetFolder(const string & root, const string & file); // Retrieves the next directory to have matching file
     void createUsersFirstDeck(int setId);
-    static void genNbCardsStr(); //computes the contents of nbCardsStr
+    static void refreshCredits();
     virtual ostream& toString(ostream& out) const;
 
     enum

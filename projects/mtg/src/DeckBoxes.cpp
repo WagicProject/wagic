@@ -386,3 +386,11 @@ void DeckBoxes::render(const DeckLook& look, float x, float y, float height, Cov
         r->RenderQuad(box.get(), x, y, 0, height * 100 / 128 / box->mWidth, height / box->mHeight);
     }
 }
+
+bool DeckBoxes::fetch(const DeckLook& look, float height, CoverArt& art)
+{
+    WResourceManager::Instance()->RetrieveTempQuad(pictureOf(look, height));
+    const float scale = height / 128;
+    return !hasPicture(look.box) || !look.card
+        || art.fetch(MTGCollection()->getCardById(look.card), kCrops[look.box], kSizes[look.box][0] * scale, kSizes[look.box][1] * scale);
+}
