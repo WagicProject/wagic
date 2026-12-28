@@ -1,0 +1,21 @@
+#Bug: a player with a lot of mana paid for X twice
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:fireball
+manapool:{8}{R}
+[PLAYER2]
+inplay:grizzly bears
+[DO]
+fireball
+choice 2
+grizzly bears
+fireball
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:fireball
+manapool:{6}
+[PLAYER2]
+graveyard:grizzly bears
+[END]

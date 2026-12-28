@@ -207,6 +207,7 @@ int MTGCardInstance::init()
     X = 0;
     castX = 0;
     setX = -1;
+    costBeforeX = -1;
     return 1;
 }
 
@@ -214,6 +215,7 @@ void MTGCardInstance::initMTGCI()
 {
     X = 0;
     setX = -1;
+    costBeforeX = -1;
     sample = "";
     model = NULL;
     isToken = false;
@@ -631,6 +633,21 @@ ManaCost* MTGCardInstance::getProducedMana()
 }
 
 //sets card as attacked and sends events
+//The player changed their mind after choosing X: put {X} back in the cost
+void MTGCardInstance::forgetX()
+{
+    ManaCost * cost = getManaCost();
+    if (setX < 0 || costBeforeX < 0 || cost->hasX() || cost->hasSpecificX())
+        return;
+    int added = cost->getCost(Constants::MTG_COLOR_ARTIFACT) - costBeforeX;
+    if (added > 0)
+        cost->remove(Constants::MTG_COLOR_ARTIFACT, added);
+    else
+        cost->add(Constants::MTG_COLOR_ARTIFACT, -added);
+    cost->add(Constants::NB_Colors, 1);
+    setX = costBeforeX = -1;
+}
+
 void MTGCardInstance::eventattacked()
 {
     didattacked = 1;
