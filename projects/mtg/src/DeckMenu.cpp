@@ -1,33 +1,31 @@
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include "DeckMenu.h"
+#include "DeckBoxes.h"
 #include "DeckMenuItem.h"
 #include "DeckMetaData.h"
 #include "DeckManager.h"
 #include "InteractiveButton.h"
+#include "SimpleMenu.h"
+#include "MenuSheet.h"
+#include "MenuSound.h"
 #include "JTypes.h"
 #include "GameApp.h"
 #include "Translate.h"
-#include "TextScroller.h"
-#include "Tasks.h"
 
 #include <iomanip>
 
 namespace DeckMenuConst
 {
-    const float kVerticalMargin = 16;
-    const float kHorizontalMargin = 20;
-    const float kLineHeight = 25;
-    const float kDescriptionVerticalBoxPadding = -5;
-    const float kDescriptionHorizontalBoxPadding = 5;
-    
-    const float kVerticalScrollSpeed = 7.0f;
-
     const int DETAILED_INFO_THRESHOLD = 20;
     const int kDetailedInfoButtonId = 10000;
 }
 
-hgeParticleSystem* DeckMenu::stars = NULL;
+namespace
+{
+    const float kPictureHeight = 80; //of a box or a portrait, on the panel of a deck
+}
 
 //
 //  For the additional info window, maximum characters per line is roughly 30 characters across.
@@ -38,43 +36,21 @@ DeckMenu::DeckMenu(int id, JGuiListener* listener, int fontId, const string _tit
 JGuiController(JGE::GetInstance(), id, listener), fontId(fontId), mShowDetailsScreen( showDetailsOverride )
 {
 
-    backgroundName = "DeckMenuBackdrop";
+#ifndef TOUCH_ENABLED
+    setBackId(kCancelMenuID, false); //written at the bottom, and not in the list
+#endif
     mAlwaysShowDetailsButton = false;
     mSelectedDeck = NULL;
-    mY = 50;
-    mWidth = 176;
-    mX = 115;
-
-    titleX = 110; // center point in title box
-    titleY = 15;
-    titleWidth = 180; // width of inner box of title
-
-    descX = 260 + DeckMenuConst::kDescriptionHorizontalBoxPadding;
-    descY = 100 + DeckMenuConst::kDescriptionVerticalBoxPadding;
-    descHeight = 145;
-    descWidth = 195;
-
-    detailedInfoBoxX = 400;
-    detailedInfoBoxY = 235;
-    starsOffsetX = 50;
-
-    statsX = 300;
-    statsY = 15;
-    statsHeight = 50;
-    statsWidth = 227;
-
-    avatarX = 232;
-    avatarY = 11;
+    mY = MenuSheet::kTop;
+    mX = MenuSheet::kLeft;
 
     menuInitialized = false;
-
-    float scrollerWidth = 200.0f;
-    float scrollerHeight = 28.0f;
-    mScroller = NEW VerticalTextScroller(Fonts::MAIN_FONT, 14, 235, scrollerWidth, scrollerHeight, DeckMenuConst::kVerticalScrollSpeed);
+    mOrderButtonId = 0;
+    mShowBoxes = false;
+    mPersonalizeId = 0;
 
     mAutoTranslate = true;
-    maxItems = 6;
-    mHeight = 2 * DeckMenuConst::kVerticalMargin + (maxItems * DeckMenuConst::kLineHeight);
+    maxItems = MenuSheet::kRows;
 
     // we want to cap the deck titles to 15 characters to avoid overflowing deck names
     title = _(_title);
@@ -82,100 +58,53 @@ JGuiController(JGE::GetInstance(), id, listener), fontId(fontId), mShowDetailsSc
     mFont = WResourceManager::Instance()->GetWFont(fontId);
 
     startId = 0;
-    selectionT = 0;
     timeOpen = 0;
     mClosed = false;
     isOpponent = chooseOpponent;
 
-    if (mFont->GetStringWidth(title.c_str()) > titleWidth)
-        titleFontScale = SCALE_SHRINK;
-    else
-        titleFontScale = SCALE_NORMAL;
+    mSelectionTargetY = selectionY = MenuSheet::rowY(0);
 
-    mSelectionTargetY = selectionY = DeckMenuConst::kVerticalMargin;
-
-    if (NULL == stars)
-        stars = NEW hgeParticleSystem(WResourceManager::Instance()->RetrievePSI("stars.psi", WResourceManager::Instance()->GetQuad("stars").get()));
-    stars->FireAt(mX, mY);
     
-    const string detailedInfoString = _("info");
-    WFont *descriptionFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
-
-    float stringWidth = descriptionFont->GetStringWidth(detailedInfoString.c_str());
-    float boxStartX = detailedInfoBoxX - stringWidth / 2 + 20;
-    //dismiss button?
-#if defined PSP   
-    dismissButton = NEW InteractiveButton( this, DeckMenuConst::kDetailedInfoButtonId, Fonts::MAIN_FONT, detailedInfoString, boxStartX+25, detailedInfoBoxY-10.0f, JGE_BTN_CANCEL);
-#else
-    dismissButton = NEW InteractiveButton( this, DeckMenuConst::kDetailedInfoButtonId, Fonts::MAIN_FONT, detailedInfoString, boxStartX+30, detailedInfoBoxY+4.5f, JGE_BTN_CANCEL);
-#endif
+    dismissButton = NEW InteractiveButton(this, DeckMenuConst::kDetailedInfoButtonId, Fonts::MAIN_FONT, _("info"), 400, 235, JGE_BTN_CANCEL);
     JGuiController::Add(dismissButton, true);
 
-    updateScroller();
 }
 
-void DeckMenu::RenderDeckManaColors()
+void DeckMenu::setOrderButton(const string& hint, int buttonId)
 {
-    // display the deck mana colors if known
-    // We only want to display the mana symbols on the game screens and not the Deck Editor screens.  
-    // Need a better way to determine where/when to display the mana symbols.  Perhaps make it a property setting.
-    bool displayDeckMana = backgroundName.find("DeckMenuBackdrop") != string::npos;
-    // current set of coordinates puts the mana symbols to the right of the last stat info in the upper right
-    // box of the deck selection screen.
-    //float manaIconX = 398;
-    //float manaIconY = 55;
-    float manaIconX = 288;
-    float manaIconY = 248;
-    if (mSelectedDeck &&displayDeckMana)
-    {
-        string deckManaColors = mSelectedDeck->getColorIndex().c_str();
-        if (deckManaColors.size() >= 6)
-        {   
-            // due to space constraints don't display icons for colorless mana.
-            for( int colorIdx = Constants::MTG_COLOR_ARTIFACT; colorIdx < Constants::MTG_COLOR_WASTE; ++colorIdx )
-            {               
-                if ( (deckManaColors.at(colorIdx) == '1') != 0)
-                {
-                    //JRenderer::GetInstance()->FillCircle(manaIconX,manaIconY,8.5f,ARGB(240,255,255,5));
-                    JRenderer::GetInstance()->RenderQuad(manaIcons[colorIdx].get(), manaIconX, manaIconY, 0, 0.6f, 0.6f);
-                    manaIconX += 26;
-                }
-            }
-        }
-        else if (deckManaColors.compare("") != 0 )
-            DebugTrace("Error with color index string for "<< mSelectedDeck->getName() << ". [" << deckManaColors << "].");
-    }
+    mOrderHint = hint;
+    mOrderButtonId = buttonId;
 }
 
-void DeckMenu::RenderBackground()
+void DeckMenu::showDeckBoxes(int personalizeId)
 {
-    ostringstream bgFilename;
-#if !defined (PSP)
-    if(backgroundName.find("menubgdeckeditor") != string::npos) //Now it's possibile to randomly use up to 10 background images for deck editor selection.
-        bgFilename << backgroundName << ".jpg";
-    else
-        bgFilename << backgroundName << ".png";
-#else
-    if(backgroundName == "menubgdeckeditor")
-        bgFilename << "pspmenubgdeckeditor.jpg";
-    else
-        bgFilename << "pspmenubgdeckeditor.png";
-#endif
+    DeckBoxes::load();
+    mShowBoxes = true;
+    mPersonalizeId = personalizeId;
+}
 
-    static bool loadBackground = true;
-    if (loadBackground)
+bool DeckMenu::CheckUserInput(JButton key)
+{
+    if (key == JGE_BTN_PRI && mPersonalizeId && mSelectedDeck && mListener && timeOpen >= 1)
     {
-        //Erwan 2010/07/11 the TEXTURE_SUB_5551 below is useless, JGE doesn't support it for png. I'm letting it here to avoid causing a bug, but it should be removed
-        JQuadPtr background = WResourceManager::Instance()->RetrieveTempQuad(bgFilename.str(), TEXTURE_SUB_5551);
-        if (background.get())
-        {
-            float scaleX = SCREEN_WIDTH_F / background.get()->mWidth;
-            float scaleY = SCREEN_HEIGHT_F / background.get()->mHeight;
-            JRenderer::GetInstance()->RenderQuad(background.get(), 0, 0,0,scaleX, scaleY);
-        }
-        else
-            loadBackground = false;
+        mListener->ButtonPressed(mId, mPersonalizeId);
+        return true;
     }
+    if (key == JGE_BTN_PRI && mOrderHint.size() && mListener && timeOpen >= 1)
+    {
+        mListener->ButtonPressed(mId, mOrderButtonId);
+        return true;
+    }
+    if (key == JGE_BTN_SEC && (timeOpen < 0 || pressBack()))
+        return true;
+    if ((key == JGE_BTN_LEFT || key == JGE_BTN_RIGHT) && mCount > maxItems) //a page at once: these lists can have more than 150 entries
+    {
+        const int before = mCurr;
+        pointAt(key == JGE_BTN_LEFT ? MAX(0, mCurr - maxItems) : MIN(mCount - 1, mCurr + maxItems));
+        MenuSound::moved(before, mCurr);
+        return true;
+    }
+    return JGuiController::CheckUserInput(key);
 }
 
 DeckMetaData * DeckMenu::getSelectedDeck()
@@ -204,10 +133,10 @@ bool DeckMenu::showDetailsScreen()
 
 void DeckMenu::initMenuItems()
 {
-    float sY = mY + DeckMenuConst::kVerticalMargin;
+    float sY = MenuSheet::rowY(0);
     for (int i = startId; i < mCount; ++i)
     {
-        float y = mY + DeckMenuConst::kVerticalMargin + i * DeckMenuConst::kLineHeight;
+        float y = MenuSheet::rowY(i);
         DeckMenuItem * currentMenuItem = static_cast<DeckMenuItem*> (mObjects[i]);
         currentMenuItem->Relocate(mX, y);
         if (currentMenuItem->hasFocus()) sY = y;
@@ -215,17 +144,7 @@ void DeckMenu::initMenuItems()
     mSelectionTargetY = selectionY = sY;
 
 #ifndef TOUCH_ENABLED
-    //Grab a texture in VRAM.
-    pspIconsTexture = WResourceManager::Instance()->RetrieveTexture("iconspsp.png", RETRIEVE_MANAGE);
-
-    char buf[512];
-    for (int i = 0; i < 8; i++)
-    {
-        sprintf(buf, "iconspsp%d", i);
-        pspIcons[i] = WResourceManager::Instance()->RetrieveQuad("iconspsp.png", (float) i * 32, 0, 32, 32, buf);
-        pspIcons[i]->SetHotSpot(16, 16);
-    }
-    dismissButton->setImage(pspIcons[5]);
+    dismissButton->setImage(ButtonHints::icon(JGE_BTN_CANCEL));
 #endif
 }
 
@@ -244,189 +163,188 @@ void DeckMenu::selectDeck(int deckId, bool isAi)
     mSelectedDeck = deckList->at(deckId);
 }
 
+void DeckMenu::pointAt(int entry)
+{
+    if (entry < 0 || entry >= mCount || entry == mCurr || mCurr >= (int) mObjects.size())
+        return;
+    mObjects[mCurr]->Leaving(JGE_BTN_DOWN);
+    mCurr = entry;
+    mObjects[mCurr]->Entering();
+}
+
+//The picture of the entry under the cursor: the portrait of an opponent, or the box of one of the player's decks.
+//It is only loaded when the cursor rests a moment, so that going down a long list never waits for pictures
+void DeckPanel::update(bool same, float dt)
+{
+    dt = MIN(dt, 0.05f);
+    mRest = same ? mRest + dt : 0;
+    mAge += dt;
+    mArt.update(dt);
+}
+
+JQuadPtr DeckPanel::portrait(DeckMetaData * deck)
+{
+    if (deck != mDeck)
+    {
+        mDeck = deck;
+        mFile = deck->getAvatarFilename();
+        if (mFile.empty())
+            mFile = "noavatar.jpg";
+        else if (!WResourceManager::Instance()->RetrieveTexture(mFile, RETRIEVE_NORMAL, TEXTURE_SUB_AVATAR))
+            mFile = "baka.jpg"; //this opponent has no picture of its own
+    }
+    return WResourceManager::Instance()->RetrieveTempQuad(mFile, TEXTURE_SUB_AVATAR);
+}
+
+//The box of the player's own deck, the portrait of an opponent. It comes in once the cursor rests: moving through a list loads nothing
+void DeckPanel::picture(DeckMetaData * deck, float x, float y, bool boxes)
+{
+    const bool box = boxes && !deck->mIsAI;
+    const float width = box ? 62.5f : 56, height = kPictureHeight;
+    JRenderer * renderer = JRenderer::GetInstance();
+    JQuadPtr picture;
+    if (mRest > 0.12f && box)
+    {
+        //the box first, and the art too if there is a small copy of it. Loading the whole card waits a little longer
+        DeckBoxes::render(DeckBoxes::lookOf(deck), x, y, height, mArt, mRest > 0.4f);
+        const float left = 1 - MIN(1.0f, mAge * 8);
+        if (left > 0)
+            renderer->FillRect(x, y, width, height, SCREEN_COLOR((int) (255 * left), 24, 24, 29));
+        return;
+    }
+    if (mRest > 0.12f)
+        picture = portrait(deck);
+
+    if (!picture.get())
+    {
+        mAge = 0;
+        renderer->FillRect(x, y, width, height, SCREEN_COLOR(255, 24, 24, 29));
+        return;
+    }
+    const float left = 1 - MIN(1.0f, mAge * 8);
+    picture->SetHFlip(false);
+    renderer->RenderQuad(picture.get(), x, y, 0, width / picture->mWidth, height / picture->mHeight);
+    if (left > 0)
+        renderer->FillRect(x, y, width, height, SCREEN_COLOR((int) (255 * left), 24, 24, 29));
+}
+
+//The picture, the name, what the record is, the colours, and a text
+void DeckPanel::render(DeckMetaData * deck, const string& name, const string& text, bool boxes)
+{
+    using namespace PanelLook;
+    if (!deck->mStatsLoaded)
+        deck->LoadStats();
+    const float x = MenuSheet::kInfoX + 12, y = MenuSheet::kTop + 12;
+    picture(deck, x, y, boxes);
+    const float textX = x + 74, width = MenuSheet::kInfoWidth - 98;
+    write(name, textX, y, 1.4f, gold(), JGETEXT_LEFT, width);
+    float line = y + 23;
+    if (deck->mIsAI)
+    {
+        write(_(deck->getDifficultyString()), textX, line, 1.05f, white(), JGETEXT_LEFT, width);
+        line += 16;
+    }
+    char record[64];
+    if (deck->getGamesPlayed())
+        snprintf(record, sizeof(record), _("Won %i of %i").c_str(), deck->getVictories(), deck->getGamesPlayed());
+    else
+        snprintf(record, sizeof(record), "%s", _("Not played yet").c_str());
+    write(record, textX, line, 1.05f, grey(), JGETEXT_LEFT, width);
+
+    const string colours = deck->getColorIndex();
+    float manaX = textX;
+    if (colours.size() >= 6)
+        for (int i = Constants::MTG_COLOR_ARTIFACT; i < Constants::MTG_COLOR_WASTE; ++i)
+            if (colours[i] == '1')
+            {
+                JRenderer::GetInstance()->RenderQuad(manaIcons[i].get(), manaX + 7, line + 25, 0, 0.45f, 0.45f);
+                manaX += 17;
+            }
+    JRenderer::GetInstance()->FillRect(x, y + 92, MenuSheet::kInfoWidth - 24, 1, SCREEN_COLOR(160, 92, 84, 66));
+    paragraph(text, x, y + 101, MenuSheet::kInfoWidth - 24);
+}
+
+void DeckMenu::renderSheet()
+{
+    using namespace PanelLook;
+    MenuSheet::background();
+    char place[24] = "";
+    if (mSubtitle.empty() && mCount > maxItems)
+        snprintf(place, sizeof(place), "%i / %i", mCurr + 1, mCount);
+    MenuSheet::title(title, mSubtitle.empty() ? string(place) : mSubtitle);
+
+    MenuSheet::panel();
+    MenuSheet::highlight(selectionY - MenuSheet::kRow * startId);
+    for (int i = startId; i < startId + maxItems && i < mCount; ++i)
+    {
+        DeckMenuItem * item = static_cast<DeckMenuItem*> (mObjects[i]);
+        DeckMetaData * deck = item->getMetaData();
+        if (deck && !deck->mStatsLoaded)
+            deck->LoadStats();
+        MenuSheet::row(item->getText(), item->getY() - MenuSheet::kRow * startId, item->hasFocus(), deck && !deck->getGamesPlayed() ? _("new") : "");
+    }
+    MenuSheet::scrollbar(startId, mCount);
+
+    MenuSheet::infoPanel();
+    MenuSheet::Hints hints;
+    if (mCurr < mCount)
+    {
+        DeckMenuItem * item = static_cast<DeckMenuItem*> (mObjects[mCurr]);
+        mSelectedDeck = item->getMetaData();
+        const string text = _(item->getDescription());
+        if (mSelectedDeck)
+        {
+            mPanel.render(mSelectedDeck, item->getText(), text, mShowBoxes);
+        }
+        else
+            renderMore(MenuSheet::info(item->getText(), "", text));
+        hints.add(JGE_BTN_OK, _("Choose"));
+        if (showDetailsScreen())
+            hints.add(JGE_BTN_CANCEL, _("Details"));
+        if (mSelectedDeck && mPersonalizeId)
+            hints.add(JGE_BTN_PRI, _("Personalize"));
+    }
+    if (mOrderHint.size())
+        hints.add(JGE_BTN_PRI, _(mOrderHint));
+    hints.back(_("Back"));
+}
+
 void DeckMenu::Render()
 {
-    JRenderer * renderer = JRenderer::GetInstance();
-    float height = mHeight;
-    JQuadPtr avatarholder;
-    JQuadPtr menupanel;
-    JQuadPtr menuholder;
-#if defined (PSP)
-    avatarholder = WResourceManager::Instance()->RetrieveTempQuad("pspavatarholder.png");//new graphics avatarholder for PSP
-    menupanel = WResourceManager::Instance()->RetrieveTempQuad("pspmenupanel.jpg");//new graphics menupanel for PSP
-    menuholder = WResourceManager::Instance()->RetrieveTempQuad("pspmenuholder.png");//new graphics menuholder for PSP
-#else
-    avatarholder = WResourceManager::Instance()->RetrieveTempQuad("avatarholder.png");//new graphics avatarholder
-    if(isOpponent){
-        menupanel = WResourceManager::Instance()->RetrieveTempQuad("menupanel2.jpg");//try to load the new graphics menupanel for opponent.
-        if(!menupanel.get())
-            menupanel = WResourceManager::Instance()->RetrieveTempQuad("menupanel.jpg");//fallback to new graphics menupanel for player
-    } else
-        menupanel = WResourceManager::Instance()->RetrieveTempQuad("menupanel.jpg");//new graphics menupanel for player
-    menuholder = WResourceManager::Instance()->RetrieveTempQuad("menuholder.png");//new graphics menuholder
-#endif
-    bool inDeckMenu = backgroundName.find("DeckMenuBackdrop") != string::npos;
-    float modAvatarX = 0.f;
-    float modAvatarY = 0.f;
-
-    if(inDeckMenu)
-    {
-        modAvatarX =26.f;
-        modAvatarY =1.f;
-    }
-    else
-    {
-        modAvatarX =-76.f;
-        modAvatarY =-1.5f;
-    }
     if (!menuInitialized)
     {
         initMenuItems();
-        stars->Fire();
         timeOpen = 0;
         menuInitialized = true;
     }
-
-    if (avatarholder.get() && menupanel.get() && inDeckMenu)//bg panel
-         renderer->RenderQuad(menupanel.get(), 225.f, 0, 0 ,SCREEN_WIDTH_F / avatarholder.get()->mWidth, SCREEN_HEIGHT_F / avatarholder.get()->mHeight);
-
-    RenderBackground();//background deck menu
-    mScroller->Render();
-
-    if (menuholder.get() && inDeckMenu)//menuholder
-         renderer->RenderQuad(menuholder.get(), 0, 0, 0 ,SCREEN_WIDTH_F / menuholder.get()->mWidth, SCREEN_HEIGHT_F / menuholder.get()->mHeight);
-
-    if (timeOpen < 1) height *= timeOpen > 0 ? timeOpen : -timeOpen;
-    
-    for (int i = startId; i < startId + maxItems; i++)
-    {
-        if (i > mCount - 1) break;        
-        DeckMenuItem *currentMenuItem = static_cast<DeckMenuItem*> (mObjects[i]);
-        if (currentMenuItem->getY() - DeckMenuConst::kLineHeight * startId < mY + height - DeckMenuConst::kLineHeight + 7)
-        {
-            // only load stats for visible items in the list
-            DeckMetaData* metaData = currentMenuItem->getMetaData();
-            if (metaData && !metaData->mStatsLoaded)
-            {
-                metaData->LoadStats();
-            }
-
-            if (currentMenuItem->hasFocus())
-            {
-                mSelectedDeck = metaData;
-                WFont *descriptionFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
-
-                // display the "more info" button if special condition is met
-                if (showDetailsScreen())
-                {                    
-                    dismissButton->setIsSelectionValid(true);
-                    dismissButton->Render();
-                }
-                else
-                {
-                    dismissButton->setIsSelectionValid(false);
-                }//detailed info???
-                // display the avatar image
-                string currentAvatarImageName = currentMenuItem->getImageFilename();
-                if (currentAvatarImageName.size() > 0)
-                {
-                    JQuadPtr quad = WResourceManager::Instance()->RetrieveTempQuad(currentAvatarImageName, TEXTURE_SUB_AVATAR);
-                    if(quad.get())
-                    {
-                        float xscale = 37.f / quad->mWidth;//orig 35.f
-                        float yscale = 50.f / quad->mHeight;
-                        if (currentMenuItem->getText() == "Evil Twin")
-                        {
-                            JQuad * evil = quad.get();
-                            evil->SetHFlip(true);
-
-                            if (avatarholder.get() && inDeckMenu)
-                                renderer->RenderQuad(avatarholder.get(), 0, 0, 0 ,SCREEN_WIDTH_F / avatarholder.get()->mWidth, SCREEN_HEIGHT_F / avatarholder.get()->mHeight);
-
-                            renderer->RenderQuad(quad.get(), avatarX+modAvatarX, avatarY+modAvatarY, 0, xscale, yscale);
-                            renderer->DrawRect(avatarX+modAvatarX, avatarY+modAvatarY,37.f,50.f,ARGB(200,3,3,3));
-                            evil = NULL;
-                        }
-                        else
-                        {
-
-                            if (avatarholder.get() && inDeckMenu)
-                                renderer->RenderQuad(avatarholder.get(), 0, 0, 0 ,SCREEN_WIDTH_F / avatarholder.get()->mWidth, SCREEN_HEIGHT_F / avatarholder.get()->mHeight);
-
-                            renderer->RenderQuad(quad.get(), avatarX+modAvatarX, avatarY+modAvatarY, 0, xscale, yscale);
-                            renderer->DrawRect(avatarX+modAvatarX, avatarY+modAvatarY,37.f,50.f,ARGB(200,3,3,3));
-                        }
-                    }
-                }
-                
-                // fill in the description part of the screen
-                string text = wordWrap(_(currentMenuItem->getDescription()), descWidth, descriptionFont->mFontID );
-                descriptionFont->SetColor(ARGB(255,255,255,255));
-                descriptionFont->DrawString(text.c_str(), descX, descY);
-                
-                // fill in the statistical portion
-                if (currentMenuItem->hasMetaData())
-                {
-                    ostringstream oss;
-                    oss << _("Deck: ") << currentMenuItem->getDeckName() << endl;
-                    oss << currentMenuItem->getDeckStatsSummary();
-                    descriptionFont->SetColor(ARGB(255,255,255,255));
-                    if(inDeckMenu)
-                        descriptionFont->DrawString(oss.str(), statsX+2, statsY-2);
-                    else
-                        descriptionFont->DrawString(oss.str(), statsX-86, statsY-4);
-                }
-                
-                // change the font color of the current menu item
-                mFont->SetColor(ARGB(255,255,255,255));
-            }
-            else // reset the font color to be slightly muted
-                mFont->SetColor(ARGB(150,255,255,255));
-            currentMenuItem->RenderWithOffset(-DeckMenuConst::kLineHeight * startId);
-        }
-    }
-    //psp
-    RenderDeckManaColors();
-
-    if (!title.empty())
-    {
-        mFont->SetColor(ARGB(255,255,255,255));
-        mFont->DrawString(title.c_str(), titleX, titleY, JGETEXT_CENTER);
-    }
-    
-    renderer->SetTexBlend(BLEND_SRC_ALPHA, BLEND_ONE);
-    stars->Render();
-    renderer->SetTexBlend(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
-
+    renderSheet();
 }
 
 void DeckMenu::Update(float dt)
 {
+    const int before = mCurr;
+    const bool wasClosing = timeOpen < 0;
     JGuiController::Update(dt);
+    mPanel.update(mCurr == before, dt);
     
     if (mCurr > startId + maxItems - 1)
         startId = mCurr - maxItems + 1;
     else if (mCurr < startId) 
         startId = mCurr;
 
-    stars->Update(dt);
-    selectionT += 3 * dt;
-    selectionY += (mSelectionTargetY - selectionY) * 8 * dt;
+    selectionY += (mSelectionTargetY - selectionY) * MIN(1.0f, 22 * dt);
 
-    float starsX = starsOffsetX + ((mWidth - 2 * DeckMenuConst::kHorizontalMargin) * (1 + cos(selectionT)) / 2);
-    float starsY = selectionY + 5 * cos(selectionT * 2.35f) + DeckMenuConst::kLineHeight / 2 - DeckMenuConst::kLineHeight * startId;
-    stars->MoveTo(starsX, starsY);
-    
-    // 
-    
-    if (timeOpen < 0)
+    if (timeOpen < 0 && !wasClosing)
+    {
+        //closes from the next update on: see SimpleMenu::Update
+    }
+    else if (timeOpen < 0)
     {
         timeOpen += dt * 10;
         if (timeOpen >= 0)
         {
             timeOpen = 0;
             mClosed = true;
-            stars->FireAt(mX, mY);
         }
     }
     else
@@ -434,30 +352,27 @@ void DeckMenu::Update(float dt)
         mClosed = false;
         timeOpen += dt * 10;
     }
-    if (mScroller) 
-        mScroller->Update(dt);
     
+}
+
+string DeckMenu::describe(const string& name, const string& desc, DeckMetaData * deck)
+{
+    const char * found = Translator::GetInstance()->deckValues.find(name);
+    string result = found ? string(found) : deck ? deck->getDescription() : desc;
+    if (deck && deck->isCommanderDeck())
+        result += " (" + _("CMD") + ")"; // It will show a CMD suffix for Commander Decks.
+    return result;
 }
 
 void DeckMenu::Add(int id, const string& text, const string& desc, bool forceFocus, DeckMetaData * deckMetaData)
 {
+    if (!mBackListed && id == mBackId)
+        return;
     DeckMenuItem * menuItem = NEW DeckMenuItem(this, id, fontId, text, 0, 
-            mY + DeckMenuConst::kVerticalMargin + mCount * DeckMenuConst::kLineHeight, (mCount == 0), mAutoTranslate, deckMetaData);
-    const char * found = Translator::GetInstance()->deckValues.find(text);
-    string deckDescription = "";
-    
-    if (found) //translate decks desc
-        deckDescription = found;
-    else
-        deckDescription = deckMetaData ? deckMetaData->getDescription() : desc;
-
-    if(deckMetaData && deckMetaData->isCommanderDeck())
-        deckDescription = deckDescription + " (" + _("CMD") + ")"; // It will show a CMD suffix for Commander Decks.
-
-    menuItem->setDescription(deckDescription);
+            MenuSheet::rowY(mCount), (mCount == 0), mAutoTranslate, deckMetaData);
+    menuItem->setDescription(describe(text, desc, deckMetaData));
 
     JGuiController::Add(menuItem);
-    if (mCount <= maxItems) mHeight += DeckMenuConst::kLineHeight;
 
     if (forceFocus)
     {
@@ -467,37 +382,23 @@ void DeckMenu::Add(int id, const string& text, const string& desc, bool forceFoc
     }
 }
 
-void DeckMenu::updateScroller()
+bool DeckMenu::focusOnDeck(int deckId)
 {
-    // add all the items from the Tasks db.
-    TaskList taskList;
-    mScroller->Reset();
-
-    for (vector<Task*>::iterator it = taskList.tasks.begin(); it != taskList.tasks.end(); it++)
+    for (int i = 0; i < mCount; ++i)
     {
-        ostringstream taskDescription;
-        taskDescription << "Credits: " << setw(4) << (*it)->getReward() << " / "
-            << "Days Left: " << (*it)->getExpiration() << endl 
-            << (*it)->getDesc() << endl << endl;
-        mScroller->Add(taskDescription.str());
+        DeckMetaData * deck = static_cast<DeckMenuItem*> (mObjects[i])->getMetaData();
+        if (deck && deck->getDeckId() == deckId)
+            return focusOn(mObjects[i]->GetId());
     }
-    
+    return false;
 }
 
 void DeckMenu::Close()
 {
     timeOpen = -1.0;
-    stars->Stop(true);
-}
-
-void DeckMenu::destroy()
-{
-    SAFE_DELETE(DeckMenu::stars);
 }
 
 DeckMenu::~DeckMenu()
 {
-    WResourceManager::Instance()->Release(pspIconsTexture);
-    SAFE_DELETE(mScroller);
     dismissButton = NULL;
 }

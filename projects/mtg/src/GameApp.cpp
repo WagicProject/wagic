@@ -339,8 +339,6 @@ void GameApp::Destroy()
 
     Translator::EndInstance();
     WCFilterFactory::Destroy();
-    DeckMenu::destroy();
-    DeckEditorMenu::destroy();
 
     options.theGame = NULL;
     Unlockable::Destroy();

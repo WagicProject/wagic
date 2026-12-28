@@ -40,6 +40,7 @@ private:
     int mReadConf;
     float timeIndex;
     void fillScroller();
+    void readAhead();
 
     void setLang(int id);
     string getLang(string s);

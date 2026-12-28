@@ -54,6 +54,7 @@ void DeckMetaData::LoadStats()
 {
     if (!mStatsLoaded)
     {
+        mStatsLoaded = true; //also when there are none: that is not looked up again at every frame (see Invalidate)
         DeckStats * stats = DeckStats::GetInstance();
         if (mIsAI)
         {
@@ -84,7 +85,6 @@ void DeckMetaData::LoadStats()
                 {
                     mDifficulty = EASY;
                 }
-                mStatsLoaded = true;
             }
         }
         else
@@ -95,7 +95,6 @@ void DeckMetaData::LoadStats()
                 mGamesPlayed = stats->nbGames();               
                 mPercentVictories = stats->percentVictories();
                 mVictories = static_cast<int>(mGamesPlayed * (mPercentVictories / 100.0f));
-                mStatsLoaded = true;
             }
         }
 

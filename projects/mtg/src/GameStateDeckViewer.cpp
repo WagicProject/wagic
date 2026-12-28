@@ -5,12 +5,17 @@
 
 #include "PrecompiledHeader.h"
 #include "TranslateKeys.h"
+#include "MenuSound.h"
+#include "PanelLook.h"
 
 #include <math.h>
 #include <iomanip>
 
 #include "GameStateDuel.h"
 #include "GameStateDeckViewer.h"
+#include "DeckBoxes.h"
+#include "Personalize.h"
+#include "DeckShare.h"
 #include "Translate.h"
 #include "ManaCostHybrid.h"
 #include "MTGCardInstance.h"
@@ -26,6 +31,7 @@
 
 #include "CarouselDeckView.h"
 #include "GridDeckView.h"
+#include "DeckEditorGuide.h"
 
 #define NO_USER_ACTIVITY_HELP_DELAY 10
 
@@ -37,6 +43,7 @@ GameStateDeckViewer::GameStateDeckViewer(GameApp* parent) :
     bgMusic = NULL;
     isAIDeckSave = false;
     mSwitching = false;
+    mPreloadStep = 0;
     welcome_menu = NULL;
     myCollection = NULL;
     myDeck = NULL;
@@ -50,6 +57,9 @@ GameStateDeckViewer::GameStateDeckViewer(GameApp* parent) :
     sbMenu = NULL;
     deckMenu = NULL;
     mStatsWrapper = NULL;
+    mOwnStats = NULL;
+    mPersonalize = NULL;
+    mDressed = 0;
     
     statsPrevButton = NEW InteractiveButton(NULL, kPrevStatsButtonId, Fonts::MAIN_FONT, "Stats",  SCREEN_WIDTH_F - 35, SCREEN_HEIGHT_F - 20, JGE_BTN_PREV);
     toggleDeckButton = NEW InteractiveButton(NULL, kToggleDeckActionId, Fonts::MAIN_FONT, "View Deck", 10, SCREEN_HEIGHT_F - 20, JGE_BTN_PRI);
@@ -68,6 +78,7 @@ GameStateDeckViewer::GameStateDeckViewer(GameApp* parent) :
 GameStateDeckViewer::~GameStateDeckViewer()
 {
     SAFE_DELETE(bgMusic);
+    SAFE_DELETE(mOwnStats);
     SAFE_DELETE(toggleDeckButton);
     SAFE_DELETE(sellCardButton);
     SAFE_DELETE(sb_cmd_dng_Button);
@@ -139,6 +150,7 @@ void GameStateDeckViewer::toggleCollection()
     if(mView->deck() == mySideboard || mView->deck() == myCommandZone || mView->deck() == myDungeonZone)
         return;
 
+    MenuSound::play(MenuSound::TAB);
     if (mView->deck() == myCollection)
     {
         toggleDeckButton->setText("Collection");
@@ -158,6 +170,7 @@ void GameStateDeckViewer::toggleSB_CMD_DNG()
     if(mView->deck() == myDeck)
         return;
 
+    MenuSound::play(MenuSound::TAB);
     if (mView->deck() == myCollection)
     {
         mView->SetDeck(mySideboard);
@@ -191,12 +204,15 @@ void GameStateDeckViewer::updateDecks()
     vector<DeckMetaData *> playerDeckList = fillDeckMenu(welcome_menu, options.profileFile(), "", NULL, 0, GAME_TYPE_CLASSIC, true); // Show all decks in deck editor menu...
 
     newDeckname = "";
-    welcome_menu->Add(MENU_ITEM_NEW_DECK, "--NEW--");
+    welcome_menu->Add(MENU_ITEM_NEW_DECK, "New Deck...", _("Start with an empty deck."));
+    welcome_menu->Add(MENU_ITEM_IMPORT_DECK, "Import Deck...", _("Makes a deck from a list of cards, like \"4 Lightning Bolt\". Put the list in User/decks as a .txt file."));
     if (options[Options::CHEATMODE].number && (!myCollection || myCollection->getCount(WSrcDeck::UNFILTERED_MIN_COPIES) < 4))
     {
-        welcome_menu->Add(MENU_ITEM_CHEAT_MODE, "--UNLOCK CARDS--");
+        welcome_menu->Add(MENU_ITEM_CHEAT_MODE, "Unlock cards");
     }
     welcome_menu->Add(MENU_ITEM_CANCEL, "Cancel");
+    //What a deck looks like is chosen here, where decks are made
+    welcome_menu->showDeckBoxes(MENU_ITEM_PERSONALIZE_LISTED);
 
     // update the deckmanager with the latest information
     DeckManager::GetInstance()->updateMetaDataList(&playerDeckList, false);
@@ -209,18 +225,29 @@ void GameStateDeckViewer::buildEditorMenu()
     deckMenu = NEW DeckEditorMenu(MENU_DECK_BUILDER, this, Fonts::OPTION_FONT, "Deck Editor", myDeck, mStatsWrapper);
 
     deckMenu->Add(MENU_ITEM_FILTER_BY, _("Filter By..."), _("Narrow down the list of cards. "));
-    deckMenu->Add(MENU_ITEM_SWITCH_DECKS_NO_SAVE, _("Switch Decks"), _("No changes. View another deck."));
-    deckMenu->Add(MENU_ITEM_SAVE_RENAME, _("Rename Deck"), _("Change the name of the deck"));
+    deckMenu->Add(MENU_ITEM_TOGGLE_VIEW, mCurrentView == CAROUSEL_VIEW ? _("Grid view") : _("Carousel view"),
+                  mCurrentView == CAROUSEL_VIEW ? _("Browse two rows of cards.") : _("Browse one large card at a time."));
+    deckMenu->Add(MENU_ITEM_SWITCH_DECKS_NO_SAVE, _("Switch Decks"), _("Choose another deck."));
+    deckMenu->Add(MENU_ITEM_PERSONALIZE, _("Personalize"), _("The name of the deck, its box, the colour and the picture on it."));
+    deckMenu->Add(MENU_ITEM_SHARE_DECK, _("Export Deck"), _("Writes the deck as a list of cards in User/decks, for a friend, another device or a deck site."));
     deckMenu->Add(MENU_ITEM_SAVE_RETURN_MAIN_MENU, _("Save & Quit Editor"), _("Save changes. Return to the main menu"));
     deckMenu->Add(MENU_ITEM_SAVE_AS_AI_DECK, _("Save As AI Deck"), _("All changes are final."));
-    deckMenu->Add(MENU_ITEM_MAIN_MENU, _("Quit Editor"), _("No changes. Return to the main menu."));
-    deckMenu->Add(MENU_ITEM_TOGGLE_VIEW, _("Toggle View"), _("Toggle view grid/carousel."));
+    if (myDeck && myDeck->parent && fileExists(myDeck->parent->getFilename().c_str()))
+        deckMenu->Add(MENU_ITEM_DELETE_DECK, _("Delete Deck"), _("Remove this deck for good. The cards stay in your collection."));
+    deckMenu->Add(MENU_ITEM_MAIN_MENU, _("Quit Editor"), _("Return to the main menu."));
     deckMenu->Add(MENU_ITEM_EDITOR_CANCEL, _("Cancel"), _("Close menu."));
 }
 
 void GameStateDeckViewer::Start()
 {
     hudAlpha = 0;
+#ifdef PSP
+    mCardChanges.clear();
+    mExploring = false;
+    mGuideOpen = 1;
+    mPendingSales = false;
+    mLeaveToHome = false;
+#endif
     mSwitching = false;
     subMenu = NULL;
     sbMenu = NULL;
@@ -247,7 +274,8 @@ void GameStateDeckViewer::Start()
         mIcons[i]->SetHotSpot(16, 16);
     }
 
-    //Grab a texture in VRAM.
+#ifndef PSP
+    // The legacy desktop editor uses a fixed controller diagram.
     pspIconsTexture = WResourceManager::Instance()->RetrieveTexture("iconspsp.png", RETRIEVE_MANAGE);
 
     char buf[512];
@@ -261,6 +289,7 @@ void GameStateDeckViewer::Start()
     toggleDeckButton->setImage(ButtonHints::icon(JGE_BTN_PRI));
     sellCardButton->setImage(ButtonHints::icon(JGE_BTN_SEC));
 #endif
+#endif
     
     //init welcome menu
     updateDecks();
@@ -271,16 +300,39 @@ void GameStateDeckViewer::Start()
     JRenderer::GetInstance()->EnableVSync(true);
 }
 
+//The pictures of the list of decks, the first thing the editor shows: one per frame of the fade that leads here
+bool GameStateDeckViewer::preloadStep()
+{
+#if defined (PSP)
+    static const char * const kPictures[] = { "new.png" };
+    const int count = (int) (sizeof(kPictures) / sizeof(kPictures[0]));
+    if (mPreloadStep < count)
+        WResourceManager::Instance()->RetrieveTempQuad(kPictures[mPreloadStep]);
+    else if (mPreloadStep == count)
+        BuildDeckList(options.profileFile(), "", NULL, 0, GAME_TYPE_CLASSIC, true); //the decks' files are read once, then remembered
+    ++mPreloadStep;
+    return mPreloadStep <= count;
+#else
+    return false; //there the pictures are picked at random among several
+#endif
+}
+
 void GameStateDeckViewer::End()
 {
+    mPreloadStep = 0;
     JRenderer::GetInstance()->EnableVSync(false);
 
+    if (mPersonalize)
+        mPersonalize->save();
+    SAFE_DELETE(mPersonalize);
     SAFE_DELETE(welcome_menu);
     SAFE_DELETE(deckMenu);
     SAFE_DELETE(subMenu);
     SAFE_DELETE(sbMenu);
 
+#ifndef PSP
     WResourceManager::Instance()->Release(pspIconsTexture);
+#endif
     if (myCollection)
     {
         SAFE_DELETE(myCollection);
@@ -318,6 +370,9 @@ void GameStateDeckViewer::addRemove(MTGCard * card)
     if ((card->getRarity() == Constants::RARITY_T) || (card->getId() < 1)) return;
     if (mView->deck()->Remove(card, 1, (mView->deck() == myDeck)))
     {
+#ifdef PSP
+        recordChange(SBMENU_ADD_NORMAL, card);
+#endif
         if (mView->deck() == myCollection)
         {
             myDeck->Add(card);
@@ -340,6 +395,9 @@ void GameStateDeckViewer::SBaddRemove(MTGCard * card)
     if ((card->getRarity() == Constants::RARITY_T) || (card->getId() < 1)) return;
     if (mView->deck()->Remove(card, 1, (mView->deck() == mySideboard)))
     {
+#ifdef PSP
+        recordChange(SBMENU_ADD_SB, card);
+#endif
         if (mView->deck() == myCollection)
         {
             mySideboard->Add(card);
@@ -362,6 +420,9 @@ void GameStateDeckViewer::CMDaddRemove(MTGCard * card)
     if ((card->getRarity() == Constants::RARITY_T) || (card->getId() < 1)) return;
     if (mView->deck()->Remove(card, 1, (mView->deck() == myCommandZone)))
     {
+#ifdef PSP
+        recordChange(SBMENU_ADD_CMD, card);
+#endif
         if (mView->deck() == myCollection)
         {
             myCommandZone->Add(card);
@@ -384,6 +445,9 @@ void GameStateDeckViewer::DNGaddRemove(MTGCard * card)
     if ((card->getRarity() != Constants::RARITY_T) || (card->getId() < 1)) return;
     if (mView->deck()->Remove(card, 1, (mView->deck() == myDungeonZone)))
     {
+#ifdef PSP
+        recordChange(SBMENU_ADD_DNG, card);
+#endif
         if (mView->deck() == myCollection)
         {
             myDungeonZone->Add(card);
@@ -405,53 +469,47 @@ void GameStateDeckViewer::choiceAddRemove(MTGCard * card)
     if (!card) return;
     if ((card->getRarity() == Constants::RARITY_T) || (card->getId() < 1)) return;
     last_user_activity = 0;
+    MenuSound::play(MenuSound::CHOOSE);
     const float menuXOffset = SCREEN_WIDTH_F - 300;
     const float menuYOffset = SCREEN_HEIGHT_F / 2;
     SAFE_DELETE(sbMenu);
+    sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this,
+                            Fonts::MAIN_FONT, menuXOffset, menuYOffset, _("Card actions").c_str());
+    if (mView->deck() == myCollection)
     {
-        if (mView->deck() == myCollection)
+        if (!card->data->hasType("Dungeon"))
         {
-            sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, "Add/Remove Cards");
-            if(!card->data->hasType("Dungeon")){
-                sbMenu->Add(SBMENU_ADD_NORMAL, "Add to Deck");
-                sbMenu->Add(SBMENU_ADD_SB, "Add to Sideboard");
-                if(card->data->hasType("Legendary") && (card->data->hasType("Creature") || card->data->basicAbilities[Constants::CANBECOMMANDER] || card->data->hasType("Background")))
-                    sbMenu->Add(SBMENU_ADD_CMD, "Choose as Commander");
-            } else
-                sbMenu->Add(SBMENU_ADD_DNG, "Add to Dungeons");
-            sbMenu->Add(SBMENU_ADD_CANCEL, "Cancel");
+            sbMenu->Add(SBMENU_ADD_NORMAL, _("Add to deck"));
+            sbMenu->Add(SBMENU_ADD_SB, _("Add to sideboard"));
+            if (card->data->hasType("Legendary") && (card->data->hasType("Creature") ||
+                card->data->basicAbilities[Constants::CANBECOMMANDER] || card->data->hasType("Background")))
+                sbMenu->Add(SBMENU_ADD_CMD, _("Choose as Commander"));
         }
-        else if (mView->deck() == myCommandZone)
-        {
-            sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, "Add/Remove Cards");
-            sbMenu->Add(SBMENU_ADD_CMD, "Remove as Commander");
-            sbMenu->Add(SBMENU_ADD_CANCEL, "Cancel");
-        }
-        else if (mView->deck() == mySideboard)
-        {
-            sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, "Add/Remove Cards");
-            sbMenu->Add(SBMENU_ADD_SB, "Remove from Sideboard");
-            sbMenu->Add(SBMENU_ADD_CANCEL, "Cancel");
-        }
-        else if (mView->deck() == myDungeonZone)
-        {
-            sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, "Add/Remove Cards");
-            sbMenu->Add(SBMENU_ADD_DNG, "Remove from Dungeons");
-            sbMenu->Add(SBMENU_ADD_CANCEL, "Cancel");
-        }
-        else if (mView->deck() == myDeck)
-        {
-            sbMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), SBMENU_CHOICE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, "Add/Remove Cards");
-            sbMenu->Add(SBMENU_ADD_NORMAL, "Remove Card");
-            sbMenu->Add(SBMENU_ADD_CANCEL, "Cancel");
-        }
+        else
+            sbMenu->Add(SBMENU_ADD_DNG, _("Add to Dungeons"));
+#ifdef PSP
+        if (myCollection->count(card) > 0)
+            sbMenu->Add(SBMENU_SELL, _("Sell a copy"));
+#endif
     }
+    else if (mView->deck() == myCommandZone)
+        sbMenu->Add(SBMENU_ADD_CMD, _("Remove as Commander"));
+    else if (mView->deck() == mySideboard)
+        sbMenu->Add(SBMENU_ADD_SB, _("Remove from sideboard"));
+    else if (mView->deck() == myDungeonZone)
+        sbMenu->Add(SBMENU_ADD_DNG, _("Remove from Dungeons"));
+    else
+        sbMenu->Add(SBMENU_ADD_NORMAL, _("Remove from deck"));
+    sbMenu->setBackId(SBMENU_ADD_CANCEL);
+    sbMenu->Add(SBMENU_ADD_CANCEL, _("Cancel"));
     mStatsWrapper->needUpdate = true;
 }
 
 void GameStateDeckViewer::insertSideBoard()
 {
-    if(mySideboard->getCount())
+    if (!mySideboard->getCount())
+        myDeck->parent->Sideboard.clear();
+    else
     {
         vector<string> newSB;
         for (int i = 0; i < mySideboard->Size(true); i++)
@@ -471,7 +529,9 @@ void GameStateDeckViewer::insertSideBoard()
 
 void GameStateDeckViewer::insertCommandZone()
 {
-    if(myCommandZone->getCount())
+    if (!myCommandZone->getCount())
+        myDeck->parent->CommandZone.clear();
+    else
     {
         vector<string> newCMD;
         for (int i = 0; i < myCommandZone->Size(true); i++)
@@ -491,7 +551,9 @@ void GameStateDeckViewer::insertCommandZone()
 
 void GameStateDeckViewer::insertDungeonZone()
 {
-    if(myDungeonZone->getCount())
+    if (!myDungeonZone->getCount())
+        myDeck->parent->DungeonZone.clear();
+    else
     {
         vector<string> newDNG;
         for (int i = 0; i < myDungeonZone->Size(true); i++)
@@ -513,8 +575,14 @@ void GameStateDeckViewer::saveDeck()
 {
     //update the corresponding meta data object
     DeckMetaData *metaData = DeckManager::GetInstance()->getDeckMetaDataById( myDeck->parent->meta_id, false );
-    if ( newDeckname.length() > 0 )
-        metaData->setDeckName( newDeckname );
+#ifdef PSP
+    if (metaData && mOriginalName != myDeck->parent->meta_name)
+        metaData->setDeckName(myDeck->parent->meta_name);
+    mOriginalName = myDeck->parent->meta_name;
+#else
+    if (metaData && !newDeckname.empty())
+        metaData->setDeckName(newDeckname);
+#endif
     mSwitching = true;
     //insert sideboards to mydeck parents
     insertSideBoard();
@@ -526,6 +594,126 @@ void GameStateDeckViewer::saveDeck()
     myDeck->save();
     playerdata->save();
     pricelist->save();
+#ifdef PSP
+    GameApp::mycredits = playerdata->credits;
+    mPendingSales = false;
+    mCardChanges.clear();
+#endif
+}
+
+/**
+ Removes the deck being edited: its file and what was counted of its duels. Decks are found by counting deck1, deck2... until
+ one is missing, so the ones after it move down a number. The cards are not touched: they belong to the collection.
+ */
+void GameStateDeckViewer::deleteDeck()
+{
+    if (!myDeck || !myDeck->parent || myDeck->parent->meta_id < 1)
+        return;
+    const int id = myDeck->parent->meta_id;
+    const string folder = options.profileFile("", "", false);
+    JFileSystem * files = JFileSystem::GetInstance();
+    DeckManager * manager = DeckManager::GetInstance();
+    char deck[512], next[512];
+
+    //the figures on the screen may be among the ones the deck manager is about to forget
+    if (!mOwnStats)
+        mOwnStats = NEW StatsWrapper(0);
+    mStatsWrapper = mOwnStats;
+
+    sprintf(deck, "%s/deck%i.txt", folder.c_str(), id);
+    if (!fileExists(deck))
+        return;
+    for (int i = id;; ++i)
+    {
+        sprintf(deck, "%s/deck%i.txt", folder.c_str(), i);
+        sprintf(next, "%s/deck%i.txt", folder.c_str(), i + 1);
+        manager->DeleteMetaData(deck, false);
+        bool last = !fileExists(next);
+        if (last) files->Remove(deck); else files->Rename(next, deck);
+        //their duels won and lost, as the player sees them and as the opponents remember them
+        sprintf(deck, "%s/stats/player_deck%i.txt", folder.c_str(), i);
+        sprintf(next, "%s/stats/player_deck%i.txt", folder.c_str(), i + 1);
+        files->Remove(deck);
+        if (!last && fileExists(next)) files->Rename(next, deck);
+        sprintf(deck, "ai/baka/stats/player_deck%i.stats", i);
+        sprintf(next, "ai/baka/stats/player_deck%i.stats", i + 1);
+        files->Remove(deck);
+        if (!last && fileExists(next)) files->Rename(next, deck);
+        if (last)
+            break;
+    }
+    DeckStats::EndInstance();
+    DeckBoxes::forget(id, true);
+    DeckManager::ForgetPlayerDeck(id);
+
+    // The deleted deck's unsaved changes must not follow the next deck.
+#ifdef PSP
+    mLeaveToHome = false;
+    finishLeave(false);
+#else
+    updateDecks();
+    mStage = STAGE_WELCOME;
+    mSwitching = false;
+#endif
+}
+
+//The lists of cards in User/decks, to make a deck of one
+void GameStateDeckViewer::importMenu()
+{
+    mLists = DeckShare::lists();
+    SAFE_DELETE(subMenu);
+    const string title = mLists.empty() ? _("No lists in") + " " + DeckShare::folder() : _("Import Deck");
+    subMenu = NEW SimpleMenu(mEngine, WResourceManager::Instance(), MENU_DECK_IMPORT, this, Fonts::MAIN_FONT, 0, 0, title.c_str());
+    for (size_t i = 0; i < mLists.size(); ++i)
+        subMenu->Add((int) i, mLists[i].c_str());
+    if (mLists.empty())
+        subMenu->Add(kCancelMenuID - 1, _("OK").c_str());
+    subMenu->Add(kCancelMenuID, _("Cancel").c_str());
+}
+
+void GameStateDeckViewer::importDeck(int list)
+{
+    const DeckShare::Result result = DeckShare::read(mLists[list], playerdata->collection);
+    mImported = result.deckId;
+    if (mImported)
+    {
+        DeckBoxes::forget(mImported, false); //what was chosen for an older deck with this number
+        ostringstream file; //a deck with this number may have been there before
+        file << options.profileFile() << "/deck" << mImported << ".txt";
+        DeckManager::GetInstance()->DeleteMetaData(file.str(), false);
+        const bool switching = mSwitching;
+        updateDecks();
+        mSwitching = switching;
+        vector<DeckMetaData *> * decks = DeckManager::GetInstance()->getPlayerDeckOrderList();
+        for (size_t i = 0; i < decks->size(); ++i)
+            if (decks->at(i) && decks->at(i)->getDeckId() == mImported)
+                welcome_menu->pointAt((int) i); //what is missing is written beside it
+    }
+    ostringstream title;
+    if (result.wanted)
+        title << result.found << " " << _("of") << " " << result.wanted << " " << _("cards found");
+    else
+        title << _("This is not a list of cards");
+    //The menu with the lists called this and is still in its Update: that is where it is deleted
+    subMenu = NEW SimpleMenu(mEngine, WResourceManager::Instance(), MENU_DECK_IMPORTED, this, Fonts::MAIN_FONT, 0, 0, title.str().c_str());
+    if (mImported)
+        subMenu->Add(MENU_ITEM_YES, _("Look at the deck").c_str());
+    subMenu->Add(MENU_ITEM_NO, _(mImported ? "Later" : "OK").c_str());
+    subMenu->Add(kCancelMenuID, _("Cancel").c_str());
+    mEngine->ResetInput();
+}
+
+void GameStateDeckViewer::shareDeck()
+{
+    if (!myDeck || !myDeck->parent) return;
+    string file;
+    const bool ok = DeckShare::write(myDeck->parent->meta_name, myDeck, mySideboard, myCommandZone, file);
+    SAFE_DELETE(subMenu);
+    subMenu = NEW SimpleMenu(mEngine, WResourceManager::Instance(), MENU_DECK_SHARED, this, Fonts::MAIN_FONT, 0, 0,
+        (ok ? _("Saved in") + " " + DeckShare::folder() : _("The deck could not be written")).c_str());
+    subMenu->Add(MENU_ITEM_NO, (ok ? file : _("OK")).c_str());
+    subMenu->Add(kCancelMenuID, _("Cancel").c_str());
+    mEngine->ResetInput();
 }
 
 /**
@@ -552,6 +740,65 @@ void GameStateDeckViewer::saveAsAIDeck(string deckName)
     AIPlayer::invalidateTotalAIDecks(); //We added one AI deck, so we need to invalidate the count cache
 }
 
+#ifdef PSP
+void GameStateDeckViewer::recordChange(int zone, MTGCard *card)
+{
+    MenuSound::play(mView->deck() == myCollection ? MenuSound::ADD : MenuSound::REMOVE);
+    const pair<int, int> key(zone, card->getMTGId());
+    mCardChanges[key] += mView->deck() == myCollection ? 1 : -1;
+    if (!mCardChanges[key]) mCardChanges.erase(key);
+}
+
+void GameStateDeckViewer::requestLeave(bool home)
+{
+    MenuSound::play(MenuSound::BACK);
+    mLeaveToHome = home;
+    mStage = STAGE_WAITING;
+    mEngine->ResetInput();
+    if (mCardChanges.empty() && !mPendingSales && mOriginalName == myDeck->parent->meta_name)
+    {
+        finishLeave(false);
+        return;
+    }
+    subMenu = NEW SimpleMenu(mEngine, WResourceManager::Instance(), MENU_LEAVE_EDITOR, this,
+                             Fonts::MAIN_FONT, 0, 0, _("Save changes?").c_str());
+    subMenu->Add(MENU_ITEM_YES, _("Save changes"));
+    subMenu->Add(MENU_ITEM_EDITOR_CANCEL, _("Keep editing"));
+    subMenu->Add(MENU_ITEM_NO, _("Discard changes"));
+}
+
+void GameStateDeckViewer::finishLeave(bool save)
+{
+    if (save)
+        saveDeck();
+    if (mLeaveToHome)
+    {
+        mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+        return;
+    }
+    // The wrapper shows only available copies. Reload the profile on discard
+    // so a later deck save cannot commit a cancelled sale.
+    if (!save && mPendingSales)
+    {
+        SAFE_DELETE(filterMenu);
+        SAFE_DELETE(myCollection);
+        SAFE_DELETE(playerdata);
+        SAFE_DELETE(pricelist);
+        playerdata = NEW PlayerData(MTGCollection());
+        pricelist = NEW PriceList("settings/prices.dat", MTGCollection());
+        myCollection = NEW DeckDataWrapper(playerdata->collection);
+        myCollection->Sort(WSrcCards::SORT_ALPHA);
+        mView->SetDeck(myCollection);
+        rebuildFilters();
+    }
+    mPendingSales = false;
+    mCardChanges.clear();
+    mSwitching = false;
+    updateDecks();
+    mStage = STAGE_WELCOME;
+}
+#endif
+
 void GameStateDeckViewer::sellCard()
 {
     last_user_activity = 0;
@@ -562,12 +809,25 @@ void GameStateDeckViewer::sellCard()
         if (card && mView->deck()->count(card))
         {
             int price = pricelist->getSellPrice(card);
+#ifdef PSP
+            snprintf(buffer, sizeof(buffer), "%s", _(card->data->getName()).c_str());
+#else
             sprintf(buffer, "%s : %i %s", _(card->data->getName()).c_str(), price, _("credits").c_str());
+#endif
             const float menuXOffset = SCREEN_WIDTH_F - 300;
             const float menuYOffset = SCREEN_HEIGHT_F / 2;
             subMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), MENU_CARD_PURCHASE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, buffer);
+#ifdef PSP
+            int remaining = playerdata->collection->cards[card->getMTGId()] - 1;
+            snprintf(buffer, sizeof(buffer), _("Sell one for %i credits  (%i left)").c_str(), price, remaining);
+            subMenu->setBackId(MENU_ITEM_NO);
+            subMenu->Add(MENU_ITEM_NO, _("Cancel"));
+            subMenu->Add(MENU_ITEM_YES, buffer);
+#else
             subMenu->Add(MENU_ITEM_YES, "Yes");
             subMenu->Add(MENU_ITEM_NO, "No", "", true);
+            subMenu->setBackId(MENU_ITEM_NO);
+#endif
         }
     }
     mStatsWrapper->needUpdate = true;
@@ -648,8 +908,84 @@ void GameStateDeckViewer::toggleView()
     setupView(mCurrentView, mView->deck());
 }
 
+//The screen for the name and the box: of the deck that is open, or of the one under the cursor in the list
+void GameStateDeckViewer::openPersonalize(int deckId)
+{
+    if (mPersonalize)
+        return;
+    const bool open = mStage != STAGE_WELCOME && myDeck && myDeck->parent;
+    string file, name;
+    vector<int> cards;
+    if (open)
+    {
+        file = myDeck->parent->getFilename();
+        name = myDeck->parent->meta_name;
+        for (int i = 0; i < myDeck->Size(true); ++i) //what is in the deck now, saved or not
+        {
+            MTGCard * card = myDeck->getCard(i, true);
+            if (card && myDeck->count(card) > 0)
+                cards.push_back(card->getMTGId());
+        }
+    }
+    else
+    {
+        DeckMetaData * meta = DeckManager::GetInstance()->getDeckMetaDataById(deckId, false);
+        if (!meta)
+            return;
+        file = meta->getFilename();
+        name = meta->getName();
+        cards = DeckBoxes::cardsOf(file);
+    }
+    mDressed = deckId;
+    mPersonalize = NEW PersonalizeDeck(deckId, file, name, cards);
+    mEngine->ResetInput();
+}
+
+void GameStateDeckViewer::closePersonalize()
+{
+    const string name = mPersonalize->name();
+    SAFE_DELETE(mPersonalize);
+    DeckMetaData * meta = NULL;
+    vector<DeckMetaData *> * decks = DeckManager::GetInstance()->getPlayerDeckOrderList();
+    for (size_t i = 0; i < decks->size(); ++i)
+        if (decks->at(i) && decks->at(i)->getDeckId() == mDressed)
+            meta = decks->at(i);
+    if (meta)
+        meta->setDeckName(name);
+    if (myDeck && myDeck->parent && myDeck->parent->meta_id == mDressed)
+    {
+#ifdef PSP
+        //it is in the file already, unless the deck is new: then leaving asks whether to save it
+        if (fileExists(myDeck->parent->getFilename().c_str()))
+            mOriginalName = name;
+#endif
+        myDeck->parent->meta_name = name;
+    }
+    if (mStage == STAGE_WELCOME)
+    {
+        const bool switching = mSwitching;
+        updateDecks();
+        mSwitching = switching;
+        welcome_menu->focusOnDeck(mDressed);
+    }
+    else
+    {
+        buildEditorMenu();
+        deckMenu->focusOn(MENU_ITEM_PERSONALIZE);
+    }
+    mEngine->ResetInput();
+}
+
 void GameStateDeckViewer::Update(float dt)
 {   
+    mBurn.Update(dt);
+    if (mPersonalize)
+    {
+        mPersonalize->update(dt);
+        if (mPersonalize->isClosed())
+            closePersonalize();
+        return;
+    }
     if (options.keypadActive())
     {
         options.keypadUpdate(dt);
@@ -665,12 +1001,6 @@ void GameStateDeckViewer::Update(float dt)
                     saveAsAIDeck(newDeckname);
                     isAIDeckSave = false;
                 }
-                else if (myDeck && myDeck->parent)
-                {
-                    myDeck->parent->meta_name = newDeckname;
-                    saveDeck();
-                    updateDecks();
-                }
                 mStage = STAGE_WAITING;
             }
             newDeckname = "";
@@ -678,12 +1008,31 @@ void GameStateDeckViewer::Update(float dt)
         //Prevent screen from updating.
         return;
     }
+#ifdef PSP
+    if (mExploring && mGuideOpen > 0) mGuideOpen = MAX(0.0f, mGuideOpen - dt * 6);
+#endif
     hudAlpha = 255 - (int)(MAX(last_user_activity-2.0f, 0) * 500);
     if (hudAlpha < 0) hudAlpha = 0;
+#ifdef PSP
+    if (mEngine->GetButtonClick(JGE_BTN_SEC) &&
+        (subMenu || sbMenu || mStage == STAGE_MENU || mStage == STAGE_WELCOME))
+    {
+        mEngine->ResetInput();
+        MenuSound::play(MenuSound::BACK);
+        if (subMenu) { SAFE_DELETE(subMenu); }
+        else if (sbMenu) { SAFE_DELETE(sbMenu); }
+        else if (mStage == STAGE_MENU) mStage = STAGE_WAITING;
+        else ButtonPressed(MENU_DECK_SELECTION, MENU_ITEM_CANCEL);
+        return;
+    }
+#endif
     if (subMenu)
     {
-        subMenu->Update(dt);
-        if (subMenu->isClosed())
+        SimpleMenu * const updated = subMenu;
+        updated->Update(dt);
+        if (subMenu != updated)
+            delete updated; //what was chosen in it opened the next menu (importDeck)
+        else if (subMenu->isClosed() || subMenu->isClosing())
         {
             SAFE_DELETE(subMenu);
         }
@@ -692,7 +1041,7 @@ void GameStateDeckViewer::Update(float dt)
     if (sbMenu)
     {
         sbMenu->Update(dt);
-        if (sbMenu->isClosed())
+        if (sbMenu->isClosed() || sbMenu->isClosing())
         {
             SAFE_DELETE(sbMenu);
         }
@@ -701,30 +1050,81 @@ void GameStateDeckViewer::Update(float dt)
     if (mStage == STAGE_WAITING || mStage == STAGE_ONSCREEN_MENU)
     {
         JButton button = mEngine->ReadButton();
+#ifdef PSP
+        // Consume Back here so closing stats keeps the current card in view.
+        if (mStage == STAGE_ONSCREEN_MENU || button == JGE_BTN_NEXT || button == JGE_BTN_PREV)
+        {
+            const int pages = DeckEditorGuide::pageCount(*mStatsWrapper);
+            int& page = mStatsWrapper->currentPage;
+            if (mStage != STAGE_ONSCREEN_MENU)
+            {
+                MenuSound::play(MenuSound::TAB);
+                mStatsWrapper->updateStats(myDeck);
+                page = button == JGE_BTN_NEXT ? 1 : pages;
+                mStage = STAGE_ONSCREEN_MENU;
+            }
+            else if (button == JGE_BTN_NEXT || button == JGE_BTN_RIGHT)
+            {
+                MenuSound::play(MenuSound::TAB);
+                page = page % pages + 1;
+            }
+            else if (button == JGE_BTN_PREV || button == JGE_BTN_LEFT)
+            {
+                MenuSound::play(MenuSound::TAB);
+                page = page <= 1 ? pages : page-1;
+            }
+            else if (button == JGE_BTN_SEC || button == JGE_BTN_CANCEL || button == JGE_BTN_OK || button == JGE_BTN_MENU)
+            {
+                MenuSound::play(MenuSound::BACK);
+                page = 0;
+                mStage = STAGE_WAITING;
+                mEngine->ResetInput();
+            }
+            last_user_activity = 0;
+            return;
+        }
+#endif
         switch (button)
         {
         case JGE_BTN_LEFT:
         case JGE_BTN_RIGHT:
         case JGE_BTN_UP:
         case JGE_BTN_DOWN:
+#ifdef PSP
+            if ((button == JGE_BTN_UP || button == JGE_BTN_DOWN) &&
+                mView->deck() != myDeck && mView->deck() != myCollection &&
+                !(mCurrentView == GRID_VIEW && mView->getActiveCard())) break;
+#endif
             if(mView->ButtonPressed(button))
             {
+#ifdef PSP
+                mExploring = true;
+#endif
                 last_user_activity = 0;
                 mStage = STAGE_WAITING;
             }
             break;
         case JGE_BTN_CANCEL:
+            MenuSound::play(MenuSound::CARD);
             options[Options::DISABLECARDS].number = !options[Options::DISABLECARDS].number;
             break;
         case JGE_BTN_CTRL:
+#ifdef PSP
+            if (mCurrentView == GRID_VIEW && mView->ButtonPressed(JGE_BTN_CTRL)) break;
+#else
             if (last_user_activity > 0.2)
+#endif
             {
                 last_user_activity = 0;
                 toggleSB_CMD_DNG();
             }
             break;
         case JGE_BTN_PRI:
+#ifdef PSP
+            if (mCurrentView == GRID_VIEW) mView->ButtonPressed(JGE_BTN_CTRL);
+#else
             if (last_user_activity > 0.2)
+#endif
             {
                 last_user_activity = 0;
                 toggleCollection();
@@ -739,6 +1139,9 @@ void GameStateDeckViewer::Update(float dt)
             break;
         case JGE_BTN_OK:
         {
+#ifdef PSP
+            if (!mView->deck()->Size()) break;
+#endif
             // verify that none of the buttons fired
             if (userPressedButton())
             {
@@ -770,10 +1173,23 @@ void GameStateDeckViewer::Update(float dt)
             break;
         }
         case JGE_BTN_SEC:
+#ifdef PSP
+            if (mCurrentView == GRID_VIEW && mView->ButtonPressed(JGE_BTN_CTRL)) break;
+            if (mView->deck() != myCollection && mView->deck() != myDeck)
+            {
+                mView->SetDeck(myCollection);
+                sb_cmd_dng_Button->setText("View SB");
+            }
+            else
+                requestLeave(false);
+            return;
+#else
             sellCard();
             break;
+#endif
 
         case JGE_BTN_MENU:
+            MenuSound::play(MenuSound::CHOOSE);
             if(mView->deck() == mySideboard || mView->deck() == myCommandZone || mView->deck() == myDungeonZone)
             {
                 mView->SetDeck(myCollection);
@@ -803,6 +1219,10 @@ void GameStateDeckViewer::Update(float dt)
                 filterMenu->Entering(JGE_BTN_NONE);
             }
             break;
+#ifdef PSP
+        default:
+            last_user_activity += dt;
+#else
         case JGE_BTN_PREV:
             if (last_user_activity < NO_USER_ACTIVITY_HELP_DELAY)
                 last_user_activity = NO_USER_ACTIVITY_HELP_DELAY + 1;
@@ -831,7 +1251,7 @@ void GameStateDeckViewer::Update(float dt)
             }
             else
                 last_user_activity += dt;
-
+#endif
             break;
         }
 
@@ -878,7 +1298,7 @@ void GameStateDeckViewer::Update(float dt)
     }
 }
 
-void GameStateDeckViewer::renderOnScreenBasicInfo()
+void GameStateDeckViewer::renderOnScreenBasicInfo(float right)
 {
     JRenderer *renderer = JRenderer::GetInstance();
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
@@ -900,12 +1320,10 @@ void GameStateDeckViewer::renderOnScreenBasicInfo()
     float w = mFont->GetStringWidth(buffer);
     PIXEL_TYPE backupColor = mFont->GetColor();
 
-    renderer->FillRoundRect(SCREEN_WIDTH - (w + 27), y, w + 5, 4, 5, ARGB(hudAlpha/2,0,0,0));
+    renderer->FillRoundRect(right - w - 7, y, w + 5, 4, 5, ARGB(hudAlpha/2,0,0,0));
     mFont->SetColor(ARGB(hudAlpha,255,255,255));
-    mFont->DrawString(buffer, SCREEN_WIDTH - 20, y + 1, JGETEXT_RIGHT);
+    mFont->DrawString(buffer, right, y + 1, JGETEXT_RIGHT);
     mFont->SetColor(backupColor);
-    
-    if (mView->filter() != 0) renderer->RenderQuad(mIcons[mView->filter() - 1].get(), SCREEN_WIDTH - 10, y + 15, 0.0f, 0.5, 0.5);
 }
 
 void GameStateDeckViewer::renderSlideBar()
@@ -1048,15 +1466,15 @@ void GameStateDeckViewer::renderOnScreenMenu()
             if (mView->deck() == myCollection)
             {
                 font->DrawString(_("in: collection"), 5 - leftTransition, 5);
-                font->DrawString(_("Use SQUARE to view your deck,"), SCREEN_WIDTH - 200 + rightTransition, 5);
+                font->DrawString(ButtonHints::text("Use {pri} to view your deck,"), SCREEN_WIDTH - 200 + rightTransition, 5);
             }
             else
             {
                 font->DrawString(_("in: deck"), 5 - leftTransition, 5);
-                font->DrawString(_("Use SQUARE to view collection,"), SCREEN_WIDTH - 200 + rightTransition, 5);
+                font->DrawString(ButtonHints::text("Use {pri} to view collection,"), SCREEN_WIDTH - 200 + rightTransition, 5);
             }
             
-            font->DrawString(_("Press L/R to cycle through"), SCREEN_WIDTH - 200 + rightTransition, 5 + fH);
+            font->DrawString(ButtonHints::text("Press {prev}/{next} to cycle through"), SCREEN_WIDTH - 200 + rightTransition, 5 + fH);
             font->DrawString(_("deck statistics."), SCREEN_WIDTH - 200 + rightTransition, 5 + fH * 2);
         }
         else
@@ -1077,17 +1495,19 @@ void GameStateDeckViewer::renderOnScreenMenu()
         int cmd_value = myCommandZone->getCount(WSrcDeck::UNFILTERED_COPIES);
         int dng_value = myDungeonZone->getCount(WSrcDeck::UNFILTERED_COPIES);
         sprintf(buffer, _("Your Deck: %i cards.\nSideboard: %i cards.\nCommanders: %i cards.\nDungeons: %i cards").c_str(), value, sb_value,cmd_value,dng_value);
-        font->DrawString(buffer, SCREEN_WIDTH - 200 + rightTransition, SCREEN_HEIGHT / 2 + 15);
+        const float infoX = SCREEN_WIDTH - 200 + rightTransition;
+        const float infoY = SCREEN_HEIGHT_F / 2 + 18;
+        SimpleMenu::RenderPanel(infoX - 6, infoY - 5, 170, 4 * fH + 34);
+        font->DrawString(buffer, infoX, infoY);
 
         for (int j = 0; j < Constants::NB_Colors; j++)
         {
             int value = myDeck->getCount(j);
             if(value > 0)
             {
-                int modx = value < 9?2:0;
-                r->RenderQuad(mIcons[j].get(), SCREEN_WIDTH - 190 + rightTransition + nb_letters * 8, SCREEN_HEIGHT / 2 + 49, 0, 0.45f,0.45f);
+                r->RenderQuad(mIcons[j].get(), infoX + 8 + nb_letters * 8, infoY + 4 * fH + 8, 0, 0.45f, 0.45f);
                 sprintf(buffer, "%i", value);
-                font->DrawString(buffer, SCREEN_WIDTH - 195 + rightTransition + modx + nb_letters * 8, SCREEN_HEIGHT / 2 + 55);
+                DeckEditorGuide::centred(buffer, infoX + 8 + nb_letters * 8, infoY + 4 * fH + 14, 21);
                 nb_letters += 3;
             }
         }
@@ -1288,7 +1708,7 @@ void GameStateDeckViewer::renderOnScreenMenu()
                 } else {
                     sprintf(buffer, "%i", curCount);
                 }
-                font->DrawString(buffer, 49 + 20 + leftTransition + j * 15, posY);
+                DeckEditorGuide::centred(buffer, 52 + 20 + leftTransition + j * 15, posY, 14);
 
                 curCount = mStatsWrapper->countLandsPerColor[j];
                 if(curCount == 0) {
@@ -1296,7 +1716,7 @@ void GameStateDeckViewer::renderOnScreenMenu()
                 } else {
                     sprintf(buffer, "%i", curCount);
                 }
-                font->DrawString(buffer, 49 + 20 + leftTransition + j * 15, posY + 10);
+                DeckEditorGuide::centred(buffer, 52 + 20 + leftTransition + j * 15, posY + 10, 14);
 
                 curCount = mStatsWrapper->countNonLandProducersPerColor[j];
                 if(curCount == 0) {
@@ -1304,7 +1724,7 @@ void GameStateDeckViewer::renderOnScreenMenu()
                 } else {
                     sprintf(buffer, "%i", curCount);
                 }
-                font->DrawString(buffer, 49 + 20 + leftTransition + j * 15, posY + 20);
+                DeckEditorGuide::centred(buffer, 52 + 20 + leftTransition + j * 15, posY + 20, 14);
 
                 curCount = mStatsWrapper->countLandsPerColor[j] + mStatsWrapper->countBasicLandsPerColor[j] + mStatsWrapper->countNonLandProducersPerColor[j];
                 if(curCount == 0) {
@@ -1312,7 +1732,7 @@ void GameStateDeckViewer::renderOnScreenMenu()
                 } else {
                     sprintf(buffer, "%i", curCount);
                 }
-                font->DrawString(buffer, 49 + 20 + leftTransition + j * 15, posY + 33);
+                DeckEditorGuide::centred(buffer, 52 + 20 + leftTransition + j * 15, posY + 33, 14);
             }
 
             posY += 55;
@@ -1416,8 +1836,8 @@ void GameStateDeckViewer::renderOnScreenMenu()
                 r->RenderQuad(mIcons[j].get(), 67 + j * 15 + 20 + leftTransition, posY - 10, 0, 0.5, 0.5);
             }
 
-            font->DrawString(_("C"), 30 + 20 + leftTransition, posY - 16);
-            font->DrawString(_("#"), 45 + 20 + leftTransition, posY - 16);
+            DeckEditorGuide::centred(_("C").c_str(), 33.5f + 20 + leftTransition, posY - 16, 14);
+            DeckEditorGuide::centred(_("#").c_str(), 49.5f + 20 + leftTransition, posY - 16, 16);
 
             // Horizontal table lines
             r->DrawLine(27 + 20 + leftTransition, posY - 20, 75 + (Constants::NB_Colors - 2) * 15 + 20 + leftTransition, posY - 20,
@@ -1441,13 +1861,13 @@ void GameStateDeckViewer::renderOnScreenMenu()
             for (int i = 0; i <= Constants::STATS_MAX_MANA_COST; i++)
             {
                 sprintf(buffer, _("%i").c_str(), i);
-                font->DrawString(buffer, 30 + 20 + leftTransition, posY);
+                DeckEditorGuide::centred(buffer, 33.5f + 20 + leftTransition, posY, 14);
                 sprintf(buffer, ((*countPerCost)[i] > 0) ? _("%i").c_str() : ".", (*countPerCost)[i]);
-                font->DrawString(buffer, 45 + 20 + leftTransition, posY);
+                DeckEditorGuide::centred(buffer, 49.5f + 20 + leftTransition, posY, 16);
                 for (int j = 0; j < Constants::NB_Colors - 1; j++)
                 {
                     sprintf(buffer, ((*countPerCostAndColor)[i][j] > 0) ? _("%i").c_str() : ".", (*countPerCostAndColor)[i][j]);
-                    font->DrawString(buffer, 64 + 20 + leftTransition + j * 15, posY);
+                    DeckEditorGuide::centred(buffer, 67 + 20 + leftTransition + j * 15, posY, 14);
                 }
                 r->FillRect(77.f + 20 + leftTransition + (Constants::NB_Colors - 2) * 15.0f, posY + 2.0f, (*countPerCost)[i] * 5.0f,
                             8.0f, graphColor);
@@ -1577,6 +1997,11 @@ void GameStateDeckViewer::renderOnScreenMenu()
 
 void GameStateDeckViewer::Render()
 {
+    if (mPersonalize)
+    {
+        mPersonalize->render();
+        return;
+    }
     setButtonState(false);
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
     JRenderer::GetInstance()->ClearScreen(ARGB(0,0,0,0));
@@ -1609,16 +2034,42 @@ void GameStateDeckViewer::Render()
     /*if (mView->deck() == myDeck && mStage != STAGE_MENU)
         renderDeckBackground();*/
 #else
-    JTexture * wpTex = WResourceManager::Instance()->RetrieveTexture("pspbgdeckeditor.jpg");
-    if (wpTex)
-    {
-        JQuadPtr wpQuad = WResourceManager::Instance()->RetrieveTempQuad("pspbgdeckeditor.jpg");
-        JRenderer::GetInstance()->RenderQuad(wpQuad.get(), 0, 0, 0, SCREEN_WIDTH_F / wpQuad->mWidth, SCREEN_HEIGHT_F / wpQuad->mHeight);
-    }
+    PanelLook::renderParchment(170);
     /*if (mView->deck() == myDeck && mStage != STAGE_MENU)
         renderDeckBackground();*/
 #endif
-    mView->Render();
+#ifdef PSP
+    if (mStage == STAGE_ONSCREEN_MENU)
+    {
+        DeckEditorGuide::stats(*mStatsWrapper, mIcons);
+        return;
+    }
+#endif
+    //Behind the list of decks there is nothing to see. The cards there used to be drawn all the same: seven pictures to load
+    if (mStage != STAGE_WELCOME)
+    {
+        mView->Render();
+        mBurn.Render();
+    }
+
+    DeckDataWrapper * active = mView->deck();
+    const bool collection = active == myCollection;
+    const bool deck = active == myDeck;
+    const char * zone = deck ? "Deck" : collection ? "Collection" : active == mySideboard ? "Sideboard" :
+                        active == myCommandZone ? "Commanders" : "Dungeons";
+    //the colour and the filters are for the collection and the deck, not for what lies beside it
+    const bool filtered = deck || collection;
+    const DeckEditorGuide::Place place = DeckEditorGuide::placeOf(zone, filtered ? mView->filter() : -1, filtered && filterMenu ? filterMenu->getNames() : "", mIcons);
+
+#ifdef PSP
+    if (mStage == STAGE_WAITING && !subMenu && !sbMenu && !options.keypadActive())
+    {
+        const char * nextZone = collection ? "Sideboard" : active == mySideboard ? "Commanders" :
+                                active == myCommandZone ? "Dungeons" : "Collection";
+        DeckEditorGuide::controls(*mView, *myDeck, mCurrentView == GRID_VIEW, place, nextZone, deck, collection, mGuideOpen);
+    }
+    if (mStage == STAGE_WELCOME) welcome_menu->Render();
+#else
 
     if (mView->deck()->Size() > 0)
     {
@@ -1641,8 +2092,9 @@ void GameStateDeckViewer::Render()
     else
     {
         setButtonState(true);
-        renderOnScreenBasicInfo();
+        renderOnScreenBasicInfo(DeckEditorGuide::where(place, 290, SCREEN_COLOR(241, 13, 12, 16)) - 14);
     }
+#endif
     
     if (mStage == STAGE_MENU)
     {
@@ -1651,8 +2103,7 @@ void GameStateDeckViewer::Render()
     }
     
     if (subMenu) subMenu->Render();
-
-    if (sbMenu) sbMenu->Render();
+    else if (sbMenu) sbMenu->Render();
 
     if (filterMenu && !filterMenu->isFinished())
     {
@@ -1662,13 +2113,20 @@ void GameStateDeckViewer::Render()
     
     if (options.keypadActive()) options.keypadRender();
 
+#ifndef PSP
     RenderButtons();
+#endif
 }
 
 int GameStateDeckViewer::loadDeck(int deckid)
 {
 
+#ifdef PSP
+    if (mCurrentView == GRID_VIEW) mView->ButtonPressed(JGE_BTN_CTRL);
+    if (!mOwnStats)
+#else
     if (!mStatsWrapper)
+#endif
     {
         DeckManager *deckManager = DeckManager::GetInstance();
         mStatsWrapper = deckManager->getExtendedStatsForDeckId( deckid, MTGCollection(), false );
@@ -1693,6 +2151,9 @@ int GameStateDeckViewer::loadDeck(int deckid)
     }
     myDeck = NEW DeckDataWrapper(NEW MTGDeck(options.profileFile(deckname, "", false).c_str(), MTGCollection()));
 
+#ifdef PSP
+    mOriginalName = myDeck->parent->meta_name;
+#endif
     // Check whether the cards in the deck are actually available in the player's collection:
     int cheatmode = options[Options::CHEATMODE].number;
     bool bPure = true;
@@ -1918,12 +2379,27 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             mStage = STAGE_WELCOME;
             break;
         }
+        else if (controlId == MENU_ITEM_IMPORT_DECK)
+        {
+            importMenu();
+            break;
+        }
+        else if (controlId == MENU_ITEM_PERSONALIZE_LISTED)
+        {
+            if (welcome_menu->getSelectedDeck())
+                openPersonalize(welcome_menu->getSelectedDeckId());
+            break;
+        }
         mStage = STAGE_WAITING;
+        mView->arrive();
         deckList = deckManager->getPlayerDeckOrderList();
         deckListSize = deckList->size();
 
         if (controlId == MENU_ITEM_NEW_DECK) // new deck option selected
+        {
             deckIdNumber = deckList->size() + 1;
+            DeckBoxes::forget(deckIdNumber, false); //what was chosen for an older deck with this number
+        }
         else if (deckListSize > 0 && controlId <= deckListSize)
             deckIdNumber = deckList->at(controlId - 1)-> getDeckId();
         else
@@ -1942,12 +2418,9 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
             break;
 
-        case MENU_ITEM_SAVE_RENAME:
+        case MENU_ITEM_PERSONALIZE:
             if (myDeck && myDeck->parent)
-            {
-                options.keypadStart(myDeck->parent->meta_name, &newDeckname);
-                options.keypadTitle("Rename deck");
-            }
+                openPersonalize(myDeck->parent->meta_id);
             break;
 
         case MENU_ITEM_SAVE_AS_AI_DECK:
@@ -1959,18 +2432,30 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             defaultAiName = myDeck && myDeck->parent ? myDeck->parent->meta_name : "Custom AI Deck";
             options.keypadStart(defaultAiName, &newDeckname);
             options.keypadTitle("Name Custom AI Deck");
+#ifdef PSP
+            mStage = STAGE_WAITING;
+#else
             updateDecks();
             mStage = STAGE_WELCOME;
             mSwitching = true;
+#endif
             break;
 
         case MENU_ITEM_SWITCH_DECKS_NO_SAVE:
+#ifdef PSP
+            requestLeave(false);
+            break;
+        case MENU_ITEM_MAIN_MENU:
+            requestLeave(true);
+            break;
+#else
             mStage = STAGE_WELCOME;
             mSwitching = true;
             break;
         case MENU_ITEM_MAIN_MENU:
             mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
             break;
+#endif
         case MENU_ITEM_EDITOR_CANCEL:
             mStage = STAGE_WAITING;
             break;
@@ -1984,7 +2469,64 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             last_user_activity = 0;
             toggleView();
             break;
+        case MENU_ITEM_SHARE_DECK:
+            mStage = STAGE_WAITING;
+            shareDeck();
+            break;
+        case MENU_ITEM_DELETE_DECK:
+            mStage = STAGE_WAITING;
+            if (myDeck && myDeck->parent)
+            {
+                //asked once more, with "No" under the finger
+                DeckMetaData * meta = DeckManager::GetInstance()->getDeckMetaDataById(myDeck->parent->meta_id, false);
+                string title = _("Delete") + " " + (meta ? meta->getName() : myDeck->parent->meta_name) + "?";
+                SAFE_DELETE(subMenu);
+                subMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), MENU_DECK_DELETE, this, Fonts::MAIN_FONT, SCREEN_WIDTH_F / 2 - 100, SCREEN_HEIGHT_F / 2 - 40, title.c_str());
+                subMenu->setBackId(MENU_ITEM_DELETE_NO);
+                subMenu->Add(MENU_ITEM_DELETE_NO, _("No, keep it"), "", true);
+                subMenu->Add(MENU_ITEM_DELETE_YES, _("Yes, delete it"));
+            }
+            break;
         }
+        break;
+
+#ifdef PSP
+    case MENU_LEAVE_EDITOR:
+        subMenu->Close();
+        mEngine->ResetInput();
+        if (controlId == MENU_ITEM_YES || controlId == MENU_ITEM_NO)
+            finishLeave(controlId == MENU_ITEM_YES);
+        break;
+#endif
+    case MENU_DECK_IMPORT:
+        if (subMenu)
+            subMenu->Close();
+        if (controlId >= 0 && controlId < (int) mLists.size())
+            importDeck(controlId);
+        break;
+
+    case MENU_DECK_IMPORTED:
+        if (subMenu)
+            subMenu->Close();
+        if (controlId == MENU_ITEM_YES && mImported > 0)
+        {
+            mStage = STAGE_WAITING;
+            mView->arrive();
+            loadDeck(mImported);
+            mStage = STAGE_WAITING;
+        }
+        break;
+
+    case MENU_DECK_SHARED:
+        if (subMenu)
+            subMenu->Close();
+        break;
+
+    case MENU_DECK_DELETE:
+        if (controlId == MENU_ITEM_DELETE_YES)
+            deleteDeck();
+        if (subMenu)
+            subMenu->Close();
         break;
 
     case MENU_CARD_PURCHASE: // Yes/ No sub menu.
@@ -1995,10 +2537,19 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             MTGCard * card = mView->getActiveCard();
             if (card)
             {
+                float burnX = 0, burnY = 0, burnScale = 1;
+                if (mView->placeOf(card, burnX, burnY, burnScale))
+                    mBurn.start(card, burnX, burnY, burnScale);
                 int rnd = (rand() % 25);
                 int price = pricelist->getSellPrice(card);
                 playerdata->credits += price;
+#ifdef PSP
+                SAFE_DELETE(sbMenu);
+                mPendingSales = true;
+#else
                 GameApp::mycredits = playerdata->credits;
+#endif
+                if (options[Options::SFXVOLUME].number > 0) WResourceManager::Instance()->PlaySample("coin.wav");
                 price = price - (rnd * price) / 100;
                 pricelist->setPrice(card->getMTGId(), price);
                 playerdata->collection->remove(card->getMTGId());
@@ -2008,12 +2559,13 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
                 mView->reloadIndexes();
             }
         }
-        case MENU_ITEM_NO:
+        default:
             subMenu->Close();
             break;
         }
+        break;
 
-        case SBMENU_CHOICE: // sideboard
+    case SBMENU_CHOICE: // sideboard
         switch (controlId)
         {
         case SBMENU_ADD_NORMAL:
@@ -2048,7 +2600,13 @@ void GameStateDeckViewer::ButtonPressed(int controllerId, int controlId)
             sbMenu->Close();
             break;
         }
+#ifdef PSP
+        case SBMENU_SELL:
+            if (mView->deck() == myCollection) sellCard();
+            break;
+#endif
         case SBMENU_ADD_CANCEL:
+        default:
             sbMenu->Close();
             break;
         }

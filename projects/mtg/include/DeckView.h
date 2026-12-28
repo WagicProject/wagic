@@ -165,6 +165,13 @@ public:
      */
     virtual MTGCard *getActiveCard() = 0;
 
+    /*! \brief Where a card is drawn at the moment
+     *
+     * \param x, y receive the middle of the card, scale its size (1: 200 x 285)
+     * \returns false if the card is not among those shown
+     */
+    bool placeOf(MTGCard * card, float& x, float& y, float& scale) const;
+
     /*! \brief Changes the position by a given offset
      *
      * Advances the view by offset cards and animates the change.
@@ -183,6 +190,10 @@ protected:
     /*! \brief The number of time units since an user activity occurred
      */
     float last_user_activity;
+public:
+    //The player has just come here: the picture in the middle first, then the others, one by one
+    void arrive() { last_user_activity = 0; }
+protected:
 
     /*! \brief The currently selected filter
      */

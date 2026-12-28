@@ -318,6 +318,29 @@ private:
     static OptionASortingSets mDef;
 };
 
+//The order of the player's decks where one is chosen
+class OptionDeckOrder : public EnumDefinition
+{
+public:
+    enum
+    {
+        LAST_USED = 0, //the deck played last comes first
+        NEWEST = 1,
+        NAME = 2,
+        NB_ORDERS = 3
+    };
+
+    static EnumDefinition * getInstance()
+    {
+        return &mDef;
+    }
+    static const char * name(int order);
+
+private:
+    OptionDeckOrder();
+    static OptionDeckOrder mDef;
+};
+
 class OptionWhosFirst : public EnumDefinition
 {
 public:

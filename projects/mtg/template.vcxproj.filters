@@ -91,6 +91,9 @@
     <ClCompile Include="src\DeckMetaData.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\DeckShare.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\DeckStats.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -266,6 +269,18 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\Closest.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\CoverArt.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\CardBurn.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\DeckBoxes.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Personalize.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\TestSuiteAI.cpp">
@@ -456,6 +471,9 @@
     <ClInclude Include="include\DeckMetaData.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\DeckShare.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\DeckStats.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -642,6 +660,15 @@
     <ClInclude Include="include\TargetsList.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\CoverArt.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\DeckBoxes.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Personalize.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\TestSuiteAI.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -697,6 +724,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CacheEngine.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CardBurn.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\WResourceManagerImpl.h">

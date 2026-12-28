@@ -339,6 +339,15 @@ void GameStateMenu::End()
     SAFE_DELETE(mGuiController);
 }
 
+//The player's decks and then the opponents are read while the player goes through the menus: one of them every other frame
+void GameStateMenu::readAhead()
+{
+    static bool now = false;
+    now = !now;
+    if (now && !(currentState & MENU_STATE_MINOR) && !DeckManager::GetInstance()->readOwnAhead())
+        DeckManager::GetInstance()->readAhead(options[Options::CHEATMODEAIDECK].number ? 1000 : options[Options::AIDECKS_UNLOCKED].number);
+}
+
 string GameStateMenu::loadRandomWallpaper()
 {
     if (wallpaper.size())
@@ -647,6 +656,7 @@ void GameStateMenu::Update(float dt)
             if (!scrollerSet)
                 fillScroller();
             ensureMGuiController();
+            readAhead();
             if (mGuiController)
                 mGuiController->Update(dt);
 
@@ -704,6 +714,7 @@ void GameStateMenu::Update(float dt)
         break;
 #endif //NETWORK_SUPPORT
     case MENU_STATE_MAJOR_SUBMENU:
+        readAhead();
         if (subMenuController)
             subMenuController->Update(dt);
         ensureMGuiController();
@@ -896,7 +907,7 @@ void GameStateMenu::Render()
 
         RenderTopMenu();
         
-        //credits on lower left if available
+        //the player's money, on the lower left
         std::ostringstream streamC;
         streamC << "Credits: " << GameApp::mycredits;
         mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);

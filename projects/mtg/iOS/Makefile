@@ -59,6 +59,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/DeckMenu.cpp\
     ../src/DeckMenuItem.cpp\
     ../src/DeckMetaData.cpp\
+    ../src/DeckShare.cpp\
     ../src/DeckStats.cpp\
     ../src/DeckView.cpp\
     ../src/DuelLayers.cpp\
@@ -129,6 +130,10 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/TargetsList.cpp\
     ../src/Tasks.cpp\
     ../src/TextScroller.cpp\
+    ../src/CoverArt.cpp\
+    ../src/CardBurn.cpp\
+    ../src/DeckBoxes.cpp\
+    ../src/Personalize.cpp\
     ../src/ThisDescriptor.cpp\
     ../src/Token.cpp\
     ../src/Translate.cpp\

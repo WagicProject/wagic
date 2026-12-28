@@ -457,12 +457,12 @@ void StatsWrapper::updateStats(DeckDataWrapper *myDeck)
         if (current->data->isCreature())
         {
             this->countCreaturesPerCost[convertedCost] += currentCount;
-            this->totalCreatureCost += convertedCost * currentCount;
+            this->totalCreatureCost += currentCost->getConvertedCost() * currentCount;
         }
         else if (current->data->isSpell())
         {
             this->countSpellsPerCost[convertedCost] += currentCount;
-            this->totalSpellCost += convertedCost * currentCount;
+            this->totalSpellCost += currentCost->getConvertedCost() * currentCount;
         }
 
         // Lets look for mana producing abilities
@@ -571,8 +571,10 @@ void StatsWrapper::updateStats(DeckDataWrapper *myDeck)
     this->countInstants = countCardsByType("Instant", myDeck);
     this->countEnchantments = countCardsByType("Enchantment", myDeck);
     this->countSorceries = countCardsByType("Sorcery", myDeck);
-    this->countSpells = this->countInstants + this->countEnchantments + this->countSorceries;
-    //this->countArtifacts = countCardsByType("Artifact", myDeck);
+    // Average the same noncreature spells that appear in the histogram.
+    this->countSpells = 0;
+    for (int i = 0; i <= Constants::STATS_MAX_MANA_COST; ++i)
+        this->countSpells += this->countSpellsPerCost[i];
 
     // Average mana costs
     this->avgManaCost = ((this->cardCount - this->countLands) <= 0) ? 0 : (float) this->totalManaCost / (this->cardCount
@@ -609,8 +611,8 @@ int StatsWrapper::countCardsByType(const string& _type, DeckDataWrapper * myDeck
 // returns probability of no A's
 float StatsWrapper::noLuck(int n, int a, int x)
 {
-    if ((a >= n) || (a == 0)) return 1;
-    if ((n == 0) || (x == 0) || (x > n) || (n - a < x)) return 0;
+    if (x <= 0 || a == 0) return 1;
+    if (n <= 0 || a >= n || n - a < x) return 0;
 
     a = n - a;
     float result = 1;

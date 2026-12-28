@@ -3,6 +3,7 @@
 
 #include "DeckMenu.h"
 #include "GameStateDuel.h"
+#include "PanelLook.h"
 #include "utils.h"
 #include "AIPlayer.h"
 #include "AIMomirPlayer.h"
@@ -146,6 +147,7 @@ GameState(parent, "duel")
     premadeDeck = false;
     game = NULL;
     deckmenu = NULL;
+    mDeckOrderChanged = false;
     opponentMenu = NULL;
     menu = NULL;
     popupScreen = NULL;
@@ -247,23 +249,8 @@ void GameStateDuel::Start()
             //DeckManager::EndInstance();
             decksneeded = 1;
 
-            deckmenu = NEW DeckMenu(DUEL_MENU_CHOOSE_DECK, this, Fonts::OPTION_FONT, "Choose a Deck",
-                GameStateDuel::selectedPlayerDeckId, true, false);
-            deckmenu->enableDisplayDetailsOverride();
-            DeckManager *deckManager = DeckManager::GetInstance();
-            vector<DeckMetaData *> playerDeckList = BuildDeckList(options.profileFile(), "", NULL, 0, mParent->gameType);
-            int nbDecks = playerDeckList.size();
-
-            if (nbDecks)
+            if (createPlayerDeckMenu())
                 decksneeded = 0;
-
-            if (nbDecks > 1)
-                deckmenu->Add(MENUITEM_RANDOM_PLAYER, "Random", "Play with a random deck.");
-
-            renderDeckMenu(deckmenu, playerDeckList);
-            // save the changes to the player deck list maintained in DeckManager
-            deckManager->updateMetaDataList(&playerDeckList, false);
-            playerDeckList.clear();
 
             break;
         }
@@ -285,11 +272,10 @@ void GameStateDuel::Start()
             premadeDeck = true;
             fillDeckMenu(deckmenu, _("player/premade").c_str(), "", NULL, 0, mParent->gameType);
         }
-        else if (gModRules.general.hasDeckEditor())
-        {
-            deckmenu->Add(MENUITEM_NEW_DECK, _("New Deck...").c_str(), _("Create a new deck to play with.").c_str());
-        }
-        deckmenu->Add(MENUITEM_CANCEL, _("Main Menu").c_str(), _("Return to Main Menu").c_str());
+        else
+            addPlayerDeckMenuEnd();
+        if (decksneeded)
+            deckmenu->Add(MENUITEM_CANCEL, _("Main Menu").c_str(), _("Return to Main Menu").c_str());
     }
     else if(createDeckMenu && (mParent->players[0] == PLAYER_TYPE_CPU && mParent->players[1] == PLAYER_TYPE_CPU))
     {
@@ -321,6 +307,54 @@ void GameStateDuel::Start()
     }
 
     mEngine->ResetInput();
+}
+
+int GameStateDuel::createPlayerDeckMenu()
+{
+    SAFE_DELETE(deckmenu);
+    deckmenu = NEW DeckMenu(DUEL_MENU_CHOOSE_DECK, this, Fonts::OPTION_FONT, "Choose a Deck",
+        GameStateDuel::selectedPlayerDeckId, true, false);
+    deckmenu->enableDisplayDetailsOverride();
+    DeckManager *deckManager = DeckManager::GetInstance();
+    vector<DeckMetaData *> playerDeckList = BuildDeckList(options.profileFile(), "", NULL, 0, mParent->gameType);
+    int nbDecks = playerDeckList.size();
+
+    if (nbDecks > 1)
+    {
+        deckmenu->Add(MENUITEM_RANDOM_PLAYER, "Random", "Play with a random deck.");
+        deckmenu->setOrderButton(OptionDeckOrder::name(options[Options::SORTINGDECKS].number), MENUITEM_DECK_ORDER);
+    }
+    deckmenu->showDeckBoxes();
+
+    renderDeckMenu(deckmenu, playerDeckList);
+    const vector<int> recent = DeckManager::RecentPlayerDecks();
+    for (size_t i = 0; i < recent.size(); ++i)
+        if (deckmenu->focusOnDeck(recent[i])) //the deck played last, of those in this list
+            break;
+    // save the changes to the player deck list maintained in DeckManager
+    deckManager->updateMetaDataList(&playerDeckList, false);
+    playerDeckList.clear();
+    mDeckOrderChanged = false;
+    return nbDecks;
+}
+
+//One more of the opponents' deck files, while the player is choosing something else
+void GameStateDuel::readAhead()
+{
+    if (mParent->players[1] == PLAYER_TYPE_CPU)
+        DeckManager::GetInstance()->readAhead(options[Options::CHEATMODEAIDECK].number ? 1000 : options[Options::AIDECKS_UNLOCKED].number);
+}
+
+bool GameStateDuel::hasMatchMenu() const
+{
+    return mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_CLASSIC || mParent->gameType == GAME_TYPE_DEMO);
+}
+
+void GameStateDuel::addPlayerDeckMenuEnd()
+{
+    if (gModRules.general.hasDeckEditor())
+        deckmenu->Add(MENUITEM_NEW_DECK, _("New Deck...").c_str(), _("Create a new deck to play with.").c_str());
+    deckmenu->Add(MENUITEM_CANCEL, _("Main Menu").c_str(), _("Return to Main Menu").c_str());
 }
 
 void GameStateDuel::initRand(unsigned int seed)
@@ -490,6 +524,9 @@ void GameStateDuel::ConstructOpponentMenu()
         vector<DeckMetaData*> opponentDeckList;
 
         opponentDeckList = fillDeckMenu(opponentMenu, "ai/baka", "ai_baka", game->getPlayer(0), nbUnlockedDecks, mParent->gameType);
+        if (!tournamentSelection)
+            opponentMenu->focusOnDeck(selectedAIDeckId);
+        opponentMenu->setSubtitle(_("Your deck: ") + game->players[0]->deckName);
         deckManager->updateMetaDataList(&opponentDeckList, true);
         tournament->setAvailableDecks(opponentDeckList.size());
         opponentMenu->Add(MENUITEM_CANCEL, "Cancel", _("Choose a different player deck").c_str());
@@ -567,18 +604,19 @@ void GameStateDuel::Update(float dt)
     case DUEL_STATE_PREPARE_CNOGMENU:
         SAFE_DELETE(cnogmenu);
 
-        cnogmenu = NEW SimpleMenu(JGE::GetInstance(),WResourceManager::Instance(), DUEL_MENU_CHOOSE_NUMBER_OF_GAMES, this, Fonts::MENU_FONT,35,25,"How many games per match?");
-        cnogmenu->Add(CNOGMENU_ITEM_SINGLE_GAME,"Single Game","");
+        cnogmenu = NEW DeckMenu(DUEL_MENU_CHOOSE_NUMBER_OF_GAMES, this, Fonts::OPTION_FONT, "Choose a Match");
+        cnogmenu->setBackId(CNOGMENU_ITEM_CANCEL, false);
+        cnogmenu->Add(CNOGMENU_ITEM_SINGLE_GAME,"Single Game","One game decides.");
         if (tournament->checkTournamentFile(mParent->players[0] ==  PLAYER_TYPE_CPU))
-            cnogmenu->Add(CNOGMENU_ITEM_CONTINUE_TOURNAMENT,"Continue Tournament","");
-        cnogmenu->Add(CNOGMENU_ITEM_BESTOF3,"Best of 3","");
-        cnogmenu->Add(CNOGMENU_ITEM_BESTOF5,"Best of 5","");
-        cnogmenu->Add(CNOGMENU_ITEM_BESTOF7,"Best of 7","");
-        cnogmenu->Add(CNOGMENU_ITEM_BESTOF13,"Best of 13","");
-        cnogmenu->Add(CNOGMENU_ITEM_DELTA2,"2 wins difference","");
-        cnogmenu->Add(CNOGMENU_ITEM_DELTA3,"3 wins difference","");
-        cnogmenu->Add(CNOGMENU_ITEM_CONSECUTIVE2,"2 in a row","");
-        cnogmenu->Add(CNOGMENU_ITEM_CONSECUTIVE3,"3 in a row","");
+            cnogmenu->Add(CNOGMENU_ITEM_CONTINUE_TOURNAMENT,"Continue Tournament","Go on with the tournament you left.");
+        cnogmenu->Add(CNOGMENU_ITEM_BESTOF3,"Best of 3","The first to win 2 games takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_BESTOF5,"Best of 5","The first to win 3 games takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_BESTOF7,"Best of 7","The first to win 4 games takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_BESTOF13,"Best of 13","The first to win 7 games takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_DELTA2,"2 wins difference","The first to be 2 wins ahead takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_DELTA3,"3 wins difference","The first to be 3 wins ahead takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_CONSECUTIVE2,"2 in a row","The first to win 2 games in a row takes the match.");
+        cnogmenu->Add(CNOGMENU_ITEM_CONSECUTIVE3,"3 in a row","The first to win 3 games in a row takes the match.");
         if (mParent->players[0] ==  PLAYER_TYPE_CPU && mParent->players[1] ==  PLAYER_TYPE_CPU)
         {
             //games with fixed game lenght are boring for human player
@@ -602,6 +640,7 @@ void GameStateDuel::Update(float dt)
         and waits for input. (PSY) */
     case DUEL_STATE_CHOOSE_NUMBER_OF_GAMES:
         cnogmenu->Update(dt);
+        readAhead();
         break;
 
         // The next state waits until cnogmenu is fully closed
@@ -684,7 +723,17 @@ void GameStateDuel::Update(float dt)
         {
             if (mParent->players[0] == PLAYER_TYPE_HUMAN)
             {
+                readAhead();
                 if (!popupScreen || popupScreen->isClosed()) deckmenu->Update(dt);
+                if (mDeckOrderChanged)
+                {
+                    //Square: the next order. The menu is made again here, and not while it handles the button
+                    options[Options::SORTINGDECKS] = GameOption((options[Options::SORTINGDECKS].number + 1) % OptionDeckOrder::NB_ORDERS);
+                    options.save();
+                    createPlayerDeckMenu();
+                    addPlayerDeckMenuEnd();
+                    mEngine->ResetInput();
+                }
             }
             else
             {
@@ -1201,12 +1250,7 @@ void GameStateDuel::Render()
     r->ClearScreen(ARGB(0,0,0,0));
 
 #if defined (PSP)
-    JTexture * wpTex = WResourceManager::Instance()->RetrieveTexture("pspbgdeckeditor.jpg");
-    if (wpTex)
-    {
-        JQuadPtr wpQuad = WResourceManager::Instance()->RetrieveTempQuad("pspbgdeckeditor.jpg");
-        JRenderer::GetInstance()->RenderQuad(wpQuad.get(), 0, 0, 0, SCREEN_WIDTH_F / wpQuad->mWidth, SCREEN_HEIGHT_F / wpQuad->mHeight);
-    }
+    PanelLook::renderParchment(110);
 #else
     //Now it's possibile to randomly use up to 10 background images for deck selection (if random index is 0, it will be rendered the default "bgdeckeditor.jpg" image).
     JTexture * wpTex = NULL;
@@ -1364,9 +1408,6 @@ void GameStateDuel::Render()
             if (opponentMenu && !opponentMenu->isClosed())
             {
                 opponentMenu->Render();
-                // display the selected player deck name too
-                string selectedPlayerDeckName = _("Player Deck: ").c_str() + game->players[0]->deckName;
-                mFont->DrawString( selectedPlayerDeckName.c_str(),  (SCREEN_WIDTH / 4) - (mFont->GetStringWidth(selectedPlayerDeckName.c_str())/2)-3, 32);
             }
             else if (deckmenu && !deckmenu->isClosed()) deckmenu->Render();
 
@@ -1507,6 +1548,8 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 setGamePhase(DUEL_STATE_CANCEL_CNOGMENU);
 
                 return;
+              default:
+                return; //Triangle: there are no details here
           }
         }
         cnogmenu->Close();
@@ -1709,6 +1752,8 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             tournament->addDeck(1,deckNumber,mParent->players[1]);
             setAISpeed();
             OpponentsDeckid = deckNumber;
+            if (deckNumber > 0)
+                selectedAIDeckId = deckNumber;
             if (opponentMenu) opponentMenu->Close();
             setGamePhase(DUEL_STATE_CHOOSE_DECK2_TO_PLAY);
             break;
@@ -1717,10 +1762,19 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
 
     case DUEL_MENU_CHOOSE_DECK:
 
+        if (controlId == MENUITEM_DECK_ORDER)
+        {
+            mDeckOrderChanged = mGamePhase == DUEL_STATE_CHOOSE_DECK1 && mParent->players[0] == PLAYER_TYPE_HUMAN && !premadeDeck;
+            break;
+        }
         if (controlId == MENUITEM_RANDOM_PLAYER) // Random Player Deck Selection
         {
             if (mParent->players[0] ==  PLAYER_TYPE_HUMAN)
+            {
                 deckmenu->selectRandomDeck(false);
+                if (!premadeDeck)
+                    DeckManager::MarkPlayerDeckUsed(deckmenu->getSelectedDeckId());
+            }
             else
                 deckmenu->selectRandomDeck(true);
             tournament->addDeck(0,deckmenu->getSelectedDeckId(),mParent->players[0]);
@@ -1732,6 +1786,12 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         }
         else if (controlId == MENUITEM_MAIN_MENU || controlId == MENUITEM_CANCEL) // user clicked on "Cancel"
         {
+            //one step back: the match, or the main menu when there is no choice of matches
+            if (hasMatchMenu())
+            {
+                setGamePhase(DUEL_STATE_PREPARE_CNOGMENU); //the list of decks stays as it is
+                break;
+            }
             if (deckmenu) deckmenu->Close();
             setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
             break;
@@ -1801,7 +1861,10 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             {
                 vector<DeckMetaData *> * playerDeck = deckManager->getPlayerDeckOrderList();
                 if (!premadeDeck && controlId > 0)
+                {
                     deckNumber = playerDeck->at(controlId - 1)->getDeckId();
+                    DeckManager::MarkPlayerDeckUsed(deckNumber); //"last used first" is one of the orders of this list
+                }
                 loadPlayerDeck(0, mParent->players[0], deckNumber, premadeDeck);
                 tournament->addDeck(0,deckNumber,mParent->players[0]);
                 playerDeck = NULL;

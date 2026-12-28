@@ -27,6 +27,7 @@ private:
     float mScrollerOffset;
     DeckMetaData *mMetaData;
     string mImageFilename;
+    bool mImageChecked;
     void checkUserClick();
 
 public:
@@ -53,7 +54,7 @@ public:
 
     // Accessors
       
-    string getImageFilename() const { return mImageFilename; };
+    string getImageFilename();
     float getY() const { return mY; };
     float getX() const { return mX; };
     string getDescription() const { return mDescription; };
@@ -62,7 +63,6 @@ public:
     bool hasMetaData() const { return mMetaData == NULL ? false : true;};
 
     float getWidth() const;
-    string getDeckName() const;
 
     string getDeckStatsSummary() const
     {

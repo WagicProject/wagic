@@ -69,6 +69,8 @@ SOURCES += \
         src/CardGui.cpp\
         src/CardPrimitive.cpp\
         src/CardSelector.cpp\
+        src/CardBurn.cpp\
+        src/DeckShare.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
         src/CarouselDeckView.cpp\
@@ -152,6 +154,9 @@ SOURCES += \
         src/TargetsList.cpp\
         src/Tasks.cpp\
         src/TextScroller.cpp\
+        src/CoverArt.cpp\
+        src/DeckBoxes.cpp\
+        src/Personalize.cpp\
         src/ThisDescriptor.cpp\
         src/Token.cpp\
         src/Translate.cpp\
@@ -170,7 +175,9 @@ SOURCES += \
         src/TestSuiteAI.cpp
 
 HEADERS  += \
+        include/CardBurn.h\
         include/SavedFiles.h\
+        include/DeckShare.h\
         include/PanelLook.h\
         include/GuiImpact.h\
         include/AutoMana.h\
@@ -229,6 +236,9 @@ HEADERS  += \
         include/GameStateMenu.h\
         include/MTGGamePhase.h\
         include/Tasks.h\
+        include/CoverArt.h\
+        include/DeckBoxes.h\
+        include/Personalize.h\
         include/CardDescriptor.h\
         include/GameStateOptions.h\
         include/MTGGameZones.h\

@@ -9,9 +9,63 @@ void DeckManager::updateMetaDataList(vector<DeckMetaData *> * refList, bool isAI
     if (refList)
     {
         vector<DeckMetaData *> * inputList = isAI ? &aiDeckOrderList : &playerDeckOrderList;
+        for (size_t i = 0; !isAI && i < inputList->size(); ++i)
+            if (std::find(refList->begin(), refList->end(), (*inputList)[i]) == refList->end())
+                unlistedDecks.push_back((*inputList)[i]);
         inputList->clear();
         inputList->assign(refList->begin(), refList -> end());
     }
+}
+
+namespace
+{
+    const char * const kRecentDecksFile = "deck_recent.txt";
+    const size_t kMaxRecentDecks = 200;
+}
+
+vector<int> DeckManager::RecentPlayerDecks()
+{
+    vector<int> result;
+    std::string contents;
+    if (!JFileSystem::GetInstance()->readIntoString(options.profileFile(kRecentDecksFile), contents))
+        return result;
+    std::stringstream stream(contents);
+    int id = 0;
+    while (result.size() < kMaxRecentDecks && (stream >> id))
+        if (id > 0 && std::find(result.begin(), result.end(), id) == result.end())
+            result.push_back(id);
+    return result;
+}
+
+void DeckManager::MarkPlayerDeckUsed(int deckId)
+{
+    if (deckId <= 0)
+        return;
+    vector<int> recent = RecentPlayerDecks();
+    if (recent.size() && recent[0] == deckId)
+        return; //already the first one: nothing to write
+    recent.erase(std::remove(recent.begin(), recent.end(), deckId), recent.end());
+    recent.insert(recent.begin(), deckId);
+
+    std::ofstream file;
+    if (JFileSystem::GetInstance()->openForWrite(file, options.profileFile(kRecentDecksFile)))
+    {
+        for (size_t i = 0; i < recent.size(); ++i)
+            file << recent[i] << "\n";
+        file.close();
+    }
+}
+
+void DeckManager::ForgetPlayerDeck(int deckId)
+{
+    const vector<int> recent = RecentPlayerDecks();
+    std::ofstream file;
+    if (recent.empty() || !JFileSystem::GetInstance()->openForWrite(file, options.profileFile(kRecentDecksFile)))
+        return;
+    for (size_t i = 0; i < recent.size(); ++i)
+        if (recent[i] != deckId)
+            file << recent[i] - (recent[i] > deckId ? 1 : 0) << "\n";
+    file.close();
 }
 
 vector<DeckMetaData *> * DeckManager::getPlayerDeckOrderList()
@@ -61,8 +115,13 @@ DeckMetaData* DeckManager::getDeckMetaDataById( int deckId, bool isAI )
             filepath = options.profileFile( "" );
             
         deckFilename << filepath << "/deck" << deckId << ".txt";
-        AddMetaData( deckFilename.str(), isAI );
-        deck = deckList.back();
+        if (!isAI)
+            deck = getDeckMetaDataByFilename(deckFilename.str(), false);
+        if (!deck)
+        {
+            AddMetaData( deckFilename.str(), isAI );
+            deck = deckList.back();
+        }
     }
     return deck;
 }
@@ -86,8 +145,11 @@ struct DeckFilenameMatch
 
 DeckMetaData* DeckManager::getDeckMetaDataByFilename(const string& filename, bool isAI)
 {
+    if (isAI)
+        return readAiDeck(filename) ? aiDecks[filename] : NULL;
+
     DeckMetaData* deck = NULL;
-    std::vector<DeckMetaData *>& deckList = isAI ? aiDeckOrderList : playerDeckOrderList;
+    std::vector<DeckMetaData *>& deckList = playerDeckOrderList;
 
     std::vector<DeckMetaData *>::iterator pos = find_if(deckList.begin(), deckList.end(), DeckFilenameMatch(filename));
     if (pos != deckList.end())
@@ -96,7 +158,14 @@ DeckMetaData* DeckManager::getDeckMetaDataByFilename(const string& filename, boo
     }
     else
     {
-        if ( FileExists( filename) )
+        pos = find_if(unlistedDecks.begin(), unlistedDecks.end(), DeckFilenameMatch(filename));
+        if (pos != unlistedDecks.end())
+        {
+            deck = *pos;
+            unlistedDecks.erase(pos);
+            deckList.push_back(deck);
+        }
+        else if ( FileExists( filename) )
         {
             AddMetaData( filename, isAI );
             deck = deckList.back();
@@ -105,12 +174,53 @@ DeckMetaData* DeckManager::getDeckMetaDataByFilename(const string& filename, boo
     return deck;
 }
 
+bool DeckManager::readAiDeck(const string& filename)
+{
+    if (aiDecks.find(filename) != aiDecks.end())
+        return true;
+    if (!FileExists(filename))
+        return false;
+    DeckMetaData * deck = NEW DeckMetaData(filename, true);
+    aiDecks[filename] = deck;
+    aiDeckStatsMap.insert(make_pair(filename, new StatsWrapper(deck->getDeckId())));
+    return true;
+}
+
+void DeckManager::readAhead(int count)
+{
+    if (mNextAhead > count)
+        return;
+    std::ostringstream filename;
+    filename << "ai/baka/deck" << mNextAhead << ".txt";
+    if (readAiDeck(filename.str()))
+        ++mNextAhead;
+    else
+        mNextAhead = 1000000; //that was the last one
+}
+
+bool DeckManager::readOwnAhead()
+{
+    if (!mNextOwn)
+        return false;
+    std::ostringstream filename;
+    filename << options.profileFile() << "/deck" << mNextOwn << ".txt";
+    if (getDeckMetaDataByFilename(filename.str(), false))
+        ++mNextOwn;
+    else
+        mNextOwn = 0;
+    return mNextOwn != 0;
+}
+
 void DeckManager::AddMetaData( const string& filename, bool isAI )
 {
     if (isAI)
     {
-        aiDeckOrderList.push_back ( NEW DeckMetaData( filename, isAI ) );
-        aiDeckStatsMap.insert( make_pair( filename.c_str(), new StatsWrapper( aiDeckOrderList.back()->getDeckId()) ));
+        DeckMetaData * deck = NULL;
+        if (readAiDeck(filename))
+            deck = aiDecks[filename];
+        else
+            deck = aiDecks[filename] = NEW DeckMetaData(filename, true);
+        aiDeckOrderList.push_back(deck);
     }
     else
     {
@@ -126,18 +236,11 @@ void DeckManager::DeleteMetaData( const string& filename, bool isAI )
 
     if (isAI)
     {
-        it = aiDeckStatsMap.find(filename);
-        if (it != aiDeckStatsMap.end())
-        {
-            SAFE_DELETE(it->second);
-            aiDeckStatsMap.erase(it);
-        }
-
+        //only out of the list: what was read of it stays (aiDecks)
         for( metaDataIter =  mInstance->aiDeckOrderList.begin(); metaDataIter !=  mInstance->aiDeckOrderList.end(); ++metaDataIter)
         {
             if ((*metaDataIter)->getFilename() == filename)
             {
-                SAFE_DELETE( *metaDataIter );
                 aiDeckOrderList.erase(metaDataIter);
                 break;
             }
@@ -160,6 +263,12 @@ void DeckManager::DeleteMetaData( const string& filename, bool isAI )
                 playerDeckOrderList.erase(metaDataIter);
                 break;
             }
+        }
+        metaDataIter = find_if(unlistedDecks.begin(), unlistedDecks.end(), DeckFilenameMatch(filename));
+        if (metaDataIter != unlistedDecks.end())
+        {
+            SAFE_DELETE( *metaDataIter );
+            unlistedDecks.erase(metaDataIter);
         }
     }
 }
@@ -232,6 +341,8 @@ int DeckManager::getDifficultyRating(Player *statsPlayer, Player *player)
 
         if (meta)
         {
+            if (meta->mPlayerDeck != statsPlayer->GetCurrentDeckStatsFile())
+                meta->Invalidate();
             meta->mPlayerDeck = statsPlayer->GetCurrentDeckStatsFile();
             meta->mStatsFilename = player->deckFileSmall;
             meta->LoadStats();
@@ -254,15 +365,19 @@ DeckManager::~DeckManager()
         SAFE_DELETE(it->second);
     }
 
-    for( metaDataIter = aiDeckOrderList.begin(); metaDataIter !=  aiDeckOrderList.end(); ++metaDataIter)
+    for (map<string, DeckMetaData*>::iterator deck = aiDecks.begin(); deck != aiDecks.end(); ++deck)
     {
-        SAFE_DELETE( *metaDataIter );
+        SAFE_DELETE(deck->second);
     }
+    aiDecks.clear();
     
     for( metaDataIter = playerDeckOrderList.begin(); metaDataIter !=  playerDeckOrderList.end(); ++metaDataIter)
     {
         SAFE_DELETE( *metaDataIter );
     }
+    for (size_t i = 0; i < unlistedDecks.size(); ++i)
+        SAFE_DELETE(unlistedDecks[i]);
+    unlistedDecks.clear();
     
     aiDeckOrderList.clear();
     playerDeckOrderList.clear();
