@@ -1208,8 +1208,9 @@ inline void JPicture::State::color(int x, int& r, int& g, int& b) const
 
 template <typename Pixel> void JPicture::State::convert(Pixel* to)
 {
+	const bool rich = (mode & TEX_FLAG_RICH_INK) != 0;
 	int r, g, b;
-	if (cardColors && format == GU_PSM_5551) //nearly all pictures of cards
+	if (cardColors && !rich && format == GU_PSM_5551) //nearly all pictures of cards
 	{
 		const u8* p = line;
 		for (int x = 0; x < width; ++x, p += 3)
@@ -1223,6 +1224,7 @@ template <typename Pixel> void JPicture::State::convert(Pixel* to)
 		for (int x = 0; x < width; ++x)
 		{
 			color(x, r, g, b);
+			if (rich) JRenderer::RichInk(r, g, b);
 			to[x] = (Pixel) packColor(r, g, b, 255, format);
 		}
 
@@ -1235,6 +1237,7 @@ template <typename Pixel> void JPicture::State::convert(Pixel* to)
 			const int a = JRenderer::RoundCornerAlpha(x, row, width, height);
 			if (a == 255) continue;
 			color(JRenderer::RoundCornerEnd(x, width), r, g, b);
+			if (rich) JRenderer::RichInk(r, g, b);
 			to[x] = (Pixel) packColor(r, g, b, a, format);
 		}
 	PadRow(to, width, texWidth);

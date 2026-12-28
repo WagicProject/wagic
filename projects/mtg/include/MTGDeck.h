@@ -10,6 +10,7 @@
 #include <Threading.h>
 #include <Subtypes.h>
 #include <string>
+#include <set>
 
 using std::string;
 class GameApp;
@@ -256,6 +257,8 @@ protected:
 public:
     MTGAllCards * database;
     map<int, int> cards;
+    // Permanent cosmetic unlocks by printing ID, used by the profile collection.
+    std::set<int> foilPrintings;
     string meta_desc;
     string meta_name;
     bool meta_commander;

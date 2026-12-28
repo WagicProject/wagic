@@ -7,6 +7,7 @@
 #include "OptionItem.h"
 #include "PriceList.h"
 #include "PlayerData.h"
+#include "BoosterOpening.h"
 #include "CardDisplay.h"
 #include "DeckDataWrapper.h"
 #include "Tasks.h"
@@ -25,7 +26,6 @@
 #define SHOP_SLOTS 11
 
 #define SHOP_ITEMS SHOP_SLOTS+1
-#define LIST_FADEIN 15
 
 class MTGPack;
 class MTGPacks;
@@ -42,7 +42,8 @@ class ShopBooster
 {
 public:
     ShopBooster();
-    string getName();
+    string getName(); //in the language of the player
+    string getId(); //in English: the picture and the colour of the pack go by it
     void randomize(MTGPacks * packlist);
     int basePrice();
     int maxInventory();
@@ -62,20 +63,20 @@ private:
 class GameStateShop: public GameState, public JGuiListener
 {
 private:
-    JQuadPtr pspIcons[8];
     WSrcCards * srcCards;
     TaskList * taskList;
     WGuiMenu * shopMenu;
     WGuiFilters * filterMenu; //Filter menu slides in sideways from right, or up from bottom.
     WGuiCardImage * bigDisplay;
     BoosterDisplay * boosterDisplay;
+    BoosterOpening * boosterOpening;
     vector<MTGCardInstance*> subBooster;
     MTGDeck * booster;
-    bool bListCards;
     InteractiveButton *cycleCardsButton, *showCardListButton, *shopMenuButton;
     bool disablePurchase, clearInput;
 
     void beginFilters();
+    void leave();
     void deleteDisplay();
     void enableButtons();
     void renderButtons();
@@ -98,6 +99,11 @@ private:
 
     int mStage;
     ShopBooster mBooster[BOOSTER_SLOTS];
+    InspectTilt mPackTilt;
+    MTGCard * mFoilReward;
+    string mPackShown[BOOSTER_SLOTS], mPackPicture[BOOSTER_SLOTS]; //the picture of each pack on sale, looked for once
+    bool renderPack(int slot);
+    void renderPackLabel(float width, float height, const string& name);
 
     void load();
     void save(bool force = false);
@@ -105,6 +111,7 @@ private:
     void beginPurchase(int controlId);
     void purchaseCard(int controlId);
     void purchaseBooster(int controlId);
+    void startOpening(const string& name);
     void cancelCard(int controlId);
     void cancelBooster(int controlId);
     int purchasePrice(int offset);

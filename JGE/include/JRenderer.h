@@ -574,6 +574,23 @@ public:
 		return (int) ((0.5f - outside) * 255);
 	}
 
+    // Foil Studio's 220% ink curve, evaluated once per decoded pixel.
+    // Protect black and white while increasing midtone contrast and chroma.
+    static inline int RichChannel(int c, float luma)
+    {
+        const float s = c + (c-luma)*.704f;
+        const float ink = s + (.484f*(s-128)-22) * (4.f/(255*255)) * (c*(255-c));
+        return ink <= 0 ? 0 : ink >= 255 ? 255 : (int)(ink+.5f);
+    }
+
+    template<class T> static inline void RichInk(T& r, T& g, T& b)
+    {
+        const float luma = .2126f*r + .7152f*g + .0722f*b;
+        r = (T)RichChannel(r,luma);
+        g = (T)RichChannel(g,luma);
+        b = (T)RichChannel(b,luma);
+    }
+
 	/** The column of a card picture, on the side of x, where the round corner ends: its color is the one of the card's border. */
 	static inline int RoundCornerEnd(int x, int width)
 	{

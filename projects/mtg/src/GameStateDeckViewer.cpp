@@ -788,6 +788,7 @@ void GameStateDeckViewer::finishLeave(bool save)
         pricelist = NEW PriceList("settings/prices.dat", MTGCollection());
         myCollection = NEW DeckDataWrapper(playerdata->collection);
         myCollection->Sort(WSrcCards::SORT_ALPHA);
+        mView->setCollection(playerdata->collection);
         mView->SetDeck(myCollection);
         rebuildFilters();
     }
@@ -812,14 +813,14 @@ void GameStateDeckViewer::sellCard()
 #ifdef PSP
             snprintf(buffer, sizeof(buffer), "%s", _(card->data->getName()).c_str());
 #else
-            sprintf(buffer, "%s : %i %s", _(card->data->getName()).c_str(), price, _("credits").c_str());
+            sprintf(buffer, "%s : $%i", _(card->data->getName()).c_str(), price);
 #endif
             const float menuXOffset = SCREEN_WIDTH_F - 300;
             const float menuYOffset = SCREEN_HEIGHT_F / 2;
             subMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), MENU_CARD_PURCHASE, this, Fonts::MAIN_FONT, menuXOffset, menuYOffset, buffer);
 #ifdef PSP
             int remaining = playerdata->collection->cards[card->getMTGId()] - 1;
-            snprintf(buffer, sizeof(buffer), _("Sell one for %i credits  (%i left)").c_str(), price, remaining);
+            snprintf(buffer, sizeof(buffer), _("Sell one for $%i  (%i left)").c_str(), price, remaining);
             subMenu->setBackId(MENU_ITEM_NO);
             subMenu->Add(MENU_ITEM_NO, _("Cancel"));
             subMenu->Add(MENU_ITEM_YES, buffer);
@@ -889,6 +890,7 @@ void GameStateDeckViewer::setupView(GameStateDeckViewer::AvailableView view, Dec
     if(view == CAROUSEL_VIEW) mView = NEW CarouselDeckView();
     else if(view == GRID_VIEW) mView = NEW GridDeckView();
 
+    mView->setCollection(playerdata->collection);
     mView->SetDeck(deck);
     updateFilters();
 }
@@ -1653,7 +1655,7 @@ void GameStateDeckViewer::renderOnScreenMenu()
 
             posY += 15;
             r->DrawLine(20 + 20 + leftTransition, posY - 1, posX + 40 + 20 + leftTransition, posY - 1, ARGB(128, 255, 255, 255));
-            font->DrawString(_("Total price (credits)"), 20 + 20 + leftTransition, posY);
+            font->DrawString(_("Total price ($)"), 20 + 20 + leftTransition, posY);
             sprintf(buffer, _("%i ").c_str(), mStatsWrapper->totalPrice);
             font->DrawString(buffer, posX + 20 + leftTransition, posY);
             r->DrawLine(20 + 20 + leftTransition, posY + 13, posX + 40 + 20 + leftTransition, posY + 13, ARGB(128, 255, 255, 255));

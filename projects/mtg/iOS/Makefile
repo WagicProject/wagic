@@ -131,6 +131,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/Tasks.cpp\
     ../src/TextScroller.cpp\
     ../src/CoverArt.cpp\
+    ../src/BoosterOpening.cpp\
     ../src/CardBurn.cpp\
     ../src/DeckBoxes.cpp\
     ../src/Personalize.cpp\

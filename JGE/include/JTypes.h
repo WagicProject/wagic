@@ -326,7 +326,8 @@ enum
 	TEX_TYPE_MASK = 0xff,
 	//Added to one of the types above: the picture is a playing card scanned with its round corners
 	//painted in. Make what is outside of the corners transparent (pictures without transparency only).
-	TEX_FLAG_ROUND_CORNERS = 0x100
+	TEX_FLAG_ROUND_CORNERS = 0x100,
+	TEX_FLAG_RICH_INK = 0x200
 };
 
 

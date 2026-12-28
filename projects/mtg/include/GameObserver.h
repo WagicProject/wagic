@@ -11,6 +11,7 @@
 #include "ReplacementEffects.h"
 #include "GuiStatic.h"
 #include <queue>
+#include <set>
 #include <time.h>
 #ifdef NETWORK_SUPPORT
 #include "JNetwork.h"
@@ -148,6 +149,9 @@ class GameObserver{
   void Render();
   void ButtonPressed(PlayGuiObject*);
   int getPlayersNumber() {return players.size();};
+
+  // Profile cosmetics for the local player. These never enter duel state or replays.
+  std::set<int> foilPrintings;
 
   int receiveEvent(WEvent * event);
   bool connectRule;

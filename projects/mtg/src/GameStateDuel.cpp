@@ -875,6 +875,12 @@ void GameStateDuel::Update(float dt)
         if (!game->isStarted())
         {
             game->startGame(mParent->gameType, mParent->rules);
+            if (!options[Options::NOFOILEFFECTS].number && game->getPlayersNumber() == 2
+                && !game->players[0]->isAI())
+            {
+                MTGDeck profile(options.profileFile(PLAYER_COLLECTION), MTGCollection(), 1);
+                game->foilPrintings.swap(profile.foilPrintings);
+            }
 
             //start of in game music code
             musictrack = "";

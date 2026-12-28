@@ -42,6 +42,7 @@ enum ENUM_CACHE_SUBTYPE
     TEXTURE_SUB_CARD = (1<<3),    //Retrieve using cardFile, not graphicsFile.
     TEXTURE_SUB_AVATAR = (1<<4),  //Retrieve using avatarFile, not graphicsFile.
     TEXTURE_SUB_THUMB = (1<<5),   //Retrieve prepending "thumbnails\" to the filename.
+    TEXTURE_SUB_FOIL = (1<<7),   //Separate rich ink variant of a card scan.
     TEXTURE_SUB_5551 = (1<<6),    //For textures. If we have to allocate, use RGBA5551.
 
 };

@@ -7,6 +7,7 @@
 
 #include "JGE.h"
 #include "CardGui.h"
+#include "FoilFinish.h"
 #include "ManaCostHybrid.h"
 #include "ExtraCost.h"
 #include "Subtypes.h"
@@ -210,12 +211,46 @@ void CardGui::DrawCard(const Pos& inPosition, int inMode, bool thumb, bool nobor
     DrawCard(card, inPosition, inMode, thumb, noborder, gdv);
 }
 
-void CardGui::DrawCard(MTGCard* inCard, const Pos& inPosition, int inMode, bool thumb, bool noborder, bool gdv)
+static bool hasDuelFoil(MTGCardInstance * card, GameObserver * game)
+{
+    return game && !game->foilPrintings.empty() && card->owner && card->model
+        && !card->isToken && !card->morphed && !card->hasCopiedToken
+        && game->getPlayersNumber() == 2 && card->owner == game->players[0]
+        && game->foilPrintings.count(card->model->getMTGId());
+}
+
+void CardGui::DrawFoil(JQuad * card, float x, float y, float rotation, float scaleX, float scaleY, int alpha)
+{
+    if (options[Options::NOFOILEFFECTS].number) return;
+    WResourceManager * resources = WResourceManager::Instance();
+    JQuadPtr back = resources->GetQuad(kGenericCardID);
+    JQuadPtr thumbBack = resources->GetQuad(kGenericCardThumbnailID);
+    if ((back && card->mTex == back->mTex) || (thumbBack && card->mTex == thumbBack->mTex))
+        return;
+    JQuadPtr atlas = resources->RetrieveTempQuad("foil_prism.png");
+    if (!atlas) return;
+    // A pre-rounded still reflection keeps small battlefield cards to one extra draw.
+    const float w=card->mWidth*scaleX, h=card->mHeight*scaleY;
+    JQuad shine(atlas->mTex,128,0,128,180);
+    shine.SetHotSpot(64,90);
+    shine.SetColor(ARGB(alpha,255,255,255));
+    JRenderer::GetInstance()->RenderQuad(&shine,x,y,rotation,w/128,h/180);
+    if (h<90 || w<=0) return;
+    InspectTilt flat;
+    CardPose pose(x,y,w,h,flat);
+    pose.sr=sinf(rotation);
+    pose.cr=cosf(rotation);
+    // Large cards without a stick still catch the light occasionally.
+    const float along=((unsigned)JGE::GetInstance()->GetTime()%4200u)/700.f-1;
+    FoilFinish::gleam(pose,atlas->mTex,along,alpha);
+}
+
+void CardGui::DrawCard(MTGCard* inCard, const Pos& inPosition, int inMode, bool thumb, bool noborder, bool gdv, bool foil)
 {
     switch (inMode)
     {
     case DrawMode::kNormal:
-        RenderBig(inCard, inPosition, thumb, noborder, gdv);
+        RenderBig(inCard, inPosition, thumb, noborder, gdv, foil);
         break;
     case DrawMode::kText:
         AlternateRender(inCard, inPosition);
@@ -236,11 +271,14 @@ void CardGui::Render()
         tc = game->getCurrentTargetChooser();
 
     bool alternate = true;
-    JQuadPtr quad = game? game->getResourceManager()->RetrieveCard(card, CACHE_THUMB):WResourceManager::Instance()->RetrieveCard(card, CACHE_THUMB);
+    const bool rich = hasDuelFoil(card, game) && !options[Options::NOFOILEFFECTS].number;
+    const int ink = rich ? TEXTURE_SUB_FOIL : CACHE_NORMAL;
+    JQuadPtr quad = game ? game->getResourceManager()->RetrieveCard(card, CACHE_THUMB, ink)
+                         : WResourceManager::Instance()->RetrieveCard(card, CACHE_THUMB, ink);
     if(card && !card->isToken && card->name != card->model->data->name)
     {
         MTGCard * fcard = MTGCollection()->getCardByName(card->name);
-        quad = game->getResourceManager()->RetrieveCard(fcard, CACHE_THUMB);
+        quad = game->getResourceManager()->RetrieveCard(fcard, CACHE_THUMB, ink);
     }
     if (game && card->hasCopiedToken && !quad.get())
     {
@@ -420,6 +458,8 @@ void CardGui::Render()
         }
         //draw the card image
         renderer->RenderQuad(quad.get(), actX, actY, actT, scale, scale);
+        if (!alternate && rich)
+            DrawFoil(quad.get(), actX, actY, actT, scale, scale, (int) actA);
     }
 
     if (alternate)
@@ -801,7 +841,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
             if (Carditem->mName == "description")
             {
 
-                std::vector<string> txt = card->data->getFormattedText();
+                const vector<string>& txt = card->data->getFormattedText();
 
                 unsigned i = 0;
                 unsigned h = neofont ? 14 : 11;
@@ -1322,7 +1362,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
 }
 
 //Renders a big card on screen. Defaults to the "alternate" rendering if no image is found
-void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder, bool gdv)
+void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder, bool gdv, bool foil)
 {
     JRenderer * renderer = JRenderer::GetInstance();
     //GameObserver * game = GameObserver::GetInstance();
@@ -1331,8 +1371,6 @@ void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder
     //i want this but ai targets cards so quickly that it can crash the game.
     float x = pos.actX;
     JQuadPtr alphabeta = WResourceManager::Instance()->RetrieveTempQuad("alphabeta.png");
-    JQuadPtr quad = thumb ? WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_THUMB)
-                          : WResourceManager::Instance()->RetrieveCard(card);
     MTGCardInstance * kcard =  dynamic_cast<MTGCardInstance*>(card);
     GameObserver * game = NULL;
     //TargetChooser * tc = NULL;
@@ -1348,27 +1386,37 @@ void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder
                 myA = true;
         }
     }
+    const bool rich = (foil || (kcard && hasDuelFoil(kcard, game))) && !options[Options::NOFOILEFFECTS].number;
+    const int ink = rich ? TEXTURE_SUB_FOIL : CACHE_NORMAL;
+    JQuadPtr quad = WResourceManager::Instance()->RetrieveCard(card, thumb ? RETRIEVE_THUMB : RETRIEVE_NORMAL, ink);
     if(kcard && !kcard->isToken && kcard->name != kcard->model->data->name)
     {
         MTGCard * fcard = MTGCollection()->getCardByName(kcard->name);
-        quad = WResourceManager::Instance()->RetrieveCard(fcard);
+        quad = WResourceManager::Instance()->RetrieveCard(fcard, RETRIEVE_NORMAL, ink);
     }
-#if defined (PSP)
-    //While the picture is loaded there is the back of a card. The small picture is better, if it is in memory
-    const JQuadPtr back = WResourceManager::Instance()->GetQuad(kGenericCardID);
-    if (!thumb && quad.get() && back.get() && quad->mTex == back->mTex && (!kcard || kcard->name == kcard->model->data->name))
-    {
-        JQuadPtr small = WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_EXISTING, TEXTURE_SUB_THUMB);
-        if (small.get())
-            quad = small;
-    }
-#endif
     if (kcard && kcard->hasCopiedToken && !quad.get())
     {
         MTGCard * tcard = MTGCollection()->getCardById(abs(kcard->copiedID));
         quad = thumb ? WResourceManager::Instance()->RetrieveCardToken(tcard, RETRIEVE_THUMB, 1, abs(kcard->copiedID))
                      : WResourceManager::Instance()->RetrieveCardToken(tcard, RETRIEVE_NORMAL, 1, abs(kcard->copiedID));
     }
+#if defined (PSP)
+    //While the picture is loaded there is the back of a card. The small picture is better, if it is in memory
+    const JQuadPtr back = WResourceManager::Instance()->GetQuad(kGenericCardID);
+    bool waiting = !thumb && quad.get() && back.get() && quad->mTex == back->mTex;
+    if (waiting && (!kcard || kcard->name == kcard->model->data->name))
+    {
+        JQuadPtr small = WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_EXISTING, TEXTURE_SUB_THUMB | ink);
+        if (!small.get() && ink) small = WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_EXISTING, TEXTURE_SUB_THUMB);
+        if (small.get())
+        {
+            quad = small;
+            waiting = false;
+        }
+    }
+#else
+    const bool waiting = false;
+#endif
     if (quad.get() && myA)
     {
         if (quad->mHeight < quad->mWidth)
@@ -1431,7 +1479,11 @@ void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder
         float modxscale = (cardsetname =="UNH")?0.015f:0.0f;
         float modyscale = (cardsetname =="UNH")?0.010f:0.0f;
         float gdvadd = gdv?0.008f:0.0f;//scale add grid deck view
-        renderer->RenderQuad(quad.get(), x, pos.actY, pos.actT, (scale-0.005f)+modxscale+gdvadd, (scale-0.005f)+modyscale+gdvadd);
+        const float sx = scale - 0.005f + modxscale + gdvadd;
+        const float sy = scale - 0.005f + modyscale + gdvadd;
+        renderer->RenderQuad(quad.get(), x, pos.actY, pos.actT, sx, sy);
+        if (rich && !waiting)
+            DrawFoil(quad.get(), x, pos.actY, pos.actT, sx, sy);
 
         RenderCountersBig(card, pos);
         return;

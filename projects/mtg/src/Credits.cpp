@@ -594,7 +594,7 @@ void Credits::Render()
         {
             if (observer->didWin(p1) || mPlayerWin)
             {
-                sprintf(buffer, _("Congratulations! You earn %i credits").c_str(), value);
+                sprintf(buffer, _("Congratulations! You earn $%i").c_str(), value);
                 JQuadPtr unlockedQuad = GetUnlockedQuad(unlockedTextureName);
                 if (unlockedQuad)
                 {
@@ -646,7 +646,7 @@ void Credits::Render()
             y += 10;
         }
         if (value>0 && mGamesPlayed>0){
-            sprintf(buffer, _("Credits per game: %i").c_str(), (int) (value / mGamesPlayed));
+            sprintf(buffer, _("$ per game: %i").c_str(), (int) (value / mGamesPlayed));
             f->DrawString(buffer, 10, y);
             y += 10;
         }
@@ -664,7 +664,7 @@ void Credits::Render()
             y += 10;
         }
         if (value>0 && mGamesPlayed>0){
-            sprintf(buffer, _("Credits per game: %i").c_str(), (int) (value / mGamesPlayed));
+            sprintf(buffer, _("$ per game: %i").c_str(), (int) (value / mGamesPlayed));
             f->DrawString(buffer, 10, y);
             y += 10;
         }
@@ -675,7 +675,7 @@ void Credits::Render()
         sprintf(buffer, _("Game length: %i turns (%i seconds)").c_str(), observer->turn, this->gameLength);
         f->DrawString(buffer, 10, y);
         y += 10;
-        sprintf(buffer, _("Credits per minute: %i").c_str(), (int) (60 * value / this->gameLength));
+        sprintf(buffer, _("$ per minute: %i").c_str(), (int) (60 * value / this->gameLength));
         f->DrawString(buffer, 10, y);
         y += 10;
         showMsg = 0;

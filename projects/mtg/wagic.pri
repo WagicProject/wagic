@@ -69,6 +69,7 @@ SOURCES += \
         src/CardGui.cpp\
         src/CardPrimitive.cpp\
         src/CardSelector.cpp\
+        src/BoosterOpening.cpp\
         src/CardBurn.cpp\
         src/DeckShare.cpp\
         src/GuiImpact.cpp\
@@ -175,6 +176,7 @@ SOURCES += \
         src/TestSuiteAI.cpp
 
 HEADERS  += \
+        include/BoosterOpening.h\
         include/CardBurn.h\
         include/SavedFiles.h\
         include/DeckShare.h\

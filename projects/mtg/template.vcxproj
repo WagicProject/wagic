@@ -453,6 +453,7 @@
     <ClCompile Include="src\Tasks.cpp" />
     <ClCompile Include="src\Closest.cpp" />
     <ClCompile Include="src\CoverArt.cpp" />
+    <ClCompile Include="src\BoosterOpening.cpp" />
     <ClCompile Include="src\CardBurn.cpp" />
     <ClCompile Include="src\DeckBoxes.cpp" />
     <ClCompile Include="src\Personalize.cpp" />
@@ -590,6 +591,7 @@
     <ClInclude Include="include\TargetsList.h" />
     <ClInclude Include="include\Tasks.h" />
     <ClInclude Include="include\CoverArt.h" />
+    <ClInclude Include="include\BoosterOpening.h" />
     <ClInclude Include="include\DeckBoxes.h" />
     <ClInclude Include="include\Personalize.h" />
     <ClInclude Include="include\TestSuiteAI.h" />

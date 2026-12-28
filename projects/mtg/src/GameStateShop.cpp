@@ -2,6 +2,8 @@
  The shop is where the player can buy cards, decks...
  */
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
+#include "TranslateKeys.h"
 
 #include <JRenderer.h>
 #include "GameStateShop.h"
@@ -27,13 +29,25 @@ float GameStateShop::_y3[] = { 164, 205, 257, 184, 180, 170, 219, 212, 195, 251,
 float GameStateShop::_x4[] = { 76, 90, 65, 131, 171, 221, 123, 187, 225, 141, 237 };
 float GameStateShop::_y4[] = { 169, 188, 250, 182, 182, 168, 220, 208, 198, 259, 245 };
 
+
 namespace
 {
 #ifndef TOUCH_ENABLED
     float kPspIconScaleFactor = 0.5f;
 #endif // TOUCH_ENABLED
     std::string kOtherCardsString(": Other cards");
-    std::string kCreditsString("Credits: ");
+    std::string kCreditsString("$");
+
+    //A menu that the cross closes, as everywhere else
+    class ShopMenu: public SimpleMenu
+    {
+    public:
+        ShopMenu(JGE * jge, WResourceManager * resources, int id, JGuiListener * listener, int font, int x, int y, const char * title = "") :
+            SimpleMenu(jge, resources, id, listener, font, static_cast<float>(x), static_cast<float>(y), title)
+        {
+            mCancelButton = JGE_BTN_SEC;
+        }
+    };
 }
 
 
@@ -57,6 +71,8 @@ GameStateShop::GameStateShop(GameApp* parent) :
 {
     menu = NULL;
     boosterDisplay = NULL;
+    boosterOpening = NULL;
+    mFoilReward = NULL;
     taskList = NULL;
     srcCards = NULL;
     shopMenu = NULL;
@@ -81,7 +97,7 @@ GameStateShop::GameStateShop(GameApp* parent) :
     
     cycleCardsButton = NEW InteractiveButton(NULL, kCycleCardsButtonId, Fonts::MAIN_FONT, "New Cards", SCREEN_WIDTH_F - 110, SCREEN_HEIGHT_F - 20, JGE_BTN_PRI);
     
-    showCardListButton = NEW InteractiveButton(NULL, kShowCardListButtonId, Fonts::MAIN_FONT, "Show List", SCREEN_WIDTH_F - 170, SCREEN_HEIGHT_F - 20, JGE_BTN_SEC);
+    showCardListButton = NEW InteractiveButton(NULL, kShowCardListButtonId, Fonts::MAIN_FONT, "Back", SCREEN_WIDTH_F - 170, SCREEN_HEIGHT_F - 20, JGE_BTN_SEC);
     shopMenuButton = NEW InteractiveButton(NULL, kMenuButtonId, Fonts::MAIN_FONT, "Menu", SCREEN_WIDTH_F - 45, SCREEN_HEIGHT_F - 20, JGE_BTN_MENU);
     disablePurchase = false;
     clearInput = false;
@@ -101,8 +117,8 @@ void GameStateShop::Create()
 
 void GameStateShop::Start()
 {
+    WResourceManager::Instance()->PlaySample("shop_bell.wav"); //the bell over the door
     menu = NULL;
-    bListCards = false;
     mTouched = false;
     mStage = STAGE_FADE_IN;
     needLoad = true;
@@ -139,14 +155,6 @@ void GameStateShop::Start()
         bigDisplay->mOffset.setOffset(-BOOSTER_SLOTS);
         bigDisplay->setX(385);
         bigDisplay->setY(135);
-    }
-
-    for (int i = 0; i < 8; ++i)
-    {
-        std::ostringstream stream;
-        stream << "iconspsp" << i;
-        pspIcons[i] = WResourceManager::Instance()->RetrieveQuad("iconspsp.png", (float) i * 32, 0, 32, 32, stream.str(), RETRIEVE_MANAGE);
-        pspIcons[i]->SetHotSpot(16, 16);
     }
 
 #if !defined (PSP)
@@ -204,9 +212,9 @@ string GameStateShop::descPurchase(int controlId, bool tiny)
         break;
     default:
         if (mCounts[controlId] < 1)
-            sprintf(buffer, _("%s : %i credits").c_str(), name.c_str(), mPrices[controlId]);
+            sprintf(buffer, _("%s : $%i").c_str(), name.c_str(), mPrices[controlId]);
         else
-            sprintf(buffer, _("%s (%i) : %i credits").c_str(), name.c_str(), mCounts[controlId], mPrices[controlId]);
+            sprintf(buffer, _("%s (%i) : $%i").c_str(), name.c_str(), mCounts[controlId], mPrices[controlId]);
         break;
     }
     return buffer;
@@ -218,12 +226,14 @@ void GameStateShop::beginPurchase(int controlId)
     SAFE_DELETE(menu);
     if (mInventory[controlId] <= 0)
     {
-        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, _("Sold Out").c_str());
+        menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, _("Sold Out").c_str());
         menu->Add(-1, "Ok");
     }
     else if (playerdata->credits - mPrices[controlId] < 0)
     {
-        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, _("Not enough credits").c_str());
+        char buf[512]; //what it costs, and how much to save
+        snprintf(buf, sizeof(buf), _("Costs $%i, you need $%i more").c_str(), mPrices[controlId], mPrices[controlId] - playerdata->credits);
+        menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, buf);
         menu->Add(-1, "Ok");
         if (options[Options::CHEATMODE].number)
         {
@@ -234,10 +244,10 @@ void GameStateShop::beginPurchase(int controlId)
     {
         char buf[512];
         if (controlId < BOOSTER_SLOTS)
-            sprintf(buf, _("Purchase Booster: %i credits").c_str(), mPrices[controlId]);
+            sprintf(buf, _("Purchase Booster: $%i").c_str(), mPrices[controlId]);
         else
-            sprintf(buf, _("Purchase Card: %i credits").c_str(), mPrices[controlId]);
-        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, buf);
+            sprintf(buf, _("Purchase Card: $%i").c_str(), mPrices[controlId]);
+        menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), -145, this, Fonts::MENU_FONT, SCREEN_WIDTH - 300, SCREEN_HEIGHT / 2, buf);
 
         menu->Add(controlId, "Yes");
         menu->Add(-1, "No");
@@ -284,6 +294,7 @@ void GameStateShop::purchaseCard(int controlId)
     pricelist->setPrice(c->getMTGId(), price); // In case they changed their minds after cancelling.
     playerdata->credits -= price;
     GameApp::mycredits = playerdata->credits;
+    if (options[Options::SFXVOLUME].number > 0) WResourceManager::Instance()->PlaySample("coin_pay.wav");
     //Update prices
     int rnd;
     switch (options[Options::ECON_DIFFICULTY].number)
@@ -306,12 +317,17 @@ void GameStateShop::purchaseCard(int controlId)
     mTouched = true;
     menu->Close();
 }
+
 void GameStateShop::purchaseBooster(int controlId)
 {
     if (playerdata->credits - mPrices[controlId] < 0)
+    {
+        MenuSound::play(MenuSound::DENIED);
         return;
+    }
     playerdata->credits -= mPrices[controlId];
     GameApp::mycredits = playerdata->credits;
+    if (options[Options::SFXVOLUME].number > 0) WResourceManager::Instance()->PlaySample("coin_pay.wav");
     mInventory[controlId]--;
     SAFE_DELETE(booster);
     deleteDisplay();
@@ -339,11 +355,82 @@ void GameStateShop::purchaseBooster(int controlId)
         }
     }
     SAFE_DELETE(ddw);
+    startOpening(mBooster[controlId].getId());
 
     myCollection->loadMatches(booster);
     mTouched = true;
     save(true);
-    menu->Close();
+    if (menu)
+        menu->Close();
+}
+
+static int revealRank(const MTGCard * card)
+{
+    switch (card->getRarity())
+    {
+    case Constants::RARITY_M:
+        return 4;
+    case Constants::RARITY_R:
+    case Constants::RARITY_S:
+        return 3;
+    case Constants::RARITY_U:
+        return 2;
+    case Constants::RARITY_L:
+        return 0;
+    default:
+        return 1;
+    }
+}
+
+static bool isRevealedBefore(const BoosterOpening::Pull& a, const BoosterOpening::Pull& b)
+{
+    return revealRank(a.card) < revealRank(b.card);
+}
+
+//Must be called before the cards of the booster are added to the collection
+void GameStateShop::startOpening(const string& name)
+{
+    SAFE_DELETE(boosterOpening);
+
+    vector<MTGCard *> foilCandidates;
+    std::set<int>& foils = playerdata->collection->foilPrintings;
+    for (map<int, int>::iterator it = booster->cards.begin(); it != booster->cards.end(); ++it)
+    {
+        if (it->second <= 0) continue;
+        MTGCard * card = booster->getCardById(it->first);
+        if (!card) continue;
+        const int id = card->getMTGId();
+        if (id > 0 && card->getRarity() != Constants::RARITY_T && !foils.count(id))
+            foilCandidates.push_back(card);
+    }
+
+    // The finish belongs to this printing. Earn it at purchase, even if the reveal is skipped.
+    if (!foilCandidates.empty() && rand() % 6 == 0)
+    {
+        mFoilReward = foilCandidates[rand() % foilCandidates.size()];
+        foils.insert(mFoilReward->getMTGId());
+    }
+
+    if (options[Options::SKIPPACKOPENING].number)
+        return;
+
+    vector<BoosterOpening::Pull> pulls;
+    for (map<int, int>::iterator it = booster->cards.begin(); it != booster->cards.end(); ++it)
+    {
+        MTGCard * card = booster->getCardById(it->first);
+        if (!card)
+            continue;
+        bool isNew = !myCollection->countByName(card);
+        for (int copies = 0; copies < it->second; ++copies)
+        {
+            BoosterOpening::Pull pull(card, isNew && copies == 0);
+            pull.foil = card == mFoilReward && copies == 0;
+            pulls.push_back(pull);
+        }
+    }
+    std::random_shuffle(pulls.begin(), pulls.end());
+    std::stable_sort(pulls.begin(), pulls.end(), isRevealedBefore);
+    boosterOpening = NEW BoosterOpening(name, pulls);
 }
 
 int GameStateShop::purchasePrice(int offset)
@@ -470,6 +557,8 @@ void GameStateShop::Update(float dt)
     if (menu && menu->isClosed())
         SAFE_DELETE(menu);
     srcCards->Update(dt);
+    if (!options[Options::CLASSICPACKS].number && !menu && !boosterOpening)
+        mPackTilt.update(dt, mEngine->GetAnalogX(), mEngine->GetAnalogY());
     alphaChange = 25 - static_cast<int>((float) (rand() - 1) / (RAND_MAX) * 50.0f);
     lightAlpha += alphaChange;
     if (lightAlpha < 0)
@@ -491,11 +580,11 @@ void GameStateShop::Update(float dt)
             menu->Update(dt);
         else
         {
-            menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
+            menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
             menu->Add(22, _("Ask about...").c_str());
             menu->Add(14, _("Check task board").c_str());
             if (options[Options::CHEATMODE].number)
-                menu->Add(-2, _("Steal 2,000 credits").c_str());
+                menu->Add(-2, _("Steal $2,000").c_str());
             menu->Add(12, _("Save And Exit").c_str());
             menu->Add(kCancelMenuID, _("Cancel").c_str());
         }
@@ -521,7 +610,7 @@ void GameStateShop::Update(float dt)
                 {
                     if (!menu)
                     {
-                        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
+                        menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
                         menu->Add(15, "Return to shop");
                         menu->Add(12, "Save And Exit");
                         menu->Add(kCancelMenuID, "Cancel");
@@ -598,6 +687,13 @@ void GameStateShop::Update(float dt)
             menu->Update(dt);
             return;
         }
+        if (boosterOpening)
+        {
+            boosterOpening->Update(dt, btn, mEngine->GetButtonState(JGE_BTN_OK));
+            if (boosterOpening->isFinished())
+                SAFE_DELETE(boosterOpening);
+            return;
+        }
         if (btn == JGE_BTN_MENU)
         {
             if (boosterDisplay)
@@ -605,6 +701,7 @@ void GameStateShop::Update(float dt)
                 deleteDisplay();
                 return;
             }
+            MenuSound::play(MenuSound::CHOOSE);
             mStage = STAGE_SHOP_MENU;
             return;
         }
@@ -620,7 +717,10 @@ void GameStateShop::Update(float dt)
         else if (boosterDisplay)
         {
             if (btn == JGE_BTN_SEC)
+            {
+                MenuSound::play(MenuSound::BACK);
                 deleteDisplay();
+            }
             else
             {
                 boosterDisplay->CheckUserInput(btn);
@@ -630,6 +730,7 @@ void GameStateShop::Update(float dt)
         }
         else if (btn == JGE_BTN_PRI) // so we don't shuffle while we view our newly purchased booster display.
         {
+            MenuSound::play(MenuSound::CARD);
             srcCards->Shuffle();
             load();
             disablePurchase = false;
@@ -638,12 +739,15 @@ void GameStateShop::Update(float dt)
 
         }
         else if (btn == JGE_BTN_CANCEL)
+        {
+            MenuSound::play(MenuSound::CARD);
             options[Options::DISABLECARDS].number = !options[Options::DISABLECARDS].number;
+        }
         else if (btn == JGE_BTN_SEC)
         {
-            bListCards = !bListCards;
             disablePurchase = false;
-            clearInput = true;
+            MenuSound::play(MenuSound::BACK);
+            leave();
             return;
         }
         else if (shopMenu)
@@ -681,6 +785,15 @@ void GameStateShop::Update(float dt)
     }
 }
 
+//Back to the main menu, with what was bought
+void GameStateShop::leave()
+{
+    mStage = STAGE_SHOP_SHOP;
+    mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+    save();
+    GameStateMenu::genNbCardsStr();
+}
+
 void GameStateShop::deleteDisplay()
 {
     vector<MTGCardInstance*>::iterator i;
@@ -691,7 +804,9 @@ void GameStateShop::deleteDisplay()
         delete *i;
     }
     subBooster.clear();
+    mFoilReward = NULL;
     SAFE_DELETE(boosterDisplay);
+    SAFE_DELETE(boosterOpening);
 }
 
 void GameStateShop::enableButtons()
@@ -706,6 +821,57 @@ void GameStateShop::renderButtons()
     cycleCardsButton->Render();
     showCardListButton->Render();
     shopMenuButton->Render();
+}
+
+//The picture of the pack on sale in this slot, where the big card is shown. False if there is nothing to show.
+bool GameStateShop::renderPack(int slot)
+{
+    if (slot < 0 || slot >= BOOSTER_SLOTS) return false;
+    const string name = mBooster[slot].getId();
+    bool blank = false;
+    if (mPackShown[slot] != name)
+    {
+        mPackShown[slot] = name;
+        mPackPicture[slot] = BoosterOpening::pictureOf(name, false);
+    }
+    string file = mPackPicture[slot];
+    if (file.empty())
+    {
+        file = "booster_blank.png";
+        blank = true;
+    }
+    JQuadPtr picture = WResourceManager::Instance()->RetrieveTempQuad(file);
+    if (!picture.get()) return false;
+    float scale = std::min(178.0f / picture->mHeight, 150.0f / picture->mWidth);
+    JQuad quad(picture->mTex, 0, 0, picture->mWidth, picture->mHeight);
+    quad.SetHotSpot(picture->mWidth / 2, picture->mHeight / 2);
+    const int * foil = BoosterOpening::foilOf(name);
+    JRenderer * r = JRenderer::GetInstance();
+    if (!options[Options::CLASSICPACKS].number)
+    {
+        int tint[3] = {255,255,255};
+        if (blank)
+            for (int i = 0; i < 3; ++i)
+                tint[i] = std::min(255, foil[i] * 5 / 4 + 14);
+        BoosterOpening::drawWrapper(picture.get(), 385, 135, picture->mWidth*scale,
+                                    picture->mHeight*scale, tint, mPackTilt, 1);
+        if (blank) renderPackLabel(picture->mWidth * scale, picture->mHeight * scale, name);
+        return true;
+    }
+    quad.SetColor(SCREEN_COLOR(110, 0, 0, 0)); //its shadow on the table
+    r->RenderQuad(&quad, 385 + 4, 135 + 5, 0, scale, scale);
+    if (blank) //the empty wrapper is drawn in greys
+        quad.SetColor(SCREEN_COLOR(255, std::min(255, foil[0] * 5 / 4 + 14), std::min(255, foil[1] * 5 / 4 + 14), std::min(255, foil[2] * 5 / 4 + 14)));
+    else
+        quad.SetColor(SCREEN_COLOR(255, 255, 255, 255));
+    r->RenderQuad(&quad, 385, 135, 0, scale, scale);
+    if (blank) renderPackLabel(picture->mWidth * scale, picture->mHeight * scale, name);
+    return true;
+}
+
+void GameStateShop::renderPackLabel(float width, float height, const string& name)
+{
+    BoosterOpening::drawLabel(name, NULL, 385, 135 - height / 2 + height * 0.06f, width, height / BoosterOpening::kHeight, 255);
 }
 
 void GameStateShop::Render()
@@ -731,6 +897,13 @@ void GameStateShop::Render()
     JQuadPtr quad = WResourceManager::Instance()->RetrieveTempQuad("shop_light.jpg", TEXTURE_SUB_5551);
 #endif
 
+
+    if (boosterOpening && !menu)
+    {
+        boosterOpening->Render();
+        return;
+    }
+
     if (quad.get())
     {
         r->EnableTextureFilter(false);
@@ -750,41 +923,29 @@ void GameStateShop::Render()
     else
     {
         if (boosterDisplay)
+        {
             boosterDisplay->Render(true);
+            if (mFoilReward)
+            {
+                mFont->SetColor(ARGB(255, 242, 208, 122));
+                const string reward = _("Foil unlocked") + "  " + mFoilReward->data->getName();
+                r->FillRect(228, 183, 225, 17, ARGB(235, 23, 17, 11));
+                const float width = mFont->GetStringWidth(reward.c_str());
+                const float scale = mFont->GetScale();
+                if (width > 217) mFont->SetScale(scale * 217 / width);
+                mFont->DrawString(reward.c_str(), 340, 184, JGETEXT_CENTER);
+                mFont->SetScale(scale);
+            }
+        }
         else if (bigDisplay)
         {
             if (bigDisplay->mOffset.getPos() >= 0)
                 bigDisplay->setSource(srcCards);
             else
                 bigDisplay->setSource(NULL);
-            bigDisplay->Render();
-            float elp = srcCards->getElapsed();
-            //Render the card list overlay.
-            if (bListCards || elp > LIST_FADEIN)
-            {
-                int alpha = 200;
-                if (!bListCards && elp < LIST_FADEIN + .25)
-                {
-                    alpha = static_cast<int> (800 * (elp - LIST_FADEIN));
-                }
-                //r->FillRoundRect(300, 10, 160, SHOP_SLOTS * 20 + 15, 5, ARGB(alpha,0,0,0));
-                r->FillRect(297, 9.5f, 175, SHOP_SLOTS * 20 + 31, ARGB(alpha,0,0,0));
-                r->DrawRect(297, 9.5f, 175, SHOP_SLOTS * 20 + 31, ARGB(alpha,20,20,20));
-                alpha += 55;
-                for (int i = 0; i < SHOP_SLOTS; i++)
-                {
-                    if (i == shopMenu->getSelected())
-                        mFont->SetColor(ARGB(alpha,255,255,0));
-                    else
-                        mFont->SetColor(ARGB(alpha,255,255,255));
-                    char buffer[512];
-                    string s = descPurchase(i, true);
-                    sprintf(buffer, "%s", s.c_str());
-                    float x = 310;
-                    float y = static_cast<float> (25 + 20 * i);
-                    mFont->DrawString(buffer, x, y);
-                }
-            }
+            //on a pack, the pack itself is shown; the back of a card only if it has no picture at all
+            if (bigDisplay->mOffset.getPos() >= 0 || !renderPack(bigDisplay->mOffset.getPos() + BOOSTER_SLOTS))
+                bigDisplay->Render();
         }
     }
 
@@ -797,8 +958,11 @@ void GameStateShop::Render()
 
 #ifndef TOUCH_ENABLED
     float len = 4 + mFont->GetStringWidth(kOtherCardsString.c_str());
-    r->RenderQuad(pspIcons[6].get(), SCREEN_WIDTH - len - 0.5 - 10, SCREEN_HEIGHT - 8, 0, kPspIconScaleFactor, kPspIconScaleFactor);
+    ButtonHints::draw(JGE_BTN_PRI, SCREEN_WIDTH - len - 10.5f, SCREEN_HEIGHT - 8, kPspIconScaleFactor);
     mFont->DrawString(kOtherCardsString, SCREEN_WIDTH - len, SCREEN_HEIGHT - 14);
+    const float backX = 5 + mFont->GetStringWidth(stream.str().c_str()) + 22;
+    ButtonHints::draw(JGE_BTN_SEC, backX, SCREEN_HEIGHT - 8, kPspIconScaleFactor);
+    mFont->DrawString((string(": ") + _("Back")).c_str(), backX + 6.5f, SCREEN_HEIGHT - 14);
 #else
     enableButtons();
 #endif
@@ -870,10 +1034,7 @@ void GameStateShop::ButtonPressed(int controllerId, int controlId)
     case 12:
         if (taskList)
             taskList->save();
-        mStage = STAGE_SHOP_SHOP;
-        mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
-        save();
-        GameStateMenu::genNbCardsStr();
+        leave();
         break;
     case 14:
         mStage = STAGE_SHOP_TASKS;
@@ -924,6 +1085,16 @@ string ShopBooster::getSort()
     return "";
 }
 ;
+string ShopBooster::getId()
+{
+    if (!mainSet && pack)
+        return pack->getName();
+    if (!mainSet)
+        return "";
+    if (altSet && altSet != mainSet)
+        return mainSet->id + " & " + altSet->id + " (15 Cards)";
+    return mainSet->id + " Booster (15 Cards)";
+}
 string ShopBooster::getName()
 {
     char buffer[512];

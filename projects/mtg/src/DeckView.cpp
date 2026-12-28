@@ -6,7 +6,7 @@
 
 
 DeckView::DeckView(int numberOfCards)
-    :  dirtyFilters(true), dirtyCardPos(true), last_user_activity(0.0f), mFilter(0), mCurrentDeck(NULL)
+    :  dirtyFilters(true), dirtyCardPos(true), last_user_activity(0.0f), mFilter(0), mCurrentDeck(NULL), mCollection(NULL)
 {
     mCards.resize(numberOfCards);
 }
@@ -112,11 +112,12 @@ void DeckView::renderCard(int index, int alpha, bool asThumbnail, bool griddeckv
     const CardRep& cardPosition = mCards[index];
 
     if (!cardPosition.card) return;
+    const bool foil = mCollection && mCollection->foilPrintings.count(cardPosition.card->getMTGId());
 
     //The picture comes when it is loaded, on the PSP too: a bit of it in every frame. Until then DrawCard shows what is there
     const int mode = !options[Options::DISABLECARDS].number ? DrawMode::kNormal : DrawMode::kText;
     const Pos pos = Pos(cardPosition.x, cardPosition.y, cardPosition.scale * 285 / 250, 0.0, 255);
-    CardGui::DrawCard(cardPosition.card, pos, mode, asThumbnail, true, griddeckview && WResourceManager::Instance()->IsThreaded());
+    CardGui::DrawCard(cardPosition.card, pos, mode, asThumbnail, true, griddeckview && WResourceManager::Instance()->IsThreaded(), foil);
     int quadAlpha = alpha;
     if (!deck()->count(cardPosition.card)) quadAlpha /= 2;
     quadAlpha = 255 - quadAlpha;
