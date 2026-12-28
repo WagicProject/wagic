@@ -86,7 +86,7 @@ void Dictionary::read(string& contents, Letters letters, bool pagebreaks)
         const size_t next = end + 1;
         if (end > start && from[end - 1] == '\r') --end; //Handle DOS files
         const size_t middle = from.find('=', start);
-        if (middle + 1 < end) //(where the translation is empty, the English text is shown)
+        if (middle != string::npos && middle + 1 < end) //(where the translation is empty, the English text is shown)
         {
             mStarts.push_back(at);
             for (size_t i = start; i < end; ++i)

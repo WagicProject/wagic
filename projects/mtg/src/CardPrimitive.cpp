@@ -350,6 +350,8 @@ void CardPrimitive::addMagicText(string value)
 void CardPrimitive::addMagicText(string value, string key)
 {
     toLower(value);
+    if (key == "hand" && value.find("{cycle}") != string::npos)
+        basicAbilities[Constants::CYCLING] = 1; //for "a card with cycling"
     string& text = magicTexts[key];
     if (text.size())
         text.append("\n");
