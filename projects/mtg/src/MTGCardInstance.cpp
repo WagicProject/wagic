@@ -23,13 +23,27 @@ MTGCardInstance MTGCardInstance::AnyCard = MTGCardInstance();
 MTGCardInstance MTGCardInstance::NoCard = MTGCardInstance();
 
 MTGCardInstance::MTGCardInstance() :
-    CardPrimitive(), MTGCard(), Damageable(0, 0), view(NULL)
+    CardPrimitive(), MTGCard(), Damageable(0, 0)
 {
     initMTGCI();
 }
-MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to) :
-    CardPrimitive(card->data), MTGCard(card), Damageable(0, card->data->getToughness()), view(NULL)
+namespace
 {
+    //Effects look for cards by their name or number and take what they get: one that does not exist (the name of a token, of a copy,
+    //of a card that lost its name) gives a card with nothing on it instead of a crash
+    MTGCard * known(MTGCard * card)
+    {
+        static CardPrimitive nothing;
+        static MTGCard blank;
+        blank.data = &nothing;
+        return card && card->data ? card : &blank;
+    }
+}
+
+MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to) :
+    CardPrimitive(known(card)->data), MTGCard(known(card)), Damageable(0, known(card)->data->getToughness())
+{
+    card = known(card);
     if(arg_belongs_to)
       if(arg_belongs_to->owner)
         observer = arg_belongs_to->owner->getObserver();
@@ -213,6 +227,8 @@ int MTGCardInstance::init()
 
 void MTGCardInstance::initMTGCI()
 {
+    static unsigned int births = 0;
+    mBirth = ++births;
     X = 0;
     setX = -1;
     costBeforeX = -1;
@@ -247,6 +263,7 @@ void MTGCardInstance::initMTGCI()
     isCascaded = false;
     phasedTurn = -1;
     didattacked = 0;
+    castX = 0;
     didblocked = 0;
     notblocked = 0;
     sunburst = 0;
@@ -270,6 +287,7 @@ void MTGCardInstance::initMTGCI()
     castMethod = Constants::NOT_CAST;
     mPropertiesChangedSinceLastUpdate = false;
     stillNeeded = true;
+    pinned = false;
     kicked = 0;
     dredge = 0;
     zpos = 0;
@@ -765,7 +783,8 @@ int MTGCardInstance::triggerRegenerate()
 
 int MTGCardInstance::initAttackersDefensers()
 {
-    setAttacker(0);
+    if (attacker) //every card comes here each turn, and each event lays out the whole table again: slow with a hundred tokens
+        setAttacker(0);
     setDefenser(NULL);
     banding = NULL;
     blockers.clear();
@@ -796,6 +815,9 @@ int MTGCardInstance::cleanup()
 
 int MTGCardInstance::stillInUse()
 {
+    for (MTGCardInstance * old = this; old; old = old->previous)
+        if (old->pinned)
+            return 1;
     if (observer->mLayers->actionLayer()->stillInUse(this))
         return 1;
     if (!previous)
@@ -1677,6 +1699,8 @@ int MTGCardInstance::nbOpponents()
 int MTGCardInstance::raiseBlockerRankOrder(MTGCardInstance * blocker)
 {
     list<MTGCardInstance *>::iterator it1 = find(blockers.begin(), blockers.end(), blocker);
+    if (it1 == blockers.end() || blockers.size() < 2)
+        return 0; //nobody to change places with
     list<MTGCardInstance *>::iterator it2 = it1;
     if (blockers.begin() == it2)
         ++it2;

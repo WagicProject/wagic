@@ -769,7 +769,7 @@ int WGBKFont::PreCacheChar(const u8 *ch)
 
 void WGBKFont::DrawString(const char *s, float x, float y, int align, float leftOffset, float width)
 {
-    unsigned char c = *(unsigned short *) s & 0xFF;
+    unsigned char c = (unsigned char) *s;
     if (ISGBK(c) || (s[1] == ':' && s[2] == ' '))
     {
     }
@@ -970,7 +970,7 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
 
 float WGBKFont::GetStringWidth(const char *s) const
 {
-    unsigned char c = *(unsigned short *) s & 0xFF;
+    unsigned char c = (unsigned char) *s;
 
     if (ISGBK(c))
     {

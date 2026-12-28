@@ -1,0 +1,18 @@
+#Two of them gave each other counters for ever
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Hill Giant
+inplay:Renegade Krasis,Renegade Krasis
+manapool:{3}{R}
+[PLAYER2]
+
+[DO]
+Hill Giant
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Renegade Krasis,Renegade Krasis,Hill Giant
+[PLAYER2]
+
+[END]

@@ -19,7 +19,7 @@ class ManaCost;
 class UntapBlockers;
 class CardDescriptor;
 class Counters;
-struct Pos;
+#include "Pos.h"
 
 #include <list>
 using namespace std;
@@ -52,7 +52,7 @@ public:
     int setAttacker(int value);
     int setDefenser(MTGCardInstance * c);
     MTGGameZone * currentZone;
-    Pos* view;
+    ViewPtr view;
     int X;
     int castX;
     int setX;
@@ -77,6 +77,8 @@ public:
     MTGCardInstance * ProvokeTarget;
     MTGCardInstance * Provoker;
     bool mPropertiesChangedSinceLastUpdate;
+    unsigned int mBirth; //counts up with each card made: an order that does not depend on addresses, so a duel can be repeated
+    static bool isOlder(const MTGCardInstance * a, const MTGCardInstance * b) { return a->mBirth < b->mBirth; }
     int reduxamount;
     int flanked;
     int regenerateTokens;
@@ -138,6 +140,7 @@ public:
     int zpos;
     bool isDualWielding;
     bool stillNeeded;
+    bool pinned; //something still points at this old copy: see CardRefs
     Player * discarderOwner;
     Player * lastController;
     Player * previousController;

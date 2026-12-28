@@ -1,0 +1,30 @@
+#Lignify on a creature, then Humility, then both are destroyed: the bear is a bear again and hits for 2 (it stayed a Treefolk)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:lignify,humility,naturalize,naturalize
+inplay:grizzly bears
+manapool:{W}{W}{W}{W}{W}{W}{G}{G}{G}{G}{G}{G}{G}{G}{R}{R}{R}{R}{R}{R}
+[PLAYER2]
+[DO]
+lignify
+grizzly bears
+humility
+naturalize
+lignify
+naturalize
+humility
+next
+next
+grizzly bears
+next
+next
+next
+[ASSERT]
+COMBATEND
+[PLAYER1]
+inplay:grizzly bears
+graveyard:lignify,naturalize,humility,naturalize
+[PLAYER2]
+life:18
+[END]

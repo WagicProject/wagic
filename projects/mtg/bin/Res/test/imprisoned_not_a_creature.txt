@@ -1,0 +1,20 @@
+#It is no creature any more: Pyroclasm does not kill it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Imprisoned in the Moon,Pyroclasm
+manapool:{2}{U}{1}{R}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Imprisoned in the Moon
+Grizzly Bears
+Pyroclasm
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Imprisoned in the Moon
+graveyard:Pyroclasm
+[PLAYER2]
+inplay:Grizzly Bears
+[END]

@@ -1,0 +1,19 @@
+#A copy that copies: the copy of the second Archmage heard of the same spell and copied it again, for ever
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Archmage of Echoes
+inplay:Archmage of Echoes
+manapool:{4}{U}
+[PLAYER2]
+
+[DO]
+Archmage of Echoes
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Archmage of Echoes,Archmage of Echoes,Archmage of Echoes
+[PLAYER2]
+
+[END]

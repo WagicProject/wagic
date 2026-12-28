@@ -3,6 +3,25 @@
 #include "Translate.h"
 #include "MTGRules.h"
 
+namespace
+{
+    //The window of revealed cards asks this about its choices. They may have ended, and been deleted, by themselves
+    bool isOver(GameObserver * game, MTGAbility * choice)
+    {
+        return game->mLayers->actionLayer()->getIndexOf(choice) == -1 || choice->testDestroy();
+    }
+
+    void endChoice(GameObserver * game, MTGAbility *& choice)
+    {
+        if (choice && game->mLayers->actionLayer()->getIndexOf(choice) != -1)
+        {
+            game->mLayers->stackLayer()->Remove(choice);
+            game->removeObserver(choice);
+        }
+        choice = NULL;
+    }
+}
+
 //display a text animation, this is not a real ability.
 MTGEventText::MTGEventText(GameObserver* observer, int _id, MTGCardInstance * card, string textToShow) :
 MTGAbility(observer, _id,card)
@@ -113,7 +132,7 @@ bool RevealDisplay::CheckUserInput(JButton key)
 
 //display card selector box of specified zone.
 MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string coreAbility) :
-    MTGAbility(observer, _id, card), CardDisplay(_id, game, x, y, listener, NULL, nb_displayed_items)
+    MTGAbility(observer, _id, card), CardDisplay(_id, observer, 0, 0, NULL, NULL, 7)
 
 {
     abilityToCast = NULL;
@@ -416,14 +435,50 @@ void MTGRevealingCards::Render()
 {
     if (!revealDisplay)
         return;
-    CheckUserInput(mEngine->ReadButton());
-    revealDisplay->CheckUserInput(mEngine->ReadButton());
+    //a question about the stack is answered first, and this window takes only the buttons of the player who chooses:
+    //it used to swallow them all, and the duel could not go on
+    //(and when it has no use for them, the player who answers something needs them to go on)
+    const bool idle = game->isInterrupting && (abilitySecond || choicesDone()) && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
+        && !game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    if (listens)
+        CheckUserInput(mEngine->ReadButton());
+    if (listens)
+        revealDisplay->CheckUserInput(mEngine->ReadButton());
     revealDisplay->Render();
     return;
 }
 
+bool MTGRevealingCards::choicesDone()
+{
+    ActionLayer * layer = game->mLayers->actionLayer();
+    return initCD && (abilitySecond ? layer->getIndexOf(abilitySecond) == -1
+        : abilityTwo.empty() && layer->getIndexOf(abilityFirst) == -1); //the card has no second choice at all
+}
+
+bool MTGRevealingCards::isLeftOpen()
+{
+    ActionLayer * layer = game->mLayers->actionLayer();
+    return choicesDone() && revealDisplay && zone->cards.size() && !layer->menuObject
+        && !layer->isWaitingForAnswer() && !game->mExtraPayment && !game->mLayers->stackLayer()->count(0, NOT_RESOLVED);
+}
+
 bool MTGRevealingCards::CheckUserInput(JButton key)
 {
+    if (!initCD)
+        return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
+    if (isLeftOpen() && (JGE_BTN_OK == key || JGE_BTN_SEC == key || JGE_BTN_PREV == key || JGE_BTN_NEXT == key || JGE_BTN_MENU == key))
+    {
+        //the cards nobody chose go back where they were, and the window closes
+        while (zone->cards.size())
+        {
+            const size_t left = zone->cards.size();
+            playerForZone->game->putInZone(zone->cards.back(), zone, RevealFromZone);
+            if (zone->cards.size() >= left)
+                break;
+        }
+        return true;
+    }
     //DO NOT REFACTOR BELOW, IT KEPT SPLIT UP TO MAINTAIN READABILITY.
     //we override check inputs, we MUST complete reveal and its effects before being allowed to do anything else.
     TargetChooser * tc = this->observer->mLayers->actionLayer()->getCurrentTargetChooser();
@@ -449,8 +504,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
             {//we selected nothing for the first ability.
                 tc->source->getObserver()->cardClick(tc->source, 0, false);
                 //remove the first ability to avoid a menu react.
-                source->getObserver()->mLayers->stackLayer()->Remove(abilityFirst);
-                game->removeObserver(abilityFirst);
+                endChoice(game, abilityFirst);
                 
                 if (!this->source->controller()->isAI())
                 game->Update(0);
@@ -478,8 +532,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
                           //if statement that becomes very very hard to follow. 
         if (!tc && !abilitySecond)
         {         
-            source->getObserver()->mLayers->stackLayer()->Remove(abilityFirst);
-            game->removeObserver(abilityFirst);
+            endChoice(game, abilityFirst);
             if (!this->source->controller()->isAI())
             game->Update(1);
 
@@ -492,7 +545,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
 
         }
     }
-    if(revealDisplay)
+    if (revealDisplay)
         return revealDisplay->CheckUserInput(key);
     return false;
 }
@@ -500,6 +553,14 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
 MTGRevealingCards * MTGRevealingCards::clone() const
 {
     return NEW MTGRevealingCards(*this);
+}
+
+//each view looks for its card, and for what became of it, when it is deleted
+void MTGRevealingCards::reach(CardRefs & refs)
+{
+    MTGAbility::reach(refs);
+    for (size_t i = 0; i < cards.size(); ++i)
+        refs.add(cards[i]->getCard());
 }
 
 MTGRevealingCards::~MTGRevealingCards()
@@ -549,7 +610,7 @@ int MTGRevealingCards::receiveEvent(WEvent* e)
 ///delayed changes the order, makes the ability fire after the 2nd reveal is finished.
 ///
 MTGScryCards::MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * card, string coreAbility) :
-    MTGAbility(observer, _id, card), CardDisplay(_id, game, x, y, listener, NULL, nb_displayed_items)
+    MTGAbility(observer, _id, card), CardDisplay(_id, observer, 0, 0, NULL, NULL, 7)
 
 {
     abilityToCast = NULL;
@@ -593,8 +654,8 @@ MTGScryCards::MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * ca
         else
         abilityTwo = second[1];
     }
-
-    
+    if (abilityTwo.empty())
+        abilityTwo = "target(*|reveal) name(Reveal the top card) donothing"; //without one the window stays open for ever
 }
 
 void MTGScryCards::Update(float dt)
@@ -721,10 +782,18 @@ void MTGScryCards::Render()
 {
     if (!revealDisplay)
         return;
-    CheckUserInput(mEngine->ReadButton());
+    //a question about the stack is answered first, and this window takes only the buttons of the player who chooses:
+    //it used to swallow them all, and the duel could not go on
+    //(and when it has no use for them, the player who answers something needs them to go on)
+    const bool idle = game->isInterrupting && abilitySecond && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
+        && !game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    if (listens)
+        CheckUserInput(mEngine->ReadButton());
     if (revealDisplay)
     {
-        revealDisplay->CheckUserInput(mEngine->ReadButton());
+        if (listens)
+            revealDisplay->CheckUserInput(mEngine->ReadButton());
         revealDisplay->Render();
     }
     return;
@@ -732,6 +801,8 @@ void MTGScryCards::Render()
 
 bool MTGScryCards::CheckUserInput(JButton key)
 {
+    if (!initCD)
+        return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
     //DO NOT REFACTOR BELOW
     TargetChooser * tc = this->observer->mLayers->actionLayer()->getCurrentTargetChooser();
     if (this->source->controller()->isAI())
@@ -756,8 +827,7 @@ bool MTGScryCards::CheckUserInput(JButton key)
             {
                 tc->source->getObserver()->cardClick(tc->source, 0, false);
                 //remove the first ability to avoid a menu react.
-                source->getObserver()->mLayers->stackLayer()->Remove(abilityFirst);
-                game->removeObserver(abilityFirst);
+                endChoice(game, abilityFirst);
                 if (!this->source->controller()->isAI())
                     game->Update(0);
                 if (zone->cards.size())
@@ -794,8 +864,7 @@ bool MTGScryCards::CheckUserInput(JButton key)
         if (!tc && !abilitySecond)
         {
             //remove the first ability to avoid a menu react.
-            source->getObserver()->mLayers->stackLayer()->Remove(abilityFirst);
-            game->removeObserver(abilityFirst);
+            endChoice(game, abilityFirst);
             if (!this->source->controller()->isAI())
                 game->Update(1);
 
@@ -817,7 +886,7 @@ bool MTGScryCards::CheckUserInput(JButton key)
                 }
             }
         }
-        if (!tc && abilitySecond && abilitySecond->testDestroy())
+        if (!tc && abilitySecond && isOver(game, abilitySecond))
         {    
             do
             {
@@ -855,6 +924,13 @@ bool MTGScryCards::CheckUserInput(JButton key)
 MTGScryCards * MTGScryCards::clone() const
 {
     return NEW MTGScryCards(*this);
+}
+
+void MTGScryCards::reach(CardRefs & refs)
+{
+    MTGAbility::reach(refs);
+    for (size_t i = 0; i < cards.size(); ++i)
+        refs.add(cards[i]->getCard());
 }
 
 MTGScryCards::~MTGScryCards()
@@ -1076,7 +1152,7 @@ AARingBearerChosen::AARingBearerChosen(GameObserver* observer, int _id, MTGCardI
 
 int AARingBearerChosen::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if(_target)
     {
         MTGCardInstance * currentBearer = NULL;
@@ -2111,6 +2187,31 @@ AAModTurn * AAModTurn::clone() const
     return NEW AAModTurn(*this);
 }
 
+namespace
+{
+    //Puts a card in its owner's library and gives back the card there, NULL if it did not get there. The one asked for can be what a card
+    //was before it moved: a card that has gone on to a third place stays there, and an old one never enters the list of the library,
+    //or it is in the game twice and deleted twice
+    MTGCardInstance * intoLibrary(MTGCardInstance * card)
+    {
+        if (!card)
+            return NULL;
+        MTGPlayerCards * cards = card->owner->game;
+        if (!card->currentZone)
+        {
+            while (card->next)
+                card = card->next;
+            if (card->currentZone != cards->library && card->currentZone != cards->reveal && card->currentZone != cards->temp)
+                return NULL;
+        }
+        card = cards->putInLibrary(card);
+        if (!card)
+            return NULL;
+        cards->backFromTemp(card);
+        return cards->library->hasCard(card) ? card : NULL;
+    }
+}
+
 //move target to specifc position of owners library from the top
 AALibraryPosition::AALibraryPosition(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, ManaCost * _cost, unsigned int _position) :
 ActivatedAbility(observer, _id, _source, _cost, 0)
@@ -2122,8 +2223,10 @@ ActivatedAbility(observer, _id, _source, _cost, 0)
 
 int AALibraryPosition::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
-    _target = _target->owner->game->putInLibrary(_target);
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
+    _target = intoLibrary(_target);
     if (_target)
     {
         MTGLibrary * library = _target->owner->game->library;
@@ -2192,8 +2295,10 @@ ActivatedAbility(observer, _id, _source, _cost, 0)
 
 int AALibraryBottom::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
-    _target = _target->owner->game->putInLibrary(_target);
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
+    _target = intoLibrary(_target);
     if (_target)
     {
         MTGLibrary * library = _target->owner->game->library;
@@ -2256,7 +2361,7 @@ AACopier::AACopier(GameObserver* observer, int _id, MTGCardInstance * _source, M
 
 int AACopier::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be copied, they will follow the fate of top-card
@@ -2415,7 +2520,7 @@ AAPhaseOut::AAPhaseOut(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AAPhaseOut::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be phased out, they will follow the fate of top-card
@@ -2453,7 +2558,7 @@ AAImprint::AAImprint(GameObserver* observer, int _id, MTGCardInstance * _source,
 
 int AAImprint::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be imprinted, they will follow the fate of top-card
@@ -2531,7 +2636,7 @@ AAHaunt::AAHaunt(GameObserver* observer, int _id, MTGCardInstance * _source, MTG
 
 int AAHaunt::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->hasType(Subtypes::TYPE_CREATURE))
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be haunted, they will follow the fate of top-card
@@ -2589,7 +2694,7 @@ AATrain::AATrain(GameObserver* observer, int _id, MTGCardInstance * _source, MTG
 
 int AATrain::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->hasType(Subtypes::TYPE_CREATURE) && _target->isAttacker())
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be trained, they will follow the fate of top-card
@@ -2668,7 +2773,7 @@ MTGCardInstance * AAConjure::makeCard()
 
 int AAConjure::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be conjured, they will follow the fate of top-card
@@ -2742,7 +2847,7 @@ AAForetell::AAForetell(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AAForetell::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be foretold, they will follow the fate of top-card
@@ -2838,6 +2943,19 @@ AACounter::AACounter(GameObserver* observer, int id, MTGCardInstance * source, M
                         _target->counters->addCounter(name.c_str(), power, toughness, noevent, false, source);
                         totalcounters++;
                     }
+                    //more than anyone can use, and the game would stand still: Heroes' Bane doubles its counters again and again
+                    if (totalcounters >= 1000 && !maxNb)
+                    {
+                        targetCounter = _target->counters->hasCounter(name.c_str(), power, toughness);
+                        const int most = 100000; //far from the largest number an int can hold
+                        const int more = targetCounter ? MIN(nb - 1 - i, most - targetCounter->nb) : 0;
+                        if (more > 0)
+                        {
+                            targetCounter->addMany(more);
+                            totalcounters += more;
+                        }
+                        break;
+                    }
                 }
                 if (!noevent)
                 {
@@ -2915,7 +3033,7 @@ const string AACounter::getMenuText()
         menu.append(buffer);
     }
 
-    sprintf(menuText, "%s", menu.c_str());
+    snprintf(menuText, sizeof(menuText), "%s", menu.c_str());
     return menuText;
 }
 
@@ -2933,7 +3051,7 @@ MTGAbility(observer, id, source),csTc(tc),counter(counter),re(NULL)
 int ACounterShroud::addToGame()
 {
     SAFE_DELETE(re);
-    re = NEW RECountersPrevention(this,source,(MTGCardInstance*)target,csTc,counter);
+    re = NEW RECountersPrevention(this,source,(MTGCardInstance*)target,csTc ? csTc->clone() : NULL,counter); //it deletes its chooser
     if (re)
     {
         game->replacementEffects->add(re);
@@ -2953,12 +3071,15 @@ ACounterShroud * ACounterShroud::clone() const
 {
     ACounterShroud * a = NEW ACounterShroud(*this);
     a->re = NULL;
+    a->csTc = csTc ? csTc->clone() : NULL;
+    a->counter = counter ? NEW Counter(*counter) : NULL;
     return a;
 }
 
 ACounterShroud::~ACounterShroud()
 {
     SAFE_DELETE(re);
+    SAFE_DELETE(csTc);
     SAFE_DELETE(counter);
 }
 
@@ -3049,7 +3170,9 @@ int AARemoveAllCounter::resolve()
     if (!target)
         return 0;
 
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (all )
     {
         for(int amount = 0;amount < _target->counters->mCount;amount++)
@@ -3716,7 +3839,11 @@ GenericFlipACoin::~GenericFlipACoin()
 
 int AASetCoin::resolve()
 {
-    MTGCardInstance * _target =  (MTGCardInstance *)target; 
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (Spell * spell = dynamic_cast<Spell *>(target))
+        _target = spell->source; //Planar Chaos looks at the spell
+    if (!_target)
+        _target = source;
     _target->coinSide = side;
 
     int flip = 1 + game->getRandomGenerator()->random() % 2;
@@ -3870,7 +3997,11 @@ GenericRollDie::~GenericRollDie()
 
 int AASetDie::resolve()
 {
-    MTGCardInstance * _target =  (MTGCardInstance *)target; 
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (Spell * spell = dynamic_cast<Spell *>(target))
+        _target = spell->source; //Planar Chaos looks at the spell
+    if (!_target)
+        _target = source;
     _target->dieSide = side;
 
     int roll = 1 + game->getRandomGenerator()->random() % diefaces;
@@ -3989,12 +4120,16 @@ int GenericPaidAbility::resolve()
     }
     AbilityFactory Af(game);
     vector<string> baseAbilityStrSplit = split(baseAbilityStr,'?');
+    if (baseAbilityStrSplit.empty())
+        return 0; //nothing to pay for (Stench of Evil)
     vector<MTGAbility*> selection;
     MTGAbility * nomenuAbility = NULL;
     bool nomenu = false;
     if (baseAbilityStrSplit.size() > 1)
     {
         baseAbility = Af.parseMagicLine(baseAbilityStrSplit[0], this->GetId(), NULL, source);
+        if (!baseAbility)
+            return 0;
         baseAbility->target = target;
         optionalCost =  ManaCost::parseManaCost(baseCost, NULL, source);
 
@@ -4013,6 +4148,11 @@ int GenericPaidAbility::resolve()
         SAFE_DELETE(baseAbility);
 
         baseAbility = Af.parseMagicLine(baseAbilityStrSplit[1], this->GetId(), NULL, source);
+        if (!baseAbility)
+        {
+            delete selection[0];
+            return 0;
+        }
         baseAbility->target = target;
         set = baseAbility->clone();
         set->oneShot = true;
@@ -4025,6 +4165,8 @@ int GenericPaidAbility::resolve()
         //not fixing this since its been heavily modified from the orginal implementation.
         nomenu = true;
         baseAbility = Af.parseMagicLine(baseAbilityStrSplit[0], this->GetId(), NULL, source);
+        if (!baseAbility)
+            return 0;
         baseAbility->target = target;
         optionalCost =  ManaCost::parseManaCost(baseCost, NULL, source);
         MTGAbility * set = baseAbility->clone();
@@ -4166,6 +4308,7 @@ ADrawReplacer * ADrawReplacer::clone() const
 {
     ADrawReplacer * a = NEW ADrawReplacer(*this);
     a->re = NULL;
+    a->replacer = replacer ? replacer->clone() : NULL;
     return a;
 }
 
@@ -4329,7 +4472,7 @@ AABuryCard::AABuryCard(GameObserver* observer, int _id, MTGCardInstance * _sourc
 
 int AABuryCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be buried, they will follow the fate of top-card
@@ -4392,7 +4535,7 @@ AADestroyCard::AADestroyCard(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AADestroyCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be destroyed, they will follow the fate of top-card
@@ -4446,7 +4589,7 @@ AASacrificeCard::AASacrificeCard(GameObserver* observer, int _id, MTGCardInstanc
 
 int AASacrificeCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->has(Constants::CANTBESACRIFIED)) return 0; // The card cannot be sacrified (e.g. "Hithlain Rope")
@@ -4511,7 +4654,7 @@ AADiscardCard::AADiscardCard(GameObserver* observer, int _id, MTGCardInstance * 
 
 int AADiscardCard::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         Player * p = _target->controller();
@@ -4656,7 +4799,7 @@ ActivatedAbility(observer, id, card, _cost, 0)
 
 int AAFrozen::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be frozen, they will follow the fate of top-card
@@ -4882,7 +5025,7 @@ AANewTarget * AANewTarget::clone() const
 }
 // morph a card
 AAMorph::AAMorph(GameObserver* observer, int id, MTGCardInstance * card, MTGCardInstance * _target, ManaCost * _cost) :
-ActivatedAbility(observer, id, card, _cost, restrictions)
+ActivatedAbility(observer, id, card, _cost)
 {
     target = _target;
     face = false;
@@ -4893,7 +5036,7 @@ int AAMorph::resolve()
     MTGCardInstance * Morpher = (MTGCardInstance*)source;
     if(!Morpher->isMorphed && !Morpher->morphed && Morpher->turningOver)
         return 0;
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be morphed, they will follow the fate of top-card
@@ -5012,7 +5155,7 @@ AAMeld::AAMeld(GameObserver* observer, int id, MTGCardInstance * card, MTGCardIn
 
 int AAMeld::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *)target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->controller() == source->controller() && _target->owner == source->owner && !_target->isToken && !source->isToken)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be melded, they will follow the fate of top-card
@@ -5059,7 +5202,7 @@ AATurnSide::AATurnSide(GameObserver* observer, int id, MTGCardInstance * card, M
 
 int AATurnSide::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *)target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target && _target->currentZone != _target->controller()->game->battlefield) // It's not allowed to turn side on battlefield.
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be turned, they will follow the fate of top-card
@@ -5168,7 +5311,7 @@ int AAFlip::resolve()
         game->removeObserver(this);
         return 0;
     }
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be flipped, they will follow the fate of top-card
@@ -5421,7 +5564,7 @@ int AAFlip::testDestroy()
 const string AAFlip::getMenuText()
 {
     string s = flipStats;
-    sprintf(menuText, "Transform:%s", s.c_str());
+    snprintf(menuText, sizeof(menuText), "Transform:%s", s.c_str());
     return menuText;
 }
 
@@ -5458,21 +5601,25 @@ int AADynamic::resolve()
 {
     Damageable * _target = (Damageable *) target;
     Damageable * secondaryTarget = NULL;
+    MTGCardInstance * targetCard = dynamic_cast<MTGCardInstance *>(_target); //NULL: a player (Warstorm Surge), who has no power, cost or colors
+    Player * targetPlayer = targetCard ? targetCard->controller() : dynamic_cast<Player *>(_target);
+    if((amountsource == 2 || who == DYNAMIC_ABILITY_WHO_ITSELF) && !targetCard)
+        return 0;
     if(amountsource == 2)
-        source = (MTGCardInstance * )_target;
+        source = targetCard;
     switch(who)
     {
     case DYNAMIC_ABILITY_WHO_EACHOTHER://each other, both take the effect
         eachother = true;
         break;
     case DYNAMIC_ABILITY_WHO_ITSELF:
-        source = ((MTGCardInstance *) _target);
+        source = targetCard;
         break;
     case DYNAMIC_ABILITY_WHO_TARGETCONTROLLER:
-        secondaryTarget = ((MTGCardInstance *) _target)->controller();
+        secondaryTarget = targetPlayer;
         break;
     case DYNAMIC_ABILITY_WHO_TARGETOPPONENT:
-        secondaryTarget = ((MTGCardInstance *) _target)->controller()->opponent();
+        secondaryTarget = targetPlayer ? targetPlayer->opponent() : NULL;
         break;
     case DYNAMIC_ABILITY_WHO_TOSOURCE:
         tosrc = true;
@@ -5502,6 +5649,7 @@ int AADynamic::resolve()
         return 0;
     while (dynamic_cast<MTGCardInstance *>(_target) && ((MTGCardInstance *)_target)->next)
         _target = ((MTGCardInstance *)_target)->next;
+    targetCard = dynamic_cast<MTGCardInstance *>(_target);
 
     //find the amount variables that will be used
     sourceamount = 0;
@@ -5511,21 +5659,21 @@ int AADynamic::resolve()
     {
     case DYNAMIC_ABILITY_TYPE_POWER:
         sourceamount = ((MTGCardInstance *) source)->getCurrentPower();
-        targetamount = ((MTGCardInstance *) _target)->getCurrentPower();
+        targetamount = targetCard ? targetCard->getCurrentPower() : 0;
         if(eachother )
             sourceamount = ((MTGCardInstance *) source)->getCurrentPower();
         break;
     case DYNAMIC_ABILITY_TYPE_TOUGHNESS:
         sourceamount = ((MTGCardInstance *) source)->getCurrentToughness();
-        targetamount = ((MTGCardInstance *) _target)->getCurrentToughness();
+        targetamount = targetCard ? targetCard->getCurrentToughness() : 0;
         if(eachother )
             sourceamount = ((MTGCardInstance *) source)->getCurrentToughness();
         break;
     case DYNAMIC_ABILITY_TYPE_MANACOST:
         if(amountsource == 1)
             sourceamount = ((MTGCardInstance *) source)->getManaCost()->getConvertedCost();
-        else
-            sourceamount = ((MTGCardInstance *) _target)->getManaCost()->getConvertedCost();
+        else if(targetCard)
+            sourceamount = targetCard->getManaCost()->getConvertedCost();
         break;
     case DYNAMIC_ABILITY_TYPE_COLORS:
         for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
@@ -5533,7 +5681,7 @@ int AADynamic::resolve()
             if (amountsource == 1 && ((MTGCardInstance *)source)->hasColor(i))
                 ++colored;
             else
-                if (amountsource == 2 && ((MTGCardInstance *)_target)->hasColor(i))
+                if (amountsource == 2 && targetCard && targetCard->hasColor(i))
                     ++colored;
         }
         sourceamount = colored;
@@ -5543,9 +5691,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter("age", 0, 0))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter("age", 0, 0))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter("age", 0, 0);
+                    targetCounter = targetCard->counters->hasCounter("age", 0, 0);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -5564,9 +5712,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter("charge", 0, 0))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter("charge", 0, 0))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter("charge", 0, 0);
+                    targetCounter = targetCard->counters->hasCounter("charge", 0, 0);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -5585,9 +5733,9 @@ int AADynamic::resolve()
             Counter * targetCounter = NULL;
             if(amountsource == 2)
             {
-                if (((MTGCardInstance *)_target)->counters && ((MTGCardInstance *)_target)->counters->hasCounter(1, 1))
+                if (targetCard && targetCard->counters && targetCard->counters->hasCounter(1, 1))
                 {
-                    targetCounter = ((MTGCardInstance *)_target)->counters->hasCounter(1,1);
+                    targetCounter = targetCard->counters->hasCounter(1,1);
                     sourceamount = targetCounter->nb;
                 }
             }
@@ -6099,9 +6247,11 @@ AACloner::AACloner(GameObserver* observer, int _id, MTGCardInstance * _source, M
 
 int AACloner::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (!_target)
         return 0;
+    if (_target == source && source->isSorceryorInstant())
+        return 0; //a spell cast without its target: a copy of itself makes a copy of itself, and so on, until the stack is full
     if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be cloned, they will follow the fate of top-card
 
     MTGCard * clone = NULL;
@@ -6324,6 +6474,12 @@ ACastRestriction * ACastRestriction::clone() const
     return a;
 }
 
+void ACastRestriction::reach(CardRefs & refs)
+{
+    AbilityTP::reach(refs);
+    refs.add(restrictionsScope);
+}
+
 ACastRestriction::~ACastRestriction()
 {
     SAFE_DELETE(value);
@@ -6388,7 +6544,9 @@ MTGGameZone * AAMover::destinationZone(Targetable * target)
 
 int AAMover::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be moved to any zone, they will follow the fate of top-card
@@ -6410,6 +6568,8 @@ int AAMover::resolve()
                     fromZone != game->players[i]->opponent()->game->inPlay)
                 {
                     MTGCardInstance * copy = game->players[i]->game->putInZone(_target, fromZone, game->players[i]->game->temp);
+                    if (!copy)
+                        return 0; //it was not there any more
                     Spell * spell = NEW Spell(game, copy);
                     spell->resolve();
                     if(andAbility)
@@ -6629,7 +6789,9 @@ MTGGameZone * AARandomMover::destinationZone(Targetable * target,string zone)
 
 int AARandomMover::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+    if (target && !_target)
+        return 0; //a player
     if (target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be randomly moved to any zone, they will follow the fate of top-card
@@ -6990,7 +7152,7 @@ AATapper::AATapper(GameObserver* observer, int id, MTGCardInstance * card, MTGCa
 
 int AATapper::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be tapped, they will follow the fate of top-card
@@ -7044,7 +7206,7 @@ AAUntapper::AAUntapper(GameObserver* observer, int id, MTGCardInstance * card, M
 
 int AAUntapper::resolve()
 {
-    MTGCardInstance * _target = (MTGCardInstance *) target;
+    MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
     if (_target)
     {
         if(_target->mutation && _target->parentCards.size() > 0) return 0; // Mutated down cards cannot be untapped, they will follow the fate of top-card
@@ -7327,6 +7489,8 @@ IfThenAbility * IfThenAbility::clone() const
 {
     IfThenAbility * a = NEW IfThenAbility(*this);
     a->delayedAbility = delayedAbility->clone();
+    if (delayedElseAbility)
+        a->delayedElseAbility = delayedElseAbility->clone(); //it was shared: gone for the others as soon as one copy was deleted
     return a;
 }
 
@@ -7568,7 +7732,7 @@ int MenuAbility::processAbility()
         mClone->resolve();
         SAFE_DELETE(mClone);
         if (source->controller() == game->isInterrupting)
-            game->mLayers->stackLayer()->cancelInterruptOffer(ActionStack::DONT_INTERRUPT, false);
+            game->mLayers->stackLayer()->endOfQuestion(source->controller());
     }
 
     processed = true;
@@ -7605,7 +7769,7 @@ int MenuAbility::reactToChoiceClick(Targetable * object,int choice,int control)
     if(!mClone)
     {
         if (source->controller() == game->isInterrupting)
-            game->mLayers->stackLayer()->cancelInterruptOffer(ActionStack::DONT_INTERRUPT, false);
+            game->mLayers->stackLayer()->endOfQuestion(source->controller());
         return 0;
     }
     mClone->target = abilities[choice]->target;
@@ -7619,6 +7783,8 @@ MenuAbility * MenuAbility::clone() const
     a->canBeInterrupted = false;
     if(abilities.size())
     {
+        a->abilities.clear();
+        a->optionalCosts.clear();
         for(int i = 0;i < int(abilities.size());i++)
         {
             a->abilities.push_back(abilities[i]->clone());
@@ -7739,6 +7905,7 @@ const string MultiAbility::getMenuText()
 MultiAbility * MultiAbility::clone() const
 {
     MultiAbility * a = NEW MultiAbility(*this);
+    a->clones.clear(); //they belong to this one
     a->abilities.clear();
     for (size_t i = 0; i < abilities.size(); ++i)
     {
@@ -7805,6 +7972,7 @@ int GenericTargetAbility::resolve()
             else
             {
                 GenericInstantAbility * wrapper = NEW GenericInstantAbility(game, 1, source, (Damageable *) (this->target), sa);
+                sa = NULL; //the wrapper deletes it
                 wrapper->addToGame();
             }
         }
@@ -7857,6 +8025,8 @@ GenericTargetAbility * GenericTargetAbility::clone() const
 {
     GenericTargetAbility * a = NEW GenericTargetAbility(*this);
     a->ability = ability->clone();
+    if (sideEffects)
+        a->sideEffects = sideEffects->clone();
     return a;
 }
 
@@ -7979,7 +8149,7 @@ AAlterCost::~AAlterCost()
 
 // ATransformer
 ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * target, string stypes, string sabilities,string newpower,bool newpowerfound,string newtoughness,bool newtoughnessfound,vector<string> newAbilitiesList,bool newAbilityFound,bool aForever,bool aUntilNext,bool aUntilEndNext,string _menu) :
-    MTGAbility(observer, id, source, target),newpower(newpower),newpowerfound(newpowerfound),newtoughness(newtoughness),newtoughnessfound(newtoughnessfound),newAbilitiesList(newAbilitiesList),newAbilityFound(newAbilityFound),aForever(aForever),UYNT(aUntilNext),UENT(aUntilEndNext),menutext(_menu)
+    MTGAbility(observer, id, source, target),newpower(newpower),newpowerfound(newpowerfound),newtoughness(newtoughness),newtoughnessfound(newtoughnessfound),newAbilitiesList(newAbilitiesList),newAbilityFound(newAbilityFound),asked(false),aForever(aForever),UYNT(aUntilNext),UENT(aUntilEndNext),menutext(_menu)
 {
 
     if (target != source) {
@@ -8021,6 +8191,12 @@ ATransformer::ATransformer(GameObserver* observer, int id, MTGCardInstance * sou
     menu = stypes;
 }
 
+void dontAskAgain(MTGAbility * a)
+{
+    if (ATransformer * change = dynamic_cast<ATransformer *>(a))
+        change->asked = true;
+}
+
 int ATransformer::addToGame()
 {
     if(UYNT || UENT){
@@ -8051,6 +8227,10 @@ int ATransformer::addToGame()
     while (_target->next)
         _target = _target->next;
 
+    //it may have been in the game before (ALoseAbilities): what the card was then is of no use now
+    oldcolors.clear();
+    oldtypes.clear();
+    dontremove.clear();
     for (int j = 0; j < Constants::NB_Colors; j++)
     {
         if (_target->hasColor(j))
@@ -8170,7 +8350,8 @@ int ATransformer::addToGame()
             aNew->source = (MTGCardInstance *) _target;
             if(aNew->oneShot)
             {
-                aNew->resolve();
+                if (!asked || newAbilitiesList[k].find("may ") == string::npos)
+                    aNew->resolve();
                 delete aNew;
             }
             else
@@ -8216,6 +8397,7 @@ int ATransformer::addToGame()
     //remove manacost
     if(removemc)
         _target->getManaCost()->resetCosts();
+    asked = true;
 
     return MTGAbility::addToGame();
 }
@@ -8355,7 +8537,7 @@ const string ATransformer::getMenuText()
     if(menutext.size())
         return menutext.c_str();
     string s = menu;
-    sprintf(menuText, "Becomes %s", s.c_str());
+    snprintf(menuText, sizeof(menuText), "Becomes %s", s.c_str());
     return menuText;
 }
 
@@ -8540,6 +8722,16 @@ AAExchangeLife * AAExchangeLife::clone() const
     return NEW AAExchangeLife(*this);
 }
 
+//What it gave may be out of the game now, held by an ability that took all abilities away (Infest, then Frogify). It used to
+//be deleted here at once, and was given back later. Now it is deleted with the others, and whoever holds it is told (forget).
+int GenericInstantAbility::destroy()
+{
+    if (ability && !game->removeObserver(ability))
+        game->mLayers->actionLayer()->garbage.push_back(ability);
+    ability = NULL;
+    return InstantAbility::destroy();
+}
+
 //ALoseAbilities
 ALoseAbilities::ALoseAbilities(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * _target) :
     MTGAbility(observer, id, source)
@@ -8561,6 +8753,7 @@ int ALoseAbilities::addToGame()
 
     //Build a list of Lords in game, this is a hack mostly for lands, see below
     vector <ALord *> lordsInGame;
+    vector <MTGAbility *> turned; //what turns the card into something else and comes from another card (Song of the Dryads) is no ability of this one
     for (int i = (int)(al->mObjects.size()) - 1; i > 0; i--)      //0 is not a mtgability...hackish
     {
         if (al->mObjects[i])
@@ -8569,10 +8762,27 @@ int ALoseAbilities::addToGame()
             ALord * l = dynamic_cast<ALord*> (currentAction);
             if(l)
                 lordsInGame.push_back(l);
+            ATeach * t = dynamic_cast<ATeach*> (currentAction);
+            if (!l && !t)
+                continue;
+            const map<Damageable *, MTGAbility *>& given = l ? l->abilities : t->skills;
+            map<Damageable *, MTGAbility *>::const_iterator mine = given.find(_target);
+            ATransformer * change = mine == given.end() ? NULL : dynamic_cast<ATransformer*> (mine->second);
+            if (!change)
+                continue;
+            turned.push_back(change);
+            const vector<MTGAbility *>& more = change->newAbilities[_target];
+            for (size_t m = 0; m < more.size(); ++m)
+                if (dynamic_cast<ATransformer*> (more[m]))
+                    turned.push_back(more[m]);
         }
     }
 
-    for (int i = (int)(al->mObjects.size()) - 1; i > 0; i--)      //0 is not a mtgability...hackish
+    //The oldest first: an ability that gave the card others takes them along when it goes (ATransformer), and makes them anew when
+    //it is given back. The other way round they were kept as well, so there was one more each time: Blood Moon, which takes and
+    //gives back at each change of a land, filled the memory with Arixmethes, Slumbering Isle and never came to an end
+    al->takers.push_back(this);
+    for (size_t i = 1; i < al->mObjects.size(); ++i)      //0 is not a mtgability...hackish
     {
         if (al->mObjects[i])
         {
@@ -8582,7 +8792,7 @@ int ALoseAbilities::addToGame()
                 continue;
             if (currentAction->source == _target)
             {
-                bool canRemove = true;
+                bool canRemove = std::find(turned.begin(), turned.end(), currentAction) == turned.end();
 
                 //Hack: we don't remove abilities on the card if they are provided by an external lord ability.
                 //This is partly to solve the following issues:
@@ -8592,9 +8802,9 @@ int ALoseAbilities::addToGame()
                 // based on the fact that we usually remove abilities AND change the type of the card
                 //Also in a general way we don't want to remove the card's abilities if it is provided by a Lord,
                 //although there is also a problem with us not handling the P/T layer correctly
-                for (size_t i = 0; i < lordsInGame.size(); ++i)
+                for (size_t l = 0; l < lordsInGame.size(); ++l)
                 {
-                    if (lordsInGame[i]->isParentOf(_target, currentAction))
+                    if (lordsInGame[l]->isParentOf(_target, currentAction))
                     {
                         canRemove = false;
                         break;
@@ -8603,21 +8813,36 @@ int ALoseAbilities::addToGame()
                 
                 if (canRemove)
                 {
-                    storedAbilities.push_back(currentAction);
-                    al->removeFromGame(currentAction);
+                    if (al->removeFromGame(currentAction))
+                        storedAbilities.push_back(currentAction);
+                    if (i < al->mObjects.size() && al->mObjects[i] != currentAction)
+                        --i; //the next one is here now
                 }
             }
         }
     }
+    al->takers.pop_back();
 
     return MTGAbility::addToGame();
 }
 
 int ALoseAbilities::destroy()
 {
-    for (size_t i = 0; i < storedAbilities.size(); ++i)
+    //It goes because another one takes everything from the same card: what it holds goes on to that one. Given back here, it brought
+    //the first one again, which took everything from the other one, and so on without end (Nullhide Ferox, paid for twice)
+    const vector<ALoseAbilities *>& takers = game->mLayers->actionLayer()->takers;
+    for (size_t i = takers.size(); i-- > 0;)
     {
-        MTGAbility * a = storedAbilities[i];
+        if (takers[i] == this || takers[i]->target != target)
+            continue;
+        takers[i]->storedAbilities.insert(takers[i]->storedAbilities.end(), storedAbilities.begin(), storedAbilities.end());
+        storedAbilities.clear();
+        return 1;
+    }
+    while (storedAbilities.size()) //one that comes back can take others along
+    {
+        MTGAbility * a = storedAbilities[0];
+        storedAbilities.erase(storedAbilities.begin());
         //OneShot abilities are not supposed to stay in the game for long.
         // If we copied one, something wrong probably happened
         if (a->oneShot)
@@ -8635,8 +8860,26 @@ int ALoseAbilities::destroy()
 
          a->addToGame();
     }
-    storedAbilities.clear();
     return 1;
+}
+
+void ALoseAbilities::reach(CardRefs & refs)
+{
+    MTGAbility::reach(refs);
+    for (size_t i = 0; i < storedAbilities.size(); ++i)
+        refs.add(storedAbilities[i]);
+}
+
+void ALoseAbilities::forget(const std::set<ActionElement *> & gone)
+{
+    MTGAbility::forget(gone);
+    for (size_t i = storedAbilities.size(); i-- > 0;)
+    {
+        if (gone.count(storedAbilities[i]))
+            storedAbilities.erase(storedAbilities.begin() + i);
+        else
+            storedAbilities[i]->forget(gone); //it is not in the game: nobody else tells it
+    }
 }
 
 ALoseAbilities * ALoseAbilities::clone() const
@@ -8798,7 +9041,7 @@ APreventDamageTypesUEOT::~APreventDamageTypesUEOT()
 // "At the beginning of your upkeep, if this permanent has a time counter on it, remove a time counter from it," and
 // "When the last time counter is removed from this permanent, sacrifice it."
 AVanishing::AVanishing(GameObserver* observer, int _id, MTGCardInstance * card, ManaCost *, int, int amount, string counterName) :
-MTGAbility(observer, _id, source, target),amount(amount),counterName(counterName)
+MTGAbility(observer, _id, card, card),amount(amount),counterName(counterName)
 {
     target = card;
     source = card;
@@ -8857,7 +9100,7 @@ AVanishing::~AVanishing()
 
 //Produce Mana
 AProduceMana::AProduceMana(GameObserver* observer, int _id, MTGCardInstance * _source, string ManaDescription) :
-MTGAbility(observer, _id, source),ManaDescription(ManaDescription)
+MTGAbility(observer, _id, _source),ManaDescription(ManaDescription)
 {
     source = _source;
     mana[0] = "{g}"; mana[1] = "{u}"; mana[2] = "{r}"; mana[3] = "{b}"; mana[4] = "{w}";
@@ -9023,6 +9266,11 @@ ostream& AUpkeep::toString(ostream& out) const
 AUpkeep * AUpkeep::clone() const
 {
     AUpkeep * a = NEW AUpkeep(*this);
+    if (Cumulative)
+    {
+        a->backupMana = NEW ManaCost();
+        a->backupMana->copy(backupMana);
+    }
     a->ability = ability->clone();
     return a;
 }
@@ -9383,7 +9631,7 @@ ASeize::~ASeize()
 }
 
 ASeizeWrapper::ASeizeWrapper(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * _target) :
-    InstantAbility(observer, _id, source, _target)
+    InstantAbility(observer, _id, card, _target)
 {
     ability = NEW ASeize(observer, _id,card,_target);
     andAbility = NULL;
@@ -9516,7 +9764,7 @@ AShackle::~AShackle()
 }
 
 AShackleWrapper::AShackleWrapper(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * _target) :
-    InstantAbility(observer, _id, source, _target)
+    InstantAbility(observer, _id, card, _target)
 {
     ability = NEW AShackle(observer, _id,card,_target);
 }
@@ -9622,7 +9870,7 @@ AGrant::~AGrant()
 }
 
 AGrantWrapper::AGrantWrapper(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * _target, MTGAbility * _Grant) :
-    InstantAbility(observer, _id, source, _target), Granted(_Grant)
+    InstantAbility(observer, _id, card, _target), Granted(_Grant)
 {
     ability = NEW AGrant(observer, _id, card, _target,_Grant);
 }
@@ -9672,10 +9920,8 @@ void ABlink::Update(float dt)
 
     if ((blinkueot && currentPhase == MTG_PHASE_ENDOFTURN) || (blinkForSource && !source->isInPlay(game)))
     {
-        if(Blinked->blinked)
+        if (Blinked && Blinked->blinked) //nothing: a token, or a card that is back already
         {
-            if (Blinked == NULL)
-                MTGAbility::Update(dt);
             MTGCardInstance * _target = Blinked;
             returnCardIntoPlay(_target);
         }
@@ -9715,7 +9961,7 @@ void ABlink::resolveBlink()
                 _target->owner->game->temp);
             _target->controller()->game->garbage->addCard(cardOne);
             _target->controller()->game->garbage->addCard(cardTwo);
-            MTGAbility * a = NEW ABlinkGeneric(game, game->mLayers->actionLayer()->getMaxId(), source, cardOne, blinkueot, blinkForSource, blinkhand, stored);
+            MTGAbility * a = NEW ABlinkGeneric(game, game->mLayers->actionLayer()->getMaxId(), source, cardOne, blinkueot, blinkForSource, blinkhand, stored ? stored->clone() : NULL);
             a->target = (Targetable*)cardOne;
             a->oneShot = false;
             a->canBeInterrupted = false;
@@ -9723,7 +9969,7 @@ void ABlink::resolveBlink()
             SAFE_DELETE(a);
 
 
-            MTGAbility * a2 = NEW ABlinkGeneric(game, game->mLayers->actionLayer()->getMaxId(), source, cardTwo, blinkueot, blinkForSource, blinkhand, stored);
+            MTGAbility * a2 = NEW ABlinkGeneric(game, game->mLayers->actionLayer()->getMaxId(), source, cardTwo, blinkueot, blinkForSource, blinkhand, stored ? stored->clone() : NULL);
             a2->target = (Targetable*)cardTwo;
             a2->oneShot = false;
             a2->canBeInterrupted = false;
@@ -9782,6 +10028,11 @@ void ABlink::returnCardIntoPlay(MTGCardInstance* _target) {
             _target->owner->game->hand);
         return;
     }
+    if (!Blinker)
+    {
+        this->forceDestroy = 1; //it is not where it was put: nothing comes back
+        return;
+    }
     Spell * spell = NEW Spell(game, Blinker);
     spell->source->counters->init();
     if (spell->source->hasSubtype(Subtypes::TYPE_AURA) && !blinkhand)
@@ -9790,7 +10041,7 @@ void ABlink::returnCardIntoPlay(MTGCardInstance* _target) {
         TargetChooser * tc = tcf.createTargetChooser(
             spell->source->spellTargetType,
             spell->source);
-        if (!tc->validTargetsExist())
+        if (!tc || !tc->validTargetsExist())
         {
             spell->source->owner->game->putInExile(spell->source);
             SAFE_DELETE(spell);
@@ -9876,7 +10127,7 @@ ABlink::~ABlink()
 }
 
 ABlinkGeneric::ABlinkGeneric(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * _target,bool blinkueot,bool blinkForSource,bool blinkhand,MTGAbility * stored) :
-    InstantAbility(observer, _id, source, _target)
+    InstantAbility(observer, _id, card, _target)
 {
     ability = NEW ABlink(observer, _id,card,_target,blinkueot,blinkForSource,blinkhand,stored);
 }
@@ -10195,7 +10446,9 @@ int AEquip::destroy()
 
 AEquip * AEquip::clone() const
 {
-    return NEW AEquip(*this);
+    AEquip * a = NEW AEquip(*this);
+    a->currentAbilities.clear(); //they belong to this one
+    return a;
 }
 
 // casting a card for free, or casting a copy of a card.
@@ -10214,6 +10467,9 @@ void AACastCard::Update(float dt)
     MTGAbility::Update(dt);
     if (processed)
         return;
+    //a copy of a spell on the stack: the spell is deleted at the next turn, and this may still wait for a target (Curse of Echoes)
+    if (Spell * original = dynamic_cast<Spell*>(target))
+        target = original->source;
     if(cardNamed.size() && !theNamedCard)
     {
         if(cardNamed.find("randomcard") != string::npos){ //cast a random card from collection.
@@ -10231,10 +10487,38 @@ void AACastCard::Update(float dt)
         }
         theNamedCard = makeCard();
         //if somehow the imprinted card leaves its zone destroy this...
-        if(cardNamed.find("imprintedcard") != string::npos && !theNamedCard)
+        //(and so does any name that is no card: it was looked for again in every frame, among all the cards of all the sets)
+        if(!theNamedCard)
         {
+            processed = true;
             this->forceDestroy = 1;
             return;
+        }
+    }
+    if (!theNamedCard && !asCopy)
+    {
+        //The card may have moved since this was offered (found by two cascades): then it is cast from where it is now, and
+        //not a second time when it was cast in the meantime. What moved away has no zone, and only its shadow was cast
+        MTGCardInstance * card = dynamic_cast<MTGCardInstance*>(target);
+        if (card && !card->currentZone && card->next)
+        {
+            MTGGameZone * stacks[] = { game->players[0]->game->stack, game->players[1]->game->stack };
+            bool isCast = false;
+            card = card->next;
+            while (card->next)
+            {
+                card = card->next;
+                isCast = isCast || card->previousZone == stacks[0] || card->previousZone == stacks[1];
+            }
+            if (!card->currentZone || card->currentZone == stacks[0] || card->currentZone == stacks[1] || game->isInPlay(card))
+                isCast = true;
+            if (isCast)
+            {
+                processed = true;
+                this->forceDestroy = 1;
+                return;
+            }
+            target = card;
         }
     }
     if(putinplay)
@@ -10245,8 +10529,9 @@ void AACastCard::Update(float dt)
         toCheck->bypassTC = true;
         TargetChooserFactory tcf(game);
         TargetChooser * atc = tcf.createTargetChooser(toCheck->spellTargetType,toCheck);
-        if ((toCheck->hasType(Subtypes::TYPE_AURA) && !atc->validTargetsExist())||toCheck->isToken)
+        if ((toCheck->hasType(Subtypes::TYPE_AURA) && (!atc || !atc->validTargetsExist()))||toCheck->isToken)
         {
+            SAFE_DELETE(atc);
             processed = true;
             this->forceDestroy = 1;
             return;
@@ -10342,8 +10627,9 @@ void AACastCard::Update(float dt)
 
         TargetChooserFactory tcf(game);
         TargetChooser * stc = tcf.createTargetChooser(toCheck->spellTargetType,toCheck);
-        if (!stc->validTargetsExist()||toCheck->isToken)
+        if (!stc || !stc->validTargetsExist()||toCheck->isToken)
         {
+            SAFE_DELETE(stc);
             toCheck->spellTargetType = backupST;
 
             processed = true;
@@ -10488,7 +10774,7 @@ int AACastCard::resolveSpell()
             }
             if(!copy){
                 this->forceDestroy = true;
-                processed = false;
+                processed = true; //there is nothing to cast, also at the next try
                 return 0;
             }
             copy->changeController(source->controller(),true);
@@ -10556,6 +10842,8 @@ int AACastCard::resolveSpell()
         }
         Spell * spell = NULL;
         MTGCardInstance * copy = NULL;
+        const int targetX = _target->X; //moving a copy or a token deletes it: _target is not there any more below
+        Player * targetController = _target->controller();
         if ((normal || asNormalMadness) || !_target->isSorceryorInstant())
         {
             if (putinplay  && _target->isPermanent())
@@ -10564,7 +10852,7 @@ int AACastCard::resolveSpell()
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
@@ -10577,14 +10865,14 @@ int AACastCard::resolveSpell()
                 _target->isToken = 0; // Fixed a bug when using copied option for permanent.
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent);
                 copy->isToken = 1; // Fixed a bug when using copied option for permanent.
-                copy = _target->controller()->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
+                copy = targetController->game->putInZone(copy, copy->currentZone, source->controller()->game->battlefield, noEvent); // Fixed a problem with copied option for permanent.
             }
             else
                 copy = _target->controller()->game->putInZone(_target, _target->currentZone, source->controller()->game->stack, noEvent); // Fixed a bug when using noevent option with namedcard option.
         }
         if(!copy){
             this->forceDestroy = true;
-            processed = false;
+            processed = true;
             return 0;
         }
         copy->changeController(source->controller(), true);
@@ -10629,7 +10917,7 @@ int AACastCard::resolveSpell()
         }
         if (copy->has(Constants::STORM))
         {
-            int storm = _target->controller()->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
+            int storm = targetController->game->stack->seenThisTurn("*", Constants::CAST_ALL) + source->controller()->opponent()->game->stack->seenThisTurn("*", Constants::CAST_ALL);
             
             for (int i = storm; i > 1; i--)
             {
@@ -10640,7 +10928,7 @@ int AACastCard::resolveSpell()
         if (!copy->has(Constants::STORM))
         {
             if(costx <= 0){
-                copy->X = _target->X;
+                copy->X = targetX;
                 copy->castX = copy->X;
             }
         }
@@ -11015,4 +11303,22 @@ void PopulateSubtypesIndexVector(list<int>& types, const string& subTypesStringL
         if (id != string::npos)
             types.push_back(id);
     }
+}
+
+void ATransformer::forget(const std::set<ActionElement *> & gone)
+{
+    MTGAbility::forget(gone);
+    for (map<Damageable *, vector<MTGAbility *> >::iterator it = newAbilities.begin(); it != newAbilities.end(); ++it)
+        for (size_t i = 0; i < it->second.size(); ++i)
+            if (gone.count(it->second[i]))
+                it->second[i] = NULL;
+}
+
+void ATransformerInstant::forget(const std::set<ActionElement *> & gone)
+{
+    InstantAbility::forget(gone);
+    for (map<Damageable *, vector<MTGAbility *> >::iterator it = newAbilities.begin(); it != newAbilities.end(); ++it)
+        for (size_t i = 0; i < it->second.size(); ++i)
+            if (gone.count(it->second[i]))
+                it->second[i] = NULL;
 }

@@ -229,9 +229,14 @@ public:
     Interruptible * getAt(int id);
     void cancelInterruptOffer(InterruptDecision cancelMode = DONT_INTERRUPT, bool log = true);
     void endOfInterruption(bool log = true);
+    void endOfQuestion(Player * player);
     Interruptible * getLatest(int state);
     Player * askIfWishesToInterrupt;
     int garbageCollect();
+    //Two permanents can set each other off for ever (Sanguine Bond and Exquisite Blood, when the opponent can't lose): the duel stood
+    //still and the stack grew until there was no memory. After this many abilities in one phase, no more are triggered in it.
+    enum { MOST_IN_PHASE = 400 };
+    int abilitiesInPhase;
     int addAction(Interruptible * interruptible);
     Spell * addSpell(MTGCardInstance* card, TargetChooser * tc, ManaCost * mana, int payResult, int storm, bool forcedinterrupt = false);
     int AddNextGamePhase();

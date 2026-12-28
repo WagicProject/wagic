@@ -264,7 +264,7 @@ void StackAbility::Render()
                 {
                     MTGCardInstance* card = dynamic_cast<MTGCardInstance *>(tt);
                     if(!card && dynamic_cast<Spell *>(tt)) card = dynamic_cast<Spell *>(tt)->source; //Fixed crash on targeting a spell on stack by correctly casting variable tt.
-                    if(((Damageable *)(tt))->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE)
+                    if(dynamic_cast<MTGCardInstance *>(tt)) //not a cast to Damageable: a spell is none, and what was read there was something else
                     {
                         if(card)
                             myClones.push_back(card); //fill vector
@@ -732,6 +732,7 @@ int ActionStack::addPutInGraveyard(MTGCardInstance * card)
 
 int ActionStack::addAbility(MTGAbility * ability)
 {
+    ++abilitiesInPhase;
     StackAbility * stackAbility = NEW StackAbility(observer, mObjects.size(), ability);
     int result = addAction(stackAbility);
     if (!observer->players[0]->isAI() && ability->source->controller() == observer->players[0] && 0
@@ -874,6 +875,7 @@ ActionStack::ActionStack(GameObserver* game)
     mode = ACTIONSTACK_STANDARD;
     checked = 0;
     lastActionController = NULL;
+    abilitiesInPhase = 0;
 
     if(!observer->getResourceManager()) return;
     for (int i = 0; i < 8; ++i)
@@ -1215,6 +1217,18 @@ void ActionStack::endOfInterruption(bool log)
     observer->isInterrupting = NULL;
     if(log)
         observer->logAction(playerId, "endinterruption");
+}
+
+//The player answered a question of a card (pay {1}? choose one). That is no answer to the spell or ability of the opponent that waits
+//under it: they are asked about that one now. Their own spells go on, as always.
+void ActionStack::endOfQuestion(Player * player)
+{
+    Interruptible * next = getLatest(NOT_RESOLVED);
+    MTGCardInstance * source = !next ? NULL : next->type == ACTION_ABILITY ? static_cast<StackAbility *>(next)->ability->source : next->source;
+    if (source && source->controller() != player)
+        endOfInterruption(false);
+    else
+        cancelInterruptOffer(DONT_INTERRUPT, false);
 }
 
 JButton ActionStack::handleInterruptRequest( JButton inputKey, int& x, int& y )

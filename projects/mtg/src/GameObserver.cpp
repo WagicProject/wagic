@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "GameObserver.h"
+#include "CardRefs.h"
 #include "CardGui.h"
 #include "Damage.h"
 #include "Rules.h"
@@ -205,6 +206,7 @@ void GameObserver::nextGamePhase()
 
     Phase * cPhase = phaseRing->getCurrentPhase();
     mCurrentGamePhase = cPhase->id;
+    mLayers->stackLayer()->abilitiesInPhase = 0;
 
     if (MTG_PHASE_COMBATDAMAGE == mCurrentGamePhase)
         nextCombatStep();
@@ -235,6 +237,7 @@ void GameObserver::nextGamePhase()
         mLayers->actionLayer()->Update(0);
         currentPlayer->game->library->miracle = false;
         currentPlayer->opponent()->game->library->miracle = false;
+        CardRefs::pin(this);
         for (int i = 0; i < 2; i++)
         {
             //Cleanup of each player's gamezones
@@ -1601,7 +1604,16 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
             toReturn = 1;
             break;
         }
-        if (targetChooser)
+        //an ability asks for its target while a card still waits for its own (the legend rule, when an Aura comes back at the same
+        //time): the click is for the ability, the one that is shown. It went to the card, and neither of them ever got its target
+        if (targetChooser && !mExtraPayment && mLayers->actionLayer()->getCurrentTargetChooser())
+        {
+            toReturn = card ? mLayers->actionLayer()->reactToClick(card) : mLayers->actionLayer()->reactToTargetClick(object);
+            break;
+        }
+        //the targets are chosen and a cost is asked for: this click pays. (It went to the targets again, and nothing could be paid)
+        const bool pays = targetChooser && mExtraPayment && card && card != cardWaitingForTargets && targetChooser->targetsReadyCheck() == TARGET_OK_FULL;
+        if (targetChooser && !pays)
         {
             int result;
             if (card)
@@ -1835,6 +1847,7 @@ int GameObserver::isInStack(MTGCardInstance * card)
 }
 void GameObserver::cleanupPhase()
 {
+    CardRefs::pin(this);
     currentPlayer->cleanupPhase();
     opponent()->cleanupPhase();
 }

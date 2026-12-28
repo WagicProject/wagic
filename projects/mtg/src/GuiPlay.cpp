@@ -411,7 +411,7 @@ int GuiPlay::receiveEventPlus(WEvent * e)
     }
     else if (WEventCardTap* event = dynamic_cast<WEventCardTap*>(e))
     {
-        if (CardView* cv = dynamic_cast<CardView*>(event->card->view))
+        if (CardView* cv = dynamic_cast<CardView*>(event->card->view.get()))
         {
             if (event->after)
                 gModRules.cards.activateEffect->doEffect(cv);
@@ -429,8 +429,7 @@ int GuiPlay::receiveEventPlus(WEvent * e)
         }
         else
         {
-            // this should never happen, if you have a consistent repro case, ping Wil please
-            assert(false);
+            // a card that was never drawn: there is nothing to turn. (An assert here ended the whole program)
         }
         return 1;
     }

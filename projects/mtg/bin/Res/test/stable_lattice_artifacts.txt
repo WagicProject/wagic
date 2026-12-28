@@ -1,0 +1,24 @@
+#With Mycosynth Lattice every permanent is an artifact, also one that comes later, and it stays a creature
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Shatter,Hill Giant,Shock
+inplay:Mycosynth Lattice
+manapool:{4}{R}{R}{R}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Shatter
+Grizzly Bears
+Hill Giant
+Shock
+Hill Giant
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Shatter,Shock
+inplay:Mycosynth Lattice,Hill Giant
+manapool:{0}
+[PLAYER2]
+graveyard:Grizzly Bears
+[END]

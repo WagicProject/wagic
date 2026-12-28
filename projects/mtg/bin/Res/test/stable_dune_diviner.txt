@@ -1,0 +1,19 @@
+#Dune Diviner: {1}, tap an untapped Desert you control: you gain 1 life
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Dune Diviner,Desert,Forest
+manapool:{1}
+life:10
+[PLAYER2]
+[DO]
+Dune Diviner
+Desert
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Dune Diviner,Desert,Forest
+manapool:{0}
+life:11
+[PLAYER2]
+[END]

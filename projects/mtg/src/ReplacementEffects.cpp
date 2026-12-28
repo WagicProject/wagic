@@ -144,10 +144,16 @@ WEvent * REDrawReplacement::replace(WEvent *event)
         }
         else
         {
-            MTGAbility * menuChoice = NEW MenuAbility(game, 1, source->source, source->source,true,selection,NULL,"Choose Draw Replacement");
+            //each menu deletes its own choices: with several cards to draw they all had the same ones (Prosperity, Thought Reflection)
+            vector<MTGAbility*> choices;
+            for (size_t k = 0; k < selection.size(); ++k)
+                choices.push_back(selection[k]->clone());
+            MTGAbility * menuChoice = NEW MenuAbility(game, 1, source->source, source->source,true,choices,NULL,"Choose Draw Replacement");
             menuChoice->addToGame();
         }
     }
+    for (size_t k = 0; k < selection.size(); ++k)
+        delete selection[k];
 
     delete event;
     event = NULL;

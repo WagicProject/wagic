@@ -1,0 +1,21 @@
+#When the Aura leaves, the creature is a creature again
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Imprisoned in the Moon,Demystify,Pyroclasm
+manapool:{2}{U}{W}{1}{R}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Imprisoned in the Moon
+Grizzly Bears
+Demystify
+Imprisoned in the Moon
+Pyroclasm
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Imprisoned in the Moon,Demystify,Pyroclasm
+[PLAYER2]
+graveyard:Grizzly Bears
+[END]

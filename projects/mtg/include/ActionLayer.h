@@ -14,6 +14,7 @@
 
 #include <set>
 
+class ALoseAbilities;
 class GuiLayer;
 class Targetable;
 class WEvent;
@@ -48,6 +49,7 @@ public:
     void ButtonPressed(int controllerid, int controlid);
     void ButtonPressedOnMultipleChoice(int choice = -1);
     void doReactTo(int menuIndex);
+    void cancelPayment();
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);
@@ -58,7 +60,8 @@ public:
     
     bool moveToGarbage(ActionElement * e);
     
-    void cleanGarbage();
+    void cleanGarbage(bool all = false); //all: also what still waits on the stack
+    vector<ALoseAbilities *> takers; //these are taking all abilities away from their card right now
 
 protected:
     ActionElement * currentWaitingAction;

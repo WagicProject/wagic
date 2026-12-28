@@ -1,0 +1,32 @@
+#A lone blocker of a creature with menace, tapped after it blocked: the game used to freeze here for good
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+life:20
+inplay:Boggart Brute,Icy Manipulator,Mountain
+[PLAYER2]
+life:20
+inplay:Grizzly Bears
+[DO]
+next
+#begin
+next
+#attackers
+Boggart Brute
+next
+#blockers
+Grizzly Bears
+Mountain
+Icy Manipulator
+Grizzly Bears
+next
+#damage
+next
+[ASSERT]
+COMBATEND
+[PLAYER1]
+inplay:Boggart Brute,Icy Manipulator,Mountain
+[PLAYER2]
+life:17
+inplay:Grizzly Bears
+[END]

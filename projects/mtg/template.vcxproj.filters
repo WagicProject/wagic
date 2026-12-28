@@ -34,6 +34,9 @@
     <ClCompile Include="src\CardPrimitive.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\CardRefs.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\CardSelector.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -379,6 +382,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CardPrimitive.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\CardRefs.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CardSelector.h">

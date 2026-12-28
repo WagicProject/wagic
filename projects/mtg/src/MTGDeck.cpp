@@ -823,6 +823,17 @@ void MTGAllCards::prefetchCardNameCache()
 }
 #endif
 
+//the same name, whatever its capitals. The second one is in small letters. (No copies: this runs once for every card of every set)
+static bool isName(const string& name, const string& lower)
+{
+    if (name.size() != lower.size())
+        return false;
+    for (size_t i = 0; i < name.size(); ++i)
+        if (::tolower(name[i]) != lower[i])
+            return false;
+    return true;
+}
+
 MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
 {
     boost::mutex::scoped_lock lock(instance->mMutex);
@@ -840,6 +851,18 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
             return card;
     }
 
+    //the card of a set, or that the set does not have it: remembered too, looking through all the cards takes long
+    string inSet;
+    if (forcedSetId != -1)
+    {
+        std::ostringstream key;
+        key << nameDescriptor << '\n' << forcedSetId;
+        inSet = key.str();
+        cached = mtgCardByNameCache.find(inSet);
+        if (cached != mtgCardByNameCache.end())
+            return cached->second;
+    }
+
     int cardnb = atoi(nameDescriptor.c_str());
     if (cardnb)
     {
@@ -854,10 +877,8 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
         {
             MTGCard * c = it->second;
             if (forcedSetId != c->setId) continue;
-            string cardName = c->data->name;
-            std::transform(cardName.begin(), cardName.end(), cardName.begin(), ::tolower);
-            if (cardName.compare(nameDescriptor) == 0) {
-                mtgCardByNameCache[nameDescriptor] = c;
+            if (isName(c->data->name, nameDescriptor)) {
+                mtgCardByNameCache[inSet] = c;
                 return c;
             }
         }
@@ -883,14 +904,16 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
     {
         MTGCard * c = it->second;
         if (setId != -1 && setId != c->setId) continue;
-        string cardName = c->data->name;
-        std::transform(cardName.begin(), cardName.end(), cardName.begin(), ::tolower);
-        if (cardName.compare(name) == 0) {
+        if (isName(c->data->name, name)) {
             mtgCardByNameCache[nameDescriptor] = c;
+            if (inSet.size())
+                mtgCardByNameCache[inSet] = c;
             return c;
         }
     }
 
+    if (inSet.size())
+        mtgCardByNameCache[inSet] = NULL;
     mtgCardByNameCache[nameDescriptor] = NULL;
     return NULL;
 }

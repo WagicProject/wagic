@@ -42,6 +42,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/CardDisplay.cpp\
     ../src/CardGui.cpp\
     ../src/CardPrimitive.cpp\
+    ../src/CardRefs.cpp\
     ../src/CardSelector.cpp\
     ../src/CarouselDeckView.cpp\
     ../src/Closest.cpp\

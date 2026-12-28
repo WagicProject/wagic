@@ -21,6 +21,7 @@ public:
     bool cancels(int _power, int _toughness);
     int cancelCounter(int power, int toughness, MTGCardInstance * _source);
     int added();
+    void addMany(int n); //n more at once, nobody is told
     int removed();
 };
 

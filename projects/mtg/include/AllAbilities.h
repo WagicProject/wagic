@@ -21,9 +21,29 @@
 #include "IconButton.h"
 #include "ExtraCost.h"
 #include "WParsedInt.h"
+#include "CardRefs.h"
 
 #include <map>
 using std::map;
+
+inline void forgetIn(vector<MTGAbility *> & given, const std::set<ActionElement *> & gone)
+{
+    for (size_t i = given.size(); i-- > 0;)
+        if (gone.count(given[i]))
+            given.erase(given.begin() + i);
+}
+
+//the entries of a list "card -> ability it was given" whose ability is about to be deleted
+inline void forgetIn(map<Damageable *, MTGAbility *> & given, const std::set<ActionElement *> & gone)
+{
+    for (map<Damageable *, MTGAbility *>::iterator it = given.begin(); it != given.end();)
+    {
+        if (gone.count(it->second))
+            given.erase(it++);
+        else
+            ++it;
+    }
+}
 
 //
 // Misc classes
@@ -72,9 +92,12 @@ public:
     void CardViewBackup(MTGCardInstance * backup);
     void Render();
     bool CheckUserInput(JButton key);
+    bool choicesDone(); //no question of this window is waiting, and none will come
+    bool isLeftOpen(); //its last question was cancelled: cards are left, and nothing would ever close it
     MTGAbility * contructAbility(string abilityToMake = "");
     MTGRevealingCards(GameObserver* observer, int _id, MTGCardInstance * card, string text);
     virtual MTGRevealingCards * clone() const;
+    virtual void reach(CardRefs & refs);
     ~MTGRevealingCards();
     int receiveEvent(WEvent*);
 };
@@ -134,6 +157,7 @@ public:
     MTGAbility * contructAbility(string abilityToMake = "");
     MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * card, string text);
     virtual MTGScryCards * clone() const;
+    virtual void reach(CardRefs & refs);
     ~MTGScryCards();
     int receiveEvent(WEvent*);
 };
@@ -223,7 +247,12 @@ public:
 
     TrCardAddedToZone * clone() const
     {
-        return NEW TrCardAddedToZone(*this);
+        TrCardAddedToZone * a = NEW TrCardAddedToZone(*this);
+        a->toTcZone = toTcZone ? toTcZone->clone() : NULL;
+        a->toTcCard = toTcCard ? toTcCard->clone() : NULL;
+        a->fromTcZone = fromTcZone ? fromTcZone->clone() : NULL;
+        a->fromTcCard = fromTcCard ? fromTcCard->clone() : NULL;
+        return a;
     }
 };
 
@@ -546,7 +575,9 @@ public:
 
     TrCombatTrigger * clone() const
     {
-        return NEW TrCombatTrigger(*this);
+        TrCombatTrigger * a = NEW TrCombatTrigger(*this);
+        a->fromTc = fromTc ? fromTc->clone() : NULL;
+        return a;
     }
 };
 
@@ -1474,7 +1505,9 @@ public:
 
     TrDamaged * clone() const
     {
-        return NEW TrDamaged(*this);
+        TrDamaged * a = NEW TrDamaged(*this);
+        a->fromTc = fromTc ? fromTc->clone() : NULL;
+        return a;
     }
 };
 
@@ -1527,7 +1560,9 @@ public:
 
     TrLifeGained * clone() const
     {
-        return NEW TrLifeGained(*this);
+        TrLifeGained * a = NEW TrLifeGained(*this);
+        a->fromTc = fromTc ? fromTc->clone() : NULL;
+        return a;
     }
 };
 
@@ -1569,7 +1604,9 @@ public:
 
     TrVampired * clone() const
     {
-        return NEW TrVampired(*this);
+        TrVampired * a = NEW TrVampired(*this);
+        a->fromTc = fromTc ? fromTc->clone() : NULL;
+        return a;
     }
 };
 
@@ -1606,7 +1643,9 @@ public:
 
     TrTargeted * clone() const
     {
-        return NEW TrTargeted(*this);
+        TrTargeted * a = NEW TrTargeted(*this);
+        a->fromTc = fromTc ? fromTc->clone() : NULL;
+        return a;
     }
 };
 
@@ -1878,6 +1917,14 @@ public:
 class IfThenAbility: public InstantAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        InstantAbility::reach(refs);
+        MTGAbility * parts[] = { delayedAbility, delayedElseAbility };
+        for (int i = 0; i < 2; ++i)
+            if (std::find(deletedpointers.begin(), deletedpointers.end(), parts[i]) == deletedpointers.end())
+                refs.add(parts[i]);
+    }
     MTGAbility * delayedAbility;
     MTGAbility * delayedElseAbility;
     int type;
@@ -1919,6 +1966,12 @@ public:
 class MenuAbility: public MayAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MayAbility::reach(refs);
+        for (size_t i = 0; i < abilities.size(); ++i)
+            refs.add(abilities[i]);
+    }
     int triggered;
     bool removeMenu;
     bool must;
@@ -1983,11 +2036,28 @@ public:
 class MultiAbility: public ActivatedAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        ActivatedAbility::reach(refs);
+        for (size_t i = 0; i < abilities.size(); ++i)
+            refs.add(abilities[i]);
+    }
     vector<MTGAbility *> abilities;
     //Maintains abilities created by this instance, for cleanup
     vector<MTGAbility *> clones;
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        ActivatedAbility::forget(gone);
+        forgetIn(clones, gone);
+    }
 
     MultiAbility(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target, ManaCost * _cost);
+    //One that works until the end of the turn is in the game, but it is not there to be used again: a click on the card it
+    //came from offered it once more, for nothing (Moonbow Illusionist)
+    virtual int isReactingToClick(MTGCardInstance * card, ManaCost * mana = NULL)
+    {
+        return forceDestroy == -1 ? 0 : ActivatedAbility::isReactingToClick(card, mana);
+    }
     int Add(MTGAbility * ability);
     int resolve();
     int addToGame();
@@ -2368,6 +2438,7 @@ public:
     ACastRestriction(GameObserver* observer, int _id, MTGCardInstance * card, Targetable * _target, TargetChooser * _restrictionsScope, WParsedInt * _value, bool _modifyExisting, int _zoneId, int who = TargetChooser::UNSET);
     int addToGame();
     int destroy();
+    virtual void reach(CardRefs & refs);
     const string getMenuText();
     ACastRestriction * clone() const;
     ~ACastRestriction();
@@ -2485,7 +2556,13 @@ public:
 
         int addToGame()
         {
-            MTGCardInstance * _target = (MTGCardInstance *) target;
+            MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target);
+            if (!_target)
+            {
+                //Banefire with a player as its target: players have no such abilities, and it wrote where something else was
+                target = NULL;
+                return InstantAbility::addToGame();
+            }
             stateBeforeActivation = _target->basicAbilities.test(ability);
 
             assert(value < 2);
@@ -2577,6 +2654,12 @@ public:
 class ASpellCastLife: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(lastUsedOn);
+        refs.add(lastChecked);
+    }
     CardDescriptor trigger;
     ManaCost * cost;
     int life;
@@ -3075,14 +3158,7 @@ public:
         return InstantAbility::addToGame();
     }
 
-    int destroy()
-    {
-        if (game->removeObserver(ability))
-            ability = NULL;
-        else
-            SAFE_DELETE(ability);
-        return InstantAbility::destroy();
-    }
+    int destroy();
 
     GenericInstantAbility * clone() const
     {
@@ -3205,7 +3281,8 @@ public:
         if (!(_target = tc->getNextCardTarget()))
         {
             Spell * starget = tc->getNextSpellTarget();
-            _target = starget->source;
+            if (starget) //neither a card nor a spell: it is gone
+                _target = starget->source;
         }
         if (!_target) return 0;
         REDamagePrevention * re = NEW REDamagePrevention(this, NEW CardTargetChooser(game, _target, NULL), NEW PlayerTargetChooser(game, 0, 1,
@@ -3499,6 +3576,11 @@ class ALord: public ListMaintainerAbility, public NestedAbility
 public:
     int includeSelf;
     map<Damageable *, MTGAbility *> abilities;
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        MTGAbility::forget(gone);
+        forgetIn(abilities, gone);
+    }
 
     ALord(GameObserver* observer, int _id, MTGCardInstance * card, TargetChooser * _tc, int _includeSelf, MTGAbility * a) :
         ListMaintainerAbility(observer, _id, card), NestedAbility(a)
@@ -3620,11 +3702,18 @@ public:
 };
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //a different lord for auras and enchantments. http://code.google.com/p/wagic/issues/detail?id=244
+void dontAskAgain(MTGAbility * a); //Blade of Shared Souls asked "become a copy?" after each small change of the creature
+
 class ATeach: public ListMaintainerAbility, public NestedAbility
 {
 public:
     int includeSelf;
     map<Damageable *, MTGAbility *> skills;
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        MTGAbility::forget(gone);
+        forgetIn(skills, gone);
+    }
 
     ATeach(GameObserver* observer, int _id, MTGCardInstance * card, TargetChooser * _tc, int, MTGAbility * a) :
         ListMaintainerAbility(observer, _id, card), NestedAbility(a)
@@ -3718,6 +3807,8 @@ public:
             }
             else
             {
+                if (renewing)
+                    dontAskAgain(a);
                 skills[d] = a;
                 a->addToGame();
             }
@@ -3782,6 +3873,11 @@ private:
 
 public:
     bool isReconfiguration;
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        TargetAbility::forget(gone);
+        forgetIn(currentAbilities, gone); //one that ended by itself, like the "may" of Runed Crown
+    }
     AEquip(GameObserver* observer, int _id, MTGCardInstance * _source, ManaCost * _cost = NULL,
         int restrictions = ActivatedAbility::AS_SORCERY);
     
@@ -4138,7 +4234,7 @@ public:
     MTGCardInstance * myDummy;
     Player * abilityReciever;
     ATargetedAbilityCreator(GameObserver* observer, int _id, MTGCardInstance * _source, Targetable *, ManaCost * _cost,string _name, string abilityToAdd, int who = 0) :
-    ActivatedAbility(observer, _id, _source, _cost, 0),name(_name),sabilities(abilityToAdd), who(who)
+    ActivatedAbility(observer, _id, _source, _cost, 0),name(_name),sabilities(abilityToAdd), who(who), myDummy(NULL), abilityReciever(NULL)
     {
     }
 
@@ -4184,9 +4280,9 @@ public:
             abilityReciever = source->controller()->opponent();
             break;
         case TargetChooser::TARGET_CONTROLLER:
-            if(target)
+            if(MTGCardInstance * card = dynamic_cast<MTGCardInstance*>(target))
             {
-                abilityReciever = ((MTGCardInstance*)target)->controller();
+                abilityReciever = card->controller();
                 break;
             }
         case TargetChooser::TARGETED_PLAYER:
@@ -4198,6 +4294,8 @@ public:
             abilityReciever = source->controller()->opponent();
             break;
         }
+        if (!abilityReciever) //no player was chosen
+            abilityReciever = source->controller()->opponent();
     }
     
     const string getMenuText()
@@ -4231,6 +4329,7 @@ public:
         ability->source = source;
         ability->target = target;
         a = NULL;
+        b = NULL;
     }
 
     int removeFromGame()
@@ -4322,6 +4421,14 @@ public:
     int mini;
     int maxi;
     map<Damageable *, MTGAbility *> abilities;
+    virtual void forget(const std::set<ActionElement *> & gone)
+    {
+        MTGAbility::forget(gone);
+        forgetIn(abilities, gone);
+    }
+    //what is done once for a card is not done again because the card changed: an animated land changes all the time, and
+    //Infinite Hourglass made its offer to pay again and again without end
+    virtual bool isRenewed() { return !ability->oneShot && !dynamic_cast<InstantAbility *>(ability); }
     AForeach(GameObserver* observer, int _id, MTGCardInstance * card, Damageable * _target, TargetChooser * _tc, int _includeSelf, MTGAbility * a,
             int mini = 0, int maxi = 0) :
         ListMaintainerAbility(observer, _id, card, _target), NestedAbility(a), mini(mini), maxi(maxi)
@@ -4550,6 +4657,10 @@ public:
             // i will equal abilities size, then we increment from there
             //abilities size was previously being subtracted from matches
             //tho since it was a nonstatic number, it would stop adding abilities prematurely.
+            //What is done once per counter doubles them each time (Evolution Vat, Primordial Hydra): after twenty turns that is a
+            //million counters, one after the other, and the game stood still. A thousand at a time is enough to win.
+            if (ability->oneShot && matches > 1000)
+                matches = 1000;
             for (size_t i = abilities.size(); i < (size_t)matches; i++)
             {
                 addAbilityToGame();
@@ -4615,6 +4726,11 @@ public:
 class AAuraIncreaseReduce: public AbilityTP
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        AbilityTP::reach(refs);
+        refs.add(manaReducer);
+    }
     MTGCardInstance * manaReducer;
     int amount;
     int color;
@@ -5090,6 +5206,12 @@ public:
 class AADynamic: public ActivatedAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        ActivatedAbility::reach(refs);
+        refs.add(OriginalSrc);
+        refs.add(storedTarget);
+    }
 enum
 {
 DYNAMIC_SOURCE_AMOUNT = 1,
@@ -5406,6 +5528,11 @@ public:
 class AAlterCost: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(manaReducer);
+    }
 MTGCardInstance * manaReducer;
     int amount;
     int tempAmount;
@@ -5446,8 +5573,10 @@ public:
     bool newtoughnessfound;
 
     map<Damageable *, vector<MTGAbility *> > newAbilities;
+    virtual void forget(const std::set<ActionElement *> & gone);
     vector<string> newAbilitiesList;
     bool newAbilityFound;
+    bool asked; //its questions ("may ...") were asked before: not again each time the card changes a little
     bool aForever;
     bool UYNT;
     bool UENT;
@@ -5475,6 +5604,7 @@ public:
     bool newtoughnessfound;
     vector<string> newAbilitiesList;
     map<Damageable *, vector<MTGAbility *> > newAbilities;
+    virtual void forget(const std::set<ActionElement *> & gone);
     bool newAbilityFound;
     bool aForever;
     bool UYNT;
@@ -5509,6 +5639,11 @@ public:
 class AExalted: public TriggeredAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        TriggeredAbility::reach(refs);
+        refs.add(luckyWinner);
+    }
     int power, toughness;
     MTGCardInstance * luckyWinner;
     AExalted(GameObserver* observer, int _id, MTGCardInstance * _source, int _power = 1, int _toughness = 1) :
@@ -5626,6 +5761,8 @@ class ALoseAbilities: public MTGAbility
 {
 public:
     vector <MTGAbility *> storedAbilities;
+    virtual void reach(CardRefs & refs);
+    virtual void forget(const std::set<ActionElement *> & gone);
     ALoseAbilities(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * target);
     int addToGame();
     int destroy();
@@ -5815,6 +5952,11 @@ public:
 class ASeize: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(Seized);
+    }
     MTGCardInstance * Seized;
     Player * previousController;
     bool resolved;
@@ -5848,6 +5990,11 @@ public:
 class AShackle: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(Shackled);
+    }
     MTGCardInstance * Shackled;
     Player * previousController;
     bool resolved;
@@ -5879,6 +6026,11 @@ public:
 class AGrant : public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(Blessed);
+    }
     MTGCardInstance * Blessed;
     bool resolved;
     MTGAbility * Granted;
@@ -5912,6 +6064,11 @@ public:
 class ABlink: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(Blinked);
+    }
     bool blinkueot;
     bool blinkForSource;
     bool blinkhand;
@@ -6638,6 +6795,12 @@ public:
 class AIslandSanctuary: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        for (size_t i = 0; i < effectedCards.size(); ++i)
+            refs.add(effectedCards[i]);
+    }
     int initThisTurn;
     vector<MTGCardInstance*> effectedCards;
     AIslandSanctuary(GameObserver* observer, int _id, MTGCardInstance * _source) :
@@ -7204,7 +7367,9 @@ public:
     bool flashback;
     AACastCard(GameObserver* observer, int _id, MTGCardInstance * _source, MTGCardInstance * _target, bool restricted, bool copied, bool _asNormal, string nameCard, string abilityName, bool _noEvent, bool putinplay, bool asNormalMadness = false, bool alternative = false, int kicked = 0, int costx = 0, bool flipped = false, bool flashback = false);
 
-    int testDestroy(){return 0;};
+    //It stayed in the game for ever, and with it the question it came from: every later question about the same card
+    //offered to cast it again, for nothing (Apex Devastator found Simplify twice, and the computer did not stop casting it)
+    int testDestroy(){return processed && !waitingForAnswer;};
     void Update(float dt);
     const string getMenuText();
     int isReactingToTargetClick(Targetable * card);
@@ -7220,6 +7385,11 @@ public:
 class ASpiritLinkAbility: public MTGAbility
 {
 public:
+    virtual void reach(CardRefs & refs)
+    {
+        MTGAbility::reach(refs);
+        refs.add(source);
+    }
     MTGCardInstance * source;
     bool combatonly;
     ASpiritLinkAbility(GameObserver* observer, int _id, MTGCardInstance * _source, bool combatonly = false) :
