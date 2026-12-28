@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include "StoryFlow.h"
 #include "MTGDefinitions.h"
@@ -13,6 +14,7 @@
 #include "PlayerData.h"
 #include "MTGDeck.h"
 #include "WFont.h"
+#include "PanelLook.h"
 #include "GameApp.h"
 #include <JFileSystem.h>
 
@@ -187,6 +189,20 @@ ostream& StoryText::toString(ostream& out) const
 {
     return out << "StoryText ::: text : " << text;
 }
+
+// Short labels over a diagram can follow the current control layout too.
+class StoryControl : public StoryText
+{
+    float width;
+public:
+    StoryControl(const string& label, float x, float y, float width) :
+        StoryText(ButtonHints::expand(label),x,y,"left"), width(width) {}
+    void Render()
+    {
+        JRenderer::GetInstance()->FillRect(mX,mY,width,16,SCREEN_COLOR(255,0,0,0));
+        PanelLook::write(text,mX+width/2,mY+1,.85f,PanelLook::gold(),JGETEXT_CENTER,width-2);
+    }
+};
 
 StoryImage::StoryImage(string img, float mX, float mY) :
     StoryDialogElement(mX, mY), img(img)
@@ -439,7 +455,17 @@ StoryDialog::StoryDialog(TiXmlElement* root, StoryFlow * mParent) :
 
             if (element->ValueStr() == "text")
             {
-                graphics.push_back(NEW StoryText(text, x, y, align, font));
+                // Older add-on campaigns can contain these literal instructions.
+                // Match entire prompts so story dialogue and card names are untouched.
+                if (text == "Press START at any time to go back to the main menu.")
+                    text = "Press {menu} to open the menu and return home.";
+                else if (text == "Press the action button to go back to the main menu.")
+                    text = "Press {ok} to return home.";
+                graphics.push_back(NEW StoryText(ButtonHints::expand(text), x, y, align, font));
+            }
+            else if (element->ValueStr() == "control")
+            {
+                graphics.push_back(NEW StoryControl(text,x,y,atoi(safeAttribute(element,"width").c_str())));
             }
             else if (element->ValueStr() == "title")
             {

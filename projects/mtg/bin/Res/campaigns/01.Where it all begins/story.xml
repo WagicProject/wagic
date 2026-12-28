@@ -10,7 +10,7 @@
 <text>a humble retailer, but I've met a lot of adventurers like you</text>
 <text>in my life, enough to understand the basics of their craft...</text>
 <answer goto="tap_mana_intro">Continue</answer>
-<text y="250">Push "start" at any time to go back to the main menu</text>
+<text y="250">Press {menu} to open the menu and return home.</text>
 </page>
 
 <page id="tap_mana_intro">
@@ -22,7 +22,7 @@
 <text>The basic Energy to cast your spells in Wagic is called mana.</text>
 <text>The most frequent sources of Mana are called "Lands".</text>
 <text>For a land to produce mana,</text>
-<text>you just have to click on it with the action button (CIRCLE by default)</text>
+<text>choose it on the battlefield and press {ok}.</text>
 <answer goto="tap_mana">Go ahead and tap some mana!</answer>
 </page>
 
@@ -38,7 +38,7 @@
 <title>Hmmm...</title>
 <text>It seems you didn't get that right</text>
 <text>Simply navigate (with the D-Pad) to the land that appears on your screen,</text>
-<text>then click on the action button (CIRCLE by default)</text>
+<text>then press {ok} to tap it.</text>
 <answer goto="tap_mana">Let's try again!</answer>
 </page>
 
@@ -67,9 +67,9 @@
 <title>Hmm...</title>
 <text>It seems you didn't get that right</text>
 <text>Simply navigate (with the D-Pad) to the lands that appear on your screen,</text>
-<text>then click on the action button (CIRCLE by default) on each of them to produce 2 white mana.</text>
-<text>Once this is done, navigate to the White Knight in your hand and click (CIRCLE by default) on it.</text>
-<text>Depending on your configuration, you might need to display your hand (RTRIGGER by default)</text>
+<text>then press {ok} on each Plains for two white mana.</text>
+<text>Open your hand with {hand} if needed.</text>
+<text>Choose White Knight and press {ok} to cast it.</text>
 <answer goto="cast_spell_1">Let's try again!</answer>
 </page>
 
@@ -96,9 +96,9 @@
 <title>Hmm...</title>
 <text>It seems you didn't get that right</text>
 <text>Simply navigate (with the D-Pad) to the lands that appear on your screen,</text>
-<text>then click on the action button (CIRCLE by default) on some of them to produce some mana.</text>
+<text>then press {ok} on each land you want to tap.</text>
 <text>Remember, you need 1 green mana and one other mana of any color.</text>
-<text>Once this is done, navigate to the Grizzly Bears in your hand and click (CIRCLE by default) on it.</text>
+<text>Choose Grizzly Bears in your hand and press {ok} to cast it.</text>
 <answer goto="cast_spell_2">Let's try again!</answer>
 </page>
 
@@ -110,7 +110,7 @@
 <text>Your creatures can't attack anytime they want, however,</text>
 <text>they must wait for the combat phase of your turn.</text>
 <text>Your turn is divided into several phases. You can go through the phases by</text>
-<text>clicking on LTRIGGER by default. The name of the current phase is displayed on the</text>
+<text>pressing {phase}. Look for the current phase in the</text>
 <text>top right corner of the screen.</text>
 
 <answer goto="attack">Go to the "Attackers" phase, then click on your White Knight to attack.</answer>
@@ -126,8 +126,8 @@
 <type>dialog</type>
 <title>Hmmm...</title>
 <text>It seems you didn't get that right</text>
-<text>Go to the "Attackers" phase by clicking on LTRIGGER several times,</text>
-<text>then click on your White Knight (with CIRCLE by default) to attack your opponent.</text>
+<text>Press {phase} until you reach the Attackers phase.</text>
+<text>Press {ok} on White Knight to attack.</text>
 <answer goto="attack">Let's try again!</answer>
 </page>
 
@@ -215,5 +215,5 @@
 <reward type="credits" value="1000">Here's a 1000 credits coupon to get you started, come and visit my shop!</reward>
 <reward type="unlockset" >And I'm nice, I unlocked ${SET} for you!</reward>
 <text>Now time for you to fight some real ennemies!</text>
-<text>Click on the action button to go back to the main menu</text>
+<text>Press {ok} to go back to the main menu.</text>
 </page>

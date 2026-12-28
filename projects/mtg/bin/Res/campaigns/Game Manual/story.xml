@@ -20,6 +20,9 @@
 <page id="ingame"> 
  <type>dialog</type>
  <img>_gfx/InGame.png</img>
+ <control x="2" y="124" width="80">Press {phase}</control>
+ <control x="399" y="97" width="81">Card view</control>
+ <control x="399" y="111" width="81">{view}</control>
  <answer goto="start" y="245">Main Menu</answer>
  <answer goto="dueling">back</answer>
 </page>
@@ -27,15 +30,15 @@
 <page id="zones"> 
  <type>dialog</type>
  <img>_gfx/zones.jpg</img>
- <text y="90">Both players have a portrait (used whenever you must choose “target player”)</text>
+ <text y="90">Both players have a portrait (used whenever you must choose "target player")</text>
  <text y="105">,a graveyard, library, and a hand. The numbers symbolize either amount</text>
  <text y="120">of cards in the pile (for graveyard and library), or total number  of life</text>
  <text y="135">points (for the portraits). You can easely navigate between zone with the D pad.</text>
  <text y="150">You can access both your graveyard and the graveyard of the opponent at any time</text>
- <text y="165">Move to the graveyard you want to see and press (O) to access, press (X) to quit.</text>
- <text y="180">You can access your hand by pressing the R-Trigger,</text>
- <text y="195">except specified you cannot access Opponent hand.</text>
- <text y="210">Except specified you will not be able to browse any of the libraries</text>
+ <text y="165">Press {ok} to open a graveyard and {back} to close it.</text>
+ <text y="180">Press {hand} to open your hand.</text>
+ <text y="195">Your opponent's hand is usually hidden.</text>
+ <text y="210">You can only search a library when a card lets you.</text>
  <answer goto="start">Main Menu</answer>
  <answer goto="dueling">back</answer>
 </page>
@@ -67,7 +70,7 @@
  <text x="45" y="180">activate abilities that may alter the course of battle.</text>
  <img x="1" y="195">_gfx/attacker.png</img>
  <text x="45" y="195">Declare attackers. Choose which creatures will attack your</text> 
- <text x="45" y="210">opponent. Those that are tapped or recently played can’t attack.</text> 
+ <text x="45" y="210">opponent. Those that are tapped or recently played can't attack.</text>
  <answer goto="game_phase2">Next</answer>
 </page>
 
@@ -76,7 +79,7 @@
  <img>_gfx/phasebar.png</img>
 <img x="1" y="45">_gfx/blocker.png</img>
  <text x="45" y="45">Declare blockers. The defending player decides which creatures</text> 
- <text x="45" y="60">will block the opponent. Tapped creatures can’t block.</text>
+ <text x="45" y="60">will block the opponent. Tapped creatures can't block.</text>
  <img x="1" y="75">_gfx/damage.png</img>
  <text x="45" y="75">Combat damage. Unblocked attackers deal damage to the target</text> 
  <text x="45" y="90">player. Creatures dealt damage equal to their toughness die.</text>
@@ -87,7 +90,7 @@
  <text x="45" y="135">Second main phase. Identical to the first main phase. You may</text> 
  <text x="45" y="150">only play one land card per turn, during either main phase.</text>
  <img x="1" y="165">_gfx/end.png</img>
- <text x="45" y="165">End step. Abilities that trigger “at the end of the turn”.</text>
+ <text x="45" y="165">End step. Abilities that trigger "at the end of the turn".</text>
  <text x="45" y="180">occur now</text>
  <img x="1" y="195">_gfx/cleanup.png</img>
  <text x="45" y="195">Cleanup. If the current player has more than seven cards in their</text> 
@@ -102,15 +105,15 @@
  <img x="5">_gfx/deck.png</img> 
  <text y="45">Half the fun of Wagic comes from putting together the perfect</text>
  <text y="60">deck of cards. To use the deck editor, navigate with the D-pad,</text>
- <text y="75">add and remove cards using (O), press (X) to sell cards, and use</text>
- <text y="90">the start menu to save or cancel your changes.</text>
- <text y="120">Note that you can build as many different decks as you’d like,</text>
+ <text y="75">add and remove cards using {ok}, press {back} to sell cards, and use</text>
+ <text y="90">{menu} to save or cancel your changes.</text>
+ <text y="120">Note that you can build as many different decks as you'd like,</text>
  <text y="135">all using the same cards from your collection. If you own two of</text>
  <text y="150">a particular card, you may use it twice in each deck you build.</text>
  <img x="10" y="180">_gfx/BattleIcon.png</img>
  <text x="45" y="180">PRO TIP !</text>
- <text x="45" y="195">Press([]) to show the deck overview, then</text>
- <text x="45" y="210">R-trigger and L-trigger to view useful statistics.</text>
+ <text x="45" y="195">Press {next} to show the deck overview, then</text>
+ <text x="45" y="210">{prev} and {next} to view useful statistics.</text>
  <answer goto="start">Main Menu</answer>
 </page>
 
@@ -127,13 +130,13 @@
 <page id="playing_land"> 
  <type>dialog</type>
  <text align="center">PLAYING AND USING CARDS</text> 
- <text y="15">It is your turn, so press the R-Trigger to show your hand.</text>
- <text y="30">Select a card using the left and right buttons, and use circle</text>
- <text y="45">to put it into play. Once a card is in play, it can be</text>
- <text y="60">tapped (used) by pressing circle.</text>
- <text y="75">The first card you will usually put in play are lands</text>
- <text y="90">You can only put one land per turn into play and only</text>
- <text y="105">during your first or second main phase</text>
+ <text y="15">Press {hand} to open your hand on your turn.</text>
+ <text y="30">Choose a land and press {ok} to play it.</text>
+ <text y="45">Find that land on the battlefield and press {ok} again</text>
+ <text y="60">to tap it for mana.</text>
+ <text y="75">You can normally play one land per turn.</text>
+ <text y="90">Play it during either of your main phases,</text>
+ <text y="105">while the stack is empty.</text>
  <answer goto="play_land">Go ahead and play a land!</answer> 
  <answer goto="playing">Back</answer>
 </page> 
@@ -148,10 +151,10 @@
  <type>dialog</type> 
  <text align="center">HMMM...</text> 
  <text y="15">It seems you didn't get that right</text>
- <text y="30">Simply open your hand with the R-trigger</text>
- <text y="45">then navigate (with the D-Pad) to one of the land</text> 
- <text y="60">that appears in you hand,</text> 
- <text y="75">then click on the action button (CIRCLE by default)</text> 
+ <text y="30">Open your hand with {hand}.</text>
+ <text y="45">Move to a land in your hand.</text>
+ <text y="60">If the land is highlighted, you can play it.</text>
+ <text y="75">Press {ok} to put it on the battlefield.</text>
  <answer goto="play_land">Let's try again!</answer> 
 </page> 
 
@@ -163,7 +166,7 @@
  <text y="45">The basic Energy to cast your spells in Wagic is called mana.</text> 
  <text y="60">The most frequent sources of Mana are called "Lands".</text> 
  <text y="90">For a land to produce mana,</text> 
- <text y="105">you just have to click on it with the action button (CIRCLE by default)</text> 
+ <text y="105">choose it on the battlefield and press {ok}.</text>
  <answer goto="tap_mana">Go ahead and tap some mana!</answer> 
  <answer goto="playing">Back</answer>
 </page> 
@@ -179,15 +182,15 @@
  <text align="center">HMMM...</text> 
  <text y="15">It seems you didn't get that right</text> 
  <text y="30">Simply navigate (with the D-Pad) to the land that appears on your screen,</text> 
- <text y="45">then click on the action button (CIRCLE by default)</text> 
+ <text y="45">then press {ok} to tap it.</text>
  <answer goto="tap_mana">Let's try again!</answer> 
 </page> 
 
 <page id="playing_spell"> 
  <type>dialog</type> 
  <text align="center">CASTING A SPELL</text> 
- <text y="15">In most cases, playing a card from your hand is called “playing a spell”</text> 
- <text y="30">while using a card on the battlefield involves “using an ability”.</text> 
+ <text y="15">In most cases, playing a card from your hand is called "playing a spell"</text>
+ <text y="30">while using a card on the battlefield involves "using an ability".</text>
  <text y="45">Spells have a cost represented by mana symbols on the top right corner</text> 
  <text y="60">of the card. For example, 2 white mana icons on the top right of the card</text> 
  <text y="75">means that you have to produce 2 white manas (by activating 2 plains)</text> 
@@ -207,9 +210,9 @@
  <text align="center">HMMM...</text> 
  <text y="15">It seems you didn't get that right</text> 
  <text y="30">Simply navigate (with the D-Pad) to the lands that appear on your screen,</text> 
- <text y="45">then click on the action button (CIRCLE by default) on each of them to produce 2 white mana.</text> 
- <text y="60">Once this is done, navigate to the White Knight in your hand and click (CIRCLE by default) on it.</text> 
- <text y="75">Depending on your configuration, you might need to display your hand (RTRIGGER by default)</text> 
+ <text y="45">then press {ok} on each Plains to produce two white mana.</text>
+ <text y="60">Open your hand with {hand} if needed.</text>
+ <text y="75">Choose White Knight and press {ok} to cast it.</text>
  <answer goto="cast_spell_1">Let's try again!</answer> 
 </page> 
   
@@ -217,13 +220,13 @@
  <type>dialog</type> 
  <text align="center">CHOOSING A TARGET</text> 
  <text y="15">While many spells and abilities work without any extra</text> 
- <text y="30">fuss, you’ll often find yourself needing to choose a target. Using</text> 
- <text y="45">these spells will automatically put you into “targetting mode”.</text> 
- <text y="60">When you’ve entered targetting mode, a thin red rectangle will</text> 
+ <text y="30">fuss, you'll often find yourself needing to choose a target. Using</text>
+ <text y="45">these spells will automatically put you into "targetting mode".</text>
+ <text y="60">When you've entered targetting mode, a thin red rectangle will</text>
  <text y="75">appear on the borders of your screen, and invalid targets will be</text> 
  <text y="90">grayed out. Navigate to a brightly lit card (or player portrait), and</text> 
- <text y="105">click on it with (O) to select it as a target. You can cancel target</text> 
- <text y="120">mode at any time by pressing (X)</text> 
+ <text y="105">press {ok} to select it as a target.</text>
+ <text y="120">You can cancel targeting with {back}.</text>
  <answer goto="playing">Back</answer>
  <answer goto="play_target">Try it !</answer>
 </page> 
@@ -239,24 +242,24 @@
  <text align="center">HMMM...</text> 
  <text y="15">It seems you didn't get that right</text> 
  <text y="30">Simply navigate (with the D-Pad) to the lands that appear on your screen,</text> 
- <text y="45">then click on the action button (O) on each of them to produce 2 mana.</text> 
- <text y="60">Once this is done, navigate to the terror in your hand and click (O) on it.</text> 
- <text y="75">Depending on your configuration, you might need to display your hand (RTRIGGER)</text>
- <text y="90">You should see that some card a greyed out, navigate to the card non-greyed</text>
- <text y="105">then press (O) to confirm the target and let the spell resolve</text>
+ <text y="45">then press {ok} on each land to produce two mana.</text>
+ <text y="60">Open your hand with {hand} if needed.</text>
+ <text y="75">Select Terror and press {ok} to cast it.</text>
+ <text y="90">Choose a highlighted creature as your target,</text>
+ <text y="105">then press {ok} to confirm.</text>
  <answer goto="play_target">Let's try again!</answer> 
 </page>
 
 <page id="playing_interrupt"> 
  <type>dialog</type> 
- <text align="center">PLaying interrupt</text> 
- <text y="15">Whenever you or your opponent plays a spell it goes on the stack</text> 
- <text y="30">When a card goes on a stack you will see a message box asking you</text> 
- <text y="45">if you want to interrupt the spell.</text> 
- <text y="60">By pressing (X), you will be able to play a card from</text> 
- <text y="75">your hand or to play an activated ability from a card on the battlefield.</text> 
- <text y="105">Note that you can change some of the setting for interrupting spells</text> 
- <text y="120">in the option menu</text> 
+ <text align="center">A spell goes on the stack before it takes effect.</text>
+ <text y="15">When Wagic asks if you want to respond,</text>
+ <text y="30">press {ok} to pass or {back} to respond.</text>
+ <text y="45">If you respond, you can cast an instant or</text>
+ <text y="60">activate an ability before the spell resolves.</text>
+ <text y="75">Press {pri} to pass on the whole stack when offered.</text>
+ <text y="105">You can adjust when Wagic asks you to respond</text>
+ <text y="120">in Options.</text>
  <answer goto="playing">Back</answer>
  <answer goto="interrupt">Try it !</answer>
 </page> 
@@ -278,16 +281,16 @@
  <type>dialog</type>
  <text x="45">Attacking and Blocking</text>
  <img x="5">_gfx/deck.png</img> 
- <text y="45">Dueling isn’t just tossing spells back and forth, of course. A large</text>
- <text y="60">part of dueling is the battle between creatures! When it’s your</text>
- <text y="75">turn, you can select attackers (using (O) ) to send against your enemy.</text>
- <text y="90">If they aren’t blocked by a creature, your attackers will deal</text>
+ <text y="45">Dueling isn't just tossing spells back and forth, of course. A large</text>
+ <text y="60">part of dueling is the battle between creatures! When it's your</text>
+ <text y="75">turn, press {ok} on each creature you want to attack with.</text>
+ <text y="90">If they aren't blocked by a creature, your attackers will deal</text>
  <text y="105">damage directly to the enemy.</text>
  <answer goto="attack" y="120">Try to attack</answer>
- <text y="135">But what to do when you’re under attack? Use (O) to select</text>
- <text y="150">creatures as blockers. Use (O) again to move a particular blocker</text>
- <text y="165">to a new attacker. Try to create matches where your creature’s</text>
- <text y="180">toughness (the second number) is higher than the enemy’s power</text>
+ <text y="135">When your opponent attacks, press {ok} to select</text>
+ <text y="150">creatures as blockers. Press {ok} again to move a blocker</text>
+ <text y="165">to a new attacker. Try to create matches where your creature's</text>
+ <text y="180">toughness (the second number) is higher than the enemy's power</text>
  <text y="195">(the first number), otherwise your blocking creatures will die.</text>
  <answer goto="block" y="210">Try to block</answer>
  <answer goto="start">Main Menu</answer>
@@ -309,7 +312,7 @@
  <type>dialog</type>
  <title>Oh well</title>
  <text>Your opponent killed you</text>
- <text>Be sure to click once on your grizzly bears when the opponent attacks you</text>
+ <text>Press {ok} on Grizzly Bears when your opponent attacks.</text>
  <answer goto="block">Let's try again!</answer>
 </page>
 
@@ -317,9 +320,7 @@
  <type>dialog</type> 
  <text align="center">HMMM...</text> 
  <text y="15">It seems you didn't get that right</text> 
- <text y="30">Go to the "Attackers" phase by clicking on LTRIGGER several times,</text> 
- <text y="45">then click on your White Knight (with CIRCLE by default) to attack your opponent.</text> 
+ <text y="30">Press {phase} until you reach the Attackers phase.</text>
+ <text y="45">Press {ok} on White Knight to attack.</text>
  <answer goto="attack">Let's try again!</answer> 
 </page> 
- 
-   
