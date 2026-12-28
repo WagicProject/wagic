@@ -242,7 +242,7 @@ void CardGui::DrawFoil(JQuad * card, float x, float y, float rotation, float sca
     pose.cr=cosf(rotation);
     // Large cards without a stick still catch the light occasionally.
     const float along=((unsigned)JGE::GetInstance()->GetTime()%4200u)/700.f-1;
-    FoilFinish::gleam(pose,atlas->mTex,along,alpha);
+    FoilFinish::gleam(pose,atlas->mTex,along,true,alpha);
 }
 
 void CardGui::DrawCard(MTGCard* inCard, const Pos& inPosition, int inMode, bool thumb, bool noborder, bool gdv, bool foil)

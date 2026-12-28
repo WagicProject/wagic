@@ -153,7 +153,7 @@ void Personalize::update(float dt)
         options.keypadUpdate(dt);
         if (mTyped != "")
         {
-            const string typed = options.keypadFinish();
+            const string typed = proper(options.keypadFinish());
             mTyped = "";
             if (typed.size() && typed != mName)
             {
@@ -202,7 +202,9 @@ void Personalize::press(JButton key)
     {
     case JGE_BTN_UP:
     case JGE_BTN_DOWN:
-        mLine = (mLine + (key == JGE_BTN_DOWN ? 1 : LINES - 1)) % LINES;
+        do
+            mLine = (mLine + (key == JGE_BTN_DOWN ? 1 : LINES - 1)) % LINES;
+        while (!has(mLine));
         MenuSound::play(MenuSound::MOVE);
         break;
     case JGE_BTN_LEFT:
@@ -333,9 +335,12 @@ void Personalize::render()
     MenuSheet::background();
     MenuSheet::title(_("Personalize"));
     MenuSheet::panel();
+    int row = 0;
     for (int line = 0; line < LINES; ++line)
     {
-        const float y = MenuSheet::rowY(line);
+        if (!has(line))
+            continue;
+        const float y = MenuSheet::rowY(row++);
         const bool selected = line == mLine, can = canUse(line);
         if (selected)
             MenuSheet::highlight(y);
@@ -349,7 +354,7 @@ void Personalize::render()
             r->FillPolygon(px, py, 3, gold());
         }
     }
-    const float y = MenuSheet::rowY(LINES) + 8;
+    const float y = MenuSheet::rowY(row) + 8;
     r->FillRect(MenuSheet::kLeft + 14, y, MenuSheet::kListWidth - 28, 1, SCREEN_COLOR(160, 92, 84, 66));
     paragraph(about(mLine), MenuSheet::kLeft + 14, y + 9, MenuSheet::kListWidth - 28);
 

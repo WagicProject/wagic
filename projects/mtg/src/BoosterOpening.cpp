@@ -2,6 +2,7 @@
 
 #include "BoosterOpening.h"
 #include "PackSurface.h"
+#include "GameStateBinders.h"
 #include "CardGui.h"
 #include "GameApp.h"
 #include "MTGCard.h"
@@ -37,6 +38,11 @@ namespace
     const float kFlyTime = 0.25f; //from the middle of the screen to the revealed cards
     const float kAutoAdvanceDelay = 0.35f; //when the button is held down
 
+    const float kBinderFlyTime = 0.5f; //from the middle of the screen into its pocket
+    const float kOpenTime = 0.2f;
+    const float kSettleTime = 1.75f; //the last card gets into the binder, which closes
+    const float kBinderX = 385, kBinderY = 60, kBinderWidth = 74, kBinderHeight = 104;
+    const float kPocketStepX = 22.6f, kPocketStepY = 32.4f, kPocketCard = 29.5f; //nine pockets
     const float kSideX = SCREEN_WIDTH_F - 57;
 
     const size_t kMaxSparks = 64;
@@ -241,7 +247,7 @@ PIXEL_TYPE BoosterOpening::rainbow(float at, float alpha)
 }
 
 BoosterOpening::BoosterOpening(const string& packName, const vector<Pull>& pulls) :
-    mPackName(packName), mMeasured(false), mParty(false), mSung(false), mFoil(pulls.size()), mBlank(false), mPulls(pulls), mPackWidth(kPackWidth), mPackHeight(kPackHeight), mCrimpHeight(kCrimpHeight),
+    mPageShown(0), mFilled(false), mPackName(packName), mMeasured(false), mParty(false), mSung(false), mFoil(pulls.size()), mBlank(false), mPulls(pulls), mPackWidth(kPackWidth), mPackHeight(kPackHeight), mCrimpHeight(kCrimpHeight),
     mStage(SEALED), mClock(0), mStageTime(0), mTear(0), mHeldTime(0), mPullTarget(0), mGrip(0), mClassic(options[Options::CLASSICPACKS].number != 0), mCurrent(0), mSeed(0)
 {
     if (mPulls.empty())
@@ -291,6 +297,24 @@ void BoosterOpening::keepReady()
     if (mFoil >= mPulls.size() || mCurrent > mFoil || mStage > REVEAL)
         return;
     WResourceManager::Instance()->RetrieveCard(mPulls[mFoil].card, RETRIEVE_NORMAL, inkOf(mFoil));
+}
+
+void BoosterOpening::addBinder(int setId, int have, int total)
+{
+    BinderView view;
+    view.have = have;
+    view.total = total;
+    const GameStateBinders::Cover cover = GameStateBinders::coverOf(setId);
+    view.sheet = cover.sheet;
+    view.symbol = cover.symbol;
+    for (int i = 0; i < 3; ++i)
+    {
+        view.dye[i] = cover.dye[i];
+        view.ink[i] = cover.ink[i];
+    }
+    MTGSetInfo * info = setlist.getInfo(setId);
+    view.name = info ? info->getName() : setlist[setId];
+    mBinders[setId] = view;
 }
 
 //booster_LGN.png is the picture of the packs of Legions. A set can have more of them: booster_LGN_2.png, etc.
@@ -510,11 +534,40 @@ void BoosterOpening::Update(float dt, JButton key, bool held)
         updateReveal(dt, pressed, held);
         break;
     case SETTLE:
-        if (pressed || mStageTime > kFlyTime + 0.1f)
+        if (pressed || mStageTime > (mPulls.back().toBinder ? kSettleTime : (mBinders.empty() ? kFlyTime + 0.1f : kSettleTime - 0.35f)))
             startStage(DONE);
         break;
     case DONE:
         break;
+    }
+
+    //the tenth new card turns a page of the binder; the last card of a set makes it shine
+    if (!mClassic && mStage >= REVEAL && mStage != DONE)
+    {
+        int inBinder = 0;
+        std::map<int, int> added;
+        for (size_t i = 0; i < mLeft.size(); ++i)
+            if (mPulls[i].toBinder)
+            {
+                ++inBinder;
+                if (flown(i) >= 1) ++added[mPulls[i].card->setId];
+            }
+        const int page = inBinder ? (inBinder - 1) / 9 : 0;
+        if (page != mPageShown)
+        {
+            mPageShown = page;
+            WResourceManager::Instance()->PlaySample("page_turn.wav");
+        }
+        for (std::map<int, int>::iterator it = added.begin(); it != added.end() && !mFilled; ++it)
+        {
+            const BinderView& binder = mBinders[it->first];
+            if (binder.total > 0 && binder.have + it->second >= binder.total)
+            {
+                mFilled = true;
+                addSparks(kBinderX + kBinderWidth / 2, kBinderY + kBinderHeight / 2, 40, 170, fade(255, 214, 110, 1));
+                WResourceManager::Instance()->PlaySample(kRareSound);
+            }
+        }
     }
 }
 
@@ -689,10 +742,14 @@ void BoosterOpening::Render()
         }
         renderKept();
         renderStack();
+        renderBinder();
         renderCurrentCard();
+        renderFlights();
         break;
     case SETTLE:
         renderKept();
+        renderBinder();
+        renderFlights();
         break;
     case DONE:
         return;
@@ -1280,23 +1337,199 @@ void BoosterOpening::renderPile(size_t first, float x, float y, float height, fl
 
 float BoosterOpening::flown(size_t i) const
 {
-    return clamp01((mClock - mLeft[i]) / kFlyTime);
+    return clamp01((mClock - mLeft[i]) / (mPulls[i].toBinder ? kBinderFlyTime : kFlyTime));
 }
 
-//On the left, the cards of the pack that were turned over
+//The binder opens for the first new card, waits for the others, and closes when the pack is empty
+float BoosterOpening::binderOpen() const
+{
+    float open = 0;
+    for (size_t i = 0; i < mLeft.size() && !open; ++i)
+        if (mPulls[i].toBinder) open = clamp01((mClock - mLeft[i]) / kOpenTime);
+    if (mStage == SETTLE)
+        open *= 1 - clamp01((mStageTime - (mPulls.back().toBinder ? kBinderFlyTime + 0.15f : 0.2f)) / 0.3f);
+    return open * open * (3 - 2 * open);
+}
+
+//The binder of the set, next to the pack: every card the player did not have goes into one of its pockets
+void BoosterOpening::renderBinder()
+{
+    if (mBinders.empty()) return;
+    JRenderer * r = JRenderer::GetInstance();
+
+    //which set: the one of the card in the middle if it is new, or of the last one that was
+    int set = -1, count = 0;
+    for (size_t i = 0; i < mPulls.size(); ++i)
+        if (mPulls[i].toBinder && (set < 0 || i < mLeft.size() || (i == mCurrent && mStage == REVEAL))) set = mPulls[i].card->setId;
+    std::map<int, BinderView>::const_iterator found = mBinders.find(set);
+    if (found == mBinders.end()) return;
+    const BinderView& binder = found->second;
+    JQuadPtr sheet = WResourceManager::Instance()->RetrieveTempQuad(binder.sheet);
+
+    const float enter = mStage == REVEAL && mCurrent == 0 ? 1 - easeOut(mStageTime / 0.4f) : 0;
+    const float left = kBinderX + 110 * enter, top = kBinderY;
+    const float open = binderOpen();
+
+    r->FillRect(left + 3, top + 4, kBinderWidth, kBinderHeight, SCREEN_COLOR(110, 0, 0, 0));
+    const PIXEL_TYPE leather = SCREEN_COLOR(255, binder.dye[0] * 7 / 10, binder.dye[1] * 7 / 10, binder.dye[2] * 7 / 10);
+    if (sheet.get()) drawPiece(sheet->mTex, 126, 0, 88, 124, left, top, kBinderWidth, kBinderHeight, leather);
+    else r->FillRect(left, top, kBinderWidth, kBinderHeight, leather);
+
+    if (open > 0)
+    {
+        //the page with its nine pockets, and what this pack put into them
+        r->FillRect(left + 2, top + 2, kBinderWidth - 5, kBinderHeight - 4, SCREEN_COLOR(255, 30, 28, 30));
+        for (int i = 0; i < 9; ++i)
+        {
+            const float px = left + 15 + (i % 3) * kPocketStepX, py = top + 19.5f + (i / 3) * kPocketStepY;
+            r->FillRect(px - 10.2f, py - kPocketCard / 2 - 0.5f, 20.4f, kPocketCard + 1, SCREEN_COLOR(255, 52, 50, 54));
+        }
+    }
+    int landed = 0;
+    float since = 10;
+    for (size_t i = 0; i < mLeft.size(); ++i)
+    {
+        if (!mPulls[i].toBinder) continue;
+        const int place = count++;
+        if (flown(i) < 1) continue;
+        if (mPulls[i].card->setId == set)
+        {
+            ++landed;
+            since = mClock - mLeft[i] - kBinderFlyTime;
+        }
+        if (open <= 0 || place / 9 != mPageShown) continue;
+        JQuadPtr quad = WResourceManager::Instance()->RetrieveCard(mPulls[i].card, RETRIEVE_THUMB);
+        if (!quad.get()) quad = CardGui::AlternateThumbQuad(mPulls[i].card);
+        if (!quad.get()) continue;
+        const float px = left + 15 + (place % 3) * kPocketStepX, py = top + 19.5f + (place % 9 / 3) * kPocketStepY;
+        quad->SetHotSpot(quad->mWidth / 2, quad->mHeight / 2);
+        quad->SetColor(SCREEN_COLOR(255, 255, 255, 255));
+        r->RenderQuad(quad.get(), px, py, 0, kPocketCard / quad->mHeight, kPocketCard / quad->mHeight);
+        //the plastic of the pocket shines as the card slips in
+        const float shine = 1 - (mClock - mLeft[i] - kBinderFlyTime) / 0.45f;
+        if (shine > 0) r->FillRect(px - 10.2f, py - kPocketCard / 2, 20.4f, kPocketCard, SCREEN_COLOR((int) (150 * shine), 255, 240, 200));
+    }
+
+    //the cover turns around the back of the binder, on the left
+    const float angle = open * 1.95f, far = kBinderWidth * cosf(angle), rise = 7 * sinf(angle);
+    const float light = 0.62f + 0.38f * fabsf(cosf(angle));
+    if (sheet.get())
+    {
+        const float dim = far < 0 ? light * 1.0f : light * 1.12f;
+        const PIXEL_TYPE color = SCREEN_COLOR(255, std::min(255, (int) (binder.dye[0] * dim)), std::min(255, (int) (binder.dye[1] * dim)), std::min(255, (int) (binder.dye[2] * dim)));
+        const float xs[4] = { left, left + far, left + far, left }, ys[4] = { top, top - rise, top + kBinderHeight + rise, top + kBinderHeight };
+        const PIXEL_TYPE colors[4] = { color, color, color, color };
+        drawPiece(sheet->mTex, 126, 0, 88, 124, xs, ys, colors);
+    }
+    if (far > 4)
+    {
+        //the symbol of the set, pressed into the leather and gilded
+        JQuadPtr symbols = binder.symbol < 0 ? JQuadPtr() : WResourceManager::Instance()->RetrieveTempQuad("binder_symbols.png");
+        const float middle = left + far * 0.54f, y = top + kBinderHeight * 0.42f, size = 1.9f;
+        if (symbols.get())
+        {
+            JQuad stamp(symbols->mTex, (float) (binder.symbol % 28 * 18), (float) (binder.symbol / 28 * 18), 18, 18);
+            stamp.SetHotSpot(9, 9);
+            stamp.SetColor(SCREEN_COLOR(170, 0, 0, 0));
+            r->RenderQuad(&stamp, middle - 1, y - 1, 0, size * far / kBinderWidth, size);
+            stamp.SetColor(SCREEN_COLOR(255, binder.ink[0], binder.ink[1], binder.ink[2]));
+            r->RenderQuad(&stamp, middle, y, 0, size * far / kBinderWidth, size);
+        }
+    }
+
+    //how much of the set there is: what the player had in dull gold, what this pack added in bright gold
+    WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+    const float middle = kSideX + 110 * enter, under = top + kBinderHeight + 5;
+    font->SetScale(1);
+    font->SetScale(std::min(1.0f, 100 / (font->GetStringWidth(binder.name.c_str()) + 1)));
+    font->SetColor(SCREEN_COLOR(255, 196, 186, 164));
+    font->DrawString(binder.name, middle, under, JGETEXT_CENTER);
+    const float pop = since < 0.3f ? 1 - since / 0.3f : 0;
+    std::ostringstream text;
+    text << binder.have + landed << " / " << binder.total;
+    font->SetScale(1 + 0.22f * pop);
+    font->SetColor(SCREEN_COLOR(255, 242, 208 + (int) (40 * pop), 122 + (int) (110 * pop)));
+    font->DrawString(text.str(), middle, under + 15 - 2 * pop, JGETEXT_CENTER);
+    font->SetScale(1);
+    const float width = 88, from = middle - width / 2, line = under + 33;
+    r->FillRect(from - 1, line - 1, width + 2, 6, SCREEN_COLOR(255, 58, 50, 38));
+    if (binder.total > 0)
+    {
+        const float had = width * std::min(binder.have, binder.total) / binder.total;
+        const float now = width * std::min(binder.have + landed, binder.total) / binder.total;
+        r->FillRect(from, line, had, 4, SCREEN_COLOR(255, 158, 126, 62));
+        r->FillRect(from + had, line, std::max(landed ? 1.5f : 0.0f, now - had), 4, SCREEN_COLOR(255, 255, 226, 140));
+        if (pop > 0)
+        {
+            additiveBlend(true);
+            renderGlow(from + now, line + 2, 34 * pop + 8, 22 * pop + 6, fade(255, 214, 120, 0.9f * pop));
+            additiveBlend(false);
+        }
+    }
+
+    //what the pack brought, once the binder is closed
+    if (mStage == SETTLE && open < 0.02f && count)
+    {
+        std::ostringstream news;
+        news << "+" << count;
+        const float t = clamp01((mStageTime - (kBinderFlyTime + 0.35f)) / 0.2f);
+        font->SetScale(1.7f + 0.9f * (1 - t));
+        font->SetColor(SCREEN_COLOR((int) (255 * t), 255, 226, 140));
+        font->DrawString(news.str(), left + kBinderWidth * 0.54f, top + kBinderHeight * 0.66f, JGETEXT_CENTER);
+        font->SetScale(1);
+    }
+}
+
+//The cards that just left the middle: into the binder, or to the ones the player already had
+void BoosterOpening::renderFlights()
+{
+    int place = 0;
+    for (size_t i = 0; i < mLeft.size(); ++i)
+    {
+        const bool toBinder = mPulls[i].toBinder;
+        const int pocket = toBinder ? place++ : 0;
+        const float t = flown(i);
+        if (t >= 1 || !toBinder) continue;
+        JQuadPtr quad = WResourceManager::Instance()->RetrieveCard(mPulls[i].card, RETRIEVE_NORMAL, inkOf(i));
+        if (t > 0.55f || !quad.get()) quad = WResourceManager::Instance()->RetrieveCard(mPulls[i].card, RETRIEVE_THUMB);
+        if (!quad.get()) quad = CardGui::AlternateThumbQuad(mPulls[i].card);
+        if (!quad.get()) continue;
+        const float px = kBinderX + 15 + (pocket % 3) * kPocketStepX, py = kBinderY + 19.5f + (pocket % 9 / 3) * kPocketStepY;
+        const float go = t * t * (3 - 2 * t), arc = sinf(t * (float) M_PI), full = 250 * kCardZoom;
+        const float x = kCenterX + (px - kCenterX) * go, y = kCenterY + (py - kCenterY) * go - 20 * arc;
+        const float height = full + (kPocketCard - full) * easeOut(t * 1.05f);
+        cardShape(x + 5 * arc, y + 8 * arc, height * quad->mWidth / quad->mHeight, height, 0.1f * arc, SCREEN_COLOR((int) (110 * arc), 0, 0, 0));
+        quad->SetHotSpot(quad->mWidth / 2, quad->mHeight / 2);
+        quad->SetColor(SCREEN_COLOR(255, 255, 255, 255));
+        JRenderer::GetInstance()->RenderQuad(quad.get(), x, y, 0.1f * arc, height / quad->mHeight, height / quad->mHeight);
+    }
+}
+
+//On the left, the cards of the pack that already had their place in the binder
 void BoosterOpening::renderKept()
 {
-    const size_t all = mPulls.size();
-    const float kAreaWidth = 136, kAreaHeight = 224, kAreaLeft = 8, kAreaTop = 12;
+    size_t all = 0;
+    for (size_t i = 0; i < mPulls.size(); ++i)
+        if (!mPulls[i].toBinder) ++all;
+    if (!all) return;
+    const float kAreaWidth = 136, kAreaHeight = 208, kAreaLeft = 8, kAreaTop = 28;
     int columns = 4;
     while (ceilf(all / (float) columns) * (kAreaWidth / columns) * 1.36f > kAreaHeight)
         ++columns;
     const float cellWidth = kAreaWidth / columns, cellHeight = cellWidth * 1.36f;
 
+    size_t place = 0;
     for (size_t i = 0; i < mLeft.size(); ++i)
     {
+        if (mPulls[i].toBinder) continue;
         MTGCard * card = mPulls[i].card;
-        float x = kAreaLeft + (i % columns + 0.5f) * cellWidth, y = kAreaTop + (i / columns + 0.5f) * cellHeight, height = cellHeight - 3;
+        float x = kAreaLeft + (place % columns + 0.5f) * cellWidth, y = kAreaTop + (place / columns + 0.5f) * cellHeight, height = cellHeight - 3;
+        if (!place++)
+        {
+            WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+            font->SetColor(SCREEN_COLOR((int) (255 * flown(i)), 196, 186, 164));
+            font->DrawString(_("Already in your binders"), kAreaLeft + 2, 11);
+        }
         JQuadPtr quad = WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_THUMB);
         if (!quad.get()) quad = CardGui::AlternateThumbQuad(card);
         if (!quad.get()) continue;
@@ -1393,11 +1626,11 @@ void BoosterOpening::renderCurrentCard()
 
     if (!mClassic)
     {
-        //at the right: how rare it is, and whether it is new
+        //above the binder: how rare it is, and whether it is new
         WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
         font->SetColor(rarityColor(card, 1));
         font->DrawString(rarityName(card), kSideX, 9, JGETEXT_CENTER);
-        const string tag = pull.foil ? _("Foil unlocked") : pull.isNew ? _("New") : "";
+        const string tag = pull.foil ? _("Foil unlocked") : pull.isNew ? _("New") : pull.toBinder ? _("New printing") : "";
         if (tag.size())
         {
             const float pop = 1 + 0.3f * (1 - easeOut((mStageTime - flipDelay() - flipTime()) / 0.25f));

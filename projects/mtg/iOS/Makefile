@@ -68,8 +68,8 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/GameLauncher.cpp\
     ../src/GameObserver.cpp\
     ../src/GameOptions.cpp\
-    ../src/GameStateAwards.cpp\
     ../src/GameState.cpp\
+    ../src/GameStateBinders.cpp\
     ../src/GameStateDeckViewer.cpp\
     ../src/GameStateDuel.cpp\
     ../src/GameStateMenu.cpp\
@@ -131,6 +131,8 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/Tasks.cpp\
     ../src/TextScroller.cpp\
     ../src/CoverArt.cpp\
+    ../src/BinderCover.cpp\
+    ../src/Binders.cpp\
     ../src/BoosterOpening.cpp\
     ../src/CardBurn.cpp\
     ../src/DeckBoxes.cpp\
@@ -140,6 +142,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/Translate.cpp\
     ../src/TranslateKeys.cpp\
     ../src/Trash.cpp\
+    ../src/TrophyPage.cpp\
     ../src/utils.cpp\
     ../src/WCachedResource.cpp\
     ../src/WDataSrc.cpp\

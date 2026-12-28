@@ -8,7 +8,7 @@
 
 class MTGCard;
 
-/** The art of cards on the deck boxes.
+/** The art of cards on the things the player keeps cards in: the binders and the deck boxes.
     The whole picture of a card is loaded once, a small averaged copy of what is shown is made, and the big one is let go. */
 class CoverArt
 {
@@ -29,9 +29,11 @@ public:
         JQuadPtr keep;
     };
 
-    explicit CoverArt(bool copies = false); //copies: the small copies stay on the memory card, in User/boxart: the next time one is there at once
+    explicit CoverArt(bool several = false, bool copies = false); //several: many are on screen at once, their pictures are loaded one after the other
+    //copies: the small copies stay on the memory card, in User/boxart: the next time one is there at once
     ~CoverArt();
     void update(float dt) { mTime += dt; }
+    void wait(float seconds); //nothing is loaded before that
     void forget();
     //False: it is not there (yet). Width and height are what it covers on the screen. Without "ask" nothing is loaded;
     //with "small" the thumbnail stands in for it, if there is one
@@ -49,6 +51,7 @@ private:
     };
     typedef std::map<std::pair<int, int>, Piece> Pieces;
     Pieces mPieces;
+    bool mSeveral;
     bool mCopies;
     int mFor;  //the card whose picture is on its way, or -1
     float mAt; //since when

@@ -7,9 +7,6 @@
     <ClCompile Include="src\Tasks.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="src\GameStateAwards.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
     <ClCompile Include="src\ActionElement.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -116,6 +113,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameState.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameStateBinders.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameStateDeckViewer.cpp">
@@ -274,6 +274,12 @@
     <ClCompile Include="src\CoverArt.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\BinderCover.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Binders.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\BoosterOpening.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -308,6 +314,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\Trash.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\TrophyPage.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\WDataSrc.cpp">
@@ -388,9 +397,6 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\Tasks.h">
-      <Filter>inc</Filter>
-    </ClInclude>
-    <ClInclude Include="include\GameStateAwards.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\ActionElement.h">
@@ -496,6 +502,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameState.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GameStateBinders.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameStateDeckViewer.h">
@@ -666,6 +675,12 @@
     <ClInclude Include="include\CoverArt.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\BinderCover.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Binders.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\BoosterOpening.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -691,6 +706,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\Trash.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\TrophyPage.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\utils.h">

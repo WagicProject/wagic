@@ -15,7 +15,7 @@
 class DeckPanel
 {
 public:
-    DeckPanel() : mRest(0), mAge(0), mDeck(NULL), mArt(true) {}
+    DeckPanel() : mRest(0), mAge(0), mDeck(NULL), mArt(false, true) {}
     void update(bool same, float dt); //same: the cursor is still on the same deck
     void render(DeckMetaData * deck, const string& name, const string& text, bool boxes);
     void picture(DeckMetaData * deck, float x, float y, bool boxes);

@@ -22,7 +22,7 @@
 #include "GameStateDuel.h"
 #include "GameStateOptions.h"
 #include "GameStateShop.h"
-#include "GameStateAwards.h"
+#include "GameStateBinders.h"
 #include "GameStateStory.h"
 #include "DeckStats.h"
 #include "DeckMetaData.h"
@@ -282,11 +282,12 @@ void GameApp::Create()
     mGameStates[GAME_STATE_OPTIONS] = NEW GameStateOptions(this);
     mGameStates[GAME_STATE_OPTIONS]->Create();
 
-    mGameStates[GAME_STATE_AWARDS] = NEW GameStateAwards(this);
-    mGameStates[GAME_STATE_AWARDS]->Create();
 
     mGameStates[GAME_STATE_STORY] = NEW GameStateStory(this);
     mGameStates[GAME_STATE_STORY]->Create();
+
+    mGameStates[GAME_STATE_BINDERS] = NEW GameStateBinders(this);
+    mGameStates[GAME_STATE_BINDERS]->Create();
 
     mGameStates[GAME_STATE_TRANSITION] = NULL;
 

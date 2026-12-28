@@ -7,7 +7,7 @@
 #include "CoverArt.h"
 #include "DeckBoxes.h"
 
-/** "Personalize": the name, the box, the colour and the picture of a deck. The lines on the left,
+/** "Personalize": the name, the box, the colour and the picture of a deck, or of one of the player's binders. The lines on the left,
     what it looks like on the right. Whoever shows it calls update and render until it is closed, and save if it goes away before that. */
 class Personalize
 {
@@ -28,11 +28,13 @@ protected:
     int mCard; //0: automatic
     CoverArt mArt;
 
+    virtual bool has(int) const { return true; }     //is there such a line?
     virtual bool canUse(int line) const = 0;         //or is it grey?
     virtual std::string value(int line) const = 0;
     virtual std::string about(int line) const = 0;   //a few words on it
     virtual void step(int line, int by) = 0;
     virtual void automatic() = 0;
+    virtual std::string proper(const std::string& typed) const { return typed; }
     virtual void renderPreview(bool ask) = 0;
     virtual void store() = 0;
 

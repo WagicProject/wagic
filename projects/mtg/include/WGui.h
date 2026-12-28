@@ -610,38 +610,6 @@ protected:
 };
 
 /**
-  An item used to represent an award, can also function as a button for more details. 
-  Visibility and selectability are dependent on whether or not the award has been unlocked.
-*/
-class WGuiAward: public WGuiItem
-{
-public:
-    WGuiAward(int _id, string name, string _text, string _details = "");
-    WGuiAward(string _id, string name, string _text, string _details = "");
-    virtual ~WGuiAward();
-    virtual void Render();
-    virtual bool Selectable()
-    {
-        return Visible();
-    }
-    ;
-    virtual bool Visible();
-    virtual int getId()
-    {
-        return id;
-    }
-    ;
-    virtual void Underlay();
-    virtual void Overlay();
-
-protected:
-    string details;
-    int id;
-    string textId;
-    string text;
-};
-
-/**
   When the decorated items are members of a WGuiList, causes them to render in two columns.
 */
 class WGuiSplit: public WGuiItem

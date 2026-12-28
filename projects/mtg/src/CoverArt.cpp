@@ -213,14 +213,20 @@ namespace
     }
 }
 
-CoverArt::CoverArt(bool copies) :
-    mCopies(copies), mFor(-1), mAt(-10), mTime(0)
+CoverArt::CoverArt(bool several, bool copies) :
+    mSeveral(several), mCopies(copies), mFor(-1), mAt(-10), mTime(0)
 {
 }
 
 CoverArt::~CoverArt()
 {
     forget();
+}
+
+void CoverArt::wait(float seconds)
+{
+    mFor = 0;
+    mAt = mTime - kGiveUp + seconds;
 }
 
 void CoverArt::forget()
@@ -271,8 +277,8 @@ bool CoverArt::find(MTGCard * card, Crop crop, float width, float height, Art& a
         whole = pictures->RetrieveCard(card, RETRIEVE_EXISTING);
         if (isPlaceholder(whole.get()) && ask)
         {
-            //not for ever
-            const bool busy = mFor >= 0 && mTime - mAt <= kGiveUp && mFor == card->getMTGId();
+            //one after the other where there are several, and not for ever
+            const bool busy = mFor >= 0 && mTime - mAt <= kGiveUp && (mSeveral || mFor == card->getMTGId());
             if (piece.asked < 3 && !busy)
             {
                 whole = pictures->RetrieveCard(card);

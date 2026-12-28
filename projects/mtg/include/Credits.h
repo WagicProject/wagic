@@ -42,6 +42,8 @@ class Credits
 {
 private:
     time_t gameLength;
+    string giveTrophies();
+    void announce(const string& option, const string& picture);
     int isDifficultyUnlocked(DeckStats * stats);
     int isEvilTwinUnlocked();
     int isCommanderUnlocked();

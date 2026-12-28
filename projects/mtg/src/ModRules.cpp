@@ -64,6 +64,10 @@ int ModRulesMenuItem::strToAction(string str)
          return MENUITEM_EXIT;
      if (str.compare("trophies") == 0)
          return MENUITEM_TROPHIES;
+     if (str.compare("binders") == 0)
+         return MENUITEM_BINDERS;
+     if (str.compare("collection") == 0) //the binders, the sets and the trophies
+         return MENUITEM_COLLECTION;
 
      return MENUITEM_PLAY;
 }
@@ -91,7 +95,9 @@ int  ModRulesMenuItem::getMatchingGameState(int actionId)
     case MENUITEM_OPTIONS:
         return GAME_STATE_OPTIONS;
     case MENUITEM_TROPHIES:
-        return GAME_STATE_AWARDS;
+    case MENUITEM_BINDERS:
+    case MENUITEM_COLLECTION:
+        return GAME_STATE_BINDERS;
     default:
         return GAME_STATE_NONE;
     }

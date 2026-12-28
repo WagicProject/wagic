@@ -65,11 +65,15 @@ public:
         TRANSITIONS,
         SKIPPACKOPENING,
         CLASSICPACKS,
+        NOFOILPREVIEW,
+        NOCARDGLARE,
         NOFOILEFFECTS,
         NOFOILPARTY,
         NOMENUSOUNDS,
         NODUELPOINTER,
         CLASSICLOADING,
+        SINGLESHELF,
+        NOSHELFMOTION,
         DISABLEIMPACT,
         DISABLEAUTOMANA,
         FONT,
@@ -103,6 +107,9 @@ public:
         RANDOMDECK_MODE_UNLOCKED,    
         AWARD_COLLECTOR,
         COMMANDER_MODE_UNLOCKED,
+        AWARD_FIRSTWIN,
+        AWARD_QUICK,
+        AWARD_ALLSETS, //the binder of every set is complete
         LAST_NAMED, //Any option after this does not look up in optionNames.
         SET_UNLOCKS = LAST_NAMED + 1, //For sets.
         EXIT,
@@ -166,6 +173,9 @@ public:
     virtual bool read(string input);
     virtual bool giveAward(); //Returns false if already awarded
     virtual bool isViewed();
+    //Won in a duel. A mode can also be switched on by hand in the file ("prx_horde=1"): then it is open, with no date
+    bool won() const { return number && achieved != kNoDate; }
+    time_t when() const { return achieved; }
 
     virtual void setViewed(bool v = true)
     {
@@ -173,6 +183,7 @@ public:
     }
 
 private:
+    enum { kNoDate = 1 };
     time_t achieved; //When was it awarded?
     bool viewed;     //Flag it as "New!" or not.  
 };

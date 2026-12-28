@@ -96,6 +96,10 @@ namespace
         { "Special card effects", "The shine of the special cards you earned." },
         { "Celebrate foils in packs", "Lights and a fanfare when a pack holds a foil." },
         { "Menu sounds", "Small sounds as you move through the menus, decks and cards." },
+        { "Tilt cards up close", "In a binder, the stick tilts the card you look at." },
+        { "Light on plain cards", "A soft reflection glides over the card you tilt." },
+        { "Show one binder shelf at a time", "Larger binders, one shelf on the screen." },
+        { "Moving binder shelves", "The shelf slides when you go up or down." },
         { "Pack opening animation", "Opens packs card by card. Without it you see all the cards at once." },
         { "Use classic pack animation", "Opens packs the way it used to be." },
         { "Show Tokens in Editor", "Lists the tokens with the cards." },
@@ -193,6 +197,10 @@ void GameStateOptions::Start()
     list->Add(NEW OptionInteger(Options::BLKBORDER, "All Black Borders"));
     addReversed(list, Options::NOFOILEFFECTS, "Special card effects");
     addReversed(list, Options::NOFOILPARTY, "Celebrate foils in packs");
+    addReversed(list, Options::NOFOILPREVIEW, "Tilt cards up close");
+    addReversed(list, Options::NOCARDGLARE, "Light on plain cards");
+    list->Add(NEW OptionInteger(Options::SINGLESHELF, "Show one binder shelf at a time"));
+    addReversed(list, Options::NOSHELFMOTION, "Moving binder shelves");
     addReversed(list, Options::SKIPPACKOPENING, "Pack opening animation");
     list->Add(NEW OptionInteger(Options::CLASSICPACKS, "Use classic pack animation"));
     list->Add(NEW OptionInteger(Options::SHOWTOKENS, "Show Tokens in Editor"));

@@ -71,6 +71,8 @@ SOURCES += \
         src/CardSelector.cpp\
         src/BoosterOpening.cpp\
         src/CardBurn.cpp\
+        src/Binders.cpp\
+        src/GameStateBinders.cpp\
         src/DeckShare.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
@@ -94,7 +96,7 @@ SOURCES += \
         src/GameLauncher.cpp\
         src/GameObserver.cpp\
         src/GameOptions.cpp\
-        src/GameStateAwards.cpp\
+        src/TrophyPage.cpp\
         src/GameState.cpp\
         src/GameStateDeckViewer.cpp\
         src/GameStateDuel.cpp\
@@ -156,6 +158,7 @@ SOURCES += \
         src/Tasks.cpp\
         src/TextScroller.cpp\
         src/CoverArt.cpp\
+        src/BinderCover.cpp\
         src/DeckBoxes.cpp\
         src/Personalize.cpp\
         src/ThisDescriptor.cpp\
@@ -178,6 +181,8 @@ SOURCES += \
 HEADERS  += \
         include/BoosterOpening.h\
         include/CardBurn.h\
+        include/Binders.h\
+        include/GameStateBinders.h\
         include/SavedFiles.h\
         include/DeckShare.h\
         include/PanelLook.h\
@@ -219,7 +224,7 @@ HEADERS  += \
         include/MTGAbility.h\
         include/Subtypes.h\
         include/ActionStack.h\
-        include/GameStateAwards.h\
+        include/TrophyPage.h\
         include/MTGCard.h\
         include/AIMomirPlayer.h\
         include/GameStateDeckViewer.h\
@@ -239,6 +244,7 @@ HEADERS  += \
         include/MTGGamePhase.h\
         include/Tasks.h\
         include/CoverArt.h\
+        include/BinderCover.h\
         include/DeckBoxes.h\
         include/Personalize.h\
         include/CardDescriptor.h\

@@ -7,6 +7,8 @@
 
 #include <JRenderer.h>
 #include "GameStateShop.h"
+#include "Binders.h"
+#include "GameStateBinders.h"
 #include "GameStateMenu.h"
 #include "GameApp.h"
 #include "MTGDeck.h"
@@ -392,6 +394,8 @@ void GameStateShop::startOpening(const string& name)
 {
     SAFE_DELETE(boosterOpening);
 
+    //the binders show which cards arrived since the player last looked
+    vector<int> newCards;
     vector<MTGCard *> foilCandidates;
     std::set<int>& foils = playerdata->collection->foilPrintings;
     for (map<int, int>::iterator it = booster->cards.begin(); it != booster->cards.end(); ++it)
@@ -400,9 +404,12 @@ void GameStateShop::startOpening(const string& name)
         MTGCard * card = booster->getCardById(it->first);
         if (!card) continue;
         const int id = card->getMTGId();
+        if (!myCollection->countByName(card))
+            newCards.push_back(id);
         if (id > 0 && card->getRarity() != Constants::RARITY_T && !foils.count(id))
             foilCandidates.push_back(card);
     }
+    BinderData::noteNewCards(newCards);
 
     // The finish belongs to this printing. Earn it at purchase, even if the reveal is skipped.
     if (!foilCandidates.empty() && rand() % 6 == 0)
@@ -413,6 +420,11 @@ void GameStateShop::startOpening(const string& name)
 
     if (options[Options::SKIPPACKOPENING].number)
         return;
+
+    //what the binders of these sets hold so far
+    std::set<int> owned;
+    for (map<int, int>::iterator it = playerdata->collection->cards.begin(); it != playerdata->collection->cards.end(); ++it)
+        if (it->second > 0) owned.insert(it->first);
 
     vector<BoosterOpening::Pull> pulls;
     for (map<int, int>::iterator it = booster->cards.begin(); it != booster->cards.end(); ++it)
@@ -425,12 +437,27 @@ void GameStateShop::startOpening(const string& name)
         {
             BoosterOpening::Pull pull(card, isNew && copies == 0);
             pull.foil = card == mFoilReward && copies == 0;
+            pull.toBinder = copies == 0 && GameStateBinders::holds(card) && !owned.count(it->first);
             pulls.push_back(pull);
         }
     }
     std::random_shuffle(pulls.begin(), pulls.end());
     std::stable_sort(pulls.begin(), pulls.end(), isRevealedBefore);
     boosterOpening = NEW BoosterOpening(name, pulls);
+
+    map<int, std::pair<int, int> > binders; //of each set in the pack: cards the player has, cards in all
+    for (size_t i = 0; i < pulls.size(); ++i)
+        if (pulls[i].toBinder) binders[pulls[i].card->setId] = std::make_pair(0, 0);
+    MTGAllCards * all = MTGCollection();
+    for (map<int, MTGCard *>::iterator it = all->collection.begin(); it != all->collection.end() && binders.size(); ++it)
+    {
+        map<int, std::pair<int, int> >::iterator binder = binders.find(it->second->setId);
+        if (binder == binders.end() || !GameStateBinders::holds(it->second)) continue;
+        ++binder->second.second;
+        if (owned.count(it->first)) ++binder->second.first;
+    }
+    for (map<int, std::pair<int, int> >::iterator it = binders.begin(); it != binders.end(); ++it)
+        boosterOpening->addBinder(it->first, it->second.first, it->second.second);
 }
 
 int GameStateShop::purchasePrice(int offset)
