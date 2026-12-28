@@ -59,7 +59,7 @@ Negate (M12) (*) * 1
 Oblivion Ring (*) * 1
 Opal Palace (*) * 1
 Palace Sentinels (*) * 1
-Pegasus Guardian (*) * 1
+Pegasus Guardian // Rescue the Foal (*) * 1
 Plains (*) * 4
 Plains (WOE) (*) * 4
 Plains (LCI) (*) * 4
