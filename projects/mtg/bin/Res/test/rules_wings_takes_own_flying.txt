@@ -1,0 +1,35 @@
+#NAME: proof_04_wings_takes_own_flying
+#DESC: Wind Drake flies by itself, also after 'gains flying until end of turn' has ended.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Wings of Velis Vel
+inplay:Wind Drake
+manapool:{1}{U}
+[PLAYER2]
+hand:Plummet
+inplay:889,890
+library:1386,1387
+[DO]
+Wings of Velis Vel
+Wind Drake
+no
+no
+goto untap
+goto firstmain
+889
+890
+Plummet
+Wind Drake
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Wind Drake,Wings of Velis Vel
+[PLAYER2]
+hand:1387
+library:1386
+graveyard:Plummet
+inplay:889,890
+[END]

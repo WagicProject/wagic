@@ -1,0 +1,25 @@
+#Storm the Vault: a Treasure for the combat damage of Glistener Elf (infect)
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:439834,Glistener Elf
+[PLAYER2]
+
+[DO]
+next
+Glistener Elf
+next
+next
+show
+next
+no
+no
+show
+next
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:439834,Glistener Elf,-439834
+[PLAYER2]
+poisonCount:1
+[END]

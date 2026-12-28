@@ -1,0 +1,21 @@
+#Demon's Due: scry 2, then draw two cards and lose 2 life, once
+[INIT]
+firstmain
+[PLAYER1]
+hand:Demon's Due
+library:Forest,Forest,Forest,Forest,Forest,Forest
+manapool:{3}{B}
+[PLAYER2]
+[DO]
+Demon's Due
+done
+done
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Demon's Due
+hand:*,*
+library:*,*,*,*
+life:18
+[PLAYER2]
+[END]

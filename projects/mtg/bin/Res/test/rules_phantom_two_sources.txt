@@ -1,0 +1,22 @@
+#Phantom Centaur (3 counters) blocked by three: one counter goes, it lives (ruling 2022-12-08)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Phantom Centaur
+[PLAYER2]
+inplay:Craw Wurm,Hill Giant,Grizzly Bears
+[DO]
+Phantom Centaur
+next
+Craw Wurm
+Hill Giant
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Phantom Centaur
+[PLAYER2]
+inplay:Hill Giant,Grizzly Bears
+graveyard:Craw Wurm
+[END]

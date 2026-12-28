@@ -1,0 +1,27 @@
+#Eerie Ultimatum: "any number of permanent cards with different names": the second Bog Imp cannot be chosen
+[INIT]
+firstmain
+[PLAYER1]
+hand:Eerie Ultimatum
+graveyard:1730,2090,Hill Giant
+manapool:{W}{W}{B}{B}{B}{G}{G}
+[PLAYER2]
+[DO]
+Eerie Ultimatum
+no
+no
+choice 0
+1730
+2090
+Hill Giant
+confirm
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:1730,Hill Giant
+graveyard:2090,Eerie Ultimatum
+[PLAYER2]
+[END]

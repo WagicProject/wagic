@@ -1,0 +1,21 @@
+#Knight of Malice, "hexproof from white", can still be the target of the own white Swords to Plowshares
+[INIT]
+firstmain
+[PLAYER1]
+hand:Swords to Plowshares
+inplay:Knight of Malice
+manapool:{W}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Swords to Plowshares
+Knight of Malice
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Swords to Plowshares
+exile:Knight of Malice
+life:22
+[PLAYER2]
+inplay:Grizzly Bears
+[END]

@@ -1,0 +1,22 @@
+#Stalwart Successor: when Polukranos becomes monstrous it gets one more counter, once in a turn (it got counters for ever)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Stalwart Successor,373549
+manapool:{G}{1}{1}
+[PLAYER2]
+library:Swamp,Swamp
+[DO]
+373549
+goto attackers
+373549
+choice 0
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Stalwart Successor,373549
+[PLAYER2]
+library:*,*
+life:13
+[END]

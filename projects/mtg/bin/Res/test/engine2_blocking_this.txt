@@ -1,0 +1,35 @@
+#Knight of Dusk destroys a creature that blocks it, not one that blocks another attacker
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Knight of Dusk,Grizzly Bears,Swamp,Snow-Covered Swamp
+[PLAYER2]
+inplay:Wall of Stone,Wall of Wood
+[DO]
+next
+Knight of Dusk
+Grizzly Bears
+next
+Wall of Stone
+Wall of Wood
+Wall of Wood
+next
+yes
+Swamp
+Snow-Covered Swamp
+Knight of Dusk
+Wall of Wood
+Wall of Stone
+show
+endinterruption
+next
+next
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Knight of Dusk,Grizzly Bears,Swamp,Snow-Covered Swamp
+[PLAYER2]
+inplay:Wall of Wood
+graveyard:Wall of Stone
+[END]

@@ -1,0 +1,23 @@
+#madness: discarded at cleanup, Fiery Temper goes to exile and may be cast
+[INIT]
+endofturn
+[PLAYER1]
+hand:Grizzly Bears,Fiery Temper,Forest,Swamp,Island,Plains,Hill Giant,Shock
+inplay:Mountain
+library:Badlands
+[PLAYER2]
+library:Tundra
+[DO]
+next
+no
+Fiery Temper
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:Grizzly Bears,Forest,Swamp,Island,Plains,Hill Giant,Shock
+exile:Fiery Temper
+inplay:Mountain
+library:Badlands
+[PLAYER2]
+library:Tundra
+[END]

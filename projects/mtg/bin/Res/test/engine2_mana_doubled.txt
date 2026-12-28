@@ -1,0 +1,20 @@
+#Mana Reflection still doubles all the mana
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Mana Reflection,Ancient Tomb,Forest
+[PLAYER2]
+
+[DO]
+Ancient Tomb
+Forest
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:18
+inplay:Mana Reflection,Ancient Tomb,Forest
+manapool:{C}{C}{C}{C}{G}{G}
+[PLAYER2]
+
+[END]

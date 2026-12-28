@@ -1,0 +1,22 @@
+#Captain Eberhart: a card drawn on a later turn costs {1} less
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Captain Eberhart,Forest
+library:Island,Grizzly Bears
+[PLAYER2]
+library:Swamp
+[DO]
+eot
+eot
+goto firstmain
+Forest
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Captain Eberhart,Forest,Grizzly Bears
+library:Island
+[PLAYER2]
+hand:Swamp
+[END]

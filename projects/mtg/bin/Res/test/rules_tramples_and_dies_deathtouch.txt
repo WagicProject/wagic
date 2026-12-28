@@ -1,0 +1,28 @@
+#Stealer of Secrets with Rancor, blocked by Typhoid Rats: tramples and dies at once, still draws
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Stealer of Secrets
+hand:Rancor
+manapool:{G}
+library:Hill Giant,Craw Wurm
+[PLAYER2]
+inplay:Typhoid Rats
+[DO]
+Rancor
+Stealer of Secrets
+goto combatattackers
+Stealer of Secrets
+next
+Typhoid Rats
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+hand:Rancor,Craw Wurm
+graveyard:Stealer of Secrets
+library:Hill Giant
+[PLAYER2]
+graveyard:Typhoid Rats
+life:17
+[END]

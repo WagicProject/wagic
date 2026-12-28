@@ -19,6 +19,7 @@ class GuiLayer;
 class Targetable;
 class WEvent;
 
+class MayAbility;
 class ActionLayer: public GuiLayer, public JGuiListener
 {
 public:
@@ -26,6 +27,10 @@ public:
     Targetable * menuObject;
     SimpleMenu * abilitiesMenu;
     SimpleMenu * abilitiesTriggered;
+    //What the lines of the menu stand for. The number of a line is the place its ability had in mObjects as the menu opened:
+    //when others leave while the menu is open, that place belongs to another one or to nobody
+    vector<ActionElement *> menuAbilities;
+    ActionElement * menuAbility(size_t line) const { return line < menuAbilities.size() ? menuAbilities[line] : NULL; }; //NULL: "Cancel", or gone
     MTGCardInstance * currentActionCard;
     int stuffHappened;
     virtual void Render();
@@ -37,6 +42,7 @@ public:
     ActionElement * isWaitingForAnswer();
     int isReactingToTargetClick(Targetable * card);
     int receiveEventPlus(WEvent * event);
+    int multiplier(WEvent * event); //of the damage or life that is about to be dealt or gained
     int reactToTargetClick(Targetable * card);
     int isReactingToClick(MTGCardInstance * card);
     bool getMenuIdFromCardAbility(MTGCardInstance *card, MTGAbility *ability, int& menuId);
@@ -44,15 +50,18 @@ public:
     int reactToClick(ActionElement * ability, MTGCardInstance * card);
     int reactToTargetClick(ActionElement * ability, Targetable * card);
     int stillInUse(MTGCardInstance * card);
-    void setMenuObject(Targetable * object, bool must = false);
+    void setMenuObject(Targetable * object, bool must = false, MayAbility * asking = NULL);
+    bool lordGives(MTGCardInstance * card, int keyword); //or takes all abilities away (keyword -1): it applies to this card as it enters
     void setCustomMenuObject(Targetable * object, bool must = false,vector<MTGAbility*>abilities = vector<MTGAbility*>(),string customName = "");
     void ButtonPressed(int controllerid, int controlid);
     void ButtonPressedOnMultipleChoice(int choice = -1);
     void doReactTo(int menuIndex);
     void cancelPayment();
+    Player * windowOwner() const; //the player who chooses in the window of revealed cards that is open, or NULL
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);
+    bool castsWithoutPaying(MTGCardInstance * card); //"activate castcard(..)" waits for the targets of this card
     int checkCantCancel(){return cantCancel;};
     
     //Removes from game but does not move the element to garbage. The caller must take care of deleting the element.
@@ -61,6 +70,8 @@ public:
     bool moveToGarbage(ActionElement * e);
     
     void cleanGarbage(bool all = false); //all: also what still waits on the stack
+    bool costsChanged; //some ability costs more or less than its card says
+    void refreshAbilityCosts();
     vector<ALoseAbilities *> takers; //these are taking all abilities away from their card right now
 
 protected:

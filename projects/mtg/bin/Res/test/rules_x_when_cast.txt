@@ -1,0 +1,22 @@
+#Vial Smasher the Fierce: damage equal to the mana value of the first spell: Blaze with X=3 has 4
+[INIT]
+firstmain
+[PLAYER1]
+hand:Blaze
+inplay:Vial Smasher the Fierce
+manapool:{3}{R}
+[PLAYER2]
+[DO]
+Blaze
+choice 3
+choice 0
+choice 0
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Blaze
+inplay:Vial Smasher the Fierce
+[PLAYER2]
+life:13
+[END]

@@ -1,0 +1,18 @@
+#NAME: Corrupted Roots (enchant Forest or Plains) stays on a Forest
+[INIT]
+firstmain
+[PLAYER1]
+hand:Corrupted Roots
+manapool:{B}
+[PLAYER2]
+inplay:Forest
+[DO]
+Corrupted Roots
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Corrupted Roots
+[PLAYER2]
+inplay:Forest
+[END]

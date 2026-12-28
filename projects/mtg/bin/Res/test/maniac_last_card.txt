@@ -1,0 +1,21 @@
+#Laboratory Maniac: drawing the last card does not win yet
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Laboratory Maniac
+hand:Reach Through Mists
+library:Forest
+manapool:{U}
+[PLAYER2]
+
+[DO]
+Reach Through Mists
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Laboratory Maniac
+hand:Forest
+graveyard:Reach Through Mists
+[PLAYER2]
+
+[END]

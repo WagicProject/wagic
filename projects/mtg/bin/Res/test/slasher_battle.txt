@@ -1,0 +1,28 @@
+#War-Trained Slasher attacks a battle: its power doubles, Swords to Plowshares gives 8 life
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:War-Trained Slasher,Invasion of Zendikar,Plains
+hand:Swords to Plowshares
+[PLAYER2]
+
+[DO]
+next
+next
+War-Trained Slasher
+choice 1
+choice 0
+goto secondmain
+Plains
+Swords to Plowshares
+War-Trained Slasher
+[ASSERT]
+SECONDMAIN
+[PLAYER1]
+inplay:Plains,*
+exile:War-Trained Slasher
+graveyard:Swords to Plowshares
+life:28
+[PLAYER2]
+
+[END]

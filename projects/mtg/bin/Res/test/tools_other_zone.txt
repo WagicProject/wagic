@@ -1,0 +1,17 @@
+#Embalmer's Tools: an ability on the battlefield costs the same
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Embalmer's Tools,Drudge Skeletons,Royal Assassin
+manapool:{B}
+[PLAYER2]
+
+[DO]
+Drudge Skeletons
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Embalmer's Tools,Drudge Skeletons,Royal Assassin
+[PLAYER2]
+
+[END]

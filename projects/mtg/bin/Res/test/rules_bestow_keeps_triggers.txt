@@ -1,0 +1,33 @@
+#Thassa's Emissary on Eager Cadet; the Cadet dies, the Emissary is a creature again and still draws a card for combat damage
+[INIT]
+firstmain
+[PLAYER1]
+hand:Thassa's Emissary,Doom Blade
+inplay:Eager Cadet
+library:Swamp,Swamp,Swamp,Swamp
+manapool:{5}{U}{1}{B}
+[PLAYER2]
+library:Swamp,Swamp,Swamp
+[DO]
+Thassa's Emissary
+choice 1
+Eager Cadet
+Doom Blade
+Eager Cadet
+eot
+eot
+goto attackers
+Thassa's Emissary
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Thassa's Emissary
+graveyard:Eager Cadet,Doom Blade
+hand:*,*
+library:*,*
+[PLAYER2]
+hand:*
+library:*,*
+life:17
+[END]

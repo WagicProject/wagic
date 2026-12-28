@@ -1,0 +1,17 @@
+#Macabre Waltz with no creature card in the graveyard: it can be cast, only to discard
+[INIT]
+firstmain
+[PLAYER1]
+hand:Macabre Waltz,Forest
+manapool:{1}{B}
+[PLAYER2]
+[DO]
+Macabre Waltz
+choice 0
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Macabre Waltz,Forest
+[PLAYER2]
+[END]

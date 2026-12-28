@@ -1,0 +1,30 @@
+#A creature with an Aura of the opponent (Pacifism) is not modified: it dies without a Spirit from Akki Ember-Keeper; with an own Aura there is one
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Pacifism,Holy Strength,Lightning Strike
+inplay:Hill Giant
+manapool:{R}{R}{R}{W}{W}{W}
+[PLAYER2]
+inplay:Akki Ember-Keeper,Grizzly Bears
+[DO]
+Pacifism
+Grizzly Bears
+no
+no
+Shock
+Grizzly Bears
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Holy Strength,Lightning Strike
+inplay:Hill Giant
+graveyard:Shock,Pacifism
+manapool:{R}{W}{W}
+[PLAYER2]
+inplay:Akki Ember-Keeper
+graveyard:Grizzly Bears
+[END]

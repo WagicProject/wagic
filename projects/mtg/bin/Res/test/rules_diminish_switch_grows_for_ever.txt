@@ -1,0 +1,46 @@
+#NAME: proof_09_diminish_switch_grows_for_ever
+#DESC: After the turn Giant Spider is 2/4 again: two Shocks kill it (it is 3/7).
+[INIT]
+firstmain
+[PLAYER1]
+hand:Twisted Image,Diminish
+inplay:Giant Spider
+manapool:{U}{U}
+library:1388,2377
+[PLAYER2]
+hand:5143,13074
+inplay:591,891
+library:1386,1387
+[DO]
+Diminish
+Giant Spider
+no
+no
+Twisted Image
+Giant Spider
+no
+no
+goto untap
+goto firstmain
+591
+5143
+Giant Spider
+no
+no
+891
+13074
+Giant Spider
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Giant Spider,Twisted Image,Diminish
+hand:2377
+library:1388
+[PLAYER2]
+inplay:591,891
+graveyard:5143,13074
+hand:1387
+library:1386
+[END]

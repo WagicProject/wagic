@@ -1,0 +1,22 @@
+#Footbottom Feast without targets still draws one card
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Footbottom Feast
+graveyard:Grizzly Bears
+library:Forest,Island
+manapool:{2}{B}
+[PLAYER2]
+
+[DO]
+Footbottom Feast
+choice 1
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:Island
+library:Forest
+graveyard:Grizzly Bears,Footbottom Feast
+[PLAYER2]
+
+[END]

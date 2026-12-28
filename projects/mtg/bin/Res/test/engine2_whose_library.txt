@@ -1,0 +1,47 @@
+#Liliana Vess: after her +1 was aimed at the opponent, her -2 still searches your own library
+[INIT]
+firstmain
+[PLAYER1]
+hand:Liliana Vess
+manapool:{3}{B}{B}
+library:Ornithopter,Hill Giant,Grizzly Bears,Craw Wurm
+[PLAYER2]
+hand:Shock
+library:Raging Goblin,Forest,Island
+[DO]
+Liliana Vess
+no
+no
+show
+Liliana Vess
+choice 0
+p2
+no
+no
+show
+choice 0
+Shock
+show
+eot
+eot
+goto firstmain
+show
+Liliana Vess
+choice 1
+no
+no
+show
+choice 0
+Hill Giant
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Craw Wurm
+library:Ornithopter,Grizzly Bears,Hill Giant
+inplay:Liliana Vess
+[PLAYER2]
+graveyard:Shock
+library:Raging Goblin,Forest
+hand:Island
+[END]

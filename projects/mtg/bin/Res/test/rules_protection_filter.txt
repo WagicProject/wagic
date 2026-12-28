@@ -1,0 +1,17 @@
+#A creature with protection from red is not a red creature. Anger of the Gods: a (red) creature that would die is exiled
+[INIT]
+firstmain
+[PLAYER1]
+hand:Anger of the Gods
+manapool:{1}{R}{R}
+[PLAYER2]
+inplay:Goblin Piker,Grizzly Bears
+[DO]
+Anger of the Gods
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Anger of the Gods
+[PLAYER2]
+exile:Goblin Piker,Grizzly Bears
+[END]

@@ -35,6 +35,11 @@ NextGamePhase requested by user
 */
 int NextGamePhase::resolve()
 {
+    //Someone did something before the phase could end: the player may still answer with a creature or a sorcery, and ends it again.
+    //Not the computer, it would go on asking for ever
+    const GamePhase phase = observer->getCurrentGamePhase();
+    if ((!observer->currentPlayer->isAI() || observer->currentPlayer->playMode == Player::MODE_TEST_SUITE) && (phase == MTG_PHASE_FIRSTMAIN || phase == MTG_PHASE_SECONDMAIN) && answered)
+        return 1;
     observer->userRequestNextGamePhase(false, false);
     return 1;
 }
@@ -64,7 +69,7 @@ void NextGamePhase::Render()
 }
 
 NextGamePhase::NextGamePhase(GameObserver* observer, int id) :
-Interruptible(observer, id)
+Interruptible(observer, id), answered(false)
 {
     mHeight = 40;
     type = ACTION_NEXTGAMEPHASE;
@@ -233,6 +238,26 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
 /* Ability */
 int StackAbility::resolve()
 {
+    if (amount && ability->source && dynamic_cast<TriggeredAbility *>(ability))
+    {
+        ability->source->thatmuch = amount;
+        if (ability->source->target && (ability->source->hasSubtype(Subtypes::TYPE_AURA) || ability->source->hasSubtype(Subtypes::TYPE_EQUIPMENT)))
+            ability->source->target->thatmuch = amount;
+    }
+    TargetChooser * chooser = targets.size() ? ability->getActionTc() : NULL;
+    if (chooser)
+    {
+        if (chooser->targetter) //a target that is none any more (it got hexproof) is left alone
+            for (size_t i = targets.size(); i-- > 0;)
+            {
+                MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(targets[i]);
+                if (card && (card->isPhased || !chooser->canTarget(card)))
+                    targets.erase(targets.begin() + i);
+            }
+        chooser->setTargetsTo(targets);
+        if (targets.empty())
+            return 0;
+    }
     return (ability->resolve());
 }
 void StackAbility::Render()
@@ -249,17 +274,16 @@ void StackAbility::Render()
     Targetable * _target = ability->target;
     if (ability->getActionTc())
     {
-        Targetable * t = ability->getActionTc()->getNextTarget();
-        if (t)
-            _target = t;
+        const vector<Targetable *> & aims = targets.size() ? targets : ability->getActionTc()->getTargetsFrom();
+        if (aims.size() && aims[0])
+            _target = aims[0];
 
-        
     //test vector quads
-        if(ability->getActionTc()->getTargetsFrom().size())
+        if(aims.size())
         {
-            for(size_t i = 0; i < ability->getActionTc()->getTargetsFrom().size(); i++)
+            for(size_t i = 0; i < aims.size(); i++)
             {
-                Targetable * tt = ability->getActionTc()->getTargetsFrom()[i];
+                Targetable * tt = aims[i];
                 if(tt)
                 {
                     MTGCardInstance* card = dynamic_cast<MTGCardInstance *>(tt);
@@ -325,6 +349,11 @@ StackAbility::StackAbility(GameObserver* observer, int id, MTGAbility * _ability
 Interruptible(observer, id), ability(_ability)
 {
     type = ACTION_ABILITY;
+    amount = _ability->source ? _ability->source->thatmuch : 0;
+    dealing = abs(observer->dealing); //the events of the damage may come when all of it is dealt
+    TargetAbility * aimed = dynamic_cast<TargetAbility *>(_ability);
+    if (aimed && aimed->getActionTc())
+        targets = aimed->getActionTc()->getTargetsFrom();
 }
 
 ostream& StackAbility::toString(ostream& out) const
@@ -470,6 +499,17 @@ int Spell::resolve()
         if(from != source->currentZone)
         {
             from = source->currentZone;//this happens when casting spells that belong to another player or casting a copy of someone elses spell.
+        }
+        MTGCardInstance * enchanted = tc && getNbTargets() == 1 ? getNextCardTarget() : NULL;
+        if (enchanted && (!tc->canTarget(enchanted) || enchanted->isPhased))
+        {
+            if (payResult == ManaCost::MANA_PAID_WITH_BESTOW)
+                SAFE_DELETE(tc); //it comes as a creature
+            else if (source->hasSubtype(Subtypes::TYPE_AURA))
+            {
+                source = p->game->putInZone(source, from, source->owner->game->graveyard); //it never was on the battlefield
+                return 0;
+            }
         }
         source = p->game->putInZone(source, from, p->game->battlefield);
         
@@ -828,6 +868,10 @@ int ActionStack::addAction(Interruptible * action)
     {
         interruptDecision[i] = NOT_DECIDED;
     }
+    if (action->type == ACTION_SPELL || action->type == ACTION_ABILITY)
+        for (size_t i = 0; i < mObjects.size(); ++i)
+            if (NextGamePhase * end = dynamic_cast<NextGamePhase *>(mObjects[i]))
+                end->answered = true;
     Add(action);
     lastActionController = observer->currentlyActing();
     DebugTrace("Action added to stack: " << action->getDisplayName());
@@ -845,6 +889,22 @@ Spell * ActionStack::addSpell(MTGCardInstance * _source, TargetChooser * tc, Man
     }
     Spell * spell = NEW Spell(observer, mObjects.size(), _source, tc, mana, payResult);
     addAction(spell);
+    if (storm > 0 && _source->isSorceryorInstant())
+        observer->receiveEvent(NEW WEventSpellCopied(_source));
+    if (spell->tc && spell->tc->targetter) //"when this becomes the target": now that the spell is cast
+    {
+        const vector<Targetable *> aims = spell->tc->getTargetsFrom();
+        for (size_t i = 0; i < aims.size(); ++i)
+        {
+            if (MTGCardInstance * aim = dynamic_cast<MTGCardInstance *>(aims[i]))
+                observer->receiveEvent(NEW WEventTarget(aim, _source, WEventTarget::CAST));
+            else if (Player * aim = dynamic_cast<Player *>(aims[i]))
+                observer->receiveEvent(NEW WEventTargetPlayer(aim, _source));
+            else if (Spell * aim = dynamic_cast<Spell *>(aims[i]))
+                if (aim->source)
+                    observer->receiveEvent(NEW WEventTarget(aim->source, _source, WEventTarget::CAST));
+        }
+    }
     if (!observer->players[0]->isAI() && _source->controller() == observer->players[0] && 0 == options[Options::INTERRUPTMYSPELLS].number)
     {
         if(forcedinterrupt)
@@ -885,6 +945,53 @@ ActionStack::ActionStack(GameObserver* game)
         pspIcons[i] = observer->getResourceManager()->RetrieveQuad("iconspsp.png", (float) i * 32, 0, 32, 32, stream.str(), RETRIEVE_MANAGE);
         pspIcons[i]->SetHotSpot(16, 16);
     }
+}
+
+namespace
+{
+    struct OfPlayer
+    {
+        Player * player;
+        OfPlayer(Player * _player) : player(_player) {}
+        bool operator()(JGuiObject * action) const { return static_cast<StackAbility *>(action)->ability->source->controller() == player; }
+    };
+}
+
+void ActionStack::addToAmount(MTGCardInstance * source, int more)
+{
+    for (size_t i = mObjects.size(); i-- > 0;)
+    {
+        Interruptible * action = static_cast<Interruptible *>(mObjects[i]);
+        if (!action || action->type != ACTION_ABILITY || action->state != NOT_RESOLVED)
+            continue;
+        StackAbility * waiting = static_cast<StackAbility *>(action);
+        if (waiting->ability->source == source && waiting->dealing == abs(observer->dealing))
+            waiting->amount += more;
+    }
+}
+
+void ActionStack::activePlayerFirst(size_t from)
+{
+    if (mObjects.size() < from + 2)
+        return;
+    for (size_t i = from; i < mObjects.size(); ++i)
+    {
+        Interruptible * action = static_cast<Interruptible *>(mObjects[i]);
+        if (!action || action->type != ACTION_ABILITY || action->state != NOT_RESOLVED || !static_cast<StackAbility *>(action)->ability->source)
+            return;
+    }
+    std::stable_partition(mObjects.begin() + from, mObjects.end(), OfPlayer(observer->currentPlayer));
+}
+
+bool ActionStack::onlyPlayersActions()
+{
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        Interruptible * action = (Interruptible *) mObjects[i];
+        if (action && action->state == NOT_RESOLVED && action->type != ACTION_SPELL && action->type != ACTION_ABILITY && action->type != ACTION_NEXTGAMEPHASE)
+            return false;
+    }
+    return true;
 }
 
 int ActionStack::has(MTGAbility * ability)
@@ -992,6 +1099,17 @@ int ActionStack::count(int type, int state, int display)
         }
     }
     return result;
+}
+
+Interruptible * ActionStack::getWaitingAbilityOf(MTGCardInstance * card)
+{
+    for (size_t i = mObjects.size(); i-- > 0;)
+    {
+        Interruptible * action = static_cast<Interruptible *>(mObjects[i]);
+        if (action && action->type == ACTION_ABILITY && action->state == NOT_RESOLVED && static_cast<StackAbility *>(action)->ability->source == card)
+            return action;
+    }
+    return NULL;
 }
 
 Interruptible * ActionStack::getActionElementFromCard(MTGCardInstance * card)
@@ -1225,7 +1343,8 @@ void ActionStack::endOfQuestion(Player * player)
 {
     Interruptible * next = getLatest(NOT_RESOLVED);
     MTGCardInstance * source = !next ? NULL : next->type == ACTION_ABILITY ? static_cast<StackAbility *>(next)->ability->source : next->source;
-    if (source && source->controller() != player)
+    const bool othersPhaseEnds = next && next->type == ACTION_NEXTGAMEPHASE && observer->currentPlayer != player;
+    if (othersPhaseEnds || (source && source->controller() != player))
         endOfInterruption(false);
     else
         cancelInterruptOffer(DONT_INTERRUPT, false);
@@ -1287,6 +1406,7 @@ bool ActionStack::CheckUserInput(JButton inputKey)
                 if(observer->mExtraPayment)
                 {
                     observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+                    observer->mExtraPayment->forget();
                     observer->mExtraPayment = NULL;
                 }
                 endOfInterruption();
@@ -1382,6 +1502,8 @@ void ActionStack::Fizzle(Interruptible * action, MTGCardInstance * fizzler, Fizz
         Spell * spell = (Spell *) action;
         MTGCardInstance * _target = NULL;
         unsigned int position = 0;
+        if (spell->source->alternateCostPaid[ManaCost::MANA_PAID_WITH_FLASHBACK] > 0 && fizzleMode != PUT_IN_EXILE_IMPRINT)
+            fizzleMode = PUT_IN_EXILE; //wherever it would go when it leaves the stack
         switch (fizzleMode) {
         case PUT_IN_GRAVEARD:
             spell->source->controller()->game->putInGraveyard(spell->source);
@@ -1468,6 +1590,7 @@ void ActionStack::Render()
         if(observer->mExtraPayment)
         {
         observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+        observer->mExtraPayment->forget();
         observer->mExtraPayment = NULL;
         }
         for (size_t i = 0; i < mObjects.size(); i++)

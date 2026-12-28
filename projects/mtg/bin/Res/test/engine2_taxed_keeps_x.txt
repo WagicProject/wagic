@@ -1,0 +1,40 @@
+#Prosperity with X = 2 and {3} paid for Mana Leak: X is still 2
+[INIT]
+firstmain
+[PLAYER1]
+hand:Prosperity
+manapool:{2}{U}
+library:Hill Giant,Grizzly Bears,Craw Wurm
+inplay:Mountain,Plains,Forest
+[PLAYER2]
+hand:Mana Leak
+manapool:{1}{U}
+library:Raging Goblin,Ornithopter,Shock
+[DO]
+Prosperity
+choice 2
+yes
+Mana Leak
+Prosperity
+endinterruption
+yes
+choice 0
+show
+Mountain
+Plains
+Forest
+show
+endinterruption
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Prosperity
+library:Hill Giant
+hand:Grizzly Bears,Craw Wurm
+inplay:Mountain,Plains,Forest
+[PLAYER2]
+graveyard:Mana Leak
+library:Raging Goblin
+hand:Ornithopter,Shock
+[END]

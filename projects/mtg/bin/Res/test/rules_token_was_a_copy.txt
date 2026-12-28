@@ -1,0 +1,32 @@
+#Echoing Equation: the two Soldiers are Craw Wurms until end of turn only, Pyroclasm kills them the turn after
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Craw Wurm
+hand:Raise the Alarm,Echoing Equation
+manapool:{1}{W}{3}{U}{U}
+[PLAYER2]
+inplay:Mountain,Island
+hand:Pyroclasm
+library:Swamp,Swamp
+[DO]
+Raise the Alarm
+Echoing Equation
+choice 0
+Craw Wurm
+eot
+goto firstmain
+Island
+Mountain
+Pyroclasm
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Craw Wurm
+graveyard:Raise the Alarm
+[PLAYER2]
+inplay:Mountain,Island
+graveyard:Pyroclasm
+library:*
+hand:*
+[END]

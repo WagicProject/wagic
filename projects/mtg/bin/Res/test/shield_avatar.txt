@@ -1,0 +1,22 @@
+#Shield of the Avatar: X less from each damage, X is your creatures (2)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Shield of the Avatar,Grizzly Bears,Raging Goblin
+hand:Lightning Bolt
+manapool:{2}{R}
+[PLAYER2]
+
+[DO]
+Shield of the Avatar
+Grizzly Bears
+Lightning Bolt
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Shield of the Avatar,Grizzly Bears,Raging Goblin
+graveyard:Lightning Bolt
+[PLAYER2]
+
+[END]

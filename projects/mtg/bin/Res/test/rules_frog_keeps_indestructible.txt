@@ -1,0 +1,23 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Turn to Frog,Murder
+manapool:{U}{1}{B}{B}{1}
+[PLAYER2]
+inplay:Darksteel Gargoyle
+[DO]
+Turn to Frog
+Darksteel Gargoyle
+no
+no
+Murder
+Darksteel Gargoyle
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Turn to Frog,Murder
+[PLAYER2]
+graveyard:Darksteel Gargoyle
+[END]

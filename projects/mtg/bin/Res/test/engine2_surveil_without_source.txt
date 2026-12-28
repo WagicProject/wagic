@@ -1,0 +1,37 @@
+#Wary Watchdog dies: surveil 1. "Whenever you surveil" (Whispering Snitch) hears it, though the Watchdog is gone
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock
+inplay:Wary Watchdog,Whispering Snitch
+library:Craw Wurm
+manapool:{R}
+[PLAYER2]
+[DO]
+Shock
+Wary Watchdog
+no
+no
+no
+no
+show
+choice 0
+show
+Craw Wurm
+show
+endinterruption
+no
+no
+choice 0
+Craw Wurm
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:21
+inplay:Whispering Snitch
+graveyard:Shock,Wary Watchdog
+library:Craw Wurm
+[PLAYER2]
+life:19
+[END]

@@ -1,0 +1,29 @@
+#NAME: Think Twice from the hand is countered; flashback at once with mana in the pool
+[INIT]
+firstmain
+[PLAYER1]
+hand:Think Twice
+manapool:{1}{U}{2}{U}
+library:Plains,Forest
+[PLAYER2]
+hand:Counterspell
+manapool:{U}{U}
+[DO]
+Think Twice
+no
+yes
+Counterspell
+Think Twice
+endinterruption
+Think Twice
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Think Twice
+library:Plains
+hand:Forest
+[PLAYER2]
+graveyard:Counterspell
+[END]

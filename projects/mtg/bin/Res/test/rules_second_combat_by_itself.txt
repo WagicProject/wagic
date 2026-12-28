@@ -1,0 +1,29 @@
+#508.1a/511.3: nobody declared an attacker in the second combat, so nothing attacks
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears,Mountain,Snow-Covered Mountain,Swamp,Plains
+hand:Relentless Assault
+[PLAYER2]
+[DO]
+goto attackers
+Grizzly Bears
+goto secondmain
+Mountain
+Snow-Covered Mountain
+Swamp
+Plains
+Relentless Assault
+no
+no
+next
+no
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Grizzly Bears,Mountain,Snow-Covered Mountain,Swamp,Plains
+graveyard:Relentless Assault
+[PLAYER2]
+life:18
+[END]

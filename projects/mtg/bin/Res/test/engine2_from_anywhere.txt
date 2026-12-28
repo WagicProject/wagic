@@ -1,0 +1,34 @@
+#"If a creature card was put into your graveyard from anywhere this turn": Raphael counts a discarded one; but Garna and the like only with [freshany]
+[INIT]
+firstmain
+[PLAYER1]
+hand:Faithless Looting,Hill Giant,Forest
+manapool:{R}
+inplay:563175
+library:Island,Swamp,Mountain
+[PLAYER2]
+
+[DO]
+Faithless Looting
+no
+no
+show
+choice 0
+Hill Giant
+choice 0
+Forest
+show
+goto end
+no
+no
+show
+[ASSERT]
+end
+[PLAYER1]
+hand:Swamp,Mountain
+inplay:563175,-563175
+library:Island
+graveyard:Faithless Looting,Hill Giant,Forest
+[PLAYER2]
+
+[END]

@@ -1,0 +1,31 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Giant Growth
+inplay:Glorious Anthem,Grizzly Bears
+manapool:{R}{G}
+[PLAYER2]
+hand:Disenchant
+manapool:{W}{1}
+[DO]
+Shock
+Grizzly Bears
+no
+no
+Giant Growth
+Grizzly Bears
+no
+yes
+Disenchant
+Glorious Anthem
+no
+endinterruption
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock,Giant Growth,Glorious Anthem,Grizzly Bears
+[PLAYER2]
+graveyard:Disenchant
+[END]

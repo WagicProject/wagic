@@ -134,7 +134,24 @@ struct WEventVampire : public WEventCardUpdate {
 struct WEventTarget : public WEventCardUpdate {
   MTGCardInstance * card;
   MTGCardInstance * source;
-  WEventTarget(MTGCardInstance * card,MTGCardInstance * source);
+  enum { BY_ABILITY, CHOSEN, CAST }; //chosen: the spell is not cast yet, and may never be. Only what changes the cost listens to that
+  int stage;
+  WEventTarget(MTGCardInstance * card,MTGCardInstance * source, int stage = BY_ABILITY);
+  virtual Targetable * getTarget(int target);
+};
+
+//a player became the target of a spell or ability
+struct WEventTargetPlayer : public WEvent {
+  Player * player;
+  MTGCardInstance * source;
+  WEventTargetPlayer(Player * player, MTGCardInstance * source);
+  virtual Targetable * getTarget(int target);
+};
+
+//a copy of an instant or sorcery spell was made (it is not cast)
+struct WEventSpellCopied : public WEvent {
+  MTGCardInstance * card;
+  WEventSpellCopied(MTGCardInstance * card);
   virtual Targetable * getTarget(int target);
 };
 
@@ -152,6 +169,12 @@ struct WEventCardTap : public WEventCardUpdate {
   bool after;
   bool noTrigger;
   WEventCardTap(MTGCardInstance * card, bool before, bool after);
+  virtual Targetable * getTarget(int target);
+};
+
+//Event when a card regenerates
+struct WEventCardRegenerated : public WEventCardUpdate {
+  WEventCardRegenerated(MTGCardInstance * card);
   virtual Targetable * getTarget(int target);
 };
 
@@ -260,13 +283,20 @@ struct WEventBlockersChosen : public WEvent {
 };
 
 struct WEventcardDraw : public WEvent {
-    WEventcardDraw(Player * player,int nb_cards);
+    WEventcardDraw(Player * player,int nb_cards, MTGCardInstance * card = NULL);
     Player * player;
     int nb_cards;
+    MTGCardInstance * card; //the card that was drawn: trigger[to]
     using WEvent::getTarget;
+    virtual Targetable * getTarget(int target);
     virtual Targetable * getTarget(Player * player);
 };
 //event for a card draw ability resolving
+//a player had to draw a card and the library was empty
+struct WEventDrawNothing : public WEvent {
+    WEventDrawNothing(Player * player);
+    Player * player;
+};
 struct WEventDraw : public WEvent {
     WEventDraw(Player * player,int nb_cards,MTGAbility * drawer);
     Player * player;
@@ -304,7 +334,9 @@ struct WEventEngageMana : public WEvent {
   int color;
   MTGCardInstance* card;
   ManaPool * destination;
-  WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination);
+  bool first; //of the mana that was made at once
+  bool firstOfColor;
+  WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination, bool first = true, bool firstOfColor = true);
 };
 
 //Event when a mana is consumed

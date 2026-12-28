@@ -99,6 +99,9 @@ void ActionLayer::cleanGarbage(bool all)
     {
         //an ability that gave out others keeps a list of them, and used to touch it again after they were gone
         const std::set<ActionElement *> gone(garbage.begin(), garbage.end());
+        for (size_t i = 0; i < menuAbilities.size(); ++i)
+            if (gone.count(menuAbilities[i]))
+                menuAbilities[i] = NULL;
         for (size_t i = 0; i < mObjects.size(); ++i)
             if (mObjects[i])
                 static_cast<ActionElement *>(mObjects[i])->forget(gone);
@@ -130,6 +133,30 @@ void ActionLayer::cleanGarbage(bool all)
             SAFE_DELETE(garbage[i]);
     }
     garbage = waiting;
+}
+
+void ActionLayer::refreshAbilityCosts()
+{
+    vector<AAbilityCost *> changers;
+    for (size_t i = 1; i < mObjects.size(); ++i)
+        if (static_cast<MTGAbility *>(mObjects[i])->aType == MTGAbility::ABILITY_COST)
+            if (AAbilityCost * changer = dynamic_cast<AAbilityCost *>(mObjects[i]))
+                changers.push_back(changer);
+    if (changers.empty() && !costsChanged)
+        return;
+    costsChanged = false;
+    for (size_t i = 1; i < mObjects.size(); ++i)
+    {
+        ActivatedAbility * ability = dynamic_cast<ActivatedAbility *>(mObjects[i]);
+        if (!ability || !ability->getCost())
+            continue;
+        int change = 0;
+        for (size_t j = 0; j < changers.size(); ++j)
+            change += changers[j]->changeFor(ability);
+        ability->changeCost(change);
+        if (ability->costChange)
+            costsChanged = true;
+    }
 }
 
 int ActionLayer::reactToClick(ActionElement * ability, MTGCardInstance * card)
@@ -168,12 +195,21 @@ void ActionLayer::cancelPayment()
     }
     if (observer->mExtraPayment != cancelled)
         return;
-    if (observer->mExtraPayment->costs.size() && observer->mExtraPayment->costs[0]->tc)
-    {
-        //if we cancel, clear the targets list so that when you try again you dont already have targets from before.
-        observer->mExtraPayment->costs[0]->tc->initTargets();
-    }
+    observer->mExtraPayment->forget();
     observer->mExtraPayment = NULL;
+}
+
+Player * ActionLayer::windowOwner() const
+{
+    if (observer->OpenedDisplay && !observer->guiOpenDisplay)
+        for (size_t i = 0; i < mObjects.size(); i++)
+        {
+            MTGRevealingCards * reveal = dynamic_cast<MTGRevealingCards*>((ActionElement *) mObjects[i]);
+            MTGScryCards * scry = dynamic_cast<MTGScryCards*>((ActionElement *) mObjects[i]);
+            if ((reveal && reveal->revealDisplay == observer->OpenedDisplay) || (scry && scry->revealDisplay == observer->OpenedDisplay))
+                return ((MTGAbility *) mObjects[i])->source->controller();
+        }
+    return NULL;
 }
 
 bool ActionLayer::CheckUserInput(JButton key)
@@ -226,6 +262,8 @@ void ActionLayer::Update(float dt)
         }
     }
     GamePhase newPhase = observer->getCurrentGamePhase();
+    ActionStack * stack = observer->mLayers->stackLayer();
+    const size_t waiting = stack->mObjects.size();
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         if (mObjects[i] != NULL)
@@ -236,6 +274,7 @@ void ActionLayer::Update(float dt)
             currentAction->currentPhase = newPhase;
         }
     }
+    stack->activePlayerFirst(waiting);
 
     if (cantCancel)
     {
@@ -316,6 +355,17 @@ int ActionLayer::cancelCurrentAction()
     return 1;
 }
 
+bool ActionLayer::castsWithoutPaying(MTGCardInstance * card)
+{
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        AACastCard * cast = dynamic_cast<AACastCard *>(static_cast<ActionElement *>(mObjects[i]));
+        if (cast && !cast->processed && card == (cast->theNamedCard ? static_cast<Targetable *>(cast->theNamedCard) : cast->target))
+            return true;
+    }
+    return false;
+}
+
 ActionElement * ActionLayer::isWaitingForAnswer()
 {
     if (currentWaitingAction && currentWaitingAction->waitingForAnswer)
@@ -334,6 +384,19 @@ int ActionLayer::stillInUse(MTGCardInstance * card)
     return 0;
 }
 
+int ActionLayer::multiplier(WEvent * event)
+{
+    int result = 1;
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        GenericTriggeredAbility * ability = dynamic_cast<GenericTriggeredAbility *>(mObjects[i]);
+        Trigger * instead = ability ? dynamic_cast<Trigger *>(ability->t) : NULL;
+        if (instead && instead->multiplies > 1 && !instead->source->isPhased && instead->triggerOnEventImpl(event) && instead->mayTrigger())
+            result *= instead->multiplies;
+    }
+    return result;
+}
+
 int ActionLayer::receiveEventPlus(WEvent * event)
 {
     int result = 0;
@@ -341,6 +404,8 @@ int ActionLayer::receiveEventPlus(WEvent * event)
     //a copy with the same trigger made a copy of its own, which did the same, and so on for ever (Tomb of Horrors Adventurer)
     WEventZoneChange * moves = dynamic_cast<WEventZoneChange*>(event);
     const size_t before = mObjects.size();
+    ActionStack * stack = observer->mLayers ? observer->mLayers->stackLayer() : NULL;
+    const size_t waiting = stack ? stack->mObjects.size() : 0;
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
@@ -352,6 +417,8 @@ int ActionLayer::receiveEventPlus(WEvent * event)
         }
         result += currentAction->receiveEvent(event);
     }
+    if (stack)
+        stack->activePlayerFirst(waiting);
     return result;
 }
 
@@ -459,7 +526,32 @@ int ActionLayer::reactToClick(MTGCardInstance * card)
     return result;
 }
 
-void ActionLayer::setMenuObject(Targetable * object, bool must)
+bool ActionLayer::lordGives(MTGCardInstance * card, int keyword)
+{
+    for (size_t i = 0; i < mObjects.size(); ++i)
+    {
+        ALord * lord = dynamic_cast<ALord *>((ActionElement *) mObjects[i]);
+        if (!lord || lord->oneShot || !lord->source || lord->source->isPhased)
+            continue;
+        bool gives = false;
+        if (keyword >= 0)
+        {
+            ABasicAbilityModifier * modifier = dynamic_cast<ABasicAbilityModifier *>(lord->ability);
+            gives = modifier && modifier->ability == keyword && modifier->modifier > 0;
+        }
+        else
+        {
+            ATransformer * change = dynamic_cast<ATransformer *>(lord->ability);
+            gives = dynamic_cast<ALoseAbilities *>(lord->ability) != NULL
+                || (change && std::find(change->newAbilitiesList.begin(), change->newAbilitiesList.end(), string("loseabilities")) != change->newAbilitiesList.end());
+        }
+        if (gives && lord->canBeInList(card))
+            return true;
+    }
+    return false;
+}
+
+void ActionLayer::setMenuObject(Targetable * object, bool must, MayAbility * asking)
 {
     if (!object)
     {
@@ -470,6 +562,8 @@ void ActionLayer::setMenuObject(Targetable * object, bool must)
 
     SAFE_DELETE(abilitiesMenu);
     abilitiesTriggered = NULL;
+    menuAbilities.clear();
+    vector<ActionElement *> triggeredAbilities;
 
     abilitiesMenu = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, object->getDisplayName().c_str());
     abilitiesTriggered = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, object->getDisplayName().c_str());
@@ -477,11 +571,15 @@ void ActionLayer::setMenuObject(Targetable * object, bool must)
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
+        MayAbility * other = currentAction == asking ? NULL : dynamic_cast<MayAbility *>(currentAction);
+        if (other && other->fromTrigger && (!other->triggered || (asking && other->fromTrigger == asking->fromTrigger)))
+            continue; //the same trigger came twice: one question after the other
         if (currentAction->isReactingToTargetClick(object))
         {
             if(dynamic_cast<MTGAbility*>(currentAction)->getCost()||dynamic_cast<PermanentAbility*>(currentAction))
             {
                 abilitiesMenu->Add(i, currentAction->getMenuText());
+                menuAbilities.push_back(currentAction);
             }
             else
             {
@@ -493,6 +591,7 @@ void ActionLayer::setMenuObject(Targetable * object, bool must)
                 //a triggered or may ability as it leads to exploits.
                 //only exception is perminent abilities such as "cast card normally" which can share the menu with autohand=
                 abilitiesTriggered->Add(i, currentAction->getMenuText());
+                triggeredAbilities.push_back(currentAction);
             }
         }
     }
@@ -500,6 +599,7 @@ void ActionLayer::setMenuObject(Targetable * object, bool must)
     {
         SAFE_DELETE(abilitiesMenu);
         abilitiesMenu = abilitiesTriggered;
+        menuAbilities = triggeredAbilities;
     }
     else
     {
@@ -521,6 +621,7 @@ void ActionLayer::setCustomMenuObject(Targetable * object, bool must,vector<MTGA
     }
     menuObject = object;
     SAFE_DELETE(abilitiesMenu);
+    menuAbilities.clear();
     abilitiesMenu = NEW SimpleMenu(observer->getInput(), observer->getResourceManager(), 10, this, Fonts::MAIN_FONT, 100, 100, customName.size()?customName.c_str():object->getDisplayName().c_str());
     currentActionCard = NULL;
     abilitiesMenu->isMultipleChoice = false;
@@ -559,10 +660,12 @@ void ActionLayer::doReactTo(int menuIndex)
 void ActionLayer::ButtonPressed(int, int controlid)
 {
     stringstream stream;
+    ActionElement * chosen = NULL;
     for(size_t i = 0; i < abilitiesMenu->mObjects.size(); i++)
     {   // this computes the reverse from the doReactTo method
         if(abilitiesMenu->mObjects[i]->GetId() == controlid)
         {
+            chosen = menuAbility(i);
             stream << "choice " << i;
             observer->logAction(observer->currentActionPlayer, stream.str());
             break;
@@ -573,14 +676,13 @@ void ActionLayer::ButtonPressed(int, int controlid)
     {
         return ButtonPressedOnMultipleChoice();
     }
-    if (controlid >= 0 && controlid < static_cast<int>(mObjects.size()))
+    if (chosen && getIndexOf(chosen) != -1)
     {
-        ActionElement * currentAction = (ActionElement *) mObjects[controlid];
-        currentAction->reactToTargetClick(menuObject);
+        chosen->reactToTargetClick(menuObject);
         menuObject = 0;
         currentActionCard = NULL;
     }
-    else if (controlid == kCancelMenuID)
+    else if (controlid == kCancelMenuID || controlid >= 0) //or this ability is gone: it can't be used any more, and the menu must not stay
     {
         observer->mLayers->stackLayer()->endOfInterruption(false);
         menuObject = 0;
@@ -626,6 +728,7 @@ void ActionLayer::ButtonPressedOnMultipleChoice(int choice)
 ActionLayer::ActionLayer(GameObserver *observer)
     : GuiLayer(observer)
 {
+    costsChanged = false;
     menuObject = NULL;
     abilitiesMenu = NULL;
     abilitiesTriggered = NULL;

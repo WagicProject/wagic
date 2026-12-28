@@ -1,0 +1,25 @@
+#"Whenever a creature you control explores": Wildgrowth Walker gives 3 life when Ixalli's Diviner explores (a land)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ixalli's Diviner
+inplay:Wildgrowth Walker
+library:Forest,Island,Swamp
+manapool:{1}{G}
+[PLAYER2]
+
+[DO]
+Ixalli's Diviner
+show
+done
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Swamp
+life:23
+library:Forest,Island
+inplay:Wildgrowth Walker,Ixalli's Diviner
+[PLAYER2]
+
+[END]

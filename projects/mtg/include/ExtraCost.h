@@ -52,10 +52,13 @@ public:
   void Render();
   int tryToSetPayment(MTGCardInstance * card);
   void dropGone();
+  void forget();
   int isPaymentSet();
   int canPay();
+  int canPayUnchosen(MTGCardInstance * card); //before anything is chosen: is there the life, the energy, the card to discard at random
   int doPay();
   int reset();
+  ExtraCost * getSharer(); //convoke, improvise or delve: they pay a part of the mana cost of the card itself
   int setAction(MTGAbility * _action, MTGCardInstance * _source);
   void Dump();
   ExtraCosts * clone() const;
@@ -77,6 +80,7 @@ class SacrificeCost : public ExtraCost
 {
 public:
   SacrificeCost(TargetChooser *_tc = NULL);
+  virtual int setPayment(MTGCardInstance * card);
   virtual int canPay();
   virtual int doPay();
   virtual SacrificeCost * clone() const;
@@ -100,6 +104,7 @@ private:
 
 public:
   SpecificLifeCost(TargetChooser *_tc = NULL, int slc = 0);
+  int amount() const { return slc; }
   virtual int canPay();
   virtual int doPay();
   virtual SpecificLifeCost * clone() const;
@@ -125,6 +130,7 @@ class DiscardRandomCost : public ExtraCost
 {
 public:
   DiscardRandomCost(TargetChooser *_tc = NULL);
+  bool isForCasting(); //the spell itself is still in the hand, and can't be discarded for it
   virtual int canPay();
   virtual int doPay();
   virtual DiscardRandomCost * clone() const;
@@ -219,7 +225,8 @@ public:
 class SnowCost : public ExtraCost
 {
 public:
-    SnowCost();
+    int nth; //of the snow mana in the cost
+    SnowCost(int nth = 1);
     virtual int isPaymentSet();
     virtual int canPay();
     virtual int doPay();
@@ -234,6 +241,7 @@ private:
 
 public:
   EnergyCost(int enc = 0);
+  int amount() const { return enc; }
   virtual int canPay();
   virtual int doPay();
   virtual EnergyCost * clone() const;

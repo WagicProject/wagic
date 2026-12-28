@@ -1,0 +1,23 @@
+#Folio of Fancies: the opponent has no maximum hand size, also without a permanent
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Folio of Fancies
+library:Snow-Covered Forest
+[PLAYER2]
+library:Shock,Grizzly Bears
+hand:Forest,Island,Swamp,Mountain,Plains,Ornithopter,Hill Giant,Craw Wurm
+[DO]
+eot
+show
+eot
+show
+[ASSERT]
+untap
+[PLAYER1]
+inplay:Folio of Fancies
+library:Snow-Covered Forest
+[PLAYER2]
+library:Shock
+hand:Forest,Island,Swamp,Mountain,Plains,Ornithopter,Hill Giant,Craw Wurm,Grizzly Bears
+[END]

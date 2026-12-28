@@ -1,0 +1,21 @@
+#Ascendant Spirit becomes an Angel only when it is a Warrior: with three snow mana there is no choice, it becomes a Warrior for two
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Ascendant Spirit,Snow-Covered Island,Snow-Covered Forest,Snow-Covered Swamp
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Snow-Covered Island
+Snow-Covered Forest
+Snow-Covered Swamp
+Ascendant Spirit
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Ascendant Spirit,Snow-Covered Island,Snow-Covered Forest,Snow-Covered Swamp
+manapool:{B}
+[PLAYER2]
+inplay:Grizzly Bears
+[END]

@@ -1,0 +1,24 @@
+#NAME: Giant's Grasp on one's own Hill Giant
+[INIT]
+firstmain
+[PLAYER1]
+hand:Giant's Grasp
+inplay:Hill Giant
+manapool:{2}{U}{U}
+[PLAYER2]
+inplay:Air Elemental
+[DO]
+Giant's Grasp
+Hill Giant
+no
+no
+choice 0
+Air Elemental
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant,Giant's Grasp,Air Elemental
+[PLAYER2]
+[END]

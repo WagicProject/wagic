@@ -281,8 +281,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         }
         TargetChooserFactory tf(card->getObserver());
         TargetChooser * tc = tf.createTargetChooser(theType.c_str(),NULL);
-        tc->other = other;
-        for (int i = 0; i < 2; i++)
+        if (tc)
+            tc->other = other;
+        const bool notChosen = theType.find("chosentype") != string::npos || theType.find("chosencolor") != string::npos;
+        for (int i = 0; i < 2 && tc && !notChosen; i++)
         {
             Player * p = card->getObserver()->players[i];
             MTGGameZone * zones[] = { p->game->inPlay, p->game->graveyard, p->game->hand, p->game->library, p->game->exile, p->game->commandzone, p->game->sideboard };
@@ -310,7 +312,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         if (splitRest.size())
         {
             AbilityFactory abf(target->getObserver());
-            int checkCond = abf.parseCastRestrictions(target,target->controller(),splitRest[1].c_str());
+            int checkCond = abf.parseCastRestrictions(card,card->controller(),splitRest[1].c_str());
             if(checkCond)
                 intValue = 1;
         }
@@ -379,9 +381,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         }
         TargetChooserFactory tf(card->getObserver());
         TargetChooser * tc = tf.createTargetChooser(theType.c_str(),NULL);
-        tc->other = other;
+        if (tc)
+            tc->other = other;
         int check = 0;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 2 && tc; i++)
         {
             Player * p = card->getObserver()->players[i];
             MTGGameZone * zones[] = { p->game->battlefield, p->game->graveyard, p->game->hand, p->game->library, p->game->exile, p->game->commandzone, p->game->sideboard, p->game->reveal, p->game->stack };
@@ -601,7 +604,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "phalfinitlife" || s == "ohalfinitlife")
     {
         if(s == "phalfinitlife"){
-            intValue = (target->controller()->initLife > 2*target->controller()->life)?1:0;
+            intValue = (target->controller()->initLife >= 2*target->controller()->life)?1:0;
         } else {
             intValue = (target->controller()->opponent()->initLife > 2*target->controller()->opponent()->life)?1:0;
         }
@@ -701,6 +704,32 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     {
         intValue = (s == "lastflipresult")?target->lastFlipResult:target->coinSide;
     }
+    else if (s == "attackingbattle")//it is attacking a battle now
+    {
+        MTGCardInstance * attacked = target->isAttacking ? dynamic_cast<MTGCardInstance *>(target->isAttacking) : NULL;
+        intValue = (attacked && attacked->hasType(Subtypes::TYPE_BATTLE))?1:0;
+    }
+    else if (s == "planeswalkersattacked")//how many of its controller's planeswalkers creatures attack now
+    {
+        MTGGameZone * walkers = card->controller()->inPlay();
+        MTGGameZone * enemies = card->controller()->opponent()->inPlay();
+        intValue = 0;
+        for (int w = 0; w < walkers->nb_cards; ++w)
+            for (int c = 0; walkers->cards[w]->hasType(Subtypes::TYPE_PLANESWALKER) && c < enemies->nb_cards; ++c)
+                if (enemies->cards[c]->attacker && enemies->cards[c]->isAttacking == walkers->cards[w])
+                {
+                    ++intValue;
+                    break;
+                }
+    }
+    else if (s == "attackedbattle")//it attacked a battle this turn
+    {
+        intValue = (target->attackedBattleTurn == target->getObserver()->turn)?1:0;
+    }
+    else if (s == "chosencreatures")//how many creature cards the last ability with targets had
+    {
+        intValue = target->chosenCreatures;
+    }
     else if (s == "pdrewcount" || s == "odrewcount")
     {
         intValue = (s == "pdrewcount")?target->controller()->drawCounter:target->controller()->opponent()->drawCounter;
@@ -750,13 +779,15 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         intValue = 0;
         WParsedInt * value = NEW WParsedInt(s.substr(7).c_str(), NULL, card);
         if(value){
-            intValue = std::rand() % value->getValue();
+            const int choices = value->getValue();
+            if (choices) //"genrandtype:*:myhand" with an empty hand: 0
+                intValue = std::rand() % choices;
             SAFE_DELETE(value);
         }
     }
     else if (s == "manacost") //Return the converted manacost
     {
-        intValue = (target->currentZone == target->controller()->game->stack)?(target->myconvertedcost + target->castX):target->myconvertedcost;//X is 0 except if it's on the stack
+        intValue = target->manaValue();//X is 0 except if it's on the stack
     }
     else if(s == "snowdiffmana") //Return 1 if the difference between snowpool and converted manacost is more than 0
     {
@@ -818,7 +849,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     }
     else if (s == "mycolorlesspoolcount" || s == "opponentcolorlesspoolcount")
     {
-        intValue = (s == "mycolorlesspoolcount")?target->controller()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT):target->controller()->opponent()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT);
+        intValue = (s == "mycolorlesspoolcount")?target->controller()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_WASTE):target->controller()->opponent()->getManaPool()->getManaSymbols(Constants::MTG_COLOR_WASTE);
     }
     else if (s == "p" || s == "power")
     {
@@ -1002,33 +1033,23 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     else if (s == "calculateparty")//Count Total Creatures of party (a party consists of up to one each of Cleric, Rogue, Warrior, and Wizard)... Zendikar Rising
     {
         intValue = 0;
-        bool found_cleric = false;
-        bool found_warrior = false;
-        bool found_wizard = false;
-        bool found_rogue = false;
-        for (int j = card->controller()->game->inPlay->nb_cards - 1; j >= 0 && intValue < 4; --j)
+        //a creature with several of these types takes the place that makes the party largest: remember each set of places that can be filled
+        static const char * const roles[] = { "Cleric", "Rogue", "Wizard", "Warrior" };
+        int size[16];
+        std::fill(size, size + 16, -1);
+        size[0] = 0;
+        const MTGGameZone * play = card->controller()->game->inPlay;
+        for (int j = play->nb_cards - 1; j >= 0 && size[15] < 0; --j)
         {
-            if (card->controller()->game->inPlay->cards[j]->hasType("Cleric") && !found_cleric){
-                intValue += 1;
-                found_cleric = true;
+            if (!play->cards[j]->isCreature())
                 continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Rogue") && !found_rogue){
-                intValue += 1;
-                found_rogue = true;
-                continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Wizard") && !found_wizard){
-                intValue += 1;
-                found_wizard = true;
-                continue;
-            }
-            if (card->controller()->game->inPlay->cards[j]->hasType("Warrior") && !found_warrior){
-                intValue += 1;
-                found_warrior = true;
-                continue;
-            }
+            for (int filled = 15; filled > 0; --filled)
+                for (int r = 0; r < 4 && size[filled] < 0; ++r)
+                    if ((filled & (1 << r)) && size[filled ^ (1 << r)] >= 0 && play->cards[j]->hasType(roles[r]))
+                        size[filled] = size[filled ^ (1 << r)] + 1;
         }
+        for (int filled = 0; filled < 16; ++filled)
+            intValue = std::max(intValue, size[filled]);
     }
     else if (s.find("cardcountabil") != string::npos)//Count Total cards with specific ability
     {
@@ -1256,7 +1277,7 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
     if (s == "mybattlefieldcardtypes" || s == "oppbattlefieldcardtypes" || s == "allbattlefieldcardtypes")//Count number of card types on battlefield
     {
         intValue = 0;
-        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0;
+        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0, bc = 0;
         if(s == "allbattlefieldcardtypes") {
             for (int j = 0; j < 2; j++) {
                 MTGGameZone * checkZone = card->getObserver()->players[j]->game->inPlay;
@@ -1277,10 +1298,10 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
                 if(cardHasTypeinZone("artifact",checkZone))
                     ac = 1;
                 if(cardHasTypeinZone("battle",checkZone))
-                    ac = 1;
+                    bc = 1;
             }
         } else {
-            MTGGameZone * checkZone = (s.find("oppbattlefieldcardtypes")!=string::npos)?card->getObserver()->opponent()->game->inPlay:card->controller()->game->inPlay;
+            MTGGameZone * checkZone = (s.find("oppbattlefieldcardtypes")!=string::npos)?card->controller()->opponent()->game->inPlay:card->controller()->game->inPlay;
             if(cardHasTypeinZone("planeswalker",checkZone))
                 pc = 1;
             if(cardHasTypeinZone("kindred",checkZone))
@@ -1298,14 +1319,14 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
             if(cardHasTypeinZone("artifact",checkZone))
                 ac = 1;
             if(cardHasTypeinZone("battle",checkZone))
-                ac = 1;
+                bc = 1;
         }
-        intValue = pc+tc+sc+lc+ic+ec+cc+ac;
+        intValue = pc+tc+sc+lc+ic+ec+cc+ac+bc;
     }
     else if (s == "mygravecardtypes" || s == "oppgravecardtypes" || s == "allgravecardtypes")//Count number of card types in graveyards
     {
         intValue = 0;
-        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0;
+        int pc = 0, tc = 0, sc = 0, lc = 0, ic = 0, ec = 0, cc = 0, ac = 0, bc = 0;
         if(s == "allgravecardtypes") {
             for (int j = 0; j < 2; j++) {
                 MTGGameZone * checkZone = card->getObserver()->players[j]->game->graveyard;
@@ -1326,10 +1347,10 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
                 if(cardHasTypeinZone("artifact",checkZone))
                     ac = 1;
                 if(cardHasTypeinZone("battle",checkZone))
-                    ac = 1;
+                    bc = 1;
             }
         } else {
-            MTGGameZone * checkZone = (s.find("oppgravecardtypes")!=string::npos)?card->getObserver()->opponent()->game->graveyard:card->controller()->game->graveyard;
+            MTGGameZone * checkZone = (s.find("oppgravecardtypes")!=string::npos)?card->controller()->opponent()->game->graveyard:card->controller()->game->graveyard;
             if(cardHasTypeinZone("planeswalker",checkZone))
                 pc = 1;
             if(cardHasTypeinZone("kindred",checkZone))
@@ -1347,9 +1368,9 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
             if(cardHasTypeinZone("artifact",checkZone))
                 ac = 1;
             if(cardHasTypeinZone("battle",checkZone))
-                ac = 1;
+                bc = 1;
         }
-        intValue = pc+tc+sc+lc+ic+ec+cc+ac;
+        intValue = pc+tc+sc+lc+ic+ec+cc+ac+bc;
     }
     else if (s.find("totcnt") != string::npos) //Return the total amount of all specific counters on each card (use "anycnt" to count all of them e.g. Deepwood Denizen)
     {
@@ -1446,9 +1467,16 @@ void WParsedInt::extendedParse(string s, Spell * spell, MTGCardInstance * card)
     {
         intValue = (s == "pexperience")?card->controller()->experienceCount:card->controller()->opponent()->experienceCount;
     }
+    else if (s == "plandsplayed" || s == "olandsplayed") //only lands that were played, not those a spell put onto the battlefield (Mercadian Atlas)
+    {
+        Player * who = (s == "plandsplayed") ? card->controller() : card->controller()->opponent();
+        intValue = who->game->inPlay->seenThisTurn("land", Constants::CAST_ALL);
+    }
     else if (s == "plastshlturn" || s == "olastshlturn")
     {
         intValue = (s == "plastshlturn")?card->controller()->lastShuffleTurn:card->controller()->opponent()->lastShuffleTurn;
+        if (intValue < 0)
+            intValue = 1000000; //never: less than 0 would be read as 0, and that is the first turn
     }
     else if (s == "hasprey" || s == "dualfaced" || s == "withpartner" || s == "totaldmg")
     {

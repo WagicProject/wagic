@@ -60,11 +60,13 @@ class Damage: public Interruptible
   Damageable * target;
   DamageType typeOfDamage;
   int damage;
+  int together; //the combat damage (GameObserver::dealing) it is a part of, 0: dealt on its own
   void Render();
   Damage(GameObserver* observer, MTGCardInstance* source, Damageable * target);
   Damage(GameObserver* observer, MTGCardInstance* source, Damageable * target, int damage, DamageType typeOfDamage = DAMAGE_OTHER);
   int resolve();
   virtual ostream& toString(ostream& out) const;
+  bool canBePrevented();
  protected:
   void init(MTGCardInstance * source, Damageable * target, int damage, DamageType typeOfDamage);
 };

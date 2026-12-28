@@ -1,0 +1,39 @@
+#NAME: proof_08_lignify_then_ovinize
+#DESC: After the turn Lignify still says 0/4: Lightning Bolt does not kill it.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lignify,Ovinize
+inplay:Hill Giant
+manapool:{1}{G}{1}{U}
+[PLAYER2]
+hand:Lightning Bolt
+inplay:Mountain
+library:1386,1387
+[DO]
+Lignify
+Hill Giant
+no
+no
+Ovinize
+Hill Giant
+no
+no
+goto untap
+goto firstmain
+Mountain
+Lightning Bolt
+Hill Giant
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant,Lignify
+graveyard:Ovinize
+[PLAYER2]
+inplay:Mountain
+graveyard:Lightning Bolt
+hand:1387
+library:1386
+[END]

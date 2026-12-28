@@ -1,0 +1,34 @@
+#Tinybones: "at each end step, if an opponent discarded a card this turn, you draw a card and lose 1 life"
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mind Rot
+manapool:{2}{B}
+inplay:489184
+library:Forest,Island,Swamp
+[PLAYER2]
+hand:Shock,Grizzly Bears
+[DO]
+Mind Rot
+p2
+no
+no
+choice 0
+Shock
+Grizzly Bears
+show
+goto end
+no
+no
+show
+[ASSERT]
+end
+[PLAYER1]
+life:19
+hand:Swamp
+library:Forest,Island
+graveyard:Mind Rot
+inplay:489184
+[PLAYER2]
+graveyard:Shock,Grizzly Bears
+[END]

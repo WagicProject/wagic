@@ -1,0 +1,22 @@
+#Savage Stomp costs {G} with a Dinosaur
+[INIT]
+firstmain
+[PLAYER1]
+hand:Savage Stomp
+inplay:Colossal Dreadmaw
+manapool:{G}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Savage Stomp
+Colossal Dreadmaw
+choice 0
+Hill Giant
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Savage Stomp
+inplay:Colossal Dreadmaw
+[PLAYER2]
+graveyard:Hill Giant
+[END]

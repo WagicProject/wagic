@@ -1,0 +1,18 @@
+#Citanul Hierophants, cast this turn, give Grizzly Bears (here since before) "{T}: Add {G}"
+[INIT]
+firstmain
+[PLAYER1]
+hand:Citanul Hierophants
+inplay:Grizzly Bears
+manapool:{3}{G}
+[PLAYER2]
+[DO]
+Citanul Hierophants
+Grizzly Bears
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Citanul Hierophants,Grizzly Bears
+manapool:{G}
+[PLAYER2]
+[END]

@@ -1,0 +1,35 @@
+#Vizier of Deferment exiles a creature that blocked this turn, also when the combat is over
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Eager Cadet,Plains,Snow-Covered Plains,Forest
+hand:Vizier of Deferment
+[PLAYER2]
+inplay:Wall of Stone
+[DO]
+next
+Eager Cadet
+next
+Wall of Stone
+next
+next
+next
+goto secondmain
+show
+Plains
+Snow-Covered Plains
+Forest
+Vizier of Deferment
+no
+no
+show
+choice 0
+Wall of Stone
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Eager Cadet,Vizier of Deferment,Plains,Snow-Covered Plains,Forest
+[PLAYER2]
+exile:Wall of Stone
+[END]

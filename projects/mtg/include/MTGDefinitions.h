@@ -365,7 +365,12 @@ class Constants
       CANLOYALTYASINST = 236,
       CANPLAYENCHANTMENTTOPLIBRARY = 237,//enchantment
       AFFINITYTWOALLDEADCREATURES = 238,
-      NB_BASIC_ABILITIES = 239,
+      NOSACASCOST = 239,
+      SUREHIT = 240,
+      SURECOMBAT = 241,
+      UNSHIELDED = 242,
+      NOSHIELDS = 243,
+      NB_BASIC_ABILITIES = 244,
 
     RARITY_S = 'S',   //Special Rarity
     RARITY_M = 'M',   //Mythics

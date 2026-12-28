@@ -1,0 +1,44 @@
+#P07_priest_killed
+# CR 610.3a, ruling Banisher Priest
+[INIT]
+firstmain
+[PLAYER1]
+hand:Banisher Priest
+manapool:{1}{W}{W}
+[PLAYER2]
+inplay:Hill Giant
+hand:Lightning Bolt
+manapool:{R}
+[DO]
+Banisher Priest
+no
+no
+no
+no
+choice 0
+Hill Giant
+no
+yes
+Lightning Bolt
+Banisher Priest
+no
+no
+no
+no
+next
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+combatbegin
+[PLAYER1]
+graveyard:Banisher Priest
+[PLAYER2]
+graveyard:Lightning Bolt
+inplay:Hill Giant
+[END]

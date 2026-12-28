@@ -1,0 +1,28 @@
+#Kroxa and Kunoros: five cards exiled, one creature returns
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Kroxa and Kunoros
+graveyard:Forest,Island,Swamp,Plains,Mountain,Grizzly Bears,Raging Goblin
+manapool:{3}{R}{W}{B}
+[PLAYER2]
+
+[DO]
+Kroxa and Kunoros
+choice 0
+Forest
+Island
+Swamp
+Plains
+Mountain
+choice 0
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Kroxa and Kunoros,Grizzly Bears
+exile:Forest,Island,Swamp,Plains,Mountain
+graveyard:Raging Goblin
+[PLAYER2]
+
+[END]

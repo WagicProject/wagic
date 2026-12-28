@@ -1,0 +1,26 @@
+#NAME: Rakdos Ickspitter's target leaves in answer: nobody loses life
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Rakdos Ickspitter
+[PLAYER2]
+hand:Unsummon
+inplay:Hill Giant
+manapool:{U}
+[DO]
+Rakdos Ickspitter
+Hill Giant
+no
+yes
+Unsummon
+Hill Giant
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Rakdos Ickspitter
+[PLAYER2]
+graveyard:Unsummon
+hand:Hill Giant
+life:20
+[END]

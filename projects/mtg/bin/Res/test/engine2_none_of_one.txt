@@ -1,0 +1,43 @@
+#Yawgmoth: "up to one target creature" may be none, by a second click or by the button; Shock still needs its target
+[INIT]
+firstmain
+[PLAYER1]
+hand:Forest,Plains,Shock
+library:Mountain,Island,Swamp
+inplay:598984,Eager Cadet,Grizzly Bears
+manapool:{R}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+598984
+Eager Cadet
+show
+598984
+show
+no
+no
+show
+598984
+Grizzly Bears
+notarget
+no
+no
+show
+Shock
+Shock
+show
+p2
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+life:18
+graveyard:Eager Cadet,Grizzly Bears,Shock
+hand:Forest,Plains,Swamp,Island
+library:Mountain
+inplay:598984
+[PLAYER2]
+life:18
+inplay:Hill Giant
+[END]

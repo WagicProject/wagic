@@ -1,0 +1,23 @@
+#Two Fastbonds: the second one, destroyed first, had no limit of one land to give back; an empty limit stayed and the
+#game crashed at the next card played
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:1243,382934
+hand:Disenchant,Forest,Mountain
+manapool:{1}{W}
+[PLAYER2]
+[DO]
+Disenchant
+382934
+Forest
+Mountain
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:1243,Forest,Mountain
+graveyard:Disenchant,382934
+life:19
+manapool:{0}
+[PLAYER2]
+[END]

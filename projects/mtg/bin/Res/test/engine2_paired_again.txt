@@ -1,0 +1,44 @@
+#Soulbond: the partner of Trusted Forcemage leaves and comes back at once, the two can be paired again: it is a 3/3 and survives Shock
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Trusted Forcemage,Cloudshift,Shock
+manapool:{2}{G}{W}{R}
+[PLAYER2]
+
+[DO]
+Trusted Forcemage
+no
+no
+no
+no
+choice 0
+Grizzly Bears
+no
+no
+show
+Cloudshift
+Grizzly Bears
+no
+no
+no
+no
+choice 0
+Trusted Forcemage
+no
+no
+show
+Shock
+Grizzly Bears
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears,Trusted Forcemage
+graveyard:Cloudshift,Shock
+[PLAYER2]
+
+[END]

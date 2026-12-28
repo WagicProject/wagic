@@ -1,0 +1,22 @@
+#Ward - sacrifice a creature (Vein Ripper): Swords to Plowshares is countered when player 1 sacrifices nothing
+[INIT]
+firstmain
+[PLAYER1]
+hand:Swords to Plowshares
+inplay:Grizzly Bears
+manapool:{W}
+[PLAYER2]
+inplay:Vein Ripper
+[DO]
+Swords to Plowshares
+Vein Ripper
+choice 0
+Swords to Plowshares
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Swords to Plowshares
+[PLAYER2]
+inplay:Vein Ripper
+[END]

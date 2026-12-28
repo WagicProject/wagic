@@ -1,0 +1,28 @@
+#NAME: proof_01_frogify_keeps_flying
+#DESC: CR 613.1f / 702: 'loses all abilities' takes keywords away too.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Frogify
+inplay:Serra Angel
+manapool:{1}{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Frogify
+Serra Angel
+no
+no
+goto combatattackers
+Serra Angel
+next
+Hill Giant
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+graveyard:Serra Angel,Frogify
+[PLAYER2]
+inplay:Hill Giant
+life:20
+[END]

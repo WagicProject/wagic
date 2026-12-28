@@ -1,0 +1,45 @@
+#P06_seizing_endstep
+# CR 513.2, 603.7, 514.2: back at the next end step at the latest; here never
+[INIT]
+endofturn
+[PLAYER1]
+hand:Word of Seizing
+manapool:{3}{R}{R}
+[PLAYER2]
+inplay:Hill Giant
+library:Divination
+[DO]
+Word of Seizing
+Hill Giant
+no
+no
+no
+no
+next
+no
+no
+no
+no
+next
+no
+no
+no
+no
+eot
+next
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+upkeep
+[PLAYER1]
+graveyard:Word of Seizing
+[PLAYER2]
+inplay:Hill Giant
+hand:Divination
+[END]

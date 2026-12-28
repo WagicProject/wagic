@@ -1,0 +1,25 @@
+#NAME: Think Twice with flashback, Memory Lapse: exile, not library
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Think Twice
+manapool:{2}{U}
+library:Plains,Island
+[PLAYER2]
+hand:Memory Lapse
+manapool:{1}{U}
+[DO]
+Think Twice
+no
+yes
+Memory Lapse
+Think Twice
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Think Twice
+library:Plains,Island
+[PLAYER2]
+graveyard:Memory Lapse
+[END]

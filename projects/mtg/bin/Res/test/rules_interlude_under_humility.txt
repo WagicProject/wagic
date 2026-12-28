@@ -1,0 +1,26 @@
+#Humility: Sultai Soothsayer comes back from Eerie Interlude without looking at four cards (the window of cards stayed open for ever)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Eerie Interlude
+inplay:Humility,Sultai Soothsayer
+library:Swamp,Forest,Plains,Island,Mountain
+manapool:{2}{W}
+[PLAYER2]
+library:Swamp,Forest,Plains
+[DO]
+Eerie Interlude
+Sultai Soothsayer
+Eerie Interlude
+eot
+goto firstmain
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Eerie Interlude
+inplay:Humility,Sultai Soothsayer
+library:Swamp,Forest,Plains,Island,Mountain
+[PLAYER2]
+library:*,*
+hand:*
+[END]

@@ -1,0 +1,29 @@
+#NAME: proof_02_two_goblin_kings_first_dies
+#DESC: The other Goblin King still gives mountainwalk: Hill Giant cannot block.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Terminate
+inplay:202,497,Goblin Piker
+manapool:{B}{R}
+[PLAYER2]
+inplay:Hill Giant,Mountain
+[DO]
+Terminate
+202
+no
+no
+goto combatattackers
+Goblin Piker
+next
+Hill Giant
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:497,Goblin Piker
+graveyard:Terminate,202
+[PLAYER2]
+inplay:Hill Giant,Mountain
+life:17
+[END]

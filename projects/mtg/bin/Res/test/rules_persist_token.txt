@@ -1,0 +1,47 @@
+#P22_persist_token
+# CR 111.7-111.8: a token that left cannot come back; 22 at start, +2 token, +2 card returns
+[INIT]
+firstmain
+[PLAYER1]
+hand:Cackling Counterpart,Wrath of God
+manapool:{1}{U}{U}{2}{W}{W}
+inplay:Kitchen Finks
+[PLAYER2]
+[DO]
+Cackling Counterpart
+Kitchen Finks
+no
+no
+no
+no
+Wrath of God
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Cackling Counterpart,Wrath of God
+inplay:Kitchen Finks
+life:26
+[PLAYER2]
+[END]

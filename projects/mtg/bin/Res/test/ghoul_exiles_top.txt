@@ -1,0 +1,28 @@
+#Barrow Ghoul: only the top creature of the graveyard pays
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Barrow Ghoul
+graveyard:Grizzly Bears,Craw Wurm,Forest
+library:Island,Swamp
+[PLAYER2]
+library:Mountain
+[DO]
+eot
+eot
+goto upkeep
+Barrow Ghoul
+Grizzly Bears
+Craw Wurm
+goto firstmain
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Barrow Ghoul
+graveyard:Grizzly Bears,Forest
+exile:Craw Wurm
+library:Island
+hand:Swamp
+[PLAYER2]
+hand:Mountain
+[END]

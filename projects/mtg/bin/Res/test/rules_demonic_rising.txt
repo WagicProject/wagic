@@ -1,0 +1,44 @@
+#P08_demonic_rising
+# CR 603.4: the "if" is checked again on resolution
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Demonic Rising,Grizzly Bears
+[PLAYER2]
+hand:Shock
+inplay:Mountain
+[DO]
+next
+no
+no
+yes
+Mountain
+Shock
+Grizzly Bears
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Demonic Rising
+graveyard:Grizzly Bears
+[PLAYER2]
+inplay:Mountain
+graveyard:Shock
+[END]

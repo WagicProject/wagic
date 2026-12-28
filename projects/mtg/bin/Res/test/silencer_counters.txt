@@ -1,0 +1,36 @@
+#Kadena's Silencer turned face up counters the ability of the opponent
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Kadena's Silencer
+inplay:Island,Snow-Covered Island,Mountain,Snow-Covered Mountain,Plains
+library:Forest
+[PLAYER2]
+inplay:Prodigal Sorcerer
+library:Swamp
+[DO]
+Island
+Mountain
+Snow-Covered Mountain
+Kadena's Silencer
+choice 1
+eot
+goto firstmain
+Prodigal Sorcerer
+p1
+no
+yes
+Snow-Covered Island
+Plains
+Kadena's Silencer
+endinterruption
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Kadena's Silencer,Island,Snow-Covered Island,Mountain,Snow-Covered Mountain,Plains
+library:Forest
+life:20
+[PLAYER2]
+inplay:Prodigal Sorcerer
+hand:Swamp
+[END]

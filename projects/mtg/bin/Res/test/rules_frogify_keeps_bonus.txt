@@ -1,0 +1,22 @@
+#Hill Giant with Candlelight Vigil becomes 4/3 by Frogify, and Shock does not kill it
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant
+hand:Candlelight Vigil,Frogify,Shock
+manapool:{3}{W}{1}{U}{R}
+[PLAYER2]
+[DO]
+Candlelight Vigil
+Hill Giant
+Frogify
+Hill Giant
+Shock
+Hill Giant
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant,Candlelight Vigil,Frogify
+graveyard:Shock
+[PLAYER2]
+[END]

@@ -1,0 +1,16 @@
+#Prowling Geistcatcher exiles the creature that you sacrificed to pay for something (Carrion Feeder)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Carrion Feeder,Prowling Geistcatcher,Grizzly Bears
+[PLAYER2]
+[DO]
+Carrion Feeder
+Grizzly Bears
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Carrion Feeder,Prowling Geistcatcher
+exile:Grizzly Bears
+[PLAYER2]
+[END]

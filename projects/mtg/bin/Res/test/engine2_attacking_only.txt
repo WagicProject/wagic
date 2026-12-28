@@ -1,0 +1,35 @@
+#"As long as it is attacking": in the second main phase Grasping Scoundrel is a 1/1 again and does not kill Grizzly Bears
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Grasping Scoundrel
+hand:Prey Upon,Forest
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+next
+Grasping Scoundrel
+next
+next
+next
+next
+goto secondmain
+show
+Forest
+Forest
+Prey Upon
+Grasping Scoundrel
+no
+no
+choice 0
+Grizzly Bears
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Forest
+graveyard:Prey Upon,Grasping Scoundrel
+[PLAYER2]
+life:18
+inplay:Grizzly Bears
+[END]

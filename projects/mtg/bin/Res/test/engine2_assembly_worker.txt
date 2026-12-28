@@ -1,0 +1,30 @@
+#Mishra's Factory: "target Assembly-Worker creature gets +1/+1" finds Self-Assembler, 5 damage
+[INIT]
+firstmain
+[PLAYER1]
+inplay:413784,596212
+[PLAYER2]
+
+[DO]
+413784
+show
+choice 1
+596212
+no
+no
+show
+next
+next
+596212
+next
+next
+next
+next
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:413784,596212
+[PLAYER2]
+life:15
+[END]

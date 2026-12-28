@@ -1,0 +1,31 @@
+#Glissa, Herald of Predation: with "transform all Incubator tokens" chosen she has no first strike, she and Ball Lightning kill each other
+[INIT]
+firstmain
+[PLAYER1]
+inplay:607284
+[PLAYER2]
+inplay:Ball Lightning
+[DO]
+next
+no
+no
+show
+choice 1
+no
+no
+show
+next
+607284
+next
+Ball Lightning
+next
+next
+next
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:607284
+[PLAYER2]
+graveyard:Ball Lightning
+[END]

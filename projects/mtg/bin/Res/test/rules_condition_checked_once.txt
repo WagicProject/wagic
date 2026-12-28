@@ -1,0 +1,35 @@
+#603.4: "if you control exactly one creature" is checked again on resolution: no Demon
+[INIT]
+secondmain
+[PLAYER1]
+inplay:Demonic Rising,Grizzly Bears
+library:Forest
+[PLAYER2]
+hand:Shock
+manapool:{0}
+inplay:Mountain
+library:Plains
+[DO]
+next
+no
+no
+yes
+Mountain
+Shock
+Grizzly Bears
+endinterruption
+no
+no
+no
+no
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Demonic Rising
+graveyard:Grizzly Bears
+library:Forest
+[PLAYER2]
+inplay:Mountain
+graveyard:Shock
+library:Plains
+[END]

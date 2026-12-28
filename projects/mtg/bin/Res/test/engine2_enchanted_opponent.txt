@@ -1,0 +1,26 @@
+#Venomous Vines: Craw Wurm of the opponent with your own Pacifism on it is an enchanted permanent
+[INIT]
+firstmain
+[PLAYER1]
+hand:Pacifism,Venomous Vines
+manapool:{1}{W}{2}{G}{G}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+Pacifism
+Craw Wurm
+no
+no
+show
+Venomous Vines
+Craw Wurm
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Pacifism,Venomous Vines
+[PLAYER2]
+graveyard:Craw Wurm
+[END]

@@ -1,0 +1,37 @@
+#Hex Parasite, {X}{B/P} paid with {G}{B}: X is 1, it gets +1/+0
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Hex Parasite,Forest,Swamp
+[PLAYER2]
+inplay:Gemstone Mine
+[DO]
+Forest
+Swamp
+Hex Parasite
+Gemstone Mine
+no
+no
+choice 0
+show
+choice 0
+show
+next
+Hex Parasite
+choice 0
+show
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Hex Parasite,Forest,Swamp
+[PLAYER2]
+inplay:Gemstone Mine
+life:18
+[END]

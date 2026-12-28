@@ -1,0 +1,23 @@
+#March from the Tomb: mana value 8 together: the third Ally does not fit
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:March from the Tomb
+graveyard:Ondu Cleric,Kazandu Blademaster,Turntimber Ranger
+manapool:{3}{W}{B}
+[PLAYER2]
+
+[DO]
+March from the Tomb
+Turntimber Ranger
+Ondu Cleric
+Kazandu Blademaster
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:March from the Tomb,Kazandu Blademaster
+inplay:Turntimber Ranger,Ondu Cleric
+[PLAYER2]
+
+[END]

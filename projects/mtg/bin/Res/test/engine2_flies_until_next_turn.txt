@@ -1,0 +1,32 @@
+#Elspeth, Storm Slayer: "Those creatures gain flying until your next turn": in the turn of the opponent the Bears fly (Plummet finds them)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:693491,Grizzly Bears
+[PLAYER2]
+hand:Plummet
+inplay:Forest,Island
+[DO]
+693491
+choice 1
+no
+no
+show
+eot
+show
+goto firstmain
+Forest
+Island
+Plummet
+Grizzly Bears
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:693491
+graveyard:Grizzly Bears
+[PLAYER2]
+inplay:Forest,Island
+graveyard:Plummet
+[END]

@@ -1,0 +1,38 @@
+#Everflame Eidolon, bestowed: the enchanted creature is gone, it is a creature again and still has "{R}: +1/+0"
+[INIT]
+firstmain
+[PLAYER1]
+hand:Everflame Eidolon,Lightning Bolt,Fling
+inplay:Grizzly Bears
+manapool:{2}{R}{R}{R}{1}{R}
+[PLAYER2]
+
+[DO]
+Everflame Eidolon
+choice 1
+Grizzly Bears
+no
+no
+Lightning Bolt
+Grizzly Bears
+no
+no
+show
+Everflame Eidolon
+no
+no
+show
+Fling
+Everflame Eidolon
+show
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Everflame Eidolon,Lightning Bolt,Fling,Grizzly Bears
+[PLAYER2]
+life:18
+[END]

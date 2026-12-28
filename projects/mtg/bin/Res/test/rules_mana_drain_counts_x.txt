@@ -1,0 +1,30 @@
+#Mana Drain on Ivy Elemental with X = 3: four mana in the next main phase
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ivy Elemental
+manapool:{3}{G}
+[PLAYER2]
+hand:Mana Drain
+library:Forest
+manapool:{U}{U}
+[DO]
+Ivy Elemental
+choice 3
+yes
+Mana Drain
+Ivy Elemental
+endinterruption
+eot
+next
+next
+next
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Ivy Elemental
+[PLAYER2]
+graveyard:Mana Drain
+hand:Forest
+manapool:{c}{c}{c}{c}
+[END]

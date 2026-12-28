@@ -1,0 +1,26 @@
+#NAME: Flashback spell whose target left: exiled
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Dematerialize
+manapool:{5}{U}{U}
+[PLAYER2]
+hand:Unsummon
+inplay:Grizzly Bears
+manapool:{U}
+[DO]
+Dematerialize
+Grizzly Bears
+no
+yes
+Unsummon
+Grizzly Bears
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Dematerialize
+[PLAYER2]
+graveyard:Unsummon
+hand:Grizzly Bears
+[END]

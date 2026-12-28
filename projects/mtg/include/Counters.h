@@ -37,6 +37,8 @@ public:
     int addCounter(const char * _name, int _power = 0, int _toughness = 0, bool _noevent = false, bool duplicated = false, MTGCardInstance * _source = NULL);
     int addCounter(int _power, int _toughness);
     int addCounter(int _power, int _toughness, bool _noevent);
+    //n +1/+1 counters that a rule or keyword puts there (evolve, training): the triggers for "one or more counters" see them too
+    void addPlusOnes(int n, MTGCardInstance * _source);
     int removeCounter(const char * _name, int _power = 0, int _toughness = 0, bool _noevent = false, bool duplicated = false, MTGCardInstance * _source = NULL);
     int removeCounter(int _power, int _toughness);
     Counter * hasCounter(const char * _name, int _power = 0, int _toughness = 0);

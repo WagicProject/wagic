@@ -7,8 +7,51 @@
 
 REDamagePrevention::REDamagePrevention(MTGAbility * source, TargetChooser *tcSource, TargetChooser *tcTarget, int damage,
                 bool oneShot, Damage::DamageType typeOfDamage) :
-    source(source), tcSource(tcSource), tcTarget(tcTarget), damage(damage), oneShot(oneShot), typeOfDamage(typeOfDamage)
+    source(source), tcSource(tcSource), tcTarget(tcTarget), damage(damage), oneShot(oneShot), typeOfDamage(typeOfDamage), whenPrevented(NULL)
 {
+}
+
+void REDamagePrevention::prevented(int amount)
+{
+    if (!whenPrevented || amount <= 0)
+        return;
+    source->source->thatmuch = amount;
+    MTGAbility * then = whenPrevented->clone();
+    if (then->oneShot)
+    {
+        then->resolve();
+        SAFE_DELETE(then);
+    }
+    else
+        then->addToGame();
+}
+
+REDamageRedirection::REDamageRedirection(MTGAbility * source, bool playerOnly) :
+    source(source), playerOnly(playerOnly)
+{
+}
+
+WEvent * REDamageRedirection::replace(WEvent *event)
+{
+    WEventDamage * e = dynamic_cast<WEventDamage*> (event);
+    if (!e) return event;
+    MTGCardInstance * shield = source->source;
+    Damageable * hurt = e->damage->target;
+    if (playerOnly)
+    {
+        if (hurt != shield->controller() || shield->isPhased)
+            return event;
+        if (shield->hasSubtype(Subtypes::TYPE_AURA) || shield->hasSubtype(Subtypes::TYPE_EQUIPMENT))
+            shield = shield->target;
+        if (shield && !shield->isPhased && shield->isInPlay(shield->getObserver()))
+            e->damage->target = shield;
+        return event;
+    }
+    if (hurt == shield || shield->isPhased || !shield->isInPlay(shield->getObserver())) return event;
+    MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(hurt);
+    if (hurt == shield->controller() || (card && card->controller() == shield->controller() && card->isInPlay(card->getObserver())))
+        e->damage->target = shield;
+    return event;
 }
 
 WEvent * REDamagePrevention::replace(WEvent *event)
@@ -19,13 +62,27 @@ WEvent * REDamagePrevention::replace(WEvent *event)
     if (!e) return event;
     Damage *d = e->damage;
     if (d->typeOfDamage != typeOfDamage && typeOfDamage != Damage::DAMAGE_ALL_TYPES) return event;
+    if (!d->canBePrevented()) return event; //the shield is not used up
     if ((!tcSource || tcSource->canTarget(d->source)) && (!tcTarget || tcTarget->canTarget(d->target)))
     {
+        if (ofEach.size())
+        {
+            WParsedInt each(ofEach, NULL, source->source);
+            const int less = min(each.getValue(), d->damage);
+            if (less <= 0) return event;
+            d->damage -= less;
+            prevented(less);
+            if (d->damage) return event;
+            delete event;
+            return NULL;
+        }
         if (damage == -1)
         {
+            const int all = d->damage;
             d->damage = 0;
             delete event;
             if (oneShot) damage = 0;
+            prevented(all);
             return NULL;
         }
         if (damage >= d->damage)

@@ -1,0 +1,38 @@
+#P06c_kiki_endstep
+[INIT]
+endofturn
+[PLAYER1]
+inplay:597062,Hill Giant
+[PLAYER2]
+[DO]
+597062
+Hill Giant
+no
+no
+no
+no
+next
+no
+no
+no
+no
+next
+no
+no
+no
+no
+next
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+upkeep
+[PLAYER1]
+inplay:597062,Hill Giant,Hill Giant
+[PLAYER2]
+[END]

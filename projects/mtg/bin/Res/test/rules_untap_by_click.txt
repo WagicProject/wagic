@@ -1,0 +1,40 @@
+#502.3: the creature stays tapped until the next untap step, so it cannot attack
+[INIT]
+firstmain
+[PLAYER1]
+hand:Claustrophobia
+manapool:{1}{U}{U}
+library:Forest,Island
+[PLAYER2]
+inplay:Grizzly Bears,Snow-Covered Plains,Swamp
+hand:Disenchant
+library:Plains,Mountain
+[DO]
+Claustrophobia
+Grizzly Bears
+no
+no
+goto cleanup
+goto firstmain
+Snow-Covered Plains
+Swamp
+Disenchant
+Claustrophobia
+no
+no
+Grizzly Bears
+goto attackers
+Grizzly Bears
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Claustrophobia
+library:Forest,Island
+life:20
+[PLAYER2]
+inplay:Grizzly Bears,Snow-Covered Plains,Swamp
+graveyard:Disenchant
+hand:Mountain
+library:Plains
+[END]

@@ -1,0 +1,39 @@
+#Summoner's Pact: the green creature is found, and in the next upkeep a question for {2}{G}{G} comes by itself
+[INIT]
+firstmain
+[PLAYER1]
+hand:130706
+library:Hill Giant,Craw Wurm,Hill Giant
+inplay:Mountain,Plains,Forest,Snow-Covered Forest
+[PLAYER2]
+library:Ornithopter,Shock
+[DO]
+130706
+no
+no
+choice 0
+Craw Wurm
+show
+eot
+goto upkeep
+show
+eot
+goto upkeep
+show
+choice 0
+Mountain
+Plains
+Forest
+Snow-Covered Forest
+show
+[ASSERT]
+upkeep
+[PLAYER1]
+library:Hill Giant,Hill Giant
+hand:Craw Wurm
+graveyard:130706
+inplay:Mountain,Plains,Forest,Snow-Covered Forest
+[PLAYER2]
+library:Ornithopter
+hand:Shock
+[END]

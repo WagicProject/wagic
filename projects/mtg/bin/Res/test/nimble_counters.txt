@@ -1,0 +1,33 @@
+#Nimble Obstructionist: cycling it counters the ability of the opponent
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Nimble Obstructionist
+library:Forest
+inplay:Island,Snow-Covered Island,Swamp
+[PLAYER2]
+inplay:Prodigal Sorcerer
+[DO]
+eot
+goto firstmain
+Prodigal Sorcerer
+p1
+no
+yes
+Island
+Snow-Covered Island
+Swamp
+Nimble Obstructionist
+choice 1
+endinterruption
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+life:20
+hand:Forest
+graveyard:Nimble Obstructionist
+inplay:Island,Snow-Covered Island,Swamp
+[PLAYER2]
+inplay:Prodigal Sorcerer
+library:
+[END]

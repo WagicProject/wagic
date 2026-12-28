@@ -1,0 +1,26 @@
+#Orcish Farmer: the own Island is a Swamp until your next untap step: in the opponent's turn Bog Wraith (swampwalk) cannot be blocked
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Orcish Farmer,Island,Hill Giant
+life:20
+[PLAYER2]
+inplay:Bog Wraith
+[DO]
+Orcish Farmer
+choice 1
+Island
+eot
+goto combatattackers
+Bog Wraith
+goto combatblockers
+Hill Giant
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+life:17
+inplay:Orcish Farmer,Island,Hill Giant
+[PLAYER2]
+inplay:Bog Wraith
+[END]

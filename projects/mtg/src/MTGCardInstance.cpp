@@ -113,6 +113,27 @@ MTGCardInstance::MTGCardInstance(MTGCard * card, MTGPlayerCards * arg_belongs_to
         return snapShot;
     }
 
+//Keywords that are abilities by the rules. Others are notes of the game itself, or say something about the way a card was cast
+static const int sLostKeywords[] = {
+    Constants::TRAMPLE, Constants::FORESTWALK, Constants::ISLANDWALK, Constants::MOUNTAINWALK, Constants::SWAMPWALK, Constants::PLAINSWALK,
+    Constants::FLYING, Constants::FIRSTSTRIKE, Constants::DOUBLESTRIKE, Constants::FEAR, Constants::HASTE, Constants::LIFELINK,
+    Constants::REACH, Constants::SHROUD, Constants::VIGILANCE, Constants::DEFENDER, Constants::BANDING, Constants::PROTECTIONGREEN,
+    Constants::PROTECTIONBLUE, Constants::PROTECTIONRED, Constants::PROTECTIONBLACK, Constants::PROTECTIONWHITE, Constants::UNBLOCKABLE,
+    Constants::WITHER, Constants::PERSIST, Constants::EXALTED, Constants::SHADOW, Constants::REACHSHADOW, Constants::HEXPROOF,
+    Constants::INDESTRUCTIBLE, Constants::INTIMIDATE, Constants::DEATHTOUCH, Constants::HORSEMANSHIP, Constants::INFECT,
+    Constants::POISONTOXIC, Constants::POISONTWOTOXIC, Constants::POISONTHREETOXIC, Constants::CHANGELING, Constants::ABSORB,
+    Constants::SNOWWALK, Constants::NONBASICWALK, Constants::FLANKING, Constants::LEGENDARYWALK, Constants::DESERTWALK,
+    Constants::SNOWFORESTWALK, Constants::SNOWPLAINSWALK, Constants::SNOWMOUNTAINWALK, Constants::SNOWISLANDWALK, Constants::SNOWSWAMPWALK,
+    Constants::UNDYING, Constants::LURE, Constants::PROTECTIONFROMCOLOREDSPELLS };
+//These also come as orders from other cards (Pacifism): only what the card says of itself is lost
+static const int sLostRestrictions[] = {
+    Constants::FORESTHOME, Constants::ISLANDHOME, Constants::MOUNTAINHOME, Constants::SWAMPHOME, Constants::PLAINSHOME, Constants::CLOUD,
+    Constants::CANTATTACK, Constants::MUSTATTACK, Constants::CANTBLOCK, Constants::DOESNOTUNTAP, Constants::ONEBLOCKER, Constants::PHANTOM,
+    Constants::WILTING, Constants::VIGOR, Constants::CANTLOSE, Constants::CANTLIFELOSE, Constants::CANTMILLLOSE, Constants::STRONG,
+    Constants::WEAK, Constants::PHASING, Constants::CANTWIN, Constants::NOMAXHAND, Constants::PLAYERSHROUD, Constants::CONTROLLERSHROUD,
+    Constants::CANATTACK, Constants::TOKENIZER, Constants::MYGRAVEEXILER, Constants::OPPGRAVEEXILER, Constants::EVADEBIGGER,
+    Constants::NOLIFEGAIN, Constants::NOLIFEGAINOPPONENT, Constants::AURAWARD, Constants::MYGCREATUREEXILER, Constants::OPPGCREATUREEXILER };
+
 void MTGCardInstance::copy(MTGCardInstance * card, bool nolegend)
 {
     MTGCard * source = NULL;
@@ -146,8 +167,10 @@ void MTGCardInstance::copy(MTGCardInstance * card, bool nolegend)
     for(unsigned int j = 0; j < data->basicAbilities.size(); j++)
     {
         if(data->basicAbilities[j])
-            basicAbilities[j] = data->basicAbilities[j];
+            setOwnKeyword(j, true);
     }
+    for (size_t j = 0; j < sizeof(sLostKeywords) / sizeof(sLostKeywords[0]); ++j) //its own are gone: it is the other card now (Cytoshape)
+        setOwnKeyword(sLostKeywords[j], data->basicAbilities[sLostKeywords[j]]);
     types.clear();//reset types.. fix copying man lands... the copier becomes an unanimated land...
     for (size_t i = 0; i < data->types.size(); i++)
     {
@@ -181,6 +204,12 @@ void MTGCardInstance::copy(MTGCardInstance * card, bool nolegend)
     PhasedOutAbility = data->PhasedOutAbility;
     origpower = card->origpower;//for flip
     origtoughness = card->origtoughness;//for flip
+    basepower = baseP();
+    basetoughness = baseT();
+    if (newestEffect(BASE_POWER)) //what sets its size does so for the copy too
+        power = basepower + pbonus;
+    if (newestEffect(BASE_TOUGHNESS))
+        addToToughness(basetoughness + tbonus - toughness);
     TokenAndAbility = card->TokenAndAbility;//token andAbility
     tokCard = card->tokCard;
 
@@ -238,6 +267,7 @@ void MTGCardInstance::initMTGCI()
     lifeOrig = 0;
     doDamageTest = 1;
     skipDamageTestOnce = false;
+    deathtouched = false;
     belongs_to = NULL;
     tapped = 0;
     untapping = 0;
@@ -264,6 +294,11 @@ void MTGCardInstance::initMTGCI()
     phasedTurn = -1;
     didattacked = 0;
     castX = 0;
+    attackedOnTurn = -1;
+    blockedOnTurn = -1;
+    struckFirst = 0;
+    cameInEndStepOf = -1;
+    hurtTogether = 0;
     didblocked = 0;
     notblocked = 0;
     sunburst = 0;
@@ -301,11 +336,14 @@ void MTGCardInstance::initMTGCI()
     dieNumFaces = 0;
     scryedCards = 0;
     isAttacking = NULL;
+    attackedBattleTurn = -1;
+    chosenCreatures = 0;
     storedCard = NULL;
     storedSourceCard = NULL;
     myPair = NULL;
     shackled = NULL;
     seized = NULL;
+    robbed = NULL;
     miracle = false;
     hasCopiedToken = false;
     countTrini = 0;
@@ -349,6 +387,7 @@ void MTGCardInstance::initMTGCI()
     counters = NEW Counters(this);
     previousZone = NULL;
     tokCard = NULL;
+    tokOrig = NULL;
     previous = NULL;
     next = NULL;
     auraParent = NULL;
@@ -460,7 +499,8 @@ int MTGCardInstance::removeType(int id, int removeAll)
         //This means the card might lose its name, but usually when we force remove a type, we add another one just after that.
         //see "AddType" above which force sets a name if necessary
         if (name.compare(MTGAllCards::findType(id)) == 0)
-            setName("");
+            //its own name, when it became a Swamp for a while and is a Plains again (Cyclopean Tomb); "data" is this card itself
+            setName(model && model->data && model->data->name.size() && hasType(model->data->name) ? model->data->name : "");
     }
     WEvent * e = NEW WEventCardChangeType(this, id, before, after);
     if (observer)
@@ -491,9 +531,11 @@ int MTGCardInstance::afterDamage()
     if (!doDamageTest)
         return 0;
     doDamageTest = 0;
+    const bool deadly = deathtouched;
+    deathtouched = false;
     if (!isCreature())
         return 0;
-    if (life <= 0 && isInPlay(observer))
+    if ((life <= 0 || deadly) && isInPlay(observer))
     {
         return destroy();
     }
@@ -669,6 +711,7 @@ void MTGCardInstance::forgetX()
 void MTGCardInstance::eventattacked()
 {
     didattacked = 1;
+    attackedOnTurn = observer->turn;
     WEvent * e = NEW WEventCardAttacked(this);
     observer->receiveEvent(e);
 }
@@ -700,6 +743,7 @@ void MTGCardInstance::eventattackedblocked(MTGCardInstance * opponent)
 void MTGCardInstance::eventblocked(MTGCardInstance * opponent)
 {
     didblocked = 1;
+    blockedOnTurn = observer->turn;
     WEvent * e = NEW WEventCardBlocked(this,opponent);
     observer->receiveEvent(e);
 }
@@ -778,6 +822,7 @@ int MTGCardInstance::triggerRegenerate()
         if (life < 1)
             return 0; //regeneration didn't work (wither ?)
     }
+    getObserver()->receiveEvent(NEW WEventCardRegenerated(this));
     return 1;
 }
 
@@ -791,7 +836,27 @@ int MTGCardInstance::initAttackersDefensers()
     blocked = 0;
     didattacked = 0;
     didblocked = 0;
+    struckFirst = 0;
     return 1;
+}
+
+//511.3 when the end of combat step is over; 506.4 when somebody else gets it. That it attacked is still true
+void MTGCardInstance::leaveCombat()
+{
+    if (!attacker && !defenser && blockers.empty() && !blocked && !struckFirst)
+        return;
+    const int did = didattacked, blocks = didblocked;
+    MTGCardInstance * was = defenser; //it stays blocked when its blocker is taken away
+    const list<MTGCardInstance *> held = blockers;
+    for (list<MTGCardInstance *>::const_iterator it = held.begin(); it != held.end(); ++it)
+        if (*it && (*it)->defenser == this)
+            (*it)->setDefenser(NULL);
+    initAttackersDefensers();
+    if (was && was->attacker)
+        was->blocked = true;
+    isAttacking = NULL;
+    didattacked = did;
+    didblocked = blocks;
 }
 
 //Function to cleanup flags on a card (generally at the end of the turn)
@@ -857,8 +922,22 @@ MTGCardInstance * MTGCardInstance::changeController(Player * newController,bool 
     }
     Player * originalOwner = controller();
     MTGCardInstance * copy = originalOwner->game->putInZone(this, this->currentZone, newController->game->inPlay);
-    //copy->summoningSickness = 1;
     return copy;
+}
+
+void MTGCardInstance::takeControl(const void * by, Player * thief, Player * from)
+{
+    if (thieves.empty())
+        robbed = from;
+    thieves.push_back(make_pair(by, thief));
+}
+
+Player * MTGCardInstance::endControl(const void * by)
+{
+    for (size_t i = thieves.size(); i-- > 0;)
+        if (thieves[i].first == by)
+            thieves.erase(thieves.begin() + i);
+    return thieves.size() ? thieves.back().second : robbed ? robbed : controller();
 }
 
 Player * MTGCardInstance::controller()
@@ -961,63 +1040,131 @@ void MTGCardInstance::removeptbonus(int p, int t)
     applyPTbonus();
 }
 
-void MTGCardInstance::addbaseP(int p)
+const MTGCardInstance::Effect * MTGCardInstance::newestEffect(int kind) const
 {
+    for (size_t i = effects.size(); i-- > 0;)
+        if (effects[i].kind == kind)
+            return &effects[i];
+    return NULL;
+}
+
+void MTGCardInstance::addKeyword(const void * by, int keyword, bool on, bool oldest)
+{
+    if (!newestEffect(keyword))
+        ownKeywords.set(keyword, basicAbilities.test(keyword));
+    effects.insert(oldest ? effects.begin() : effects.end(), Effect(by, keyword, on));
+    basicAbilities.set(keyword, newestEffect(keyword)->value != 0);
+}
+
+void MTGCardInstance::endKeyword(const void * by, int keyword, bool before)
+{
+    for (size_t i = effects.size(); i-- > 0;)
+    {
+        if (effects[i].by != by || effects[i].kind != keyword)
+            continue;
+        effects.erase(effects.begin() + i);
+        const Effect * other = newestEffect(keyword);
+        basicAbilities.set(keyword, other ? other->value != 0 : ownKeywords.test(keyword));
+        return;
+    }
+    if (!newestEffect(keyword))
+        basicAbilities.set(keyword, before); //this copy of the card never heard of the effect
+}
+
+void MTGCardInstance::setOwnKeyword(int keyword, bool on)
+{
+    if (newestEffect(keyword))
+        ownKeywords.set(keyword, on);
+    else
+        basicAbilities.set(keyword, on);
+}
+
+void MTGCardInstance::loseKeywords(const void * by)
+{
+    for (size_t i = 0; i < sizeof(sLostKeywords) / sizeof(sLostKeywords[0]); ++i)
+        if (basicAbilities.test(sLostKeywords[i]))
+            addKeyword(by, sLostKeywords[i], false);
+    for (size_t i = 0; i < sizeof(sLostRestrictions) / sizeof(sLostRestrictions[0]); ++i)
+        if (basicAbilities.test(sLostRestrictions[i]))
+            addKeyword(by, sLostRestrictions[i], false, true);
+}
+
+void MTGCardInstance::endLoseKeywords(const void * by)
+{
+    for (size_t i = effects.size(); i-- > 0;)
+        if (i < effects.size() && effects[i].by == by && effects[i].kind >= 0)
+            endKeyword(by, effects[i].kind, true);
+}
+
+int MTGCardInstance::baseP() const
+{
+    const Effect * set = newestEffect(BASE_POWER);
+    return set ? set->value : origpower;
+}
+
+int MTGCardInstance::baseT() const
+{
+    const Effect * set = newestEffect(BASE_TOUGHNESS);
+    return set ? set->value : origtoughness;
+}
+
+void MTGCardInstance::addbaseP(const void * by, int p)
+{
+    effects.push_back(Effect(by, BASE_POWER, p));
     basepower = p;
-    power -= pbonus;
-    power = p;
-    power += pbonus;
+    power = p + pbonus;
 }
 
-void MTGCardInstance::addbaseT(int t)
+void MTGCardInstance::addbaseT(const void * by, int t)
 {
+    effects.push_back(Effect(by, BASE_TOUGHNESS, t));
     basetoughness = t;
-    addToToughness(-tbonus);
-    addToToughness(t - toughness);
-    addToToughness(tbonus);
+    addToToughness(t + tbonus - toughness);
 }
 
-void MTGCardInstance::revertbaseP()
+void MTGCardInstance::revertbaseP(const void * by)
 {
-    power -= pbonus;
-    power += origpower;
-    power -= basepower;
-    power += pbonus;
-    basepower = origpower;
+    for (size_t i = effects.size(); i-- > 0;)
+        if (effects[i].by == by && effects[i].kind == BASE_POWER)
+        {
+            effects.erase(effects.begin() + i);
+            break;
+        }
+    power += baseP() - basepower;
+    basepower = baseP();
 }
 
-void MTGCardInstance::revertbaseT()
+void MTGCardInstance::revertbaseT(const void * by)
 {
-    addToToughness(-tbonus);
-    addToToughness(origtoughness);
-    addToToughness(-basetoughness);
-    addToToughness(tbonus);
-    basetoughness = origtoughness;
+    for (size_t i = effects.size(); i-- > 0;)
+        if (effects[i].by == by && effects[i].kind == BASE_TOUGHNESS)
+        {
+            effects.erase(effects.begin() + i);
+            break;
+        }
+    addToToughness(baseT() - basetoughness);
+    basetoughness = baseT();
 }
 
 void MTGCardInstance::cdaPT(int p, int t)
 {
     origpower = p;
     origtoughness = t;
-    setPower(p);
-    setToughness(t);
-    applyPTbonus();
+    if (!newestEffect(BASE_POWER))
+        power = p + pbonus;
+    if (!newestEffect(BASE_TOUGHNESS))
+        setToughness(t + tbonus);
 }
 
+//Back to the present base and bonus; with apply power and toughness change places after that
 void MTGCardInstance::switchPT(bool apply)
 {
-    stripPTbonus();
-    swapP = power;
-    swapT = toughness;
-    if(!origpower && !origtoughness){ // Fix when a non-creature card is firstly transformed into a creature (e.g. "Wandering Fumarole").
-        origpower = power;
-        origtoughness = toughness;
+    if(!origpower && !origtoughness && effects.empty()){ // Fix when a non-creature card is firstly transformed into a creature (e.g. "Wandering Fumarole").
+        origpower = power - pbonus;
+        origtoughness = toughness - tbonus;
     }
-    power += origpower;
-    power -= swapP;
-    addToToughness(origtoughness);
-    addToToughness(-swapT);
-    applyPTbonus();
+    power = baseP() + pbonus;
+    addToToughness(baseT() + tbonus - toughness);
     if(apply)
     {
         swapP = toughness;
@@ -1026,6 +1173,17 @@ void MTGCardInstance::switchPT(bool apply)
         addToToughness(-swapP);
         setPower(swapP);
     }
+}
+
+int MTGCardInstance::manaValue()
+{
+    if (currentZone && currentZone == controller()->game->stack)
+        return myconvertedcost + castX;
+    if (!currentZone && next && observer && (next->previousZone == observer->players[0]->game->stack || next->previousZone == observer->players[1]->game->stack))
+        return myconvertedcost + castX; //the countered spell as it last was: Mana Drain, Access Denied
+    if (isMorphed && observer && isInPlay(observer))
+        return 0;
+    return myconvertedcost;
 }
 
 int MTGCardInstance::getCurrentPower()
@@ -1083,6 +1241,9 @@ int MTGCardInstance::countDuplicateCardTypes()
 int MTGCardInstance::canproduceMana(int color)
 {
     int count = 0;
+    static const char * const basics[] = { "forest", "island", "mountain", "swamp", "plains" };
+    if (isLand() && color >= Constants::MTG_COLOR_GREEN && color <= Constants::MTG_COLOR_WHITE && hasSubtype(basics[color - Constants::MTG_COLOR_GREEN]))
+        return 1;
 
     if(cardsAbilities.size())
     {
@@ -1478,6 +1639,8 @@ ManaCost * MTGCardInstance::computeNewCost(MTGCardInstance * card,ManaCost * Cos
             TargetChooserFactory tf(getObserver());
             TargetChooser * tc = tf.createTargetChooser("creature[attacking]", NULL);
             reduce = card->controller()->game->battlefield->countByCanTarget(tc);
+            if (!card->hasSubtype("equipment")) //Embercleave: "you control". Static Snare, Stone Idol Trap: "each attacking creature"
+                reduce += card->controller()->opponent()->game->battlefield->countByCanTarget(tc);
             SAFE_DELETE(tc);
         }
         else if (card->has(Constants::AFFINITYOPPONENTCREATURES))
@@ -1630,6 +1793,9 @@ int MTGCardInstance::DangerRanking()
 
 int MTGCardInstance::setAttacker(int value)
 {
+    //a copy that comes attacking may have died on arrival (0/0, the legend rule): combat kept it in its list after it was deleted
+    if (value && observer && !isInPlay(observer))
+        return 0;
     Targetable * previousTarget = NULL;
     Targetable * target = NULL;
     Player * p = controller()->opponent();
@@ -1650,6 +1816,8 @@ int MTGCardInstance::toggleAttacker(bool pw)
 {
     if (!attacker)
     {
+        if (!isInPlay(observer))
+            return 0;
         //if (!basicAbilities[Constants::VIGILANCE]) tap();
         if(pw)
         {
@@ -1941,10 +2109,21 @@ int MTGCardInstance::removeCantBeTarget(TargetChooser * tc, int erase)
     return 0;
 }
 
+MTGCardInstance * MTGCardInstance::afterTheStack()
+{
+    MTGCardInstance * card = this;
+    if (hasType(Subtypes::TYPE_INSTANT) || hasType(Subtypes::TYPE_SORCERY))
+        while (!card->currentZone && card->next)
+            card = card->next;
+    return card;
+}
+
 int MTGCardInstance::CantBeTargetby(MTGCardInstance * card)
 {
     for (size_t i = 0; i < canttarget.size(); i++)
     {
+        if (canttarget[i]->onlyOpponents && canttarget[i]->source && card->controller() == canttarget[i]->source->controller())
+            continue;
         if (canttarget[i]->canTarget(card))
             return 1;
     }
@@ -2116,6 +2295,8 @@ int MTGCardInstance::stepPower(CombatStep step)
     case DAMAGE:
     case END_DAMAGE:
     default:
+        if (struckFirst) //510.4: who did not strike first does now, whatever it has by now; who did needs double strike
+            return struckFirst == 2 || has(Constants::DOUBLESTRIKE) ? MAX(0, damage) : 0;
         if (has(Constants::FIRSTSTRIKE) && !has(Constants::DOUBLESTRIKE))
             return 0;
         else

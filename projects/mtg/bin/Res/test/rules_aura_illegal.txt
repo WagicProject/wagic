@@ -1,0 +1,31 @@
+#NAME: Pacifism whose target left never enters: Eidolon of Blossoms does not draw (it drew Swamp for itself at the start)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Pacifism
+inplay:Eidolon of Blossoms
+library:Island,Forest,Swamp
+manapool:{1}{W}
+[PLAYER2]
+hand:Unsummon
+inplay:Grizzly Bears
+manapool:{U}
+[DO]
+Pacifism
+Grizzly Bears
+no
+yes
+Unsummon
+Grizzly Bears
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Eidolon of Blossoms
+graveyard:Pacifism
+hand:Swamp
+library:Island,Forest
+[PLAYER2]
+graveyard:Unsummon
+hand:Grizzly Bears
+[END]

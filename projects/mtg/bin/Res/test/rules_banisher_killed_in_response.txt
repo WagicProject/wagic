@@ -1,0 +1,32 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Banisher Priest
+manapool:{W}{W}{1}
+[PLAYER2]
+hand:Shock
+inplay:Air Elemental,Hill Giant
+manapool:{R}
+[DO]
+Banisher Priest
+no
+no
+choice 0
+Air Elemental
+no
+yes
+Shock
+Banisher Priest
+no
+endinterruption
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Banisher Priest
+[PLAYER2]
+graveyard:Shock
+inplay:Air Elemental,Hill Giant
+[END]

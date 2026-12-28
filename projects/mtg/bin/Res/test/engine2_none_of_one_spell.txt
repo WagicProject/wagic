@@ -1,0 +1,27 @@
+#Pull from the Deep: up to one instant and up to one sorcery: none of the first is a choice as well
+[INIT]
+firstmain
+[PLAYER1]
+hand:Pull from the Deep
+graveyard:Shock,Divination
+manapool:{U}{U}{U}{U}
+[PLAYER2]
+[DO]
+Pull from the Deep
+show
+Pull from the Deep
+show
+no
+no
+show
+choice 0
+Divination
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Divination
+graveyard:Shock
+exile:Pull from the Deep
+[PLAYER2]
+[END]

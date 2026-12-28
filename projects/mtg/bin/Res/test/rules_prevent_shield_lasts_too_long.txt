@@ -1,0 +1,36 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mending Hands
+library:Plains,Plains
+manapool:{W}
+[PLAYER2]
+hand:Lava Spike,Mountain
+library:Forest,Swamp
+[DO]
+Mending Hands
+p1
+no
+no
+eot
+next
+next
+next
+Mountain
+Mountain
+Lava Spike
+p1
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Mending Hands
+library:Plains,Plains
+life:17
+[PLAYER2]
+graveyard:Lava Spike
+inplay:Mountain
+hand:Swamp
+library:Forest
+[END]

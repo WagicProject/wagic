@@ -33,8 +33,22 @@ protected:
 public:
     REDamagePrevention(MTGAbility * _source, TargetChooser *_tcSource = NULL, TargetChooser *_tcTarget = NULL,
                        int _damage = -1, bool _oneShot = true, Damage::DamageType typeOfDamage = Damage::DAMAGE_ALL_TYPES);
+    string ofEach; //prevents this much of each damage
+    MTGAbility * whenPrevented; //not its own
+    void prevented(int amount);
     WEvent * replace(WEvent *e);
     ~REDamagePrevention();
+};
+
+//damage to the controller of the source and to their other permanents goes to the source
+class REDamageRedirection: public ReplacementEffect
+{
+protected:
+    MTGAbility * source;
+    bool playerOnly;
+public:
+    REDamageRedirection(MTGAbility * source, bool playerOnly = false);
+    WEvent * replace(WEvent *e);
 };
 
 class RECountersPrevention: public ReplacementEffect

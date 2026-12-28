@@ -225,6 +225,7 @@ public:
         GRANTEDFLASHBACK_COST = 38,
         FORCED_TOKEN_CREATOR = 39,
         HIDDENVIEW = 40,
+        ABILITY_COST = 41,
     };
 };
 
@@ -276,6 +277,10 @@ public:
     {
         return 0; //This is a trigger, this function should not be called
     }
+    int triggeredTurn; //the turn of its last event, for "turnlimited"
+    int multiplies; //not a trigger at all: "it deals double that damage instead" (Furnace of Rath), "you gain twice that much life instead"
+    bool oneOrMore; //"whenever one or more ..": not again while its last one still waits on the stack
+    bool mayTrigger();
     int triggerOnEvent(WEvent * event);
     virtual int triggerOnEventImpl(WEvent * event) = 0;
 
@@ -295,6 +300,9 @@ public:
     string usesBeforeSideEffects;
     int uses;
     string castRestriction;
+    int costChange; //what others add to the colorless part of its cost, already in the cost
+
+    void changeCost(int wanted);
 
     ActivatedAbility(GameObserver* observer, int id, MTGCardInstance* card, ManaCost* _cost = NULL, int _restrictions = NO_RESTRICTION, string limit = "", MTGAbility* sideEffect = NULL, string usesBeforeSideEffects = "",string castRestriction = "");
     ActivatedAbility(const ActivatedAbility& a);
@@ -322,6 +330,7 @@ public:
 class TargetAbility : public ActivatedAbility, public NestedAbility
 {
 public:
+    static bool sNextTarget; //the ability is done for its second target, its third ..: "whenever you proliferate" is once for all
     TargetAbility(GameObserver* observer, int id, MTGCardInstance * card, TargetChooser * _tc,ManaCost * _cost = NULL, int _playerturnonly = 0, string castRestriction = "");
     TargetAbility(GameObserver* observer, int id, MTGCardInstance * card,ManaCost * _cost = NULL, int _playerturnonly = 0, string castRestriction = "");
     ~TargetAbility();
@@ -426,6 +435,11 @@ class TriggerNextPhase : public TriggerAtPhase
 {
 public:
     int destroyActivated;
+    int madeOnTurn; //made in the phase it waits for (Blind with Anger in an end step): it is about the next one, but a stolen creature goes home at cleanup
+    bool madeInPhase;
+    bool returns;
+    void begin();
+    virtual int trigger();
     bool sourceUntapped;
     bool sourceTap;
     bool once,activeTrigger;
@@ -454,6 +468,7 @@ class GenericTriggeredAbility : public TriggeredAbility, public NestedAbility
 public:
     TriggeredAbility * t;
     queue<Targetable *> targets;
+    bool ofEquipped; //of an Equipment: its line speaks of the equipped creature ("mytgt")
     virtual void reach(CardRefs & refs);
     MTGAbility * destroyCondition;
     GenericTriggeredAbility(GameObserver* observer, int id, MTGCardInstance * _source,  TriggeredAbility * _t, MTGAbility * a,MTGAbility * dc = NULL, Targetable * _target = NULL);
@@ -505,6 +520,7 @@ public:
     int UntapAll(TargetChooser * tc);
     void addAbilities(int _id, Spell * spell);
     MTGAbility * parseUpkeepAbility(string s = "", MTGCardInstance * card = NULL, Spell * spell = NULL, int restrictions = 0, int id = -1);
+    MTGAbility * parseCoin(string s, int id, MTGCardInstance * card, MTGCardInstance * target);
     MTGAbility * parsePhaseActionAbility(string s = "", MTGCardInstance * card = NULL, Spell * spell = NULL,MTGCardInstance * target = NULL, int restrictions = 0, int id = -1);
     MTGAbility * parseChooseActionAbility(string s = "", MTGCardInstance * card = NULL, Spell * spell = NULL,MTGCardInstance * target = NULL, int restrictions = 0, int id = -1);
 

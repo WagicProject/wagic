@@ -76,8 +76,11 @@ protected:
     list<int> loadedRandomValues;
     list<int> usedRandomValues;
     bool log;
+    bool mOwnNumbers; //the numbers depend on the seed only, whatever else asks for numbers at the same time
+    unsigned int mState;
 public:
-    RandomGenerator(unsigned int seed = -1, bool doLog = false) : log(doLog) { if(seed != (unsigned int)-1) srand(seed);};
+    RandomGenerator(unsigned int seed = -1, bool doLog = false) : log(doLog), mOwnNumbers(false), mState(1) { if(seed != (unsigned int)-1) srand(seed);};
+    void setOwnSeed(unsigned int seed) { mOwnNumbers = true; mState = seed ? seed : 1; }
     void loadRandValues(string s);
     ostream& saveUsedRandValues(ostream& out) const;
     ostream& saveLoadedRandValues(ostream& out) const;

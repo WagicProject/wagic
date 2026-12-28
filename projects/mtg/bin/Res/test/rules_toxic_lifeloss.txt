@@ -1,0 +1,19 @@
+#Exquisite Blood sees the life lost to a toxic creature (120.3a: damage by it causes loss of life)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Marsh Viper,Exquisite Blood
+[PLAYER2]
+life:20
+[DO]
+Marsh Viper
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Marsh Viper,Exquisite Blood
+life:21
+[PLAYER2]
+life:19
+poisoncount:2
+[END]

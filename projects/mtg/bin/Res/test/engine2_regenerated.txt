@@ -1,0 +1,46 @@
+#Matopi Golem gets its -1/-1 counter when it regenerates, not when the ability is used; Spiny Starfish makes its token at the end step
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Matopi Golem,Spiny Starfish,Mountain,Island,Forest
+hand:Shock
+[PLAYER2]
+
+[DO]
+Forest
+Matopi Golem
+no
+no
+next
+Matopi Golem
+next
+next
+next
+next
+no
+no
+show
+Island
+Spiny Starfish
+no
+no
+Mountain
+Shock
+Spiny Starfish
+no
+no
+no
+no
+show
+goto end
+no
+no
+show
+[ASSERT]
+end
+[PLAYER1]
+inplay:Matopi Golem,Spiny Starfish,Mountain,Island,Forest,-201124
+graveyard:Shock
+[PLAYER2]
+life:17
+[END]

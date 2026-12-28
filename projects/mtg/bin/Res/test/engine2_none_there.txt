@@ -1,0 +1,36 @@
+#A spell with "up to two target creatures" can be cast when there is no creature, Shock not without its target
+[INIT]
+firstmain
+[PLAYER1]
+hand:Coordinated Assault,Doom Blade,Shock
+manapool:{R}{1}{B}{R}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Doom Blade
+Doom Blade
+show
+Hill Giant
+no
+no
+Coordinated Assault
+show
+no
+no
+show
+Shock
+Shock
+Shock
+show
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Coordinated Assault,Doom Blade,Shock
+[PLAYER2]
+life:18
+graveyard:Hill Giant
+[END]

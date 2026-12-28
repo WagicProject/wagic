@@ -1,0 +1,22 @@
+#Fickle Efreet: the coin is flipped at end of combat, not at once; lost: the opponent gets it, after its damage
+[INIT]
+firstmain
+seed 2
+[PLAYER1]
+inplay:Fickle Efreet
+[PLAYER2]
+[DO]
+goto attackers
+Fickle Efreet
+next
+next
+next
+choice 0
+next
+[ASSERT]
+secondmain
+[PLAYER1]
+[PLAYER2]
+inplay:Fickle Efreet
+life:15
+[END]

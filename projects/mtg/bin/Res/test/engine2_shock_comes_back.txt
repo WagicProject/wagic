@@ -1,0 +1,30 @@
+#Brain Maggot exiled an instant from the hand: when it leaves the battlefield, the card comes back to the hand
+[INIT]
+firstmain
+[PLAYER1]
+hand:Brain Maggot,Lightning Bolt
+manapool:{1}{B}{R}
+[PLAYER2]
+hand:Shock,Forest
+[DO]
+Brain Maggot
+no
+no
+choice 0
+p2
+show
+choice 0
+Shock
+show
+Lightning Bolt
+Brain Maggot
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Brain Maggot,Lightning Bolt
+[PLAYER2]
+hand:Shock,Forest
+[END]

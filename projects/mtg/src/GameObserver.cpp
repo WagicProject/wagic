@@ -53,6 +53,7 @@ void GameObserver::cleanup()
     phaseRing = NULL;
     replacementEffects = NEW ReplacementEffects();
     combatStep = BLOCKERS;
+    dealing = 0;
     connectRule = false;
     LPWeffect = false;
     actionsList.clear();
@@ -113,6 +114,7 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     phaseRing = NULL;
     replacementEffects = NEW ReplacementEffects();
     combatStep = BLOCKERS;
+    dealing = 0;
     mRules = NULL;
     connectRule = false;
     LPWeffect = false;
@@ -196,6 +198,10 @@ void GameObserver::nextGamePhase()
         }
 
     phaseRing->forward();
+    if (cPhaseOld->id == MTG_PHASE_COMBATEND)
+        for (int i = 0; i < 2; ++i)
+            for (int j = 0; j < players[i]->game->inPlay->nb_cards; ++j)
+                players[i]->game->inPlay->cards[j]->leaveCombat();
 
     //Go directly to end of combat if no attackers
     if (cPhaseOld->id == MTG_PHASE_COMBATATTACKERS && !(currentPlayer->game->inPlay->getNextAttacker(NULL)))
@@ -232,6 +238,7 @@ void GameObserver::nextGamePhase()
         currentPlayer->opponent()->damageCount = 0; //added to clear odcount
         currentPlayer->opponent()->nonCombatDamage = 0;
         currentPlayer->preventable = 0;
+        currentPlayer->opponent()->preventable = 0; //"prevent the next 3 damage this turn": the turn is over for both
         mLayers->actionLayer()->cleanGarbage(); //clean abilities history for this turn;
         mLayers->stackLayer()->garbageCollect(); //clean stack history for this turn;
         mLayers->actionLayer()->Update(0);
@@ -296,6 +303,18 @@ int GameObserver::cancelCurrentAction()
     return mLayers->actionLayer()->cancelCurrentAction();
 }
 
+bool GameObserver::chooseNoTarget()
+{
+    TargetChooser * tc = getCurrentTargetChooser();
+    if (!tc || !tc->source || tc->getNbTargets() || !tc->canBeNone())
+        return false;
+    logAction(currentlyActing(), "notarget"); //not a click on the card: it may be a target itself
+    tc->done = true;
+    tc->autoChoice = false;
+    cardClick(tc->source, tc->source, false);
+    return true;
+}
+
 void GameObserver::nextCombatStep()
 {
     switch (combatStep)
@@ -309,6 +328,13 @@ void GameObserver::nextCombatStep()
         receiveEvent(NEW WEventCombatStepChange(combatStep = ORDER));
         return;
     case ORDER:
+        for (int i = 0; i < 2; ++i)
+            for (int j = 0; j < players[i]->game->inPlay->nb_cards; ++j)
+            {
+                MTGCardInstance * card = players[i]->game->inPlay->cards[j];
+                if (card->attacker || card->defenser)
+                    card->struckFirst = card->has(Constants::FIRSTSTRIKE) || card->has(Constants::DOUBLESTRIKE) ? 1 : 2;
+            }
         receiveEvent(NEW WEventCombatStepChange(combatStep = FIRST_STRIKE));
         return;
     case FIRST_STRIKE:
@@ -403,6 +429,16 @@ void GameObserver::shuffleLibrary(Player* p)
 }
 
 
+//Doomsday: the library is nothing but the cards that were just chosen and put there "in any order"
+static bool hasChosenOrder(Player * p)
+{
+    const vector<MTGCardInstance *>& cards = p->game->library->cards;
+    for (size_t i = 0; i < cards.size(); ++i)
+        if (cards[i]->previousZone != p->game->reveal)
+            return false;
+    return !cards.empty();
+}
+
 int GameObserver::forceShuffleLibraries()
 {
     int result = 0;
@@ -410,7 +446,8 @@ int GameObserver::forceShuffleLibraries()
     {
         if (players[i]->game->library->needShuffle)
         {
-            shuffleLibrary(players[i]);
+            if (!hasChosenOrder(players[i]))
+                shuffleLibrary(players[i]);
             players[i]->game->library->needShuffle = false;
             ++result;
         }
@@ -433,6 +470,7 @@ void GameObserver::startGame(GameType gtype, Rules * rules)
 {
     mGameType = gtype;
     turn = 0;
+    shieldsDown = -1;
     mRules = rules;
     if (rules) 
         rules->initPlayers(this);
@@ -450,6 +488,8 @@ void GameObserver::startGame(GameType gtype, Rules * rules)
 
     if (rules) 
         rules->initGame(this);
+    for (size_t i = 0; i < players.size(); ++i)
+        players[i]->lastShuffleTurn = -1; //the shuffling before the duel is none of the first turn (Archive Trap)
 
     //Preload images from hand
     if (!players[0]->isAI())
@@ -631,6 +671,18 @@ void GameObserver::Update(float dt)
 //applies damage to creatures after updates
 //Players life test
 //Handles game state based effects
+namespace
+{
+    bool namesAKind(const string& types)
+    {
+        static const char * const kinds[] = { "artifact", "creature", "enchantment", "land", "planeswalker", "battle" };
+        for (size_t i = 0; i < sizeof(kinds) / sizeof(*kinds); ++i)
+            if (types.find(kinds[i]) != string::npos)
+                return true;
+        return false;
+    }
+}
+
 void GameObserver::gameStateBasedEffects()
 {
     if(getCurrentTargetChooser() && int(getCurrentTargetChooser()->getNbTargets()) == getCurrentTargetChooser()->maxtargets){
@@ -731,11 +783,19 @@ void GameObserver::gameStateBasedEffects()
     //lets see so far... adding this fixes some cards that rely on card count in hand or library or any zone the needs constant card count...
     if (OpenedDisplay && (players[0]->game->reveal->cards.size() || players[1]->game->reveal->cards.size()))
         return;
+    const bool deciding = mLayers->actionLayer()->menuObject || getCurrentTargetChooser() || mLayers->actionLayer()->isWaitingForAnswer();
     if (mLayers->stackLayer()->count(0, NOT_RESOLVED) != 0)
+    {
+        //a creature that is dead does not wait for the spells on the stack (the anthem that kept it alive is gone, Giant Growth still waits)
+        if (deciding || !mLayers->stackLayer()->onlyPlayersActions())
+            return;
+        for (int i = 0; i < 2; i++)
+            for (int j = players[i]->game->inPlay->nb_cards - 1; j >= 0; j--)
+                if (j < players[i]->game->inPlay->nb_cards)
+                    players[i]->game->inPlay->cards[j]->afterDamage();
         return;
-    if (mLayers->actionLayer()->menuObject) 
-        return;
-    if (getCurrentTargetChooser() || mLayers->actionLayer()->isWaitingForAnswer()) 
+    }
+    if (deciding)
         return;
     ////////////////////////
     //---apply damage-----//
@@ -869,6 +929,7 @@ void GameObserver::gameStateBasedEffects()
                 bool protectionfromQ = ((card->target)->protectedAgainst(card) && !card->has(Constants::AURAWARD))?true:false;
                 int found = 0;
                 string stypes = card->spellTargetType;
+                const bool enchantsAnyKind = !stypes.empty() && !namesAKind(stypes.substr(0, stypes.find('|'))); //"enchant Forest", "enchant Giant"
                 if(stypes.size() && !card->hasType("curse"))
                 {
                     if(stypes.find("artifact") != string::npos && card->target->hasType("artifact"))
@@ -883,6 +944,12 @@ void GameObserver::gameStateBasedEffects()
                         found++;
                     if(stypes.find("battle") != string::npos && card->target->hasType("battle"))
                         found++;
+                    if(stypes.find("vehicle") != string::npos && card->target->hasSubtype("vehicle")) //"creature or Vehicle", also without a crew
+                        found++;
+                    if(enchantsAnyKind)
+                        found++;
+                    if(stypes.find("|mybattlefield") != string::npos && card->target->controller() != card->controller())
+                        found = 0; //"enchant creature you control", and someone took it
                 }
 
                 if((!found || protectionfromQ) && !card->isBestowed)
@@ -1111,10 +1178,6 @@ void GameObserver::gameStateBasedEffects()
                 card->fresh = 0; // Remove fresh attribute to cards put in sideboard last turn
             }
         }
-        if (z->nb_cards == 0)
-        {
-            p->nomaxhandsize = false;
-        }
         //////////////////////////
         // Check auras on a card//
         //////////////////////////
@@ -1190,6 +1253,10 @@ void GameObserver::enchantmentStatus()
                 card->auras = 0;
             }
         }
+    }
+    for (int i = 0; i < 2; i++) //only now: an Aura can be on a permanent of the other player
+    {
+        MTGGameZone * zone = players[i]->game->inPlay;
         for (int j = zone->nb_cards - 1; j >= 0; j--)
         {
             MTGCardInstance * card = zone->cards[j];
@@ -1205,6 +1272,7 @@ void GameObserver::enchantmentStatus()
 
 void GameObserver::Affinity()
 {
+    mLayers->actionLayer()->refreshAbilityCosts();
     for (int dd = 0; dd < 2; dd++)
     {
         MTGGameZone * dzones[] = { players[dd]->game->graveyard, players[dd]->game->hand, players[dd]->game->library, players[dd]->game->commandzone, players[dd]->game->exile };
@@ -1611,7 +1679,12 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
         }
         //an ability asks for its target while a card still waits for its own (the legend rule, when an Aura comes back at the same
         //time): the click is for the ability, the one that is shown. It went to the card, and neither of them ever got its target
-        if (targetChooser && !mExtraPayment && mLayers->actionLayer()->getCurrentTargetChooser())
+        TargetChooser * asked = mLayers->actionLayer()->getCurrentTargetChooser();
+        //also while something is paid, that is another ability (annihilator, when a land was about to go back for Soratami Rainshaper;
+        //the cards of a window): the click went to the payment, that did not want it, and the question stayed for ever
+        const bool besidePayment = asked && mExtraPayment && mLayers->actionLayer()->isWaitingForAnswer() != mExtraPayment->action
+            && asked->targetsReadyCheck() != TARGET_OK_FULL;
+        if (besidePayment || (targetChooser && !mExtraPayment && asked))
         {
             toReturn = card ? mLayers->actionLayer()->reactToClick(card) : mLayers->actionLayer()->reactToTargetClick(object);
             break;
@@ -1625,6 +1698,8 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
             {
                 if (card == cardWaitingForTargets)
                 {
+                    if (!targetChooser->getNbTargets() && targetChooser->canBeNone())
+                        targetChooser->forceTargetListReadyByPlayer = 1; //cast without a target
                     int _result = targetChooser->ForceTargetListReady();
                     if(targetChooser->targetMin && int(targetChooser->getNbTargets()) < targetChooser->maxtargets)
                         _result = 0;
@@ -1641,8 +1716,8 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
                 else
                 {
                     result = targetChooser->toggleTarget(card);
-                    WEvent * e = NEW WEventTarget(card,cardWaitingForTargets);
-                    receiveEvent(e);
+                    if (targetChooser->alreadyHasTarget(card))
+                        receiveEvent(NEW WEventTarget(card, cardWaitingForTargets, WEventTarget::CHOSEN));
                 }
             }
             else
@@ -1692,6 +1767,11 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
              put into play is hopefully the only ability causing that kind of trouble
              If the same kind of issue occurs with other abilities, let's think of a cleaner solution
              */
+            if (targetChooser && mLayers->actionLayer()->castsWithoutPaying(card))
+            {
+                toReturn = 1; //that ability casts it now. The rule for casting from the hand took the mana for it, too
+                break;
+            }
             if (targetChooser)
             {
                 MTGAbility * a = mLayers->actionLayer()->getAbility(card->paymenttype);
@@ -1726,7 +1806,7 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
         if (currentPlayer->game->hand->hasCard(card) && mCurrentGamePhase == MTG_PHASE_CLEANUP
                     && currentPlayer->game->hand->nb_cards > handmodified && currentPlayer->nomaxhandsize == false)
         {
-            WEvent * e = NEW WEventCardDiscard(currentPlayer->game->hand->cards[0]);
+            WEvent * e = NEW WEventCardDiscard(card);
             receiveEvent(e);
             currentPlayer->game->putInGraveyard(card);
         }
@@ -1904,6 +1984,10 @@ int GameObserver::targetListIsSet(MTGCardInstance * card)
             return 1;
         }
     }
+    if (!targetChooser->maxtargets) //"X target creatures" with X = 0: there is nothing to choose
+        return 1;
+    if (targetChooser->canBeNone() && card->controller()->playMode != Player::MODE_AI && !targetChooser->validTargetsExist())
+        return 1; //"up to two target creatures", and there is none
     if(targetChooser && targetChooser->validTargetsExist())
     {
         cardWaitingForTargets = card;
@@ -2070,6 +2154,7 @@ bool GameObserver::load(const string& ss, bool undo, int controlledPlayerIndex
             if (s.compare("[end]") == 0)
             {
                 turn = 0;
+                shieldsDown = -1;
                 mLayers = NEW DuelLayers(this, controlledPlayerIndex);
                 currentPlayer = players[currentPlayerId];
                 phaseRing = NEW PhaseRing(this);
@@ -2120,6 +2205,8 @@ bool GameObserver::processAction(const string& s)
     else if(s.find(string(p->game->library->getName())+"[") != string::npos)
         zone = p->game->library;
 
+    if (s == "p1.notarget" || s == "p2.notarget")
+        return chooseNoTarget();
     if(zone) {
         size_t begin = s.find("[")+1;
         size_t size = s.find("]")-begin;

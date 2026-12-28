@@ -1,0 +1,45 @@
+#P03b_maniac_two_blockers
+# ruling Boros Reckoner: one trigger with the total (3)
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Mogg Maniac
+[PLAYER2]
+inplay:Grizzly Bears,Raging Goblin
+[DO]
+next
+Mogg Maniac
+next
+Grizzly Bears
+Raging Goblin
+next
+next
+next
+next
+next
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Mogg Maniac
+[PLAYER2]
+inplay:Grizzly Bears,Raging Goblin
+life:17
+[END]

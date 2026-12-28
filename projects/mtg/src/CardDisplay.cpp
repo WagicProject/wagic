@@ -237,6 +237,8 @@ bool CardDisplay::CheckUserInput(JButton key)
 void CardDisplay::Render(bool norect)
 {
     //norect - code shop
+    if (observer && !observer->getResourceManager())
+        return; //a rule test: no pictures either
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
     JRenderer * r = JRenderer::GetInstance();
     //if(norect)

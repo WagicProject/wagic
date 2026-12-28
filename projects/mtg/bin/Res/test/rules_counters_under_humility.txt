@@ -1,0 +1,19 @@
+#Triskelion enters while Humility is here: no counters, Shock kills it
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Humility
+hand:Triskelion,Shock
+manapool:{6}{R}
+[PLAYER2]
+[DO]
+Triskelion
+Shock
+Triskelion
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Humility
+graveyard:Triskelion,Shock
+[PLAYER2]
+[END]

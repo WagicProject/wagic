@@ -1,0 +1,27 @@
+#NAME: proof_11_threaten_then_control_magic
+#DESC: Threaten ends, Control Magic does not.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Threaten,Control Magic
+manapool:{2}{R}{2}{U}{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Threaten
+Hill Giant
+no
+no
+Control Magic
+Hill Giant
+no
+no
+goto untap
+[ASSERT]
+untap
+[PLAYER1]
+inplay:Hill Giant,Control Magic
+graveyard:Threaten
+[PLAYER2]
+life:20
+[END]

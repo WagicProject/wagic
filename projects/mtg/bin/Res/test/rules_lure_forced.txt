@@ -1,0 +1,23 @@
+#as d14, but the player does not declare the block
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Craw Wurm
+hand:Lure
+manapool:{1}{G}{G}
+[PLAYER2]
+inplay:Loyal Sentry
+[DO]
+Lure
+Craw Wurm
+goto combatattackers
+Craw Wurm
+next
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Craw Wurm,Lure
+[PLAYER2]
+graveyard:Loyal Sentry
+[END]

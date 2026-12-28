@@ -1,0 +1,34 @@
+#Labyrinth of Skophos takes the blocker out of combat: the creature it blocked stays blocked
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+inplay:Hill Giant,Labyrinth of Skophos,Forest,Island,Swamp,Mountain
+[DO]
+Craw Wurm
+next
+Hill Giant
+show
+Forest
+Island
+Swamp
+Mountain
+Labyrinth of Skophos
+choice 1
+show
+Hill Giant
+no
+no
+show
+next
+next
+next
+show
+[ASSERT]
+end
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+inplay:Hill Giant,Labyrinth of Skophos,Forest,Island,Swamp,Mountain
+[END]

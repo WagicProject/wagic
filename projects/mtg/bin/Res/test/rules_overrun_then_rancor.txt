@@ -1,0 +1,40 @@
+#NAME: proof_13_overrun_then_rancor
+#DESC: Rancor still gives trample on the next turn: 5 damage, 3 to the blocker, 2 to the player.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Overrun,Rancor
+inplay:Hill Giant
+manapool:{2}{G}{G}{G}{G}
+library:1388,2377
+[PLAYER2]
+inplay:Trained Armodon
+library:1386,1387
+[DO]
+Overrun
+no
+no
+Rancor
+Hill Giant
+no
+no
+goto untap
+goto firstmain
+goto untap
+goto combatattackers
+Hill Giant
+next
+Trained Armodon
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+graveyard:Hill Giant,Overrun
+hand:Rancor,2377
+library:1388
+[PLAYER2]
+graveyard:Trained Armodon
+hand:1387
+library:1386
+life:18
+[END]

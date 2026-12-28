@@ -1,0 +1,34 @@
+#Karplusan Strider can't be the target of blue spells, but of the ability of Prodigal Sorcerer
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Prodigal Sorcerer
+hand:Unsummon,Lightning Bolt
+manapool:{U}{R}
+[PLAYER2]
+inplay:Karplusan Strider,Memnite
+[DO]
+Unsummon
+Karplusan Strider
+Memnite
+no
+no
+show
+Prodigal Sorcerer
+Karplusan Strider
+no
+no
+Lightning Bolt
+Karplusan Strider
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Prodigal Sorcerer
+graveyard:Unsummon,Lightning Bolt
+[PLAYER2]
+hand:Memnite
+graveyard:Karplusan Strider
+[END]

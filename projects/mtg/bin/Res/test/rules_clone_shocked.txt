@@ -1,0 +1,30 @@
+#NAME: Clone is shot before it is a copy
+#DESC: 614.12, 706.5: Clone enters the battlefield as a 4/4 Air Elemental. There is no moment
+#DESC: at which it is a 0/0 on the battlefield and Shock can kill it.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Clone,Shock
+inplay:Air Elemental
+manapool:{3}{U}{R}
+[PLAYER2]
+[DO]
+Clone
+no
+no
+choice 0
+Air Elemental
+no
+Shock
+Clone
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Air Elemental,Air Elemental
+graveyard:Shock
+[PLAYER2]
+[END]

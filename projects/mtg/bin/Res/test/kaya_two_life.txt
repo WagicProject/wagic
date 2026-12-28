@@ -1,0 +1,24 @@
+#Kaya: two creature cards exiled, 2 life once
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:457330
+graveyard:Grizzly Bears,Raging Goblin
+manapool:{1}{W}{B}
+[PLAYER2]
+
+[DO]
+457330
+457330
+choice 0
+Grizzly Bears
+Raging Goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:457330
+exile:Grizzly Bears,Raging Goblin
+life:22
+[PLAYER2]
+
+[END]

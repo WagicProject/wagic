@@ -1,0 +1,18 @@
+#Cloudblazer enters while Humility is here: no life and no cards
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Humility
+hand:Cloudblazer
+library:Swamp,Swamp,Swamp
+manapool:{3}{W}{U}
+[PLAYER2]
+[DO]
+Cloudblazer
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Humility,Cloudblazer
+library:*,*,*
+[PLAYER2]
+[END]

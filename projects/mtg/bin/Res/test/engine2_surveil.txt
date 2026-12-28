@@ -1,0 +1,32 @@
+#"Whenever you surveil": Dimir Spybug gets its counter from a creature that surveils (Barrier of Bones) and from a spell (Sinister Sabotage)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Barrier of Bones
+inplay:Dimir Spybug
+library:Forest,Island,Swamp
+manapool:{B}
+[PLAYER2]
+[DO]
+Barrier of Bones
+show
+Swamp
+show
+done
+show
+next
+next
+Dimir Spybug
+next
+next
+next
+next
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Swamp
+library:Forest,Island
+inplay:Dimir Spybug,Barrier of Bones
+[PLAYER2]
+life:18
+[END]

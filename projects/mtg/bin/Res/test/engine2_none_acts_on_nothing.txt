@@ -1,0 +1,28 @@
+#Into the Void, Harmony of Nature without a target: the spell is not returned itself, no life is gained; Phantasmal Form still draws
+[INIT]
+firstmain
+[PLAYER1]
+hand:Into the Void,Harmony of Nature,Phantasmal Form
+library:Island
+manapool:{G}{G}{G}{U}{U}{U}{U}{U}{U}{U}
+[PLAYER2]
+[DO]
+Harmony of Nature
+no
+no
+show
+Into the Void
+no
+no
+show
+Phantasmal Form
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Island
+graveyard:Into the Void,Harmony of Nature,Phantasmal Form
+[PLAYER2]
+[END]

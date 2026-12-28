@@ -1,0 +1,31 @@
+#606.3: loyalty abilities only while the stack is empty
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Jace Beleren
+hand:Shock
+manapool:{R}
+library:Island,Forest
+[PLAYER2]
+library:Plains,Swamp
+[DO]
+Shock
+p2
+yes
+Jace Beleren
+choice 0
+endinterruption
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Jace Beleren
+graveyard:Shock
+library:Island,Forest
+[PLAYER2]
+library:Plains,Swamp
+life:18
+[END]

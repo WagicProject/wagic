@@ -6,6 +6,21 @@
 #include "ExtraCost.h"
 #include "WParsedInt.h"
 
+//"Equipment, Auras you control, and counters are modifications": an Aura of the opponent (Pacifism) is none
+static bool isModified(MTGCardInstance * card)
+{
+    if (card->equipment > 0 || card->counters->mCount)
+        return true;
+    GameObserver * game = card->getObserver();
+    if (!card->enchanted || !game)
+        return card->enchanted;
+    MTGGameZone * mine = card->controller()->game->inPlay;
+    for (int i = 0; i < mine->nb_cards; ++i)
+        if (mine->cards[i]->target == card && mine->cards[i]->hasSubtype(Subtypes::TYPE_AURA))
+            return true;
+    return false;
+}
+
 CardDescriptor::CardDescriptor()
     :  MTGCardInstance(), mColorExclusions(0)
 {
@@ -26,6 +41,8 @@ CardDescriptor::CardDescriptor()
     numofColors = -1;
     zposComparisonMode = COMPARISON_NONE;
     zposition = -1;
+    topCreature = 0;
+    onlyCard = NULL;
     hasKickerCost = 0;
     hasConvokeCost = 0;
     hasFlashbackCost = 0;
@@ -45,6 +62,13 @@ CardDescriptor::CardDescriptor()
     CDdiscarded = 0;
     CDattached = 0;
     CDblocked = 0;
+    hasAttacked = false;
+    hasBlocked = false;
+    blocksThis = NULL;
+    blockedByThis = NULL;
+    onCreature = false;
+    ownedBy = NULL;
+    notOwned = false;
     CDcanProduceC = 0;
     CDcanProduceG = 0;
     CDcanProduceU = 0;
@@ -58,6 +82,13 @@ int CardDescriptor::init()
 {
     int result = MTGCardInstance::init();
     attacker = 0;
+    hasAttacked = false;
+    hasBlocked = false;
+    blocksThis = NULL;
+    blockedByThis = NULL;
+    onCreature = false;
+    ownedBy = NULL;
+    notOwned = false;
     defenser = NULL;
     banding = NULL;
     anyCounter = 0;
@@ -238,7 +269,7 @@ MTGCardInstance * CardDescriptor::match_or(MTGCardInstance * card)
         if(!valueInRange(numofColorsComparisonMode, totalcolor, numofColors))
             return NULL;
     }
-    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->myconvertedcost, convertedManacost))
+    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->manaValue(), convertedManacost))
         return NULL;
     if (zposComparisonMode && !valueInRange(zposComparisonMode, card->zpos, zposition))
         return NULL;
@@ -307,7 +338,7 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
         if(!valueInRange(numofColorsComparisonMode, totalcolor, numofColors))
             return NULL;
     }
-    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->myconvertedcost, convertedManacost))
+    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->manaValue(), convertedManacost))
         match = NULL;
     if (zposComparisonMode && !valueInRange(zposComparisonMode, card->zpos, zposition))
         match = NULL;
@@ -320,6 +351,17 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
 MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
 {
     MTGCardInstance * match = card;
+    if (onlyCard && card != onlyCard)
+        return NULL;
+    if (topCreature)
+    {
+        if (!card->currentZone || !card->hasType(Subtypes::TYPE_CREATURE))
+            return NULL;
+        const vector<MTGCardInstance *>& all = card->currentZone->cards;
+        for (size_t i = all.size(); i-- > 0 && all[i] != card;)
+            if (all[i]->hasType(Subtypes::TYPE_CREATURE))
+                return NULL;
+    }
     if (mode == CD_AND)
     {
         match = match_and(card);
@@ -371,7 +413,7 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         }
     }
 
-    if ((modified == -1 && ((card->enchanted) || (card->equipment > 0) || (card->counters->mCount))) || (modified == 1 && !((card->enchanted) || (card->equipment > 0) || (card->counters->mCount))))
+    if (modified && isModified(card) == (modified == -1))
     {
         match = NULL;
     }
@@ -411,7 +453,11 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         match = NULL;
     }
 
-    if ((isFlipped == -1 && card->isFlipped > 0) || (isFlipped == 1 && card->isFlipped == 0))
+    //on the battlefield isFlipped is 0 again after the change (AAFlip::testDestroy): the name of the other side shows it
+    //(looked at only when asked: a card of the catalogue, drawn as text, has no model)
+    const bool isTransformed = isFlipped && (card->isFlipped > 0 || (card->model && card->model->data && card->model->data->backSide.size()
+        && card->name == card->model->data->backSide));
+    if ((isFlipped == -1 && isTransformed) || (isFlipped == 1 && !isTransformed))
     {
         match = NULL;
     }
@@ -436,7 +482,7 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         match = NULL;
     }
 
-    if ((fresh == -1 && card->fresh) || (fresh == 1 && !card->fresh))
+    if ((fresh == -1 && card->fresh == 1) || (fresh == 1 && card->fresh != 1) || (fresh == 2 && !card->fresh))
     {
         match = NULL;
     }
@@ -577,6 +623,25 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
     {
         match = NULL;
     }
+
+    //both together: "if it attacked or blocked this turn"
+    if (blocksThis || blockedByThis) //both: one or the other
+    {
+        const bool blocks = blocksThis && card->defenser && (card->defenser == blocksThis || (card->defenser->banding && card->defenser->banding == blocksThis->banding));
+        const bool blocked = blockedByThis && blockedByThis->defenser && (blockedByThis->defenser == card || (card->banding && blockedByThis->defenser->banding == card->banding));
+        if (!blocks && !blocked)
+            match = NULL;
+    }
+
+    if (onCreature && !(card->target && card->target->isCreature()))
+        match = NULL;
+
+    if (ownedBy && (card->owner == ownedBy) == notOwned)
+        match = NULL;
+
+    if ((hasAttacked || hasBlocked) && !(hasAttacked && card->attackedOnTurn == card->getObserver()->turn)
+        && !(hasBlocked && card->blockedOnTurn == card->getObserver()->turn))
+        match = NULL;
 
     if (attacker == 1)
     {

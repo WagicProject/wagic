@@ -1,0 +1,16 @@
+#Tandem Tactics without a creature: only the life
+[INIT]
+firstmain
+[PLAYER1]
+hand:Tandem Tactics
+manapool:{1}{W}
+[PLAYER2]
+[DO]
+Tandem Tactics
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Tandem Tactics
+life:22
+[PLAYER2]
+[END]

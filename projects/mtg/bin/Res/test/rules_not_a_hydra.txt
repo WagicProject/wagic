@@ -1,0 +1,23 @@
+#Wildwood Scourge (X = 1) grows by a counter on Grizzly Bears, not by one on the Hydra: it is 2/2 and Pyroclasm kills it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Wildwood Scourge,Battlegrowth,Battlegrowth,Pyroclasm
+inplay:Hydra Broodmaster,Grizzly Bears
+manapool:{1}{G}{G}{G}{1}{R}
+[PLAYER2]
+[DO]
+Wildwood Scourge
+choice 1
+Battlegrowth
+Hydra Broodmaster
+Battlegrowth
+Grizzly Bears
+Pyroclasm
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Hydra Broodmaster,Grizzly Bears
+graveyard:Wildwood Scourge,Battlegrowth,Battlegrowth,Pyroclasm
+[PLAYER2]
+[END]

@@ -1,0 +1,30 @@
+#Archive Trap costs nothing when the opponent searched his library this turn, also in the first turn (Path to Exile), and only then
+[INIT]
+firstmain
+[PLAYER1]
+hand:Archive Trap,Path to Exile
+manapool:{W}
+[PLAYER2]
+inplay:Grizzly Bears
+library:Forest,Craw Wurm
+[DO]
+Archive Trap
+Path to Exile
+Grizzly Bears
+no
+no
+choice 0
+Forest
+Archive Trap
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Archive Trap,Path to Exile
+[PLAYER2]
+inplay:Forest
+graveyard:Craw Wurm
+exile:Grizzly Bears
+[END]

@@ -1,0 +1,23 @@
+#NAME: ability of a black source; target gains protection from black
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Avatar of Woe
+[PLAYER2]
+inplay:Grizzly Bears,Mother of Runes
+[DO]
+Avatar of Woe
+Grizzly Bears
+no
+yes
+Mother of Runes
+choice 2
+Grizzly Bears
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Avatar of Woe
+[PLAYER2]
+inplay:Grizzly Bears,Mother of Runes
+[END]

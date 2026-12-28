@@ -1,0 +1,29 @@
+#511.3: after combat nothing is an attacking creature
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+[PLAYER2]
+hand:Divine Verdict
+manapool:{0}
+inplay:Plains,Tundra,Savannah,Scrubland
+[DO]
+goto attackers
+Grizzly Bears
+goto secondmain
+next
+yes
+Divine Verdict
+Grizzly Bears
+endinterruption
+no
+no
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Grizzly Bears
+[PLAYER2]
+hand:Divine Verdict
+inplay:Plains,Tundra,Savannah,Scrubland
+life:18
+[END]

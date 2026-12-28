@@ -1,0 +1,22 @@
+#NAME: Triplicate Spirits with {4} and two white creatures
+[INIT]
+firstmain
+[PLAYER1]
+hand:Triplicate Spirits
+inplay:Silver Knight,White Knight
+manapool:{4}
+[PLAYER2]
+[DO]
+Triplicate Spirits
+Silver Knight
+White Knight
+Triplicate Spirits
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Triplicate Spirits
+inplay:Silver Knight,White Knight,*,*,*
+[PLAYER2]
+[END]

@@ -1,0 +1,30 @@
+#NAME: proof_10_two_control_magics_first_gone
+#DESC: CR 613.1b, 613.7: the second Control Magic still works.
+[INIT]
+firstmain
+[PLAYER1]
+hand:100,395,Demystify
+manapool:{2}{U}{U}{2}{U}{U}{W}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+100
+Hill Giant
+no
+no
+395
+Hill Giant
+no
+no
+Demystify
+100
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Hill Giant,395
+graveyard:Demystify,100
+[PLAYER2]
+life:20
+[END]

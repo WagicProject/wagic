@@ -1,0 +1,18 @@
+#Omnath, Locus of All (607320): unspent colorless mana becomes black instead of staying colorless
+[INIT]
+firstmain
+[PLAYER1]
+inplay:607320,Wastes
+[PLAYER2]
+life:20
+[DO]
+Wastes
+goto attackers
+[ASSERT]
+combatattackers
+[PLAYER1]
+inplay:607320,Wastes
+manapool:{B}
+[PLAYER2]
+life:20
+[END]

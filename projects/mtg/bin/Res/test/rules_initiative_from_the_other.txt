@@ -1,0 +1,31 @@
+#White Plume Adventurer of player 2 takes the initiative from player 1 (Loot Dispute): player 2 goes to the Undercity and gets a basic land
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Loot Dispute
+library:Hill Giant,Hill Giant
+[PLAYER2]
+hand:White Plume Adventurer
+inplay:Plains,Island,Swamp
+library:Forest,Forest,Forest,Forest
+[DO]
+eot
+goto firstmain
+Plains
+Island
+Swamp
+White Plume Adventurer
+choice 0
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Loot Dispute,*
+commandzone:*
+library:Hill Giant,Hill Giant
+[PLAYER2]
+inplay:Plains,Island,Swamp,White Plume Adventurer,*
+commandzone:*
+hand:*,*
+library:*,*
+[END]

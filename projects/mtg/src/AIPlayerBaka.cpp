@@ -2409,6 +2409,7 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
     }
     Player * target = forceTarget;
     int playerTargetedZone = 1;
+    bool sure = false; //what the effect is good for
     if (!target)
     {
         target = this;
@@ -2424,10 +2425,14 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
         if(cardEffect == BAKA_EFFECT_DONTKNOW && tc->source->hasSubtype(Subtypes::TYPE_AURA) && tc->source->hasColor(Constants::MTG_COLOR_GREEN))
             cardEffect = BAKA_EFFECT_GOOD;
 
+        if (tc->totalLimit.size()) //"with total power 4 or less": the cards that are kept or come back
+            cardEffect = BAKA_EFFECT_GOOD;
+
         if (cardEffect != BAKA_EFFECT_GOOD)
         {
             target = this->opponent();
         }
+        sure = cardEffect == BAKA_EFFECT_GOOD || cardEffect == BAKA_EFFECT_BAD;
         if(dynamic_cast<ProliferateChooser*> (tc))
             playerTargetedZone = 2;
     }
@@ -2465,7 +2470,7 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
                     }
                     for (int l = 0; l < multiplier; l++)
                     {
-                        if(tc->maxtargets != 1 && tc->belongsToAbility.size())
+                        if(tc->maxtargets != 1 && tc->belongsToAbility.size() && tc->totalLimit.empty())
                         {
                             AbilityFactory af(observer);
                             MTGAbility * withoutGuessing = af.parseMagicLine(tc->belongsToAbility,0,NULL,tc->source);
@@ -2498,6 +2503,14 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
             //checking actual amount of unique targets.
             //multitargeting can not function the same as single target, 
             //a second click on the same target causes it to detoggle target, which can lead to ai lockdowns.
+            if (!checkOnly && tc->totalLimit.size())
+            {
+                keepWithinTotal(tc, potentialTargets);
+                if (potentialTargets.empty())
+                    return finishTargets(tc);
+            }
+            if (!checkOnly && tc->differentNames)
+                keepDifferentNames(potentialTargets);
             if(!checkOnly)
                 return clickMultiTarget(tc, potentialTargets);
             return int(potentialTargets.size());//return the actual amount of targets ai will atempt to select.
@@ -2510,12 +2523,80 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
     //Couldn't find any valid target,
     //usually that's because we played a card that has bad side effects (ex: when X comes into play, return target land you own to your hand)
     //so we try again to choose a target in the other player's field...
-    int cancel = observer->cancelCurrentAction();
-    if (!cancel && !forceTarget)
-        return chooseTarget(tc, target->opponent(), NULL, checkOnly);
+    //(Asked before cancelling: cancelling deletes the game's target chooser, which is the one in our hands when none
+    //was given to us. Looking at the other field with it afterwards crashed the game.)
+    //"Destroy up to one target creature" with creatures on the own side only: none
+    if (sure && tc->canBeNone() && tc->maxtargets != TargetChooser::UNLITMITED_TARGETS && tc->targetsZone(target->opponent()->game->inPlay))
+        return finishTargets(tc);
+    if (!forceTarget)
+    {
+        ActionLayer * layer = observer->mLayers->actionLayer();
+        ActionElement * waiting = layer->isWaitingForAnswer();
+        const bool cannotCancel = !waiting || (layer->checkCantCancel() && waiting->getActionTc() && waiting->getActionTc()->validTargetsExist());
+        if (cannotCancel)
+            return chooseTarget(tc, target->opponent(), NULL, checkOnly);
+    }
+    if (tc->totalLimit.size() && !tc->targetMin)
+        return finishTargets(tc); //no card at all is an answer, too
+    observer->cancelCurrentAction();
     //ERROR!!!
     DebugTrace("AIPLAYER: ERROR! AI needs to choose a target but can't decide!!!");
     return 1;
+}
+
+//No more targets, as the button of a player says it
+int AIPlayerBaka::finishTargets(TargetChooser * tc)
+{
+    tc->done = true;
+    tc->autoChoice = false;
+    tc->forceTargetListReadyByPlayer = 1;
+    observer->cardClick(tc->source, 0, false);
+    return 1;
+}
+
+//"Cards with different names": the first one of each name
+void AIPlayerBaka::keepDifferentNames(vector<Targetable*>& targets)
+{
+    set<string> names;
+    vector<Targetable*> kept;
+    for (size_t i = 0; i < targets.size(); ++i)
+    {
+        MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(targets[i]);
+        if (!card || names.insert(card->getLCName()).second)
+            kept.push_back(targets[i]);
+    }
+    targets.swap(kept);
+}
+
+//Any number of cards with a limit on their total: the most valuable ones that fit, the best first
+void AIPlayerBaka::keepWithinTotal(TargetChooser * tc, vector<Targetable*>& targets)
+{
+    vector<Targetable*> kept;
+    int left = WParsedInt(tc->totalLimit, NULL, tc->source).getValue();
+    while (targets.size())
+    {
+        size_t best = 0;
+        int bestWorth = -1;
+        for (size_t i = 0; i < targets.size(); ++i)
+        {
+            MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(targets[i]);
+            const int worth = !card ? 0 : 4 * card->getManaCost()->getConvertedCost() + std::max(0, card->power) + std::max(0, card->toughness);
+            if (worth > bestWorth)
+            {
+                bestWorth = worth;
+                best = i;
+            }
+        }
+        MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(targets[best]);
+        const int size = !card ? 0 : tc->totalIsPower ? card->power : card->getManaCost()->getConvertedCost();
+        if (card && size <= left)
+        {
+            left -= size;
+            kept.push_back(card);
+        }
+        targets.erase(targets.begin() + best);
+    }
+    targets.swap(kept);
 }
 
 //Returns -1 if error, a number between 0 and 100 otherwise
@@ -2584,7 +2665,9 @@ int AIPlayerBaka::selectMenuOption()
                 if(object->abilitiesMenu->mObjects[k]->GetId() <= 0)
                     continue;
 
-                MTGAbility * checkEff = (MTGAbility *)object->mObjects[object->abilitiesMenu->mObjects[k]->GetId()];
+                MTGAbility * checkEff = (MTGAbility *)object->menuAbility(k);
+                if (!checkEff || object->getIndexOf(checkEff) == -1)
+                    continue;
                 int checked = getEfficiency(checkEff);
                 if(checked > 60 && checked > checkedLast)
                 {
@@ -3183,6 +3266,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                         hasOffering = true;
                     else if(dynamic_cast<Delve*> (extra->extraCosts->costs[i]))
                         hasDelve = true;
+                    else if(card->getManaCost()->hasX() && dynamic_cast<Improvise*> (extra->extraCosts->costs[i]))
+                        hasDelve = true; //X is asked first
                 }
             }
             if(!hasOffering && !hasConvoke && !hasDelve){

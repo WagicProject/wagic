@@ -1,0 +1,23 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Turn to Frog,Murder
+manapool:{U}{1}{B}{B}{1}
+[PLAYER2]
+inplay:White Knight
+[DO]
+Turn to Frog
+White Knight
+no
+no
+Murder
+White Knight
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Turn to Frog,Murder
+[PLAYER2]
+graveyard:White Knight
+[END]

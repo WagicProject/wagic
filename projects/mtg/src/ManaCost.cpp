@@ -36,7 +36,7 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
             start = s.find_first_of("{");
             if(s.find_first_of("{") != string::npos && start > 0)
             {
-                string value = s.substr(start -1,end);
+                string value = s.substr(start - 1, end ? 2 : 0);
                 if(value == "n{")//"restrictio n{m orbid} would read the n{m as {m} millcost
                     return manaCost;
                 else if(value == "e{")//"variable{ test fix
@@ -252,7 +252,7 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                     case 'n': //return unblocked attacker cost
                         {
                             TargetChooserFactory tcf(g);
-                            tc = tcf.createTargetChooser("creature|myBattlefield", c);
+                            tc = tcf.createTargetChooser("creature|mybattlefield", c);
                             manaCost->addExtraCost(NEW Ninja(tc));
                             break;
                         }
@@ -261,23 +261,23 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                             TargetChooserFactory tcf(g);
                             if (value == "kgoblin")
                             {
-                                tc = tcf.createTargetChooser("creature[goblin]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[goblin]|mybattlefield", c);
                             }
                             else if (value == "kfox")
                             {
-                                tc = tcf.createTargetChooser("creature[fox]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[fox]|mybattlefield", c);
                             }
                             else if (value == "kmoonfolk")
                             {
-                                tc = tcf.createTargetChooser("creature[moonfolk]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[moonfolk]|mybattlefield", c);
                             }
                             else if (value == "krat")
                             {
-                                tc = tcf.createTargetChooser("creature[rat]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[rat]|mybattlefield", c);
                             }
                             else if (value == "ksnake")
                             {
-                                tc = tcf.createTargetChooser("creature[snake]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("creature[snake]|mybattlefield", c);
                             }
                             //TODO iterate subtypes of creatures
                             manaCost->addExtraCost(NEW Offering(tc));
@@ -298,14 +298,18 @@ ManaCost * ManaCost::parseManaCost(string s, ManaCost * _manaCost, MTGCardInstan
                         if(value == "improvise")
                         {
                             if(!tc)
-                                tc = tcf.createTargetChooser("artifact[-tapped]|myBattlefield", c);
+                                tc = tcf.createTargetChooser("artifact[-tapped]|mybattlefield", c);
                             manaCost->addExtraCost(NEW Improvise(tc));
                         }
                         else
                         {
                             SAFE_DELETE(tc);
                             manaCost->add(0,1);
-                            manaCost->addExtraCost(NEW SnowCost);
+                            int nth = 1;
+                            for (size_t k = 0; manaCost->extraCosts && k < manaCost->extraCosts->costs.size(); ++k)
+                                if (dynamic_cast<SnowCost*>(manaCost->extraCosts->costs[k]))
+                                    ++nth;
+                            manaCost->addExtraCost(NEW SnowCost(nth));
                         }
                         break;
                     case 'q':
@@ -1044,6 +1048,12 @@ int ManaCost::setExtraCostsAction(MTGAbility * action, MTGCardInstance * card)
     return 1;
 }
 
+//Generic mana is paid with the mana that has no color first ({C}, number 6), and then with green, blue, red..
+static int paidFirst(int n)
+{
+    return (n + Constants::MTG_COLOR_WASTE) % Constants::NB_Colors;
+}
+
 int ManaCost::pay(ManaCost * _cost)
 {
     int result = MANA_PAID;
@@ -1056,7 +1066,8 @@ int ManaCost::pay(ManaCost * _cost)
     }
     for (unsigned int i = 0; i < cost.size(); i++){ // Added to avoid negative values in Manapool (e.g. anytypeofmana)
         if(cost[i] < 0){
-            for (int j = 0; j < Constants::NB_Colors; j++){
+            for (int n = 0; n < Constants::NB_Colors; n++){
+                const int j = paidFirst(n);
                 if((unsigned int)j != i && cost[j] > 0 && cost[j] <= abs(cost[i])){
                     cost[i] += cost[j];
                     cost[j] = 0;
@@ -1167,8 +1178,9 @@ ManaCost * ManaCost::Diff(ManaCost * _cost)
     int colorless_idx = Constants::MTG_COLOR_ARTIFACT * 2 + 1;
     if (diff[colorless_idx] < 0)
     {
-        for (int i = 0; i < Constants::NB_Colors; i++)
+        for (int n = 0; n < Constants::NB_Colors; n++)
         {
+            const int i = paidFirst(n);
             if (diff[i * 2 + 1] > 0)
             {
                 if (diff[i * 2 + 1] + diff[colorless_idx] > 0)
@@ -1315,7 +1327,7 @@ int ManaPool::add(int color, int value, MTGCardInstance * source, bool extra)
         if(extra)
             e = NEW WEventEngageManaExtra(color, source, this);
         else
-            e = NEW WEventEngageMana(color, source, this);
+            e = NEW WEventEngageMana(color, source, this, i == 0, i == 0);
 
         player->getObserver()->receiveEvent(e);
     }
@@ -1336,11 +1348,13 @@ int ManaPool::add(ManaCost * _cost, MTGCardInstance * source)
         _cost->remove(Constants::MTG_COLOR_ARTIFACT, replaceArtifact);
     }
     int result = ManaCost::add(_cost);
+    bool first = true;
     for (int i = 0; i < Constants::NB_Colors; i++)
     {
         for (int j = 0; j < _cost->getCost(i); j++)
         {
-            WEvent * e = NEW WEventEngageMana(i, source, this);
+            WEvent * e = NEW WEventEngageMana(i, source, this, first, j == 0);
+            first = false;
             player->getObserver()->receiveEvent(e);
         }
     }

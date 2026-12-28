@@ -1,0 +1,27 @@
+#NAME: Curtains' Call: one of two targets gains hexproof in answer and survives
+[INIT]
+firstmain
+[PLAYER1]
+hand:Curtains' Call
+manapool:{4}{B}
+[PLAYER2]
+hand:Blossoming Defense
+inplay:Runeclaw Bear,Air Elemental
+manapool:{G}
+[DO]
+Curtains' Call
+Runeclaw Bear
+Air Elemental
+no
+yes
+Blossoming Defense
+Runeclaw Bear
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Curtains' Call
+[PLAYER2]
+inplay:Runeclaw Bear
+graveyard:Blossoming Defense,Air Elemental
+[END]

@@ -1,0 +1,22 @@
+#NAME: Doom Blade clicked on the black Skulking Ghost: nothing happens to the Ghost
+[INIT]
+firstmain
+[PLAYER1]
+hand:Doom Blade
+manapool:{1}{B}
+[PLAYER2]
+inplay:Skulking Ghost,Grizzly Bears
+[DO]
+Doom Blade
+Skulking Ghost
+Grizzly Bears
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Doom Blade
+[PLAYER2]
+graveyard:Grizzly Bears
+inplay:Skulking Ghost
+[END]

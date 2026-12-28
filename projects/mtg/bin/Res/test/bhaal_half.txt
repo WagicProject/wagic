@@ -1,0 +1,22 @@
+#Bhaal is indestructible at exactly half of the starting life
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:563151
+life:10
+hand:Murder
+manapool:{1}{B}{B}
+[PLAYER2]
+
+[DO]
+Murder
+563151
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:563151
+graveyard:Murder
+life:10
+[PLAYER2]
+
+[END]

@@ -1,0 +1,29 @@
+#Empyrial Archangel: the damage of Shock and Lightning Strike is dealt to it, not to the player: no life is lost and none is gained (Ajani's Pridemate stays 2/2)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Lightning Strike
+inplay:Hill Giant
+manapool:{R}{R}{1}
+[PLAYER2]
+inplay:Empyrial Archangel,Ajani's Pridemate
+life:20
+[DO]
+Shock
+p2
+no
+no
+Lightning Strike
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock,Lightning Strike
+inplay:Hill Giant
+[PLAYER2]
+life:20
+inplay:Ajani's Pridemate,Empyrial Archangel
+[END]

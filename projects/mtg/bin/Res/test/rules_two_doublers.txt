@@ -1,0 +1,38 @@
+#P04_two_doublers
+# CR 614.5: 2 -> 8
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock
+manapool:{R}
+inplay:Furnace of Rath,Dictate of the Twin Gods
+[PLAYER2]
+[DO]
+Shock
+p2
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock
+inplay:Furnace of Rath,Dictate of the Twin Gods
+[PLAYER2]
+life:12
+[END]

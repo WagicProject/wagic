@@ -1,0 +1,37 @@
+#"Whenever one or more land cards are put into your graveyard from anywhere, you gain 2 life": Tome Scour with three lands is one time, a second Tome Scour in the same turn is another
+[INIT]
+firstmain
+[PLAYER1]
+hand:Tome Scour,Tome Scour
+manapool:{U}{U}
+inplay:588286
+library:Ornithopter,Forest,Shock,Island,Hill Giant,Swamp,Mountain,Plains,Grizzly Bears,Craw Wurm,Forest
+[PLAYER2]
+
+[DO]
+Tome Scour
+p1
+no
+no
+show
+no
+no
+show
+Tome Scour
+p1
+no
+no
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:24
+inplay:588286
+library:Ornithopter
+graveyard:Tome Scour,Tome Scour,Forest,Shock,Island,Hill Giant,Swamp,Mountain,Plains,Grizzly Bears,Craw Wurm,Forest
+[PLAYER2]
+
+[END]

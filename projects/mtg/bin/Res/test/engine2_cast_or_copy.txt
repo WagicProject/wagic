@@ -1,0 +1,37 @@
+#Magecraft: "whenever you cast or copy an instant or sorcery": two casts and one copy are three
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Twincast
+manapool:{R}{U}{U}
+inplay:Witherbloom Apprentice
+[PLAYER2]
+
+[DO]
+Shock
+p2
+yes
+show
+Twincast
+Shock
+show
+p2
+endinterruption
+no
+no
+show
+choice 0
+p2
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:23
+graveyard:Shock,Twincast
+inplay:Witherbloom Apprentice
+[PLAYER2]
+life:13
+[END]

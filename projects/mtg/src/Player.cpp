@@ -180,6 +180,11 @@ int Player::gainOrLoseLife(int value, MTGCardInstance* source)
     if (value>0 && (opponent()->game->battlefield->hasAbility(Constants::NOLIFEGAINOPPONENT)||game->battlefield->hasAbility(Constants::NOLIFEGAIN)))//nolifegain
         return 0;
 
+    if (value > 0 && observer->mLayers)
+    {
+        WEventLife gain(this, value, source && source->name.empty() && source->storedSourceCard ? source->storedSourceCard : source);
+        value *= observer->mLayers->actionLayer()->multiplier(&gain);
+    }
     thatmuch = abs(value); //the value that much is a variable to be used with triggered abilities.
     //ie:when ever you gain life, draw that many cards. when used in a trigger draw:thatmuch, will return the value
     //that the triggered event stored in the card for "that much".
@@ -195,9 +200,9 @@ int Player::gainOrLoseLife(int value, MTGCardInstance* source)
     //Send life event to listeners
     WEvent * lifed = NULL;
     if(source  && source->name.empty() && source->storedSourceCard) // Fix for life gained inside ability$!!$ keyword.
-        lifed = NEW WEventLife(this, value, source->storedSourceCard);
+        lifed = NEW WEventLife(this, value, source->storedSourceCard->afterTheStack());
     else
-        lifed = NEW WEventLife(this, value, source);
+        lifed = NEW WEventLife(this, value, source ? source->afterTheStack() : source);
     observer->receiveEvent(lifed);
 
     return value;
@@ -256,6 +261,7 @@ void Player::takeMulligan()
         currentPlayerZones->library);
 
     currentPlayerZones->library->shuffle(); //Shuffle
+    lastShuffleTurn = -1; //still before the duel
 
     for (int i = 0; i < 7 && currentPlayerZones->library->nb_cards > 0; i++)
         game->drawFromLibrary(); //Always draw seven
@@ -292,6 +298,7 @@ void Player::serumMulligan()
         currentPlayerZones->exile);
 
     currentPlayerZones->library->shuffle(); //Shuffle
+    lastShuffleTurn = -1;
     
     for (int i = 0; i < (cardsinhand); i++)
         game->drawFromLibrary();

@@ -1,0 +1,35 @@
+#Guildpact Paragon beside Pyroconvergence: the window with the top six cards opens after the target of the other trigger is chosen
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shivan Zombie
+manapool:{B}{R}
+inplay:Pyroconvergence,Guildpact Paragon
+library:Forest,Agony Warp,Island,Swamp,Mountain,Plains,Ornithopter
+[PLAYER2]
+
+[DO]
+Shivan Zombie
+show
+choice 0
+p2
+show
+choice 0
+Agony Warp
+show
+done
+show
+choice 0
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Agony Warp
+inplay:Pyroconvergence,Guildpact Paragon,Shivan Zombie
+library:Forest,Island,Swamp,Mountain,Plains,Ornithopter
+[PLAYER2]
+life:18
+[END]

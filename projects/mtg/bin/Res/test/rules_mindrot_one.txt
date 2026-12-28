@@ -1,0 +1,36 @@
+#P02_mindrot_one
+# CR 609.3, 701.9: two cards must be discarded; 'done' = menu 'Confirm Selection'
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mind Rot
+manapool:{2}{B}
+[PLAYER2]
+hand:Hill Giant,Shock,Mountain
+[DO]
+Mind Rot
+p2
+no
+no
+no
+no
+choice 0
+Mountain
+done
+Shock
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Mind Rot
+[PLAYER2]
+hand:Hill Giant
+graveyard:Mountain,Shock
+[END]

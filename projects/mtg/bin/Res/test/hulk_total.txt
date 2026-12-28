@@ -1,0 +1,27 @@
+#Protean Hulk dies: creatures with total mana value 6 (4+2)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Protean Hulk
+hand:Murder
+library:Forest,Grizzly Bears,Hill Giant,Craw Wurm
+manapool:{1}{B}{B}
+[PLAYER2]
+
+[DO]
+Murder
+Protean Hulk
+choice 0
+Hill Giant
+Craw Wurm
+Grizzly Bears
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Hill Giant
+graveyard:Murder,Protean Hulk
+library:Forest,Craw Wurm
+[PLAYER2]
+
+[END]

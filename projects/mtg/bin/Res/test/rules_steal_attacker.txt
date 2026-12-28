@@ -1,0 +1,27 @@
+#P2 takes the attacker with Ray of Command after blocks: removed from combat
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+inplay:129606,129607,129608,129609
+hand:Ray of Command
+[DO]
+Craw Wurm
+goto blockers
+129606
+129607
+129608
+129609
+Ray of Command
+Craw Wurm
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+life:20
+[PLAYER2]
+inplay:Craw Wurm,129606,129607,129608,129609
+graveyard:Ray of Command
+life:20
+[END]

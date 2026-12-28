@@ -129,6 +129,11 @@ public:
 
     int stillInUse();
     int didattacked;
+    int attackedOnTurn; //"attacked this turn" is still true when the combat is over
+    int blockedOnTurn;
+    int struckFirst; //in this combat: 0 no damage dealt yet, 1 it dealt first strike damage, 2 it did not when others did
+    int cameInEndStepOf; //the turn in whose end step it entered: "at the next end step" is not this one
+    int hurtTogether; //the combat damage (GameObserver::dealing) that took a counter from this phantom
     int didblocked;
     int notblocked;
     int fresh;
@@ -147,6 +152,7 @@ public:
     MTGGameZone * getCurrentZone();
     MTGGameZone * previousZone;
     MTGCardInstance * tokCard;
+    MTGCardInstance * tokOrig; //what this token was before it became a copy
     MTGCardInstance * previous;
     MTGCardInstance * next;
     MTGCardInstance * auraParent;
@@ -154,6 +160,7 @@ public:
     MTGAbility * GrantedAndAbility;
     int doDamageTest;
     bool skipDamageTestOnce;
+    bool deathtouched; //dealt damage by a source with deathtouch: destroyed together with what has no toughness left, and only once
     int summoningSickness;
     ManaCost reducedCost;
     ManaCost increasedCost;
@@ -167,6 +174,11 @@ public:
     // The recommended method to test for summoning Sickness !
     int hasSummoningSickness();
     MTGCardInstance * changeController(Player * newcontroller,bool notZone = false);
+    //Auras that give control of this card, the newest last, and who has it without them
+    vector<pair<const void *, Player *> > thieves;
+    Player * robbed;
+    void takeControl(const void * by, Player * thief, Player * from);
+    Player * endControl(const void * by); //who has it now
     Player * owner;
     Counters * counters;
     const string getDisplayName() const;
@@ -205,6 +217,8 @@ public:
     int canAttack( bool pwcheck = false );
     int isAttacker();
     Targetable * isAttacking;
+    int attackedBattleTurn; //the turn it last attacked a battle
+    int chosenCreatures; //creature cards among the targets of its last ability
     MTGCardInstance * storedCard;
     MTGCardInstance * myPair;
     MTGCardInstance * createSnapShot();
@@ -213,6 +227,7 @@ public:
     MTGCardInstance * seized;
     MTGCardInstance * isDefenser();
     int initAttackersDefensers();
+    void leaveCombat();
     MTGCardInstance * getNextOpponent(MTGCardInstance * previous=NULL);
     int nbOpponents();
     int stepPower(CombatStep step);
@@ -247,6 +262,7 @@ public:
     int addCantBeTarget(TargetChooser * tc);
     int removeCantBeTarget(TargetChooser *tc, int erase = 0);
     int CantBeTargetby(MTGCardInstance * card);
+    MTGCardInstance * afterTheStack(); //an instant or sorcery whose choice was made when it had left the stack: the card where it is now
 
     vector<TargetChooser *>cantBeBlockedBys;
     vector<TargetChooser *>cantBeBlockerOfs;
@@ -280,10 +296,30 @@ public:
     void removecounter(int p = 0, int t = 0);
     void addptbonus(int p = 0, int t = 0);
     void removeptbonus(int p = 0, int t = 0);
-    void addbaseP(int p = 0);
-    void addbaseT(int t = 0);
-    void revertbaseP();
-    void revertbaseT();
+    //Several effects can say the same thing of a card. Each is kept with the one that caused it, the newest last: when one ends,
+    //the newest of the others counts, and without any the card's own value
+    struct Effect
+    {
+        const void * by;
+        int kind; //the keyword, BASE_POWER or BASE_TOUGHNESS
+        int value;
+        Effect(const void * _by, int _kind, int _value) : by(_by), kind(_kind), value(_value) {}
+    };
+    enum { BASE_POWER = -1, BASE_TOUGHNESS = -2 };
+    vector<Effect> effects;
+    BasicAbilitiesSet ownKeywords; //what the card has without the effects: only of use for keywords that are in the list
+    const Effect * newestEffect(int kind) const;
+    void addKeyword(const void * by, int keyword, bool on, bool oldest = false);
+    void endKeyword(const void * by, int keyword, bool before);
+    void setOwnKeyword(int keyword, bool on);
+    void loseKeywords(const void * by); //"loses all abilities"
+    void endLoseKeywords(const void * by);
+    int baseP() const;
+    int baseT() const;
+    void addbaseP(const void * by, int p);
+    void addbaseT(const void * by, int t);
+    void revertbaseP(const void * by);
+    void revertbaseT(const void * by);
     int getCurrentPower();
     int getCurrentToughness();
     int LKIpower;
@@ -306,6 +342,7 @@ public:
     int forcedBorderA;
     int forcedBorderB;
     int myconvertedcost;
+    int manaValue(); //X counts on the stack, and a face-down creature has none
     ManaCost * computeNewCost(MTGCardInstance * card,ManaCost * oldCost, ManaCost * refCost,bool noTrinisphere = false, bool bestow = false);
     int countTrini;
     bool anymanareplacement;

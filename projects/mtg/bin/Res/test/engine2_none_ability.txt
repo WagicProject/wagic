@@ -1,0 +1,27 @@
+#Wood Elemental: any number of Forests may be none, a second click on it ends the choice
+[INIT]
+firstmain
+[PLAYER1]
+hand:Wood Elemental
+inplay:Forest,Glorious Anthem
+manapool:{3}{G}
+[PLAYER2]
+
+[DO]
+Wood Elemental
+no
+no
+choice 0
+Wood Elemental
+no
+no
+show
+next
+next
+[ASSERT]
+combatattackers
+[PLAYER1]
+inplay:Wood Elemental,Forest,Glorious Anthem
+[PLAYER2]
+
+[END]

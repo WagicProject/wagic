@@ -4,6 +4,28 @@
 #include "MTGCardInstance.h"
 #include "AllAbilities.h"
 
+//other cards count with "time" counters too, and stay without them (As Foretold, Time Bomb)
+static bool vanishes(const string& text)
+{
+    return text.find("counter(0/0,-1,time)") != string::npos && text.find("sacrifice") != string::npos; //written out (Calciderm)
+}
+static bool hasVanishing(MTGCardInstance * card)
+{
+    if (vanishes(card->magicText))
+        return true;
+    for (map<string, string>::const_iterator it = card->magicTexts.begin(); it != card->magicTexts.end(); ++it)
+        if (vanishes(it->second))
+            return true;
+    const vector<JGuiObject *>& all = card->getObserver()->mLayers->actionLayer()->mObjects;
+    for (size_t i = 0; i < all.size(); ++i)
+    {
+        AVanishing * vanishing = dynamic_cast<AVanishing *>((ActionElement *) all[i]);
+        if (vanishing && vanishing->source == card)
+            return true;
+    }
+    return false;
+}
+
 Counter::Counter(MTGCardInstance * _target, int _power, int _toughness)
 {
     init(_target, "", _power, _toughness);
@@ -152,6 +174,17 @@ int Counters::addCounter(const char * _name, int _power, int _toughness, bool _n
     return mCount;
 }
 
+void Counters::addPlusOnes(int n, MTGCardInstance * _source)
+{
+    if (n <= 0)
+        return;
+    for (int i = 0; i < n; i++)
+        addCounter("", 1, 1, false, false, _source);
+    WEventTotalCounters * w = NEW WEventTotalCounters(this, "", 1, 1, true, false, n, false, _source);
+    w->targetCard = target;
+    target->getObserver()->receiveEvent(w);
+}
+
 int Counters::addCounter(int _power, int _toughness)
 {
     return addCounter("", _power, _toughness, false);
@@ -193,9 +226,9 @@ int Counters::removeCounter(const char * _name, int _power, int _toughness, bool
                 dynamic_cast<WEventCounters*>(e)->targetCard = this->target;
                 g->receiveEvent(e);
             }
-            // special case: when the last time counter is removed from non-suspended card
+            // special case: when the last time counter is removed from a card with vanishing
             // sacrifice that card
-            if (!target->suspended && counters[i]->name == "time" && counters[i]->nb == 0) {
+            if (!target->suspended && counters[i]->name == "time" && counters[i]->nb == 0 && hasVanishing(target)) {
                 MTGCardInstance * beforeCard = target;
                 target->controller()->game->putInGraveyard(target);
                 WEvent * e = NEW WEventCardSacrifice(beforeCard, target);

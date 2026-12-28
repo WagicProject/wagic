@@ -1,0 +1,22 @@
+#Angel of Jubilation: Nantuko Husk can't sacrifice a creature
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Nantuko Husk,Grizzly Bears
+hand:Shock
+manapool:{R}
+[PLAYER2]
+inplay:Angel of Jubilation
+[DO]
+Nantuko Husk
+Grizzly Bears
+Shock
+Nantuko Husk
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Nantuko Husk,Shock
+[PLAYER2]
+inplay:Angel of Jubilation
+[END]

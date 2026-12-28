@@ -97,6 +97,7 @@ void CardRefs::follow(MTGCardInstance* card)
     add(card->hauntedCard);
     add(card->revealedLast);
     add(card->tokCard);
+    add(card->tokOrig);
     add(card->getManaCost());
     for (size_t i = 0; i < card->backupTargets.size(); ++i)
         add(card->backupTargets[i]);
@@ -166,7 +167,12 @@ void CardRefs::pin(GameObserver* game)
         if (action->type == ACTION_SPELL)
             refs.add(static_cast<Spell*>(action)->tc);
         else if (action->type == ACTION_ABILITY)
-            refs.add(static_cast<StackAbility*>(action)->ability);
+        {
+            StackAbility* waiting = static_cast<StackAbility*>(action);
+            refs.add(waiting->ability);
+            for (size_t t = 0; t < waiting->targets.size(); ++t)
+                refs.add(waiting->targets[t]);
+        }
     }
 
     while (!refs.found.empty())

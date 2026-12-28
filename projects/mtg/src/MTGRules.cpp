@@ -341,10 +341,12 @@ int MTGPutInPlayRule::isReactingToClick(MTGCardInstance * card, ManaCost *)
         if(card->controller()->epic)
             return 0;
 
-        if (card->controller()->game->playRestrictions->canPutIntoZone(card, game->currentActionPlayer->game->stack) == PlayRestriction::CANT_PLAY)
+        if (card->controller()->game->playRestrictions->canPutIntoZone(card, card->controller()->game->stack) == PlayRestriction::CANT_PLAY)
             return 0;
         ManaCost * playerMana = player->getManaPool();
         ManaCost * cost = card->getManaCost();
+        if (cost->extraCosts && !cost->extraCosts->canPayUnchosen(card))
+            return 0;
 
 #ifdef WIN32
         cost->Dump();
@@ -469,7 +471,7 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
         card->costBeforeX = cost->getCost(Constants::MTG_COLOR_ARTIFACT);
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(cost);
-        Xcost->add(Constants::MTG_COLOR_ARTIFACT, card->setX);
+        Xcost->add(cost->hasSpecificX() ? cost->xColor : Constants::MTG_COLOR_ARTIFACT, card->setX); //Drain Life: only black mana on X
         Xcost->remove(7, 1); //remove the X
         int discountx = 0; //Try to calculate the correct cost reduction for X.
         if(card->getReducedManaCost()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT) > 0){
@@ -502,7 +504,9 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
     ////cards without X contenue from here////
     //////////////////////////////////////////
     //this handles extra cost payments at the moment a card is played.
-    if (cost->isExtraPaymentSet())
+    if (!cost->isExtraPaymentSet())
+        cost->setExtraCostsAction(this, card);
+    if (cost->isExtraPaymentSet()) //life or a discard at random (Fumarole, Sonic Burst): nothing to choose
     {
         if (!game->targetListIsSet(card))
         {
@@ -511,7 +515,6 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
     }
     else
     {
-        cost->setExtraCostsAction(this, card);
         game->mExtraPayment = cost->extraCosts;
         return 0;
     }
@@ -544,20 +547,6 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
         }
         delete withKickerCost;
     }
-    if (card->getManaCost()->getBestow())
-    {  
-        ManaCost * withBestowCost= NEW ManaCost(card->getManaCost());
-        withBestowCost->add(withBestowCost->getBestow());
-        
-        DebugTrace("AltCost BESTOW " << withBestowCost);
-        if (previousManaPool->canAfford(withBestowCost,card->has(Constants::ANYTYPEOFMANA)))
-        {
-            player->getManaPool()->pay(card->getManaCost()->getBestow());
-            payResult = ManaCost::MANA_PAID_WITH_BESTOW;
-        }
-        delete withBestowCost;
-    }
-
     card->getManaCost()->doPayExtra();
     ManaCost * spellCost = previousManaPool->Diff(player->getManaPool());
 
@@ -577,6 +566,8 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
             card->getManaCost()->setManaUsedToCast(NEW ManaCost());
             card->getManaCost()->getManaUsedToCast()->copy(spellCost);
         }
+        if (card->setX > -1) //"whenever you cast" already asks for its mana value
+            card->X = card->castX = card->setX;
         MTGCardInstance * copy = player->game->putInZone(card, card->currentZone, player->game->stack);
         if (game->targetChooser)
         {
@@ -652,7 +643,11 @@ int MTGKickerRule::isReactingToClick(MTGCardInstance * card, ManaCost *)
         if(card->controller()->epic)
             return 0;
 
-        if (card->controller()->game->playRestrictions->canPutIntoZone(card, game->currentActionPlayer->game->stack) == PlayRestriction::CANT_PLAY)
+        if (card->controller()->game->playRestrictions->canPutIntoZone(card, card->controller()->game->stack) == PlayRestriction::CANT_PLAY)
+            return 0;
+        if (card->getManaCost()->extraCosts && !card->getManaCost()->extraCosts->canPayUnchosen(card))
+            return 0;
+        if (card->getManaCost()->getKicker()->extraCosts && !card->getManaCost()->getKicker()->extraCosts->canPayUnchosen(card))
             return 0;
         ManaCost * playerMana = player->getManaPool();
         ManaCost * withKickerCost= NEW ManaCost(card->getManaCost());
@@ -679,6 +674,8 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
 
     //this handles extra cost payments at the moment a card is played.
 
+    if (!cost->isExtraPaymentSet())
+        cost->setExtraCostsAction(this, card);
     if (cost->isExtraPaymentSet())
     {
         if (!game->targetListIsSet(card))
@@ -689,7 +686,6 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
     }
     else
     {
-        cost->setExtraCostsAction(this, card);
         game->mExtraPayment = cost->extraCosts;
         return 0;
     }
@@ -722,19 +718,6 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
         }
         delete withKickerCost;
     }
-    // Handles bestow,also has to go in isExtraPaymentSet
-    if (card->getManaCost()->getBestow())
-    {  
-        ManaCost * withBestowCost= NEW ManaCost(card->getManaCost());
-        withBestowCost->add(withBestowCost->getBestow());
-        
-        if (previousManaPool->canAfford(withBestowCost,card->has(Constants::ANYTYPEOFMANA)))
-        {
-            player->getManaPool()->pay(card->getManaCost()->getBestow());
-            payResult = ManaCost::MANA_PAID_WITH_BESTOW;
-        }
-        delete withBestowCost;
-    }
     card->getManaCost()->doPayExtra();
     ManaCost * spellCost = previousManaPool->Diff(player->getManaPool());
 
@@ -754,6 +737,8 @@ int MTGKickerRule::reactToClick(MTGCardInstance * card)
             card->getManaCost()->setManaUsedToCast(NEW ManaCost());
             card->getManaCost()->getManaUsedToCast()->copy(spellCost);
         }
+        if (card->setX > -1) //"whenever you cast" already asks for its mana value
+            card->X = card->castX = card->setX;
         MTGCardInstance * copy = player->game->putInZone(card, card->currentZone, player->game->stack);
         if (game->targetChooser)
         {
@@ -901,6 +886,12 @@ int MTGAlternativeCostRule::isReactingToClick(MTGCardInstance * card, ManaCost *
             }
         }
 
+        if (alternateManaCost->extraCosts && !alternateManaCost->extraCosts->canPayUnchosen(card))
+            return 0; //flashback, buyback, retrace and others with {L:3}: nobody can pay life they do not have
+        //convoke without a creature to tap pays for nothing (the computer waited for that creature for ever)
+        if (Convoke * convoke = dynamic_cast<Convoke*>(alternateManaCost->getExtraCost(0)))
+            if (convoke->tc && convoke->tc->source && !convoke->tc->countValidTargets())
+                return 0;
         if (playerMana->canAfford(alternateManaCost,card->has(Constants::ANYTYPEOFMANA)))
         {
             return 1;
@@ -929,11 +920,24 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
 
     Player * player = game->currentlyActing();
     ManaPool * playerMana = player->getManaPool();
+    //convoke, improvise and delve: the X is the one of the mana cost of the card, and ExtraCost.cpp lets it be paid
+    ExtraCost * sharer = alternateCost->extraCosts ? alternateCost->extraCosts->getSharer() : NULL;
+    const bool sharesX = sharer && card->getManaCost()->hasX();
+    if (sharesX)
+        alternateCost->removeAll(Constants::NB_Colors);
     ///////announce X cost///////
-    if ((alternateCost->hasX() || alternateCost->hasSpecificX()) && card->setX == -1)
+    if ((sharesX || alternateCost->hasX() || alternateCost->hasSpecificX()) && card->setX == -1)
     {
         vector<MTGAbility*>selection;
         int options = alternateCost->hasSpecificX()? 20 : (playerMana->getConvertedCost() - alternateCost->getConvertedCost()) + 1;
+        int first = 0;
+        if (sharesX)
+        {
+            sharer->tc->maxtargets = TargetChooser::UNLITMITED_TARGETS;
+            options = MAX(1, playerMana->getConvertedCost() + sharer->tc->countValidTargets() - card->getManaCost()->getConvertedCost() + 1);
+            if (options > 1 && !dynamic_cast<Convoke*>(sharer) && !card->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT))
+                first = 1; //nothing to pay with an artifact or with the graveyard when X is 0
+        }
         int discountx = 0; //Try to calculate the correct cost reduction for X.
         if(card->getReducedManaCost()->getManaSymbols(Constants::MTG_COLOR_ARTIFACT) > 0){ 
             MTGCard * tmpcard = MTGCollection()->getCardByName(card->name);
@@ -947,10 +951,11 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
                 }
             }
         }
-        options += discountx;
+        if (!sharesX)
+            options += discountx;
         //you can set up to 20 for specific X, if you cant afford it, it cancels. I couldnt think of a equation that would 
         //give me the correct amount sorry.
-        for (int i = 0; i < options; ++i)
+        for (int i = first; i < options; ++i)
         {
             MTGAbility * setX = NEW AAWhatsX(game, game->mLayers->actionLayer()->getMaxId(), card, card, i, this);
             MTGAbility * setCardX = setX->clone();
@@ -966,6 +971,8 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
         }
         return 0;
     }
+    if (sharesX)
+        card->X = card->setX;
     ///////////////////////////////////////////////////////////////////////////////////////
     //////X is set, below we set sunburst for X if needed and cast or reset the card.//////
     //////107.3a If a spell or activated ability has a mana cost, alternative cost,  //////
@@ -1065,6 +1072,8 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
             card->getManaCost()->setManaUsedToCast(NEW ManaCost());
             card->getManaCost()->getManaUsedToCast()->copy(spellCost);
         }
+        if (card->setX > -1) //"whenever you cast" already asks for its mana value
+            card->X = card->castX = card->setX;
         MTGCardInstance * copy = player->game->putInZone(card, card->currentZone, player->game->stack);
         game->mLayers->stackLayer()->addSpell(copy, game->targetChooser, spellCost, alternateCostType, 0);
         game->targetChooser = NULL;
@@ -1497,6 +1506,8 @@ int MTGMorphCostRule::isReactingToClick(MTGCardInstance * card, ManaCost *)
             {
                 morph->extraCosts->costs[i]->setSource(card);
             }
+        if (morph->extraCosts && !morph->extraCosts->canPayUnchosen(card))
+            return 0;
 
 #ifdef WIN32
         ManaCost * cost = card->getManaCost();
@@ -1560,6 +1571,7 @@ int MTGMorphCostRule::reactToClick(MTGCardInstance * card)
     delete previousManaPool;
     card->morphed = true;
     card->isMorphed = true;
+    card->alternateCostPaid[ManaCost::MANA_PAID_WITH_MORPH] = 1;
     if (spellCost && !card->getManaCost()->getManaUsedToCast()){
         card->getManaCost()->setManaUsedToCast(NEW ManaCost());
         card->getManaCost()->getManaUsedToCast()->copy(spellCost);
@@ -2031,7 +2043,7 @@ int MTGAttackRule::receiveEvent(WEvent *e)
                 if (card->isAttacker() && card->has(Constants::DETHRONE))
                 {
                     if (p->opponent()->life >= p->life)
-                        card->counters->addCounter(1, 1);
+                        card->counters->addPlusOnes(1, card);
                 }
                 if (!card->isAttacker() && !event->from->isExtra && card->has(Constants::MUSTATTACK))//cards are only required to attack in the real attack phase of a turn.
                     reactToClick(card);
@@ -2223,7 +2235,8 @@ bool MTGPlaneswalkerAttackRule::greyout(Target*)
 
 int AAPlaneswalkerAttacked::resolve()
 {
-    if(!attacker)
+    MTGCardInstance * attacked = dynamic_cast<MTGCardInstance*>(this->target);
+    if (!attacker || !attacker->isInPlay(game) || !attacked || !attacked->isInPlay(game)) //one of them left while the question was open
         return 0;
     attacker->isAttacking = this->target;
     attacker->toggleAttacker(true);
@@ -2264,6 +2277,9 @@ int MTGCombatTriggersRule::receiveEvent(WEvent *e)
                 MTGCardInstance * card = z->cards[i];
                 if (card && card->isAttacker())
                 {
+                    MTGCardInstance * attacked = card->isAttacking ? dynamic_cast<MTGCardInstance *>(card->isAttacking) : NULL;
+                    if (attacked && attacked->hasType(Subtypes::TYPE_BATTLE))
+                        card->attackedBattleTurn = game->turn;
                     card->eventattacked();
                     card->controller()->raidcount += 1;
                 }
@@ -2459,7 +2475,10 @@ int MTGBlockRule::receiveEvent(WEvent *e)
                     {
                         MTGCardInstance * provoker = card->Provoker;
                             if(provoker && card->canBlock(provoker) && card->blockCost < 1)
+                            {
                                 card->setDefenser(provoker);
+                                card->didblocked = 1;
+                            }
                     }
                 }
             }
@@ -2469,16 +2488,21 @@ int MTGBlockRule::receiveEvent(WEvent *e)
     {
 
         Player * p = game->currentPlayer;
-        MTGCardInstance * lurer = p->game->inPlay->findALurer();
-        if(lurer)
+        if(p->game->inPlay->findALurer())
         {
+            const vector<MTGCardInstance *> attackers = p->game->inPlay->cards;
             MTGGameZone * z = p->opponent()->game->inPlay;
             for (int i = 0; i < z->nb_cards; i++)
             {
                 MTGCardInstance * card = z->cards[i];
                 if ((card->defenser && !card->defenser->has(Constants::LURE))||!card->defenser)
-                    if(card->canBlock(lurer) && card->blockCost < 1)
-                        card->setDefenser(lurer);
+                    for (size_t l = 0; l < attackers.size(); ++l)
+                        if (attackers[l]->isAttacker() && attackers[l]->has(Constants::LURE) && card->canBlock(attackers[l]) && card->blockCost < 1)
+                        {
+                            card->setDefenser(attackers[l]);
+                            card->didblocked = 1; //"whenever it blocks"
+                            break;
+                        }
                 //force a block on a lurer, the player has a chance to set his own choice on multiple lures
                 //but this action can not be ignored.
             }
@@ -3080,6 +3104,13 @@ int MTGSoulbondRule::receiveEvent(WEvent * event)
         for (size_t i = soulbonders.size(); i-- > 0;)
             if (!game->isInPlay(soulbonders[i])) //it left; reach() kept it until now
                 soulbonders.erase(soulbonders.begin() + i);
+        for (int i = 0; i < 2; i++) //whose partner is gone can be paired again, also with the partner that comes back at once
+        {
+            MTGGameZone * zone = game->players[i]->game->inPlay;
+            for (size_t k = 0; k < zone->cards.size(); ++k)
+                if (zone->cards[k]->myPair && !game->isInPlay(zone->cards[k]->myPair))
+                    zone->cards[k]->myPair = NULL;
+        }
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card;
         if (!card || !card->isCreature()) return 0;
@@ -3294,7 +3325,7 @@ int MTGPersistRule::receiveEvent(WEvent * event)
     {
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card->previous;
-        if (!card) return 0;
+        if (!card || card->isToken) return 0; //a token does not come back
         int ok = 0;
         if((card->basicAbilities[(int)Constants::PERSIST] && !card->counters->hasCounter(-1, -1))||(card->basicAbilities[(int)Constants::UNDYING] && !card->counters->hasCounter(1, 1)))
         {
@@ -3449,13 +3480,12 @@ int MTGUnearthRule::receiveEvent(WEvent * event)
     {
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card->previous;
-        if (e->from == e->card->controller()->game->battlefield && e->to == e->card->controller()->game->graveyard)
+        if (e->to == e->card->controller()->game->graveyard)
         {
-            e->card->fresh = 1;
-        }
-        if (e->from == e->card->controller()->game->stack && e->to == e->card->controller()->game->graveyard) // Apply fresh attribute for new casted spells
-        {
-            e->card->fresh = 1;
+            e->card->fresh = 2; //"from anywhere": discarded, milled. Only [freshany] counts these
+            for (int i = 0; i < 2; i++) //a stolen creature dies too, and goes to its owner
+                if (e->from == game->players[i]->game->battlefield || e->from == game->players[i]->game->stack)
+                    e->card->fresh = 1; //[fresh]
         }
         if (e->to == e->card->controller()->game->battlefield)
         {
@@ -3518,6 +3548,8 @@ int MTGUnearthRule::receiveEvent(WEvent * event)
                 for (int j = z->nb_cards - 1; j >= 0; j--)
                 {
                     MTGCardInstance * c = z->cards[j];
+                    if(c && c->cameInEndStepOf == game->turn)
+                        continue; //"at the beginning of the next end step"
                     if(c && c->has(Constants::UNEARTH) && !c->isPhased)
                     {
                         found = true;
@@ -3595,6 +3627,15 @@ int MTGNewLegend::receiveEvent(WEvent * e)
             return 0;
     if (WEventZoneChange* ev1 = dynamic_cast<WEventZoneChange*>(e))
     {
+        //what allowed several of them has left (Mirror Gallery)
+        if (ev1->card && ev1->card->has(Constants::NOLEGENDRULE) && (ev1->from == game->players[0]->game->inPlay || ev1->from == game->players[1]->game->inPlay))
+            for (int i = 0; i < 2; ++i)
+            {
+                MTGGameZone * zone = game->players[i]->game->inPlay;
+                for (int j = 0; j < zone->nb_cards; ++j)
+                    if (zone->cards[j]->hasType(Subtypes::TYPE_LEGENDARY) && CheckLegend(zone->cards[j]))
+                        return 1;
+            }
         if (ev1->to == game->players[0]->game->inPlay || ev1->to == game->players[1]->game->inPlay)
         {
             MTGCardInstance * card = ev1->card;
@@ -4105,8 +4146,9 @@ int MTGDeathtouchRule::receiveEvent(WEvent * event)
         {
             if(_target->isCreature())
             {
-				_target->destroy();
-				return 1;
+                _target->deathtouched = true;
+                _target->doDamageTest = 1;
+                return 1;
             }
         }
     }

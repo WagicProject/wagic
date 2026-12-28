@@ -1,0 +1,25 @@
+#Scurry Oak: the +1/+1 counter that evolve puts on it makes a Squirrel
+[INIT]
+firstmain
+[PLAYER1]
+hand:Hill Giant
+manapool:{3}{R}
+inplay:296723
+[PLAYER2]
+
+[DO]
+Hill Giant
+no
+no
+show
+choice 0
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:296723,Hill Giant,-296723
+[PLAYER2]
+
+[END]

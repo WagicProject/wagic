@@ -1,0 +1,47 @@
+#Storm counts the spells that were cast, not the copy that Reverberate made: Shock, Reverberate, Grapeshot: 3 damage
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Reverberate,Grapeshot
+manapool:{R}{R}{R}{R}{R}
+[PLAYER2]
+[DO]
+Shock
+p2
+yes
+Reverberate
+Shock
+endinterruption
+no
+no
+p2
+no
+no
+show
+Grapeshot
+no
+no
+choice 0
+p2
+no
+no
+choice 0
+p2
+no
+no
+choice 0
+p2
+no
+no
+choice 0
+p2
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Shock,Reverberate,Grapeshot
+[PLAYER2]
+life:13
+[END]

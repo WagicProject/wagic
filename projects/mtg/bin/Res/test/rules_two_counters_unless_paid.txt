@@ -1,0 +1,26 @@
+#Two Spiketail Hatchlings are sacrificed against the same spell, and nobody pays: the first counters it, the second finds nothing
+[INIT]
+firstmain
+[PLAYER1]
+hand:Grizzly Bears
+manapool:{G}{G}
+[PLAYER2]
+inplay:Spiketail Hatchling,Spiketail Drakeling
+[DO]
+Grizzly Bears
+no
+yes
+Spiketail Hatchling
+Grizzly Bears
+yes
+Spiketail Drakeling
+Grizzly Bears
+choice 1
+choice 1
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Grizzly Bears
+[PLAYER2]
+graveyard:Spiketail Hatchling,Spiketail Drakeling
+[END]

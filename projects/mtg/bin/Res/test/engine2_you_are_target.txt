@@ -1,0 +1,39 @@
+#"Whenever you become the target of a spell or ability an opponent controls": Leovold and Leyline of Combustion see Lava Spike and Prodigal Pyromancer
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lava Spike
+manapool:{R}
+inplay:Prodigal Pyromancer
+[PLAYER2]
+inplay:416834,Leyline of Combustion
+library:Forest,Island,Swamp
+[DO]
+Lava Spike
+p2
+show
+choice 0
+show
+no
+no
+choice 0
+show
+Prodigal Pyromancer
+p2
+show
+choice 0
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Lava Spike
+life:16
+inplay:Prodigal Pyromancer
+[PLAYER2]
+life:16
+inplay:416834,Leyline of Combustion
+hand:Swamp,Island
+library:Forest
+[END]

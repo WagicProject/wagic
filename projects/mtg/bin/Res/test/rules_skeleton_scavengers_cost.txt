@@ -1,0 +1,22 @@
+#Skeleton Scavengers with two counters: it regenerates for {2}, not for {1}
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Skeleton Scavengers
+hand:Shock,Shock
+manapool:{1}{2}{R}{R}
+[PLAYER2]
+[DO]
+Skeleton Scavengers
+Shock
+Skeleton Scavengers
+Skeleton Scavengers
+Shock
+Skeleton Scavengers
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Skeleton Scavengers
+graveyard:Shock,Shock
+[PLAYER2]
+[END]

@@ -1,0 +1,35 @@
+#Wall of Corpses destroys the creature it blocks, not one that another creature blocks
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Hill Giant,Grizzly Bears
+[PLAYER2]
+inplay:Wall of Corpses,Wall of Wood,Swamp
+[DO]
+next
+Hill Giant
+Grizzly Bears
+next
+Wall of Corpses
+Wall of Wood
+Wall of Wood
+Swamp
+Wall of Corpses
+show
+choice 1
+show
+Grizzly Bears
+Hill Giant
+show
+no
+no
+next
+[ASSERT]
+combatdamage
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Hill Giant
+[PLAYER2]
+inplay:Wall of Wood,Swamp
+graveyard:Wall of Corpses
+[END]

@@ -1,0 +1,22 @@
+#Mace of the Valiant (one counter: Hill Giant) goes from Hill Giant to Eager Cadet: Hill Giant is 3/3 again and hits for 3
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Mace of the Valiant,Hill Giant,Ornithopter
+manapool:{6}
+[PLAYER2]
+[DO]
+Mace of the Valiant
+Hill Giant
+Mace of the Valiant
+Ornithopter
+goto attackers
+Hill Giant
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Mace of the Valiant,Hill Giant,Ornithopter
+[PLAYER2]
+life:17
+[END]

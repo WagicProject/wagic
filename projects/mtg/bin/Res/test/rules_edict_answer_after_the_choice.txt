@@ -1,0 +1,31 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Diabolic Edict
+manapool:{B}{1}
+[PLAYER2]
+inplay:Air Elemental,Hill Giant,Goblin Bombardment
+[DO]
+Diabolic Edict
+p2
+no
+no
+choice 0
+Hill Giant
+yes
+Goblin Bombardment
+Hill Giant
+p1
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Diabolic Edict
+life:20
+[PLAYER2]
+inplay:Air Elemental,Goblin Bombardment
+graveyard:Hill Giant
+[END]

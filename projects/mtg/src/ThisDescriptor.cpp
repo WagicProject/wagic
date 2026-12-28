@@ -346,6 +346,8 @@ ThisDescriptor * ThisDescriptorFactory::createThisDescriptor(GameObserver* obser
 
     // X
     found = s.find("x");
+    if (s.find("cantargetcard(") != string::npos || (s.find("variable{") != string::npos && s.find("variable{castx}") == string::npos))
+        found = string::npos; //the x of "phyrexian" or "myexile" is no X
     if (found != string::npos)
     {
         ThisX * td = NEW ThisX(criterion);
@@ -618,7 +620,8 @@ ThisAttacked::ThisAttacked(int attack)
 int ThisAttacked::match(MTGCardInstance * card)
 {
 
-    return matchValue(card->didattacked);
+    //while it attacks, not until the next untap step (and not before the choice of the attackers is final)
+    return matchValue(card->isAttacker() && (card->didattacked || card->getObserver()->getCurrentGamePhase() != MTG_PHASE_COMBATATTACKERS) ? 1 : 0);
 }
 
 ThisAttacked* ThisAttacked::clone() const 
@@ -635,7 +638,7 @@ ThisBlocked::ThisBlocked(int block)
 int ThisBlocked::match(MTGCardInstance * card)
 {
 
-    return matchValue(card->didblocked);
+    return matchValue(card->isDefenser() && (card->didblocked || card->getObserver()->getCurrentGamePhase() != MTG_PHASE_COMBATBLOCKERS) ? 1 : 0);
 }
 
 ThisBlocked* ThisBlocked::clone() const 

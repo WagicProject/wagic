@@ -1,0 +1,21 @@
+#Diabolic Edict: a creature can be sacrificed by an effect while Angel of Jubilation is here, only not as a cost
+[INIT]
+firstmain
+[PLAYER1]
+hand:Diabolic Edict
+manapool:{1}{B}
+[PLAYER2]
+inplay:Angel of Jubilation,Grizzly Bears
+[DO]
+Diabolic Edict
+p2
+choice 0
+Grizzly Bears
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Diabolic Edict
+[PLAYER2]
+graveyard:Grizzly Bears
+inplay:Angel of Jubilation
+[END]

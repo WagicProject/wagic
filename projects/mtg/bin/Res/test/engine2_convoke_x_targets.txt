@@ -1,0 +1,41 @@
+#Return to the Ranks {X}{W}{W} with convoke: X = 2 and two targets, given up once before and asked again
+[INIT]
+firstmain
+[PLAYER1]
+hand:Return to the Ranks
+inplay:Eager Cadet,Hill Giant
+graveyard:Grizzly Bears,Ornithopter,Llanowar Elves
+manapool:{W}{W}
+[PLAYER2]
+
+[DO]
+Return to the Ranks
+choice 1
+show
+choice 1
+show
+unpay
+show
+Return to the Ranks
+choice 1
+show
+choice 2
+show
+Eager Cadet
+show
+Hill Giant
+show
+Grizzly Bears
+Ornithopter
+show
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Eager Cadet,Hill Giant,Grizzly Bears,Ornithopter
+graveyard:Llanowar Elves,Return to the Ranks
+[PLAYER2]
+
+[END]

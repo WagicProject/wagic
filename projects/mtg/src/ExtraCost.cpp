@@ -138,37 +138,32 @@ SnowCost * SnowCost::clone() const
     return ec;
 }
 
-SnowCost::SnowCost() :
-ExtraCost("Snow Mana")
+SnowCost::SnowCost(int nth) :
+ExtraCost("Snow Mana"), nth(nth)
 {
+}
+
+//the snow mana of this color that is still in the pool
+static int unspentSnow(Player * player, int color)
+{
+    ManaPool * pool = player->getManaPool();
+    switch (color)
+    {
+    case Constants::MTG_COLOR_GREEN: return MIN(player->snowManaG, pool->getCost(color));
+    case Constants::MTG_COLOR_BLUE: return MIN(player->snowManaU, pool->getCost(color));
+    case Constants::MTG_COLOR_RED: return MIN(player->snowManaR, pool->getCost(color));
+    case Constants::MTG_COLOR_BLACK: return MIN(player->snowManaB, pool->getCost(color));
+    case Constants::MTG_COLOR_WHITE: return MIN(player->snowManaW, pool->getCost(color));
+    default: return MIN(player->snowManaC, pool->getCost(Constants::MTG_COLOR_ARTIFACT) + pool->getCost(Constants::MTG_COLOR_WASTE));
+    }
 }
 
 int SnowCost::isPaymentSet()
 {
-    if (source->controller()->getManaPool()->getConvertedCost())
-    {
-        int result = 0;
-        result += source->controller()->snowManaG;
-        result += source->controller()->snowManaU;
-        result += source->controller()->snowManaR;
-        result += source->controller()->snowManaB;
-        result += source->controller()->snowManaW;
-        result += source->controller()->snowManaC;
-        if (result)
-        {
-            if ((source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{1}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaG && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{g}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaU && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{u}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaR && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{r}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaB && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{b}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaW && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{w}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))) ||
-               (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{c}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY))))
-                return 1;
-            else
-                return 0;
-        }
-    }
-    return 0;
+    int result = 0;
+    for (int i = 0; i <= Constants::MTG_COLOR_WHITE; ++i)
+        result += unspentSnow(source->controller(), i);
+    return result >= nth ? 1 : 0; //the second {i} of a cost needs a second snow mana
 }
 
 int SnowCost::canPay()
@@ -176,60 +171,17 @@ int SnowCost::canPay()
     return isPaymentSet();
 }
 
+//the mana itself is paid with the rest of the cost
 int SnowCost::doPay()
 {
-    if (source->controller()->getManaPool()->getConvertedCost())
-    {
-        int result = 0;
-        result += source->controller()->snowManaG;
-        result += source->controller()->snowManaU;
-        result += source->controller()->snowManaR;
-        result += source->controller()->snowManaB;
-        result += source->controller()->snowManaW;
-        result += source->controller()->snowManaC;
-        if (result)
+    Player * player = source->controller();
+    int * snow[] = { &player->snowManaC, &player->snowManaG, &player->snowManaU, &player->snowManaR, &player->snowManaB, &player->snowManaW };
+    for (int i = 0; i <= Constants::MTG_COLOR_WHITE; ++i)
+        if (unspentSnow(player, i) > 0)
         {
-            // Avoided double payments for Snow Mana cost
-            if (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{1}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{1}",NULL,source));
-                source->controller()->snowManaC -= 1;
-            }
-            else if (source->controller()->snowManaG && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{g}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{g}",NULL,source));
-                source->controller()->snowManaG -= 1;
-            }
-            else if (source->controller()->snowManaU && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{u}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{u}",NULL,source));
-                source->controller()->snowManaU -= 1;
-            }
-            else if (source->controller()->snowManaR && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{r}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{r}",NULL,source));
-                source->controller()->snowManaR -= 1;
-            }
-            else if (source->controller()->snowManaB && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{b}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{b}",NULL,source));
-                source->controller()->snowManaB -= 1;
-            }
-            else if (source->controller()->snowManaW && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{w}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{w}",NULL,source));
-                source->controller()->snowManaW -= 1;
-            }
-            else if (source->controller()->snowManaC && source->controller()->getManaPool()->canAfford(ManaCost::parseManaCost("{c}",NULL,source),source->has(Constants::ANYTYPEOFMANAABILITY)))
-            {
-                //source->controller()->getManaPool()->pay(ManaCost::parseManaCost("{c}",NULL,source));
-                source->controller()->snowManaC -= 1;
-            }
-            else
-                return 0;
+            *snow[i] -= 1;
             return 1;
         }
-    }
     return 0;
 }
 
@@ -441,13 +393,25 @@ int DiscardRandomCost::canPay()
     return 1;
 }
 
+bool DiscardRandomCost::isForCasting()
+{
+    ManaCost * cost = source ? source->getManaCost() : NULL;
+    if (!cost)
+        return false;
+    ManaCost * ways[] = { cost, cost->getKicker(), cost->getAlternative(), cost->getBuyback(), cost->getMorph() };
+    for (size_t i = 0; i < sizeof(ways) / sizeof(ways[0]); ++i)
+        if (ways[i] && ways[i]->extraCosts && std::find(ways[i]->extraCosts->costs.begin(), ways[i]->extraCosts->costs.end(), this) != ways[i]->extraCosts->costs.end())
+            return true;
+    return false;
+}
+
 int DiscardRandomCost::doPay()
 {
     MTGCardInstance * _target = (MTGCardInstance *) target;
     if (target)
     {
-        source->storedCard = target->createSnapShot();
-        _target->controller()->game->discardRandom(_target->controller()->game->hand, source);
+        MTGCardInstance * discarded = _target->controller()->game->discardRandom(_target->controller()->game->hand, source, isForCasting() ? source : NULL);
+        source->storedCard = (discarded ? discarded : _target)->createSnapShot(); //Pyromancy asks for its mana value
         target = NULL;
         if (tc)
             tc->initTargets();
@@ -664,7 +628,7 @@ int SacLandsCost::doPay()
     for (int j = zone->nb_cards - 1; j >= 0; j--)
     {
         MTGCardInstance * card = zone->cards[j];
-        if(card->isLand() && !card->has(Constants::CANTBESACRIFIED))
+        if(card->isLand() && !card->has(Constants::CANTBESACRIFIED) && !card->has(Constants::NOSACASCOST))
         {        
             if (card)
             {
@@ -743,6 +707,13 @@ TapCost::TapCost()
 
 int TapCost::isPaymentSet()
 {
+    if (source && source->currentZone)
+    { //Hinterland Chef makes a Food of a creature wherever it is: only one on the table can be tapped
+        MTGPlayerCards * cards = source->owner ? source->owner->game : NULL;
+        MTGGameZone * zone = source->currentZone;
+        if (cards && (zone == cards->graveyard || zone == cards->hand || zone == cards->library || zone == cards->exile))
+            return 0;
+    }
     if (source && (source->isTapped() || source->hasSummoningSickness()))
     {
         return 0;
@@ -1028,6 +999,18 @@ int Ninja::doPay()
 
 //endbouncetargetcostforninja
 
+//The mana cost of the card, with the X that was chosen
+static ManaCost * costWithX(MTGCardInstance * source)
+{
+    ManaCost * cost = NEW ManaCost(source->getManaCost());
+    if (source->setX > -1 && cost->hasX())
+    {
+        cost->removeAll(Constants::NB_Colors);
+        cost->add(Constants::MTG_COLOR_ARTIFACT, source->setX);
+    }
+    return cost;
+}
+
 //Convoke
 Convoke * Convoke::clone() const
 {
@@ -1074,58 +1057,38 @@ int Convoke::isPaymentSet()
 
 ManaCost * Convoke::getReduction()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getConvertedCost();
-    if (tc->getNbTargets())
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getConvertedCost();
+    //each creature pays for one mana of its colour, the one with the fewest colours to choose from first, or else for {1}
+    vector<Targetable*> left = tc->getTargetsFrom();
+    while (left.size())
     {
-        vector<Targetable*>targetlist = tc->getTargetsFrom();
-        for (vector<Targetable*>::iterator it = targetlist.begin(); it != targetlist.end(); it++)
+        size_t next = left.size();
+        int fewest = 0, pays = 0;
+        for (size_t c = 0; c < left.size(); ++c)
         {
-            bool next = false;
-            for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
+            MTGCardInstance * creature = dynamic_cast<MTGCardInstance*>(left[c]);
+            int choices = 0, color = 0;
+            for (int i = Constants::MTG_COLOR_GREEN; creature && i <= Constants::MTG_COLOR_WHITE; ++i)
+                if ((creature->getManaCost()->hasColor(i) || creature->hasColor(i)) && toReduce->getCost(i) > 0)
+                {
+                    ++choices;
+                    color = i;
+                }
+            if (choices && (next == left.size() || choices < fewest))
             {
-                if (next == true)
-                    break;
-                MTGCardInstance * targetCard = dynamic_cast<MTGCardInstance*>(*it);
-                if ((targetCard->getManaCost()->hasColor(i) || targetCard->hasColor(i)) && toReduce->hasColor(i))
-                {
-                    toReduce->remove(i, 1);
-                    next = true;
-                }
-                else
-                {
-                    toReduce->remove(Constants::MTG_COLOR_ARTIFACT, 1);
-                    next = true;
-                }
+                next = c;
+                fewest = choices;
+                pays = color;
             }
         }
-        //if we didnt find it payable one way, lets try again backwards.
-        if (!source->controller()->getManaPool()->canAfford(toReduce,source->has(Constants::ANYTYPEOFMANAABILITY)))
-        {
-            SAFE_DELETE(toReduce);
-            toReduce = NEW ManaCost(source->getManaCost());
-            for (vector<Targetable*>::reverse_iterator it = targetlist.rbegin(); it != targetlist.rend(); it++)
-            {
-                bool next = false;
-                for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
-                {
-                    if (next == true)
-                        break;
-                    MTGCardInstance * targetCard = dynamic_cast<MTGCardInstance*>(*it);
-                    if ((targetCard->getManaCost()->hasColor(i) || targetCard->hasColor(i)) && toReduce->hasColor(i))
-                    {
-                        toReduce->remove(i, 1);
-                        next = true;
-                    }
-                    else
-                    {
-                        toReduce->remove(Constants::MTG_COLOR_ARTIFACT, 1);
-                        next = true;
-                    }
-                }
-            }
-        }
+        if (next == left.size())
+            break;
+        toReduce->remove(pays, 1);
+        left.erase(left.begin() + next);
     }
+    if (left.size())
+        toReduce->remove(Constants::MTG_COLOR_ARTIFACT, left.size());
     return toReduce;
 }
 
@@ -1171,8 +1134,8 @@ int Delve::canPay()
 
 int Delve::isPaymentSet()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT);
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getCost(Constants::MTG_COLOR_ARTIFACT);
     if (tc->getNbTargets())
     {
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
@@ -1198,7 +1161,7 @@ int Delve::doPay()
 {
     if (target && tc->getNbTargets())
     {
-        ManaCost * toReduce = NEW ManaCost(source->getManaCost());
+        ManaCost * toReduce = costWithX(source);
 
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
 
@@ -1239,8 +1202,8 @@ int Improvise::canPay()
 
 int Improvise::isPaymentSet()
 {
-    ManaCost * toReduce = NEW ManaCost(source->getManaCost());
-    tc->maxtargets = source->getManaCost()->getCost(Constants::MTG_COLOR_ARTIFACT);
+    ManaCost * toReduce = costWithX(source);
+    tc->maxtargets = toReduce->getCost(Constants::MTG_COLOR_ARTIFACT);
     if (tc->getNbTargets())
     {
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
@@ -1266,7 +1229,7 @@ int Improvise::doPay()
 {
     if (target && tc->getNbTargets())
     {
-        ManaCost * toReduce = NEW ManaCost(source->getManaCost());
+        ManaCost * toReduce = costWithX(source);
 
         toReduce->remove(Constants::MTG_COLOR_ARTIFACT, tc->getNbTargets());
 
@@ -1303,7 +1266,7 @@ ExtraCost("Choose Creature to Offer", _tc), emerge(emerge)
 
 int Offering::canPay()
 {
-    if (target && target->has(Constants::CANTBESACRIFIED))
+    if (target && (target->has(Constants::CANTBESACRIFIED) || target->has(Constants::NOSACASCOST)))
         return 0;
     if (emerge)
     {
@@ -1443,11 +1406,43 @@ SacrificeCost::SacrificeCost(TargetChooser *_tc)
 {
 }
 
+static bool isNoSacrifice(MTGCardInstance * card)
+{
+    return card->has(Constants::CANTBESACRIFIED) || card->has(Constants::NOSACASCOST);
+}
+
+//before anything is chosen: is there something to sacrifice, and all of it may not be? Then the cost is not offered at all
 int SacrificeCost::canPay()
 {
-    if (target && target->has(Constants::CANTBESACRIFIED))
+    if (target)
+        return isNoSacrifice(target) ? 0 : 1;
+    if (!tc || !source)
+        return 1;
+    bool banned = false;
+    GameObserver * game = source->getObserver();
+    for (int p = 0; p < 2; ++p)
+    {
+        MTGGameZone * zone = game->players[p]->game->inPlay;
+        for (int i = 0; i < zone->nb_cards; ++i)
+            banned = banned || isNoSacrifice(zone->cards[i]);
+    }
+    if (!banned)
+        return 1;
+    for (int p = 0; p < 2; ++p)
+    {
+        MTGGameZone * zone = game->players[p]->game->inPlay;
+        for (int i = 0; i < zone->nb_cards; ++i)
+            if (!isNoSacrifice(zone->cards[i]) && tc->canTarget(zone->cards[i]))
+                return 1;
+    }
+    return 0;
+}
+
+int SacrificeCost::setPayment(MTGCardInstance * card)
+{
+    if (card && isNoSacrifice(card)) //Angel of Jubilation: a spell looks only at what is set
         return 0;
-    return 1;
+    return ExtraCost::setPayment(card);
 }
 
 int SacrificeCost::doPay()
@@ -1731,6 +1726,30 @@ void ExtraCosts::dropGone()
     }
 }
 
+//The player does not want to pay: the cards chosen so far are free again, for each part of the cost ("sacrifice two Foods")
+void ExtraCosts::forget()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (!costs[i]->tc)
+            continue;
+        if (costs[i]->target)
+            costs[i]->target->isExtraCostTarget = false;
+        costs[i]->target = NULL;
+        costs[i]->tc->initTargets();
+    }
+    if (source)
+        source->forgetX(); //X will be asked again too
+}
+
+ExtraCost * ExtraCosts::getSharer()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+        if (dynamic_cast<Convoke*>(costs[i]) || dynamic_cast<Improvise*>(costs[i]) || dynamic_cast<Delve*>(costs[i]))
+            return costs[i];
+    return NULL;
+}
+
 int ExtraCosts::isPaymentSet()
 {
     dropGone();
@@ -1740,6 +1759,41 @@ int ExtraCosts::isPaymentSet()
             return 0;
     }
     return 1;
+}
+
+int ExtraCosts::canPayUnchosen(MTGCardInstance * card)
+{
+    int life = 0, energy = 0, discards = 0;
+    Player * player = card->controller();
+    const bool noLife = player->inPlay()->hasAbility(Constants::CANTCHANGELIFE) ||
+        player->inPlay()->hasAbility(Constants::CANTPAYLIFE) || player->opponent()->inPlay()->hasAbility(Constants::CANTPAYLIFE);
+    ManaCost insteadOfLife;
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (SpecificLifeCost * pays = dynamic_cast<SpecificLifeCost*>(costs[i]))
+            life += pays->amount();
+        else if (EnergyCost * uses = dynamic_cast<EnergyCost*>(costs[i]))
+            energy += uses->amount();
+        else if (dynamic_cast<DiscardRandomCost*>(costs[i]))
+            ++discards;
+        else if (LifeorManaCost * either = dynamic_cast<LifeorManaCost*>(costs[i]))
+            insteadOfLife.add(either->getManaCost());
+        else if (SacrificeCost * gives = dynamic_cast<SacrificeCost*>(costs[i]))
+        {
+            costs[i]->setSource(card);
+            if (!gives->canPay())
+                return 0;
+        }
+    }
+    if (noLife && insteadOfLife.getConvertedCost() && !player->getManaPool()->canAfford(&insteadOfLife, card->has(Constants::ANYTYPEOFMANA)))
+        return 0; //Phyrexian mana, and nobody can pay life
+    if (energy > player->energyCount)
+        return 0;
+    if (discards && discards > player->game->hand->nb_cards - (player->game->hand->hasCard(card) ? 1 : 0))
+        return 0;
+    if (!life)
+        return 1;
+    return life <= player->life && !noLife;
 }
 
 int ExtraCosts::canPay()

@@ -1,0 +1,21 @@
+#Eidolon of Obstruction: a loyalty ability of the opponent costs {1}: without mana nothing happens
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:457330
+graveyard:Grizzly Bears
+[PLAYER2]
+inplay:Eidolon of Obstruction
+[DO]
+457330
+choice 0
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:457330
+graveyard:Grizzly Bears
+life:20
+[PLAYER2]
+inplay:Eidolon of Obstruction
+[END]

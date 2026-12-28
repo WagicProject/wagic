@@ -1,0 +1,23 @@
+#Fungusaur-like: dealt damage by two sources at the same time: one trigger (enrage ruling 2018)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Ripjaw Raptor
+library:Hill Giant,Craw Wurm,Air Elemental
+[PLAYER2]
+inplay:Grizzly Bears,Goblin Piker
+[DO]
+Ripjaw Raptor
+next
+Grizzly Bears
+Goblin Piker
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Ripjaw Raptor
+hand:Air Elemental
+library:Hill Giant,Craw Wurm
+[PLAYER2]
+graveyard:Grizzly Bears,Goblin Piker
+[END]

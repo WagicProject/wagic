@@ -1,0 +1,26 @@
+#Storm the Festival: two Auras from the library come into play and ask for a creature each
+[INIT]
+firstmain
+[PLAYER1]
+hand:Storm the Festival
+inplay:Grizzly Bears
+library:Forest,Forest,Shock,Cancel,Holy Strength,Pacifism,Opt
+manapool:{3}{G}{G}{G}
+[PLAYER2]
+[DO]
+Storm the Festival
+choice 0
+Pacifism
+Holy Strength
+choice 0
+Opt
+Grizzly Bears
+Grizzly Bears
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Storm the Festival
+inplay:Grizzly Bears,Holy Strength,Pacifism
+library:Forest,Forest,Shock,Cancel,Opt
+[PLAYER2]
+[END]

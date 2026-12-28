@@ -1,0 +1,32 @@
+#Diamond Mare with the chosen color green stays colorless: Deathmark (green or white creature) cannot destroy it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Diamond Mare,Deathmark
+manapool:{2}{B}
+[PLAYER2]
+
+[DO]
+Diamond Mare
+no
+no
+choice 0
+no
+no
+show
+choice 0
+show
+Deathmark
+Diamond Mare
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Diamond Mare
+hand:Deathmark
+manapool:{B}
+[PLAYER2]
+
+[END]

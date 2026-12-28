@@ -1,0 +1,29 @@
+#Ram-Gang (wither) hits Gideon Blackblade: 3 loyalty less, no -1/-1 counters; on his turn he is a 4/4 (120.3c)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Boggart Ram-Gang
+library:Hill Giant
+[PLAYER2]
+inplay:Gideon Blackblade
+library:Craw Wurm,Air Elemental
+[DO]
+Boggart Ram-Gang
+choice 1
+choice 0
+goto secondmain
+goto upkeep
+goto attackers
+Gideon Blackblade
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Boggart Ram-Gang
+library:Hill Giant
+life:16
+[PLAYER2]
+inplay:Gideon Blackblade
+hand:Air Elemental
+library:Craw Wurm
+[END]

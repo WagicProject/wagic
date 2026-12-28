@@ -1,0 +1,31 @@
+#Gourmand's Talent: life gained at level 1 does not use up the once each turn of level 2
+[INIT]
+firstmain
+[PLAYER1]
+hand:Angel's Mercy,Angel's Mercy
+manapool:{2}{W}{W}{2}{G}{2}{W}{W}
+inplay:671148
+[PLAYER2]
+
+[DO]
+Angel's Mercy
+no
+no
+show
+671148
+no
+no
+show
+Angel's Mercy
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:34
+graveyard:Angel's Mercy,Angel's Mercy
+inplay:671148,-671148
+[PLAYER2]
+
+[END]

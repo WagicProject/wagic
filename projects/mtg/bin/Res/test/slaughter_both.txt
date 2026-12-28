@@ -1,0 +1,22 @@
+#Slaughter the Strong: a player who keeps nothing loses every creature, the opponent too
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Slaughter the Strong
+inplay:Grizzly Bears
+manapool:{1}{W}{W}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+Slaughter the Strong
+choice 0
+done
+choice 0
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Slaughter the Strong,Grizzly Bears
+[PLAYER2]
+graveyard:Craw Wurm
+[END]

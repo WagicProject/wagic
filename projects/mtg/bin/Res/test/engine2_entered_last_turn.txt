@@ -1,0 +1,30 @@
+#Ephara: "if you had another creature enter the battlefield under your control last turn, draw a card": tokens count
+[INIT]
+firstmain
+[PLAYER1]
+hand:413566
+manapool:{1}{W}
+inplay:378517
+library:Forest,Island,Swamp
+[PLAYER2]
+
+[DO]
+413566
+no
+no
+show
+eot
+goto upkeep
+no
+no
+show
+[ASSERT]
+upkeep
+[PLAYER1]
+hand:Swamp
+library:Forest,Island
+graveyard:413566
+inplay:378517,-413566,-413566
+[PLAYER2]
+
+[END]

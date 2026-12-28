@@ -2686,7 +2686,7 @@ type=Instant
 [/card]
 [card]
 name=Aligned Hedron Network
-auto=choice (blink)forsrc all(creature[power>=5]|battlefield)
+auto=choice (blink)forsrcuntil all(creature[power>=5]|battlefield)
 text=When Aligned Hedron Network enters, exile all creatures with power 5 or greater until Aligned Hedron Network leaves the battlefield. (Those creatures return under their owners' control.)
 mana={4}
 type=Artifact
@@ -3744,7 +3744,7 @@ toughness=1
 name=Angel of Jubilation
 abilities=flying,cantpaylife
 auto=lord(other creature[-black]|mybattlefield) 1/1
-auto=lord(creature) cantbesacrified
+auto=lord(creature) nosacascost
 text=Flying -- Other nonblack creatures you control get +1/+1. -- Players can't pay life or sacrifice creatures to cast spells or activate abilities.
 mana={1}{W}{W}{W}
 type=Creature
@@ -4638,7 +4638,7 @@ mana={2}{U}{U}
 type=Creature
 subtype=Shapeshifter
 power=*
-toughness=*
+toughness=1
 [/card]
 [card]
 name=Aquastrand Spider
@@ -6374,7 +6374,7 @@ name=Ashenmoor Liege
 auto=lord(other creature[black]|mybattlefield) 1/1
 auto=lord(other creature[red]|mybattlefield) 1/1
 auto=@targeted(this) from(*|opponentbattlefield):life:-4 opponent
-auto=@targeted(this) from(*|opponenthand):life:-4 opponent
+auto=@targeted(this) from(*|opponentstack):life:-4 opponent
 text=Other black creatures you control get +1/+1. -- Other red creatures you control get +1/+1. -- Whenever Ashenmoor Liege becomes the target of a spell or ability an opponent controls, that player loses 4 life.
 mana={1}{BR}{BR}{BR}
 type=Creature
@@ -8841,7 +8841,7 @@ subtype=Aura
 [/card]
 [card]
 name=Banisher Priest
-auto=(blink)forsrc target(creature|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature|opponentbattlefield)
 text=When Banisher Priest enters, exile target creature an opponent controls until Banisher Priest leaves the battlefield.
 mana={1}{W}{W}
 type=Creature
@@ -8859,7 +8859,7 @@ type=Instant
 [/card]
 [card]
 name=Banishing Light
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=When Banishing Light enters, exile target nonland permanent an opponent controls until Banishing Light leaves the battlefield. (That permanent returns under its owner's control.)
 mana={2}{W}
 type=Enchantment
@@ -9328,7 +9328,7 @@ toughness=1
 [/card]
 [card]
 name=Barrow Ghoul
-auto=upcost[{E(creature|mygraveyard)}] sacrifice
+auto=upcost[{E(creature[topcreature]|mygraveyard)}] sacrifice
 text=At the beginning of your upkeep, sacrifice Barrow Ghoul unless you exile the top creature card of your graveyard.
 mana={1}{B}
 type=Creature
@@ -10628,6 +10628,7 @@ restriction=before battle damage
 auto=trample
 auto=dynamicability<!mytgt powerpumppow!>
 auto=transforms((,newability[_ATTACKING_treason])) ueot
+auto=if cantargetcard(creature[hasattacked]) then transforms((,newability[phaseaction[end once] destroy])) ueot
 text=Cast Berserk only before the combat damage step. -- Target creature gains trample and gets +X/+0 until end of turn, where X is its power. At the beginning of the next end step, destroy that creature if it attacked this turn.
 mana={G}
 type=Instant
@@ -14310,8 +14311,8 @@ type=Instant
 [/card]
 [card]
 name=Brain Maggot
-aicode=activate hand(blink)forsrc notaTarget(*[-land]|targetedpersonshand)
-auto=target(opponent) reveal:type:*:targetedpersonshand revealzone(targetedpersonshand) optionone hand(blink)forsrc notaTarget(*[-land]|reveal) optiononeend optiontwo name(put back) target(<1>*|reveal) moveto(hand) and!( all(*|reveal) moveto(hand) )! optiontwoend revealend
+aicode=activate hand(blink)forsrcuntil notaTarget(*[-land]|targetedpersonshand)
+auto=target(opponent) reveal:type:*:targetedpersonshand revealzone(targetedpersonshand) optionone hand(blink)forsrcuntil notaTarget(*[-land]|reveal) optiononeend optiontwo name(put back) target(<1>*|reveal) moveto(hand) and!( all(*|reveal) moveto(hand) )! optiontwoend revealend
 text=When Brain Maggot enters, target opponent reveals their hand and you choose a nonland card from it. Exile that card until Brain Maggot leaves the battlefield.
 mana={1}{B}
 type=Enchantment Creature
@@ -14404,7 +14405,7 @@ toughness=3
 [/card]
 [card]
 name=Bramble Elemental
-auto=@targeted(this) from(aura):_SAPROLINGTOKEN_*2
+auto=@targeted(this) from(aura|stack):_SAPROLINGTOKEN_*2
 text=Whenever an Aura becomes attached to Bramble Elemental, put two 1/1 green Saproling creature tokens onto the battlefield.
 mana={3}{G}{G}
 type=Creature
@@ -15192,7 +15193,7 @@ type=Instant
 [/card]
 [card]
 name=Broken Dam
-target=<upto:2>creature[-horsemanship]
+target=<oneto:2>creature[-horsemanship]
 auto=tap
 text=Tap one or two target creatures without horsemanship.
 mana={U}
@@ -15256,7 +15257,7 @@ toughness=3
 [/card]
 [card]
 name=Brood Keeper
-auto=@targeted(this) from(aura|hand,graveyard):token(-383198) controller
+auto=@targeted(this) from(aura|stack):token(-383198) controller
 text=Whenever an Aura becomes attached to Brood Keeper, put a 2/2 red Dragon creature token with flying onto the battlefield. It has "{R}: This creature gets +1/+0 until end of turn".
 mana={3}{R}
 type=Creature
@@ -18520,8 +18521,8 @@ toughness=5
 [card]
 name=Chained to the Rocks
 target=land[mountain]|mybattlefield
-auto=(blink)forsrc target(creature|opponentbattlefield)
-text=Enchant Mountain you control. -- When Chained to the Rocks enters, exile target creature an opponent controls until Chained to the Rocks leaves the battlefield. That creature returns under its owner's control.)
+auto=(blink)forsrcuntil target(creature|opponentbattlefield)
+text=Enchant Mountain you control. -- When Chained to the Rocks enters, exile target creature an opponent controls until Chained to the Rocks leaves the battlefield. (That creature returns under its owner's control.)
 mana={W}
 type=Enchantment
 subtype=Aura
@@ -20699,7 +20700,7 @@ toughness=1
 [card]
 name=Cloud Cover
 auto=@targeted(other *|mybattlefield) from(*|opponentbattlefield):all(trigger[to]) may moveTo(hand)
-auto=@targeted(other *|mybattlefield) from(*|opponenthand):all(trigger[to]) may moveTo(hand)
+auto=@targeted(other *|mybattlefield) from(*|opponentstack):all(trigger[to]) may moveTo(hand)
 text=Whenever another permanent you control becomes the target of a spell or ability an opponent controls, you may return that permanent to its owner's hand.
 mana={2}{W}{U}
 type=Enchantment
@@ -21444,7 +21445,7 @@ type=Instant
 [card]
 name=Colossal Whale
 abilities=islandwalk
-auto=_ATTACKING_may (blink)forsrc target(creature|opponentbattlefield)
+auto=_ATTACKING_may (blink)forsrcuntil target(creature|opponentbattlefield)
 text=Islandwalk. -- Whenever Colossal Whale attacks, you may exile target creature defending player controls until Colossal Whale leaves the battlefield.
 mana={5}{U}{U}
 type=Creature
@@ -21503,7 +21504,7 @@ toughness=2
 [/card]
 [card]
 name=Combust
-abilities=nofizzle
+abilities=nofizzle,surehit
 target=creature[blue;white]
 auto=damage:5
 text=Combust can't be countered by a spell or ability. -- Combust deals 5 damage to target blue or white creature. This damage can't be prevented.
@@ -21512,7 +21513,7 @@ type=Instant
 [/card]
 [card]
 name=Command of Unsummoning
-target=<upto:2>creature[attacking]|opponentBattlefield
+target=<oneto:2>creature[attacking]|opponentBattlefield
 auto=moveTo(hand)
 restriction=opponentblockersonly
 text=Cast Command of Unsummoning only during the declare attackers step and only if you've been attacked this step. -- Return one or two target attacking creatures to their owner's hand.
@@ -21997,8 +21998,8 @@ type=Instant
 [/card]
 [card]
 name=Constricting Sliver
-auto=(blink)forsrc target(creature|opponentbattlefield)
-auto=@movedto(sliver|mybattlefield):all(trigger[to]) transforms((,newability[(blink)forsrc target(creature|opponentbattlefield)])) forever
+auto=may (blink)forsrcuntil target(creature|opponentbattlefield)
+auto=@movedto(sliver|mybattlefield):all(trigger[to]) transforms((,newability[may (blink)forsrcuntil target(creature|opponentbattlefield)])) forever
 text=Sliver creatures you control have "When this creature enters, you may exile target creature an opponent controls until this creature leaves the battlefield."
 mana={5}{W}
 type=Creature
@@ -22041,7 +22042,7 @@ toughness=4
 [/card]
 [card]
 name=Consulate Crackdown
-auto=(blink)forsrc all(artifact|opponentbattlefield)
+auto=(blink)forsrcuntil all(artifact|opponentbattlefield)
 text=When Consulate Crackdown enters, exile all artifacts your opponents control until Consulate Crackdown leaves the battlefield.
 mana={3}{W}{W}
 type=Enchantment
@@ -22949,7 +22950,7 @@ type=Instant
 [/card]
 [card]
 name=Counterintelligence
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=moveTo(hand)
 text=Return one or two target creatures to their owners' hands.
 mana={2}{U}{U}
@@ -28538,7 +28539,7 @@ type=Enchantment
 [/card]
 [card]
 name=Dense Foliage
-auto=lord(creature) cantbetargetof(instant,sorcery)
+auto=lord(creature) cantbetargetof(*|mycastingzone,opponentcastingzone)
 text=Creatures can't be the targets of spells.
 mana={2}{G}
 type=Enchantment
@@ -28933,7 +28934,7 @@ subtype=Aura
 [/card]
 [card]
 name=Despotic Scepter
-auto={T}:bury target(*|myBattlefield)
+auto={T}:bury target(*[youown])
 text={T}: Destroy target permanent you own. It can't be regenerated.
 mana={1}
 type=Artifact
@@ -29399,7 +29400,7 @@ type=Enchantment
 [card]
 name=Dictate of Karametra
 abilities=flash
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Flash -- Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{G}{G}
 type=Enchantment
@@ -31025,7 +31026,7 @@ name=Dragon Breath
 target=creature
 auto=haste
 auto={R}:1/0
-autograveyard=@movedto(creature[manacost >=6]|mybattlefield):may all(trigger[to]) retarget
+autograveyard=@movedto(creature[manacost >=6]|battlefield):may all(trigger[to]) retarget
 text=Enchant creature -- Enchanted creature has haste. -- {R}: Enchanted creature gets +1/+0 until end of turn. -- When a creature with mana value 6 or more enters, you may return Dragon Breath from your graveyard to the battlefield attached to that creature.
 mana={1}{R}
 type=Enchantment
@@ -31079,7 +31080,7 @@ name=Dragon Fangs
 target=creature
 auto=trample
 auto=1/1
-autograveyard=@movedto(creature[manacost >=6]|mybattlefield):may all(trigger[to]) retarget
+autograveyard=@movedto(creature[manacost >=6]|battlefield):may all(trigger[to]) retarget
 text=Enchant creature -- Enchanted creature gets +1/+1 and has trample. -- When a creature with mana value 6 or more enters, you may return Dragon Fangs from your graveyard to the battlefield attached to that creature.
 mana={1}{G}
 type=Enchantment
@@ -31156,7 +31157,7 @@ name=Dragon Scales
 target=creature
 auto=vigilance
 auto=1/2
-autograveyard=@movedto(creature[manacost >=6]|mybattlefield):may all(trigger[to]) retarget
+autograveyard=@movedto(creature[manacost >=6]|battlefield):may all(trigger[to]) retarget
 text=Enchant creature -- Enchanted creature gets +1/+2 and has vigilance. -- When a creature with mana value 6 or more enters, you may return Dragon Scales from your graveyard to the battlefield attached to that creature.
 mana={1}{W}
 type=Enchantment
@@ -31167,7 +31168,7 @@ name=Dragon Shadow
 target=creature
 auto=fear
 auto=1/0
-autograveyard=@movedto(creature[manacost >=6]|mybattlefield):may all(trigger[to]) retarget
+autograveyard=@movedto(creature[manacost >=6]|battlefield):may all(trigger[to]) retarget
 text=Enchant creature -- Enchanted creature gets +1/+0 and has fear. (It can't be blocked except by artifact creatures and/or black creatures.) -- When a creature with mana value 6 or more enters, you may return Dragon Shadow from your graveyard to the battlefield attached to that creature.
 mana={1}{B}
 type=Enchantment
@@ -31221,9 +31222,8 @@ name=Dragon Wings
 abilities=cycling
 target=creature
 auto=flying
-auto=1/0
 autohand=__CYCLING__({1}{U})
-autograveyard=@movedto(creature[manacost >=6]|mybattlefield):may all(trigger[to]) retarget
+autograveyard=@movedto(creature[manacost >=6]|battlefield):may all(trigger[to]) retarget
 text=Enchant creature -- Enchanted creature has flying. -- Cycling {1}{U} ({1}{U}, Discard this card: Draw a card.) -- When a creature with mana value 6 or more enters, you may return Dragon Wings from your graveyard to the battlefield attached to that creature.
 mana={1}{U}
 type=Enchantment
@@ -34353,11 +34353,11 @@ toughness=7
 [card]
 name=Elderwood Scion
 abilities=trample,lifelink
-auto=@targeted(this) from(instant[manacost=2]|myzones):choice name(This spell costs 2 less) name(This spell costs 2 less) add{C} controller
-auto=@targeted(this) from(sorcery[manacost=2]|myzones):choice name(This spell costs 2 less) name(This spell costs 2 less) add{C} controller
-auto=@targeted(this) from(instant[manacost>=3]|myzones):choice name(This spell costs 2 less) name(This spell costs 2 less) add{C}{C} controller
-auto=@targeted(this) from(sorcery[manacost>=3]|myzones):choice name(This spell costs 2 less) name(This spell costs 2 less) add{C}{C} controller
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(instant[manacost=2]|myzones) beforecost:choice name(This spell costs 2 less) name(This spell costs 2 less) add{C} controller
+auto=@targeted(this) from(sorcery[manacost=2]|myzones) beforecost:choice name(This spell costs 2 less) name(This spell costs 2 less) add{C} controller
+auto=@targeted(this) from(instant[manacost>=3]|myzones) beforecost:choice name(This spell costs 2 less) name(This spell costs 2 less) add{C}{C} controller
+auto=@targeted(this) from(sorcery[manacost>=3]|myzones) beforecost:choice name(This spell costs 2 less) name(This spell costs 2 less) add{C}{C} controller
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Trample, Lifelink -- Spells you cast that target Elderwood Scion cost {2} less to cast. Spells your opponents cast that target Elderwood Scion cost {2} more to cast.
 mana={3}{G}{W}
 type=Creature
@@ -35280,7 +35280,7 @@ type=Enchantment
 [card]
 name=Ember Beast
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Ember Beast can't attack or block alone.
 mana={2}{R}
 type=Creature
@@ -37467,7 +37467,7 @@ name=Ever After
 target=<upto:2>creature|mygraveyard
 auto=moveto(mybattlefield)
 auto=transforms((zombie,newcolors[black])) forever
-alias=135262
+alias=1352620
 text=Return up to two target creature cards from your graveyard to the battlefield. Each of those creatures is a black Zombie in addition to its other colors and types. Put Ever After on the bottom of its owner's library.
 mana={4}{B}{B}
 type=Sorcery
@@ -38068,7 +38068,7 @@ toughness=5
 [/card]
 [card]
 name=Extraplanar Lens
-auto=may moveto(exile) target(land|mybattlefield) and!( transforms((,newability[lord(*[share!name!]) producecolor:land],newability[lord(*[share!name!]) producecolor:green],newability[lord(*[share!name!]) producecolor:blue],newability[lord(*[share!name!]) producecolor:red],newability[lord(*[share!name!]) producecolor:black],newability[lord(*[share!name!]) producecolor:white])) forever )!
+auto=may moveto(exile) target(land|mybattlefield) and!( transforms((,newability[lord(*[share!name!]) producecolor:any])) forever )!
 text=Imprint -- When Extraplanar Lens enters, you may exile target land you control. -- Whenever a land with the same name as the exiled card is tapped for mana, its controller adds one mana to their mana pool of any type that land produced.
 mana={3}
 type=Artifact
@@ -38546,7 +38546,7 @@ type=Instant
 [/card]
 [card]
 name=Fairgrounds Warden
-auto=(blink)forsrc target(creature|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature|opponentbattlefield)
 text=When Fairgrounds Warden enters, exile target creature an opponent controls until Fairgrounds Warden leaves the battlefield.
 mana={2}{W}
 type=Creature
@@ -38566,7 +38566,7 @@ toughness=1
 [/card]
 [card]
 name=Faith Unbroken
-auto=target(creature|opponentbattlefield) (blink)forsrc
+auto=target(creature|opponentbattlefield) (blink)forsrcuntil
 auto=teach(creature) 2/2
 target=creature|mybattlefield
 text=Enchant creature you control -- When Faith Unbroken enters, exile target creature an opponent controls until Faith Unbroken leaves the battlefield. -- Enchanted creature gets +2/+2.
@@ -40313,7 +40313,7 @@ toughness=3
 [card]
 name=Fiendslayer Paladin
 abilities=first strike, lifelink
-auto=cantbetargetof(*[black;red]|opponenthand,opponentgraveyard,opponentstack)
+auto=cantbetargetof(*[black;red]|opponentcastingzone)
 text=First strike (This creature deals combat damage before creatures without first strike.) -- Lifelink (Damage dealt by this creature also causes you to gain that much life.) -- Fiendslayer Paladin can't be the target of black or red spells your opponents control.
 mana={1}{W}{W}
 type=Creature
@@ -42603,7 +42603,7 @@ toughness=4
 [/card]
 [card]
 name=Footbottom Feast
-auto=may name(Return creature to library) target(<anyamount>creature|mygraveyard) moveTo(mylibrary) && draw:1 controller
+auto=may name(Return creature to library) target(<anyamount>creature|mygraveyard) moveTo(mylibrary) thenonce draw:1 controller
 auto=may name(Just draw) draw:1 controller
 text=Put any number of target creature cards from your graveyard on top of your library. -- Draw a card.
 mana={2}{B}
@@ -43372,7 +43372,7 @@ type=Instant
 [/card]
 [card]
 name=Frantic Salvage
-auto=may name(Return creature to library) target(<anyamount>artifact|mygraveyard) moveTo(mylibrary) && draw:1 controller
+auto=may name(Return artifacts to library) target(<anyamount>artifact|mygraveyard) moveTo(mylibrary) thenonce draw:1 controller
 auto=may name(Just draw) draw:1 controller
 text=Put any number of target artifact cards from your graveyard on top of your library. -- Draw a card.
 mana={3}{W}
@@ -43901,7 +43901,7 @@ type=Instant
 [/card]
 [card]
 name=Fugitive Druid
-auto=@targeted(this) from(aura):draw:1 controller
+auto=@targeted(this) from(aura|stack):draw:1 controller
 text=Whenever Fugitive Druid becomes the target of an Aura spell, you draw a card.
 mana={3}{G}
 type=Creature
@@ -44193,7 +44193,7 @@ toughness=3
 name=Fury of the Horde
 other={E(other *[red]|myhand)}{E(other *[red]|myhand)} name(Exile 2 Red Cards from Hand)
 auto=nextphasealter(add,combatphaseswithmain,controller,after<this>)
-auto=untap all(creature[attacking])
+auto=untap all(creature[hasattacked])
 text=You may exile two red cards from your hand rather than pay Fury of the Horde's mana cost. -- Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase.
 mana={5}{R}{R}
 type=Sorcery
@@ -53210,7 +53210,7 @@ subtype=Equipment
 [/card]
 [card]
 name=Heartbeat of Spring
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={2}{G}
 type=Enchantment
@@ -57280,7 +57280,7 @@ toughness=3
 [/card]
 [card]
 name=Imagecrafter
-auto={T}:activatechooseatype target(creature) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend nonwall
+auto={T}:activatechooseatype target(creature) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend nonwall
 text={T}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.
 mana={U}
 type=Creature
@@ -59443,7 +59443,7 @@ text=Whenever an opponent casts a creature spell, that player loses 2 life unles
 [/card]
 [card]
 name=Isolation Zone
-auto=(blink)forsrc target(*[creature;enchantment]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[creature;enchantment]|opponentbattlefield)
 text=When Isolation Zone enters, exile target creature or enchantment an opponent controls until Isolation Zone leaves the battlefield. (That permanent returns under its owner's control.)
 mana={2}{W}{W}
 type=Enchantment
@@ -59776,7 +59776,7 @@ type=Instant
 [card]
 name=Jackal Familiar
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Jackal Familiar can't attack or block alone.
 mana={R}
 type=Creature
@@ -61804,7 +61804,7 @@ toughness=3
 [/card]
 [card]
 name=Karplusan Strider
-auto=cantbetargetof(*[blue;black])
+auto=cantbetargetof(*[blue;black]|mycastingzone,opponentcastingzone)
 text=Karplusan Strider can't be the target of blue or black spells.
 mana={3}{G}
 type=Creature
@@ -62284,7 +62284,7 @@ toughness=1
 [/card]
 [card]
 name=Keeper of Progenitus
-auto=lord(*[mountain;forest;plains]) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(*[mountain;forest;plains]) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a Mountain, Forest, or Plains for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{G}
 type=Creature
@@ -62690,7 +62690,7 @@ type=Land
 [card]
 name=Key to the City
 auto={T}{D(*|myhand)}:name(Tap this card) donothing
-auto={T}{D(*|myhand)}:unblockable target(creature)
+auto={T}{D(*|myhand)}:unblockable target(<upto:1>creature)
 auto=@untapped(this):pay({2}) draw:1 controller
 text={T}, Discard a card: Up to one target creature can't be blocked this turn. -- Whenever Key to the City becomes untapped, you may pay {2}. If you do, draw a card.
 mana={2}
@@ -65239,7 +65239,7 @@ toughness=3
 [card]
 name=Laboratory Maniac
 abilities=cantmilllose
-auto=@drawof(player) restriction{type(*|mylibrary)~equalto~0}:wingame
+auto=@drewnothing:wingame
 text=If you would draw a card while your library has no cards in it, you win the game instead.
 mana={2}{U}
 type=Creature
@@ -65893,10 +65893,10 @@ toughness=4
 [card]
 name=Lava Runner
 abilities=haste
-auto=@targeted(this) from(*|opponentbattlefield):sacrifice notaTarget(land)
-auto=@targeted(this) from(*|opponenthand):sacrifice notaTarget(land)
-auto=@targeted(this) from(*|mybattlefield):ability$!sacrifice notaTarget(land)!$ controller
-auto=@targeted(this) from(*|myhand):ability$!sacrifice notaTarget(land)!$ controller
+auto=@targeted(this) from(*|opponentbattlefield):ability$!sacrifice notaTarget(land|mybattlefield)!$ opponent
+auto=@targeted(this) from(*|opponentstack):ability$!sacrifice notaTarget(land|mybattlefield)!$ opponent
+auto=@targeted(this) from(*|mybattlefield):ability$!sacrifice notaTarget(land|mybattlefield)!$ controller
+auto=@targeted(this) from(*|mystack):ability$!sacrifice notaTarget(land|mybattlefield)!$ controller
 text=Haste -- Whenever Lava Runner becomes the target of a spell or ability, that spell or ability's controller sacrifices a land.
 mana={1}{R}{R}
 type=Creature
@@ -68830,7 +68830,7 @@ toughness=3
 name=Loyal Pegasus
 abilities=flying
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Flying -- Loyal Pegasus can't attack or block alone.
 mana={W}
 type=Creature
@@ -69120,7 +69120,7 @@ toughness=2
 [card]
 name=Lunarch Inquisitors
 backside=Avacynian Missionaries
-auto=may (blink)forsrc target(creature)
+auto=may (blink)forsrcuntil target(other creature|battlefield)
 text=When this creature transforms into Lunarch Inquisitors, you may exile another target creature until Lunarch Inquisitors leaves the battlefield. // Avacynian Missionaries
 type=Creature
 subtype=Human Cleric
@@ -70458,7 +70458,7 @@ type=Enchantment
 [/card]
 [card]
 name=Mana Flare
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={2}{R}
 type=Enchantment
@@ -72036,7 +72036,8 @@ toughness=*
 [/card]
 [card]
 name=Matopi Golem
-auto={1}:regenerate && counter(-1/-1)
+auto={1}:regenerate
+auto=@regenerated(this):counter(-1/-1)
 text={1}: Regenerate Matopi Golem. When it regenerates this way, put a -1/-1 counter on it.
 mana={5}
 type=Artifact Creature
@@ -72767,10 +72768,11 @@ type=Instant
 [/card]
 [card]
 name=Mercadian Atlas
-auto=@each my end restriction{type(land[fresh]|mybattlefield)~lessthan~1}:may draw:1 controller
+auto=@each my end restriction{compare(plandsplayed)~equalto~0}:may draw:1 controller
 text=At the beginning of your end step, if you didn't play a land this turn, you may draw a card.
 mana={5}
 type=Artifact
+subtype=Book
 [/card]
 [card]
 name=Mercadian Bazaar
@@ -74533,7 +74535,7 @@ type=Legendary Artifact
 [card]
 name=Mirari's Wake
 auto=lord(creature|mybattlefield) 1/1
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 text=Creatures you control get +1/+1. -- -- Whenever you tap a land for mana, add one mana of any type that land produced.
 mana={3}{G}{W}
 type=Enchantment
@@ -74846,7 +74848,7 @@ type=Sorcery
 [card]
 name=Misfortune's Gain
 target=creature
-auto=destroy && life:4 targetController
+auto=destroy && life:4 targetowner
 text=Destroy target creature. Its owner gains 4 life.
 mana={3}{W}
 type=Sorcery
@@ -75058,7 +75060,7 @@ toughness=1
 [card]
 name=Mistform Dreamer
 abilities=flying
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Flying -- {1}: Mistform Dreamer becomes the creature type of your choice until end of turn.
 mana={2}{U}
 type=Creature
@@ -75069,7 +75071,7 @@ toughness=1
 [card]
 name=Mistform Mask
 target=creature
-auto={1}:activatechooseatype all(mytgt) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(mytgt) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Enchant creature -- {1}: Enchanted creature becomes the creature type of your choice until end of turn.
 mana={1}{U}
 type=Enchantment
@@ -75077,7 +75079,7 @@ subtype=Aura
 [/card]
 [card]
 name=Mistform Mutant
-auto={1}{U}:activatechooseatype target(creature) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend nonwall
+auto={1}{U}:activatechooseatype target(creature) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend nonwall
 text={1}{U}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.
 mana={4}{U}{U}
 type=Creature
@@ -75090,7 +75092,7 @@ name=Mistform Seaswift
 abilities=flying
 facedown={3}
 autofacedown={1}{U}:morph
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Flying -- {1}: Mistform Seaswift becomes the creature type of your choice until end of turn. -- Morph {1}{U} (You may cast this face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)
 mana={3}{U}
 type=Creature
@@ -75103,7 +75105,7 @@ name=Mistform Shrieker
 abilities=flying
 facedown={3}
 autofacedown={3}{U}{U}:morph
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Flying -- {1}: Mistform Shrieker becomes the creature type of your choice until end of turn. -- Morph {3}{U}{U} (You may cast this face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)
 mana={3}{U}{U}
 type=Creature
@@ -75114,7 +75116,7 @@ toughness=3
 [card]
 name=Mistform Skyreaver
 abilities=flying
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Flying -- {1}: Mistform Skyreaver becomes the creature type of your choice until end of turn.
 mana={5}{U}{U}
 type=Creature
@@ -75134,7 +75136,7 @@ toughness=1
 [/card]
 [card]
 name=Mistform Stalker
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 auto={2}{U}{U}:2/2 && flying
 text={1}: Mistform Stalker becomes the creature type of your choice until end of turn. -- {2}{U}{U}: Mistform Stalker gets +2/+2 and gains flying until end of turn.
 mana={1}{U}
@@ -75156,8 +75158,8 @@ toughness=3
 [card]
 name=Mistform Wakecaster
 abilities=flying
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
-auto={2}{U}{U}{T}:activatechooseatype all(creature|mygraveyard) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
+auto={2}{U}{U}{T}:activatechooseatype all(creature|mybattlefield) becomes(removecreaturesubtypes) ueot && all(creature|mybattlefield) becomes(chosentype) ueot activatechooseend
 text=Flying -- {1}: Mistform Wakecaster becomes the creature type of your choice until end of turn. -- {2}{U}{U}, {T}: Choose a creature type. Each creature you control becomes that type until end of turn.
 mana={4}{U}
 type=Creature
@@ -75167,8 +75169,8 @@ toughness=3
 [/card]
 [card]
 name=Mistform Wall
-abilities=defender
-auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto=this(cantargetcard(*[wall]) defender)
+auto={1}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Mistform Wall has defender as long as it's a Wall. -- {1}: Mistform Wall becomes the creature type of your choice until end of turn.
 mana={2}{U}
 type=Creature
@@ -75179,7 +75181,7 @@ toughness=4
 [card]
 name=Mistform Warchief
 auto=lord(*[creature;share!types!]|mycastingzone) altercost(colorless,-1) chooseend
-auto={T}:activatechooseatype all(this) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend
+auto={T}:activatechooseatype all(this) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend
 text=Creature spells you cast that share a creature type with Mistform Warchief cost {1} less to cast. -- {T}: Mistform Warchief becomes the creature type of your choice until end of turn.
 mana={2}{U}
 type=Creature
@@ -75476,7 +75478,7 @@ toughness=1
 [card]
 name=Mogg Flunkies
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~equalto~1}:all(this) removefromcombat(undo) && untap
 text=Mogg Flunkies can't attack or block alone.
 mana={1}{R}
 type=Creature
@@ -81482,7 +81484,7 @@ type=Artifact
 [/card]
 [card]
 name=Obelisk of Undoing
-auto={6}{T}:moveto(hand) target(*|myBattlefield)
+auto={6}{T}:moveto(hand) target(*[youown]|myBattlefield)
 text={6}, {T}: Return target permanent you own and control to your hand.
 mana={1}
 type=Artifact
@@ -82905,7 +82907,7 @@ toughness=1
 [card]
 name=Orcish Conscripts
 auto=@combat(attacking) source(this) restriction{type(creature[attacking]|myBattlefield)~lessthan~3}:all(this) removefromcombat && untap
-auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~lessthan~3}:all(this) removefromcombat && untap
+auto=@combat(blocking) source(this) restriction{type(creature[blocking]|myBattlefield)~lessthan~3}:all(this) removefromcombat(undo) && untap
 text=Orcish Conscripts can't attack unless at least two other creatures attack. -- Orcish Conscripts can't block unless at least two other creatures block.
 mana={R}
 type=Creature
@@ -83931,7 +83933,7 @@ type=Instant
 [card]
 name=Pact of the Titan
 auto=token(Giant,Creature Giant,4/4,red)
-auto=if casted(this) then transforms((,newability[upcost[{4}{R};next upkeep] wingame opponent])) forever
+auto=if casted(this) then phaseaction[my upkeep once] pay[[{4}{R}]] name(Pay {4}{R}) name(Pay {4}{R}) name(Pay {4}{R}) donothing?name(Don't pay and lose the game) wingame opponent
 color=red
 text=Pact of the Titan is red. -- Put a 4/4 red Giant creature token onto the battlefield. -- At the beginning of your next upkeep, pay {4}{R}. If you don't, you lose the game.
 mana={0}
@@ -84691,7 +84693,7 @@ type=Enchantment
 name=Path of Peace
 target=creature
 auto=destroy
-auto=life:4 targetController
+auto=life:4 targetowner
 text=Destroy target creature. Its owner gains 4 life.
 mana={3}{W}
 type=Sorcery
@@ -86684,7 +86686,7 @@ type=Instant
 [/card]
 [card]
 name=Piety Charm
-auto=aslongas(aura|battlefield) choice destroy target(aura)
+auto=aslongas(aura[oncreature]|battlefield) choice destroy target(aura[oncreature])
 auto=aslongas(creature[soldier]|battlefield) choice target(creature[soldier]) 2/2 ueot
 auto=choice all(creature|myBattlefield) vigilance ueot
 text=Choose one - Destroy target Aura attached to a creature; or target Soldier creature gets +2/+2 until end of turn; or creatures you control gain vigilance until end of turn.
@@ -88592,7 +88594,7 @@ mana={3}{U}
 type=Creature
 subtype=Elemental Shapeshifter
 power=*
-toughness=*
+toughness=1
 [/card]
 [card]
 name=Primal Rage
@@ -90278,7 +90280,7 @@ toughness=2
 [card]
 name=Qal Sisma Behemoth
 auto=_ATTACKING_pay({2}) donothing?removefromcombat && untap
-auto=@combat(blocking) source(this):pay({2}) donothing?removefromcombat && untap
+auto=@combat(blocking) source(this):pay({2}) donothing?removefromcombat(undo) && untap
 text=Qal Sisma Behemoth can't attack or block unless you pay {2}.
 mana={2}{R}
 type=Creature
@@ -90380,7 +90382,7 @@ toughness=5
 [card]
 name=Quarantine Field
 auto=counter(0/0,xx,Isolation)
-auto=this(variable{halfpaid}>0) (blink)forsrc target(<upto:xx>*[-land]|opponentbattlefield)
+auto=this(variable{halfpaid}>0) (blink)forsrcuntil target(<upto:xx>*[-land]|opponentbattlefield)
 text=Quarantine Field enters with X isolation counters on it. -- When Quarantine Field enters, for each isolation counter on it, exile up to one target nonland permanent an opponent controls until Quarantine Field leaves the battlefield.
 mana={X}{X}{W}{W}
 type=Enchantment
@@ -92400,7 +92402,7 @@ name=Ravenous Trap
 target=player
 auto=moveTo(exile) all(*|targetedpersonsgraveyard)
 other={0}
-otherrestriction=type(*[fresh]|opponentgraveyard)~morethan~2
+otherrestriction=type(*[freshany]|opponentgraveyard)~morethan~2
 text=If an opponent had three or more cards put into their graveyard from anywhere this turn, you may pay {0} rather than pay Ravenous Trap's mana cost. -- Exile all cards from target player's graveyard.
 mana={2}{B}{B}
 type=Instant
@@ -93672,7 +93674,7 @@ type=Sorcery
 [card]
 name=Relentless Assault
 auto=nextphasealter(add,combatphaseswithmain,controller,after<this>)
-auto=untap all(creature[attacking])
+auto=untap all(creature[hasattacked])
 text=Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase.
 mana={2}{R}{R}
 type=Sorcery
@@ -93735,7 +93737,7 @@ subtype=Aura
 [/card]
 [card]
 name=Relic Crush
-target=<upto:2>artifact,enchantment
+target=<oneto:2>artifact,enchantment
 auto=destroy
 text=Destroy target artifact or enchantment and up to one other target artifact or enchantment.
 mana={4}{G}
@@ -94648,9 +94650,9 @@ type=Sorcery
 [card]
 name=Retromancer
 auto=@targeted(this) from(*|opponentbattlefield):damage:3 opponent
-auto=@targeted(this) from(*|opponenthand):damage:3 opponent
+auto=@targeted(this) from(*|opponentstack):damage:3 opponent
 auto=@targeted(this) from(*|mybattlefield):damage:3 controller
-auto=@targeted(this) from(*|myhand):damage:3 controller
+auto=@targeted(this) from(*|mystack):damage:3 controller
 text=Whenever Retromancer becomes the target of a spell or ability, Retromancer deals 3 damage to that spell or ability's controller.
 mana={2}{R}{R}
 type=Creature
@@ -96070,8 +96072,8 @@ toughness=1
 [/card]
 [card]
 name=River of Tears
-auto=aslongas(land[fresh]|mybattlefield) {T}:add{B} >0
-auto=aslongas(land[fresh]|mybattlefield) {T}:add{U} <1
+auto=this(variable{plandsplayed}>0) {T}:add{B}
+auto=this(variable{plandsplayed}<1) {T}:add{U}
 text={T}: Add {U}. If you played a land this turn, add {B} instead.
 type=Land
 [/card]
@@ -99513,10 +99515,10 @@ toughness=1
 [/card]
 [card]
 name=Saving Grasp
-target=creature|mybattlefield
+target=creature[youown]
 auto=moveTo(hand)
 flashback={W}
-text=Return target creature card you own to your hand. -- Flashback {W}
+text=Return target creature you own to your hand. -- Flashback {W}
 mana={U}
 type=Instant
 [/card]
@@ -101718,8 +101720,8 @@ toughness=4
 [/card]
 [card]
 name=Seedling Charm
-auto=aslongas(aura|battlefield) choice moveTo(hand) target(aura)
-auto=aslongas(creature|battlefield) choice regenerate target(creature)
+auto=aslongas(aura[oncreature]|battlefield) choice moveTo(hand) target(aura[oncreature])
+auto=aslongas(creature[green]|battlefield) choice regenerate target(creature[green])
 auto=aslongas(creature|battlefield) choice trample target(creature)
 text=Choose one - Return target Aura attached to a creature to its owner's hand; or regenerate target green creature; or target creature gains trample until end of turn.
 mana={G}
@@ -105595,7 +105597,7 @@ toughness=1
 [/card]
 [card]
 name=Silkwrap
-auto=(blink)forsrc target(creature[manacost<=3]|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature[manacost<=3]|opponentbattlefield)
 text=When Silkwrap enters, exile target creature with mana value 3 or less an opponent controls until Silkwrap leaves the battlefield. (That creature returns under its owner's control.)
 mana={1}{W}
 type=Enchantment
@@ -105798,7 +105800,7 @@ toughness=2
 [card]
 name=Silverfur Partisan
 abilities=trample
-auto=@targeted(wolf,Werewolf|mybattlefield) from(*[instant;sorcery]|myCastingzone):_WOLFTOKEN_
+auto=@targeted(wolf,Werewolf|mybattlefield) from(*[instant;sorcery]|stack):_WOLFTOKEN_
 text=Trample -- Whenever a Wolf or Werewolf you control becomes the target of an instant or sorcery spell, put a 2/2 green Wolf creature token onto the battlefield.
 mana={2}{G}
 type=Creature
@@ -109654,7 +109656,7 @@ type=Instant
 [/card]
 [card]
 name=Soul Parry
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=preventalldamage from(mytgt) ueot
 mana={1}{W}
 type=Instant
@@ -110561,7 +110563,7 @@ toughness=2
 name=Spectral Shield
 target=creature
 auto=0/2
-auto=teach(creature) cantbetargetof(instant,sorcery)
+auto=teach(creature) cantbetargetof(*|mycastingzone,opponentcastingzone)
 text=Enchant creature -- Enchanted creature gets +0/+2 and can't be the target of spells.
 mana={1}{W}{U}
 type=Enchantment
@@ -112733,7 +112735,7 @@ type=Instant
 [/card]
 [card]
 name=Standardize
-auto=chooseatype all(creature) becomes(removecreaturesubtypes) && becomes(chosentype) ueot chooseend nonwall
+auto=chooseatype all(creature) becomes(removecreaturesubtypes) ueot && all(creature) becomes(chosentype) ueot chooseend nonwall
 text=Choose a creature type other than Wall. Each creature becomes that type until end of turn.
 mana={U}{U}
 type=Instant
@@ -112924,7 +112926,7 @@ subtype=Aura
 [card]
 name=Stasis Snare
 abilities=flash
-auto=target(creature|opponentbattlefield) (blink)forsrc
+auto=target(creature|opponentbattlefield) (blink)forsrcuntil
 text=Flash (You may cast this spell any time you could cast an instant.) -- When Stasis Snare enters, exile target creature an opponent controls until Stasis Snare leaves the battlefield. (That creature returns under its owner's control.)
 mana={1}{W}{W}
 type=Enchantment
@@ -115428,7 +115430,7 @@ type=Instant
 name=Summoner's Pact
 aicode=activate target(creature[green]|mylibrary) moveto(hand)
 auto=name(search card) Reveal:type:*:mylibrary revealzone(mylibrary) optionone name(choose card) target(<1>creature[green]|reveal) transforms((,newability[all(other *|reveal) moveto(mylibrary) and!(shuffle)!],newability[moveto(hand)])) optiononeend optiontwo name(shuffle) bottomoflibrary target(<1>*|reveal) and!( all(*|reveal) bottomoflibrary and!(shuffle)! )! optiontwoend revealend
-auto=if casted(this) then transforms((,newability[upcost[{2}{G}{G};next upkeep] wingame opponent])) forever
+auto=if casted(this) then phaseaction[my upkeep once] pay[[{2}{G}{G}]] name(Pay {2}{G}{G}) name(Pay {2}{G}{G}) name(Pay {2}{G}{G}) donothing?name(Don't pay and lose the game) wingame opponent
 color=green
 text=Summoner's Pact is green. -- Search your library for a green creature card, reveal it, and put it into your hand. Then shuffle. -- At the beginning of your next upkeep, pay {2}{G}{G}. If you don't, you lose the game.
 mana={0}
@@ -116090,7 +116092,7 @@ name=Surging Dementia
 target=player
 auto=ability$!name(discard) target(*|myhand) reject!$ targetedplayer
 aicode=activate target(<upto:4>Surging Dementia[zpos<=4]|mylibrary) castcard(normal)
-autostack=if casted(this) then reveal:4 optionone name(Cast Card) target(<upto:4>Surging Dementia|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(put on bottom) target(<4>*|reveal) bottomoflibrary optiontwoend afterrevealed all(tobecast|mylibrary) moveto(mylibrary) and!( activate castcard(normal) )! afterrevealedend revealend
+autostack=if casted(this) then reveal:4 revealzone(mylibrary) optionone name(Cast Card) target(<upto:4>Surging Dementia|reveal) moveto(mylibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(put on bottom) target(<4>*|reveal) bottomoflibrary optiontwoend afterrevealed all(tobecast|mylibrary) moveto(mylibrary) and!( activate castcard(normal) )! afterrevealedend revealend
 text=Ripple 4 (When you cast this spell, you may reveal the top four cards of your library. You may cast any revealed cards with the same name as this spell without paying their mana costs. Put the rest on the bottom of your library.) -- Target player discards a card.
 mana={1}{B}
 type=Sorcery
@@ -116254,7 +116256,7 @@ toughness=1
 [/card]
 [card]
 name=Suspension Field
-auto=may (blink)forsrc target(creature[toughness>=3])
+auto=may (blink)forsrcuntil target(creature[toughness>=3])
 text=When Suspension Field enters, you may exile target creature with toughness 3 or greater until Suspension Field leaves the battlefield. (That creature returns under its owner's control.)
 mana={1}{W}
 type=Enchantment
@@ -118470,7 +118472,7 @@ toughness=1
 [/card]
 [card]
 name=Tel-Jilad Stylus
-auto={T}:bottomoflibrary target(*|mybattlefield)
+auto={T}:bottomoflibrary target(*[youown])
 text={T}: Put target permanent you own on the bottom of your library.
 mana={1}
 type=Artifact
@@ -119791,7 +119793,7 @@ name=The Gitrog Monster
 abilities=deathtouch
 auto=upcost[{S(land|mybattlefield)}] sacrifice
 auto=maxPlay(land)+1
-auto=@movedto(land|mygraveyard):draw:1
+auto=@movedto(land|mygraveyard) oneormore:draw:1
 text=Deathtouch -- At the beginning of your upkeep, sacrifice The Gitrog Monster unless you sacrifice a land. -- You may play an additional land on each of your turns. -- Whenever one or more land cards are put into your graveyard from anywhere, draw a card.
 mana={3}{B}{G}
 type=Legendary Creature
@@ -120136,7 +120138,7 @@ toughness=3
 [/card]
 [card]
 name=Thopter Arrest
-auto=(blink)forsrc target(*[creature;artifact]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[creature;artifact]|opponentbattlefield)
 text=When Thopter Arrest enters, exile target artifact or creature an opponent controls until Thopter Arrest leaves the battlefield.
 mana={2}{W}
 type=Enchantment
@@ -126165,7 +126167,7 @@ type=Instant
 [/card]
 [card]
 name=Unnatural Selection
-auto={1}:activatechooseatype target(creature) becomes(removecreaturesubtypes) && becomes(chosentype) ueot activatechooseend nonwall
+auto={1}:activatechooseatype target(creature) becomes(removecreaturesubtypes) ueot && becomes(chosentype) ueot activatechooseend nonwall
 text={1}: Choose a creature type other than Wall. Target creature becomes that type until end of turn.
 mana={1}{U}
 type=Enchantment
@@ -130458,7 +130460,7 @@ toughness=4
 [card]
 name=Vorinclex, Voice of Hunger
 abilities=trample
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 auto=lord(land|opponentbattlefield) transforms((,newability[@tappedformana(this):frozen]))
 text=Trample -- Whenever you tap a land for mana, add one mana of any type that land produced. -- Whenever an opponent taps a land for mana, that land doesn't untap during its controller's next untap step.
 mana={6}{G}{G}
@@ -132551,7 +132553,7 @@ toughness=4
 name=Waves of Aggression
 retrace={3}{RW}{RW}{D(land|myhand)}
 auto=nextphasealter(add,combatphaseswithmain,controller,after<this>)
-auto=untap all(creature[attacking])
+auto=untap all(creature[hasattacked])
 text=Untap all creatures that attacked this turn. After this main phase, there is an additional combat phase followed by an additional main phase. -- Retrace (You may cast this card from your graveyard by discarding a land card in addition to paying its other costs.)
 mana={3}{RW}{RW}
 type=Sorcery
@@ -134246,7 +134248,7 @@ toughness=2
 [/card]
 [card]
 name=Wind Sail
-target=<upto:2>creature
+target=<oneto:2>creature
 auto=flying
 text=One or two target creatures gain flying until end of turn.
 mana={1}{U}
@@ -134687,7 +134689,7 @@ type=Sorcery
 [/card]
 [card]
 name=Winter's Night
-auto=lord(land[snow]) transforms((,newability[@tappedformana(this):frozen],newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land[snow]) transforms((,newability[@tappedformana(this):frozen],newability[producecolor:any]))
 auto=@movedTo(other enchantment[world]|battlefield):sacrifice all(this)
 text=Whenever a player taps a snow land for mana, that player adds one mana to their mana pool of any type that land produced. That land doesn't untap during its controller's next untap step.
 mana={R}{G}{W}
@@ -136971,7 +136973,7 @@ toughness=4
 [card]
 name=Zendikar Resurgent
 auto=@movedto(creature|mystack):draw:1 controller
-auto=lord(land|mybattlefield) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land|mybattlefield) transforms((,newability[producecolor:any]))
 text=Whenever you tap a land for mana, add one mana of any type that land produced. (The types of mana are white, blue, black, red, green, and colorless.) -- Whenever you cast a creature spell, draw a card.
 mana={5}{G}{G}
 type=Enchantment
@@ -137149,7 +137151,7 @@ toughness=1
 [/card]
 [card]
 name=Zhur-Taa Ancient
-auto=lord(land) transforms((,newability[producecolor:land],newability[producecolor:green],newability[producecolor:blue],newability[producecolor:red],newability[producecolor:black],newability[producecolor:white]))
+auto=lord(land) transforms((,newability[producecolor:any]))
 text=Whenever a player taps a land for mana, that player adds one mana to their mana pool of any type that land produced.
 mana={3}{R}{G}
 type=Creature
@@ -137635,7 +137637,7 @@ toughness=2
 name=Armguard Familiar
 auto={4}:reconfigure
 auto=this(cantargetcard(*[attached]|*) {4}{unattach}:name(Reconfigure unattach) name(Reconfigure unattach) donothing asSorcery)
-auto=teach(creature) transforms((,newability[2/1],newability[@targeted(this) from(*|opponentstack):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot]))
+auto=teach(creature) transforms((,newability[2/1],newability[@targeted(this) from(*|opponentstack):all(trigger[from]) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot]))
 auto=_WARD2_
 text=Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- Equipped creature gets +2/+1 and has ward {2}. -- Reconfigure {4} ({4}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)
 mana={1}{U}

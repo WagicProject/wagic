@@ -1,0 +1,20 @@
+#Shivan Oasis enters while Blood Moon is here: it is a Mountain and enters untapped
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Blood Moon
+hand:Shivan Oasis,Shock
+[PLAYER2]
+[DO]
+Shivan Oasis
+Shivan Oasis
+Shock
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Blood Moon,Shivan Oasis
+graveyard:Shock
+[PLAYER2]
+life:18
+[END]

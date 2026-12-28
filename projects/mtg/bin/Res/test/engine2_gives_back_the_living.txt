@@ -1,0 +1,30 @@
+#Act of Treason on Elvish Visionary, then the creature dies: at the end of the turn nothing comes back and nobody draws a card
+[INIT]
+firstmain
+[PLAYER1]
+hand:Act of Treason,Terminate
+library:Hill Giant
+manapool:{R}{R}{R}{R}{B}
+[PLAYER2]
+inplay:Elvish Visionary
+library:Craw Wurm,Air Elemental
+[DO]
+Act of Treason
+Elvish Visionary
+no
+no
+Terminate
+Elvish Visionary
+no
+no
+goto end
+[ASSERT]
+end
+[PLAYER1]
+library:Hill Giant
+graveyard:Act of Treason,Terminate
+[PLAYER2]
+graveyard:Elvish Visionary
+hand:Air Elemental
+library:Craw Wurm
+[END]

@@ -70,6 +70,11 @@ WEventCardTap::WEventCardTap(MTGCardInstance * card, bool before, bool after) :
     noTrigger = false;
 }
 
+WEventCardRegenerated::WEventCardRegenerated(MTGCardInstance * card) :
+    WEventCardUpdate(card)
+{
+}
+
 WEventCardTappedForMana::WEventCardTappedForMana(MTGCardInstance * card, bool before, bool after) :
     WEventCardUpdate(card), before(before), after(after)
 {
@@ -105,8 +110,13 @@ WEventCardBlocked::WEventCardBlocked(MTGCardInstance * card,MTGCardInstance * op
 {
 }
 
-WEventcardDraw::WEventcardDraw(Player * player, int nb_cards) :
-    player(player), nb_cards(nb_cards)
+WEventcardDraw::WEventcardDraw(Player * player, int nb_cards, MTGCardInstance * card) :
+    player(player), nb_cards(nb_cards), card(card)
+{
+}
+
+WEventDrawNothing::WEventDrawNothing(Player * player) :
+    player(player)
 {
 }
 
@@ -146,8 +156,18 @@ WEventVampire::WEventVampire(MTGCardInstance * card,MTGCardInstance * source,MTG
 {
 }
 
-WEventTarget::WEventTarget(MTGCardInstance * card,MTGCardInstance * source) :
-    WEventCardUpdate(card),card(card),source(source)
+WEventTarget::WEventTarget(MTGCardInstance * card,MTGCardInstance * source, int stage) :
+    WEventCardUpdate(card),card(card),source(source),stage(stage)
+{
+}
+
+WEventTargetPlayer::WEventTargetPlayer(Player * player, MTGCardInstance * source) :
+    WEvent(),player(player),source(source)
+{
+}
+
+WEventSpellCopied::WEventSpellCopied(MTGCardInstance * card) :
+    WEvent(),card(card)
 {
 }
 
@@ -203,8 +223,8 @@ WEventEngageManaExtra::WEventEngageManaExtra(int color, MTGCardInstance* card, M
     if((color == 0 || color == 6) && card->controller()->opponent()->getManaPool() == destination && card->hasType("snow"))
         card->controller()->opponent()->snowManaC += 1;
 }
-WEventEngageMana::WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination) :
-    WEvent(), color(color), card(card), destination(destination)
+WEventEngageMana::WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination, bool first, bool firstOfColor) :
+    WEvent(), color(color), card(card), destination(destination), first(first), firstOfColor(firstOfColor)
 {//controller snow
     if (!card)
         return; //mana that no card made
@@ -472,6 +492,23 @@ Targetable * WEventTarget::getTarget(int target)
     return NULL;
 }
 
+Targetable * WEventTargetPlayer::getTarget(int target)
+{
+    switch (target)
+    {
+    case TARGET_TO:
+        return player;
+    case TARGET_FROM:
+        return source;
+    }
+    return NULL;
+}
+
+Targetable * WEventSpellCopied::getTarget(int target)
+{
+    return target ? card : NULL;
+}
+
 Targetable * WEventZoneChange::getTarget(int target)
 {
     if (target) return card;
@@ -494,7 +531,10 @@ Targetable * WEventCardSacrifice::getTarget(int target)
 {
     if (target)
     {
-            return cardAfter;
+        MTGCardInstance * now = cardAfter;
+        while (now && now->next) //also when it paid a cost: the card in the graveyard, not the one that was in play
+            now = now->next;
+        return now;
     }
     return NULL;
 }
@@ -562,6 +602,12 @@ Targetable * WEventCardTap::getTarget(int target)
     return NULL;
 }
 
+Targetable * WEventCardRegenerated::getTarget(int target)
+{
+    if (target) return card;
+    return NULL;
+}
+
 Targetable * WEventCardTappedForMana::getTarget(int target)
 {
     if (target) return card;
@@ -571,6 +617,12 @@ Targetable * WEventCardTappedForMana::getTarget(int target)
 Targetable * WEventCardManaProduced::getTarget(int target)
 {
     if (target) return card;
+    return NULL;
+}
+
+Targetable * WEventcardDraw::getTarget(int target)
+{
+    if (target == TARGET_TO) return card;
     return NULL;
 }
 

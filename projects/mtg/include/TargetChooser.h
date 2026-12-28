@@ -35,7 +35,8 @@ public:
         CONTROLLER = 1,
         TARGET_CONTROLLER = 2,
         OWNER = 3,
-        TARGETED_PLAYER = 4
+        TARGETED_PLAYER = 4,
+        TARGET_OWNER = 5
     };
     bool other;
     TargetChooser(GameObserver *observer, MTGCardInstance * card = NULL, int _maxtargets = UNLITMITED_TARGETS, bool other = false, bool targetMin = false);
@@ -47,9 +48,17 @@ public:
     bool done;
     bool autoChoice; // added to allow choice from game menu.
     bool targetMin;
+    bool onlyOpponents; //"hexproof from red": what the opponent has
     bool validTargetsExist(int maxTarget = 1);
     int attemptsToFill;
+    bool atLeastOne; //"one or two target creatures"
+    bool upTo; //"up to one target creature": a chooser for one target that may stay empty
     string belongsToAbility;
+    virtual bool isOnlyAChoice() const { return !targetter; } //"notatarget", or a place where the rules know no targets
+    string totalLimit; //the chosen cards together may have at most this mana value, or this power
+    bool totalIsPower;
+    bool differentNames; //"any number of cards with different names"
+    bool fitsTotal(Targetable * target); //can this one still come to those that are chosen
     int countValidTargets(bool withoutProtections = false);
     virtual int setAllZones()
     {
@@ -66,6 +75,7 @@ public:
     ;
     int ForceTargetListReady();
     int targetsReadyCheck();
+    bool canBeNone() const { return !targetMin && !atLeastOne && (upTo ? maxtargets > 0 : maxtargets > 1); } //"up to two", "any number": none is an answer too
     virtual int addTarget(Targetable * target);
     virtual bool canTarget(Targetable * _target,bool withoutProtections = false);
 
@@ -73,9 +83,10 @@ public:
     //Two targetchoosers are equivalent if they target exactly the same cards
     virtual bool equals(TargetChooser * tc);
 
+    bool moreToChoose(); //"discard two cards": one is not enough as long as there is another
     virtual int full()
     {
-        if ( (maxtargets != UNLITMITED_TARGETS && (int(targets.size())) >= maxtargets) || done)
+        if ( (maxtargets != UNLITMITED_TARGETS && (int(targets.size())) >= maxtargets) || (done && !moreToChoose()))
         {
             return 1;
         }
@@ -111,12 +122,13 @@ public:
 class TargetZoneChooser: public TargetChooser
 {
 public:
-    int zones[15];
+    vector<int> zones;
     int nbzones;
     int init(int * _zones, int _nbzones);
     bool targetsZone(MTGGameZone * z);
     bool targetsZone(MTGGameZone * z,MTGCardInstance * mSource);
     bool withoutProtections;
+    virtual bool isOnlyAChoice() const;
     TargetZoneChooser(GameObserver *observer, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);
     TargetZoneChooser(GameObserver *observer, int * _zones, int _nbzones, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);
     virtual bool canTarget(Targetable * _card,bool withoutProtections = false);
@@ -142,7 +154,7 @@ class TypeTargetChooser: public TargetZoneChooser
 {
 public:
     int nbtypes;
-    int types[10];
+    vector<int> types; //as many as the card names
     bool withoutProtections;
     TypeTargetChooser(GameObserver *observer, const char * _type, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);
     TypeTargetChooser(GameObserver *observer, const char * _type, int * _zones, int nbzones, MTGCardInstance * card = NULL, int _maxtargets = 1, bool other = false, bool targetMin = false);

@@ -1,0 +1,25 @@
+#Sorcerer's Strongbox flips a coin: the two effects of a won flip are not done when the flip is lost
+[INIT]
+seed 2
+firstmain
+[PLAYER1]
+inplay:Sorcerer's Strongbox
+manapool:{2}
+library:Forest,Island,Swamp,Plains
+[PLAYER2]
+
+[DO]
+Sorcerer's Strongbox
+no
+no
+show
+choice 0
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Sorcerer's Strongbox
+library:Forest,Island,Swamp,Plains
+[PLAYER2]
+
+[END]

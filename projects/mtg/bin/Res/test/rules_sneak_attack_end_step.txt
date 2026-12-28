@@ -1,0 +1,24 @@
+#513.2: put into play during the end step it is sacrificed at the NEXT end step
+[INIT]
+endofturn
+[PLAYER1]
+hand:Craw Wurm
+inplay:Sneak Attack
+manapool:{R}
+library:Forest,Swamp
+[PLAYER2]
+library:Plains,Mountain
+[DO]
+Sneak Attack
+Craw Wurm
+no
+no
+goto upkeep
+[ASSERT]
+upkeep
+[PLAYER1]
+inplay:Sneak Attack,Craw Wurm
+library:Forest,Swamp
+[PLAYER2]
+library:Plains,Mountain
+[END]

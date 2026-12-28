@@ -1,0 +1,50 @@
+#Vengeful Ancestor: a creature goaded in two turns in a row must attack in both
+[INIT]
+firstmain
+[PLAYER1]
+inplay:531940
+library:Forest,Island,Swamp,Mountain
+[PLAYER2]
+inplay:Hill Giant
+library:Shock,Grizzly Bears,Craw Wurm,Ornithopter
+[DO]
+next
+next
+531940
+show
+choice 0
+Hill Giant
+show
+no
+no
+show
+eot
+show
+goto secondmain
+show
+eot
+goto combatattackers
+531940
+next
+show
+choice 0
+Hill Giant
+no
+no
+show
+eot
+goto secondmain
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+life:14
+inplay:531940
+library:Forest,Island,Swamp
+hand:Mountain
+[PLAYER2]
+life:15
+inplay:Hill Giant
+library:Shock,Grizzly Bears
+hand:Craw Wurm,Ornithopter
+[END]

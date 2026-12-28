@@ -1,0 +1,23 @@
+#Auriok Steelshaper: equip costs {1} less, for its controller
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Auriok Steelshaper,Vulshok Morningstar,Grizzly Bears
+manapool:{1}
+[PLAYER2]
+
+[DO]
+Vulshok Morningstar
+Grizzly Bears
+next
+next
+Grizzly Bears
+next
+next
+[ASSERT]
+COMBATDAMAGE
+[PLAYER1]
+inplay:Auriok Steelshaper,Vulshok Morningstar,Grizzly Bears
+[PLAYER2]
+life:16
+[END]

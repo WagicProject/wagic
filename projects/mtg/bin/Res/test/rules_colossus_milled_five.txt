@@ -1,0 +1,19 @@
+#Tome Scour on an opponent with Legacy Weapon, Progenitus and three Forests
+[INIT]
+firstmain
+[PLAYER1]
+hand:Tome Scour
+manapool:{U}
+[PLAYER2]
+library:Forest,Legacy Weapon,Forest,Progenitus,Forest
+[DO]
+Tome Scour
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Tome Scour
+[PLAYER2]
+library:Legacy Weapon,Progenitus
+graveyard:Forest,Forest,Forest
+[END]

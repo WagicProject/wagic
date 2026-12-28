@@ -1,0 +1,26 @@
+#Mogg Flunkies may block together with another creature: both block Hill Giant, no damage gets through
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Hill Giant
+[PLAYER2]
+inplay:Grizzly Bears,Mogg Flunkies
+[DO]
+Hill Giant
+next
+Grizzly Bears
+Mogg Flunkies
+next
+next
+next
+next
+next
+next
+[ASSERT]
+end
+[PLAYER1]
+graveyard:Hill Giant
+[PLAYER2]
+inplay:Mogg Flunkies
+graveyard:Grizzly Bears
+[END]

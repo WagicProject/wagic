@@ -1,0 +1,26 @@
+#Waste Not must see the land that was discarded, not the first card of the hand
+[INIT]
+endofturn
+[PLAYER1]
+hand:Grizzly Bears,Forest,Swamp,Island,Plains,Mountain,Hill Giant,Shock
+library:Lightning Bolt
+[PLAYER2]
+inplay:Waste Not
+library:Ornithopter,Air Elemental
+[DO]
+next
+no
+Forest
+no
+no
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:Grizzly Bears,Swamp,Island,Plains,Mountain,Hill Giant,Shock
+graveyard:Forest
+library:Lightning Bolt
+[PLAYER2]
+inplay:Waste Not
+manapool:{B}{B}
+library:Ornithopter,Air Elemental
+[END]

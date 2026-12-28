@@ -1,0 +1,40 @@
+#NAME: proof_03_both_flights_gone_still_flies
+#DESC: Both auras are gone, first the older: the Armodon does not fly any more.
+[INIT]
+firstmain
+[PLAYER1]
+hand:106,401,41152,45185
+inplay:Trained Armodon
+manapool:{U}{U}{W}{W}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+106
+Trained Armodon
+no
+no
+401
+Trained Armodon
+no
+no
+41152
+106
+no
+no
+45185
+401
+no
+no
+goto combatattackers
+Trained Armodon
+next
+Craw Wurm
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+graveyard:Trained Armodon,106,401,41152,45185
+[PLAYER2]
+inplay:Craw Wurm
+life:20
+[END]

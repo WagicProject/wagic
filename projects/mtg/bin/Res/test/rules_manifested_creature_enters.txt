@@ -1,0 +1,22 @@
+#A manifested Cancel is a creature that enters: Soul Warden gives a life, and it is a 2/2 without color
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Soul Warden
+hand:Soul Summons,Shock
+library:Swamp,Cancel
+manapool:{1}{W}{R}
+[PLAYER2]
+[DO]
+Soul Summons
+Shock
+Cancel
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Soul Warden
+library:Swamp
+graveyard:Soul Summons,Shock,Cancel
+life:21
+[PLAYER2]
+[END]

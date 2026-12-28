@@ -1,0 +1,26 @@
+#War Historian attacked the player: not indestructible
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:War Historian,Swamp,Snow-Covered Swamp,Island
+hand:Murder
+[PLAYER2]
+
+[DO]
+next
+next
+War Historian
+goto secondmain
+Swamp
+Snow-Covered Swamp
+Island
+Murder
+War Historian
+[ASSERT]
+SECONDMAIN
+[PLAYER1]
+inplay:Swamp,Snow-Covered Swamp,Island
+graveyard:Murder,War Historian
+[PLAYER2]
+life:17
+[END]

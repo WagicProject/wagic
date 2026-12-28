@@ -35,7 +35,8 @@ int Subtypes::find(string value, bool forceAdd)
     if (!value.size())
         return 0;
 
-    if (value[0] >= 97 && value[0] <= 122) value[0] -= 32; //Poor man's camelcase. We assume strings we get are either Camelcased or lowercase
+    for (size_t i = 0; i < value.size(); i++) //Poor man's camelcase. We assume strings we get are either Camelcased or lowercase
+        if ((!i || value[i - 1] == '-') && value[i] >= 97 && value[i] <= 122) value[i] -= 32; //also Assembly-Worker
     map<string, int>::iterator it = values.find(value);
     if (it != values.end()) return it->second;
     if (!forceAdd) return 0;

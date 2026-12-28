@@ -1,0 +1,30 @@
+#NAME: proof_07_animated_land_ovinized
+#DESC: The animated Treetop Village stays a creature, 0/1: Shock kills it.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ovinize,Shock
+inplay:Treetop Village
+manapool:{1}{G}{1}{U}{R}
+[PLAYER2]
+life:20
+[DO]
+Treetop Village
+choice 1
+no
+no
+Ovinize
+Treetop Village
+no
+no
+Shock
+Treetop Village
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Treetop Village,Ovinize,Shock
+[PLAYER2]
+life:20
+[END]

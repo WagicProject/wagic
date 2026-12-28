@@ -1,0 +1,24 @@
+#{2}{C} with CCGG: one C pays the {C}, the other one a part of the {2}, and a G is left for Llanowar Elves
+[INIT]
+firstmain
+[PLAYER1]
+hand:Matter Reshaper,Llanowar Elves
+manapool:{C}{C}{G}{G}
+[PLAYER2]
+
+[DO]
+Matter Reshaper
+no
+no
+show
+Llanowar Elves
+no
+no
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Matter Reshaper,Llanowar Elves
+[PLAYER2]
+
+[END]

@@ -10,11 +10,62 @@
 #include "WEvent.h"
 #include "AllAbilities.h"
 
+//"red" is not a word of "kindred"
+static bool hasWord(const string& text, const string& word)
+{
+    for (size_t found = text.find(word); found != string::npos; found = text.find(word, found + 1))
+        if ((!found || !isalpha((unsigned char) text[found - 1]))
+            && (found + word.size() >= text.size() || !isalpha((unsigned char) text[found + word.size()])))
+            return true;
+    return false;
+}
+
 TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInstance * card, MTGAbility * ability)
 {
+    //<totalmana:n> and <totalpower:n>: any number of cards that together have at most n
+    const size_t total = s.find("<total");
+    const size_t colon = s.find(":", total), close = s.find(">", total);
+    if (total != string::npos && colon != string::npos && close != string::npos && colon < close)
+    {
+        const bool power = s.compare(total, 12, "<totalpower:") == 0;
+        const string limit = s.substr(colon + 1, close - colon - 1);
+        TargetChooser * tc = createTargetChooser(s.substr(0, total) + "<anyamount>" + s.substr(close + 1), card, ability);
+        if (tc)
+        {
+            tc->totalLimit = limit;
+            tc->totalIsPower = power;
+        }
+        return tc;
+    }
     if (!s.size()) return NULL;
+    //<differentnames:upto:4>, <differentnames:anyamount>: no two of them with the same name
+    const size_t different = s.find("<differentnames:");
+    if (different != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(different, 16, "<"), card, ability);
+        if (tc)
+            tc->differentNames = true;
+        return tc;
+    }
+    //<oneto:2> is "one or two", <upto:2> may be none
+    const size_t oneTo = s.find("<oneto:");
+    if (oneTo != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(oneTo, 7, "<atmost:"), card, ability);
+        if (tc)
+            tc->atLeastOne = true;
+        return tc;
+    }
+    const size_t upTo = s.find("<upto:");
+    if (upTo != string::npos)
+    {
+        TargetChooser * tc = createTargetChooser(s.replace(upTo, 6, "<atmost:"), card, ability);
+        if (tc)
+            tc->upTo = true;
+        return tc;
+    }
 
-    int zones[10];
+    int zones[40];
     int nbzones = 0;
     size_t found;
     bool other = false;
@@ -68,7 +119,10 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         MTGCardInstance * target = card->target;
         bool forced = (s.find("forced") != string::npos);
         if (ability && !forced) 
-            target = (MTGCardInstance *) (ability->target);
+        {
+            Spell * spell = dynamic_cast<Spell *>(ability->target);
+            target = spell ? spell->source : (MTGCardInstance *) (ability->target); //Rune of Protection: the source chosen is a spell on the stack
+        }
         return NEW CardTargetChooser(observer, target, card);
     };
 
@@ -136,6 +190,8 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             size_t idx = s.find(">");
             if(idx != string::npos){
                 string tmp = s.substr(several+1,idx-1);
+                if (tmp.find("atmost:") == 0)
+                    tmp = tmp.substr(7);
                 WParsedInt* parser = NEW WParsedInt(tmp, card);
                 maxtargets = parser->intValue;
                 SAFE_DELETE(parser);
@@ -213,15 +269,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             if (end != string::npos)
             {
                 howmany = s.substr(limit + 1, end - limit - 1);
-                size_t uptoamount= howmany.find("upto:");
+                size_t uptoamount= howmany.find("atmost:");
 
                 if(uptoamount != string::npos)
                 {
-                    howmany = s.substr(uptoamount + 6, end - uptoamount - 6);
+                    howmany = howmany.substr(uptoamount + 7);
                 }
                 else
                 {
-                    targetMin = true; //if upto: is not found, then we need to have a minimum of the amount....
+                    targetMin = true; //if atmost: is not found, then we need to have a minimum of the amount....
                 }
                 if (howmany.find("anyamount") != string::npos)
                 {
@@ -268,7 +324,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         string s2;
         s1 = s.substr(0, found);
         s2 = s.substr(found + 1);
-        while (s2.size())
+        while (s2.size() && nbzones < 30) //one word is at most eight zones
         {
             replace(s2.begin(), s2.end(), '^', ','); // To allow the usage of ^ instead of , char (e.g. target multiple zones within transforms keyword)
             found = s2.find(",");
@@ -495,15 +551,15 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
         if (end != string::npos)
         {
             howmany = s1.substr(limit + 1, end - limit - 1);
-            size_t uptoamount= howmany.find("upto:");
+            size_t uptoamount= howmany.find("atmost:");
 
             if(uptoamount != string::npos)
             {
-                howmany = s1.substr(uptoamount + 6, end - uptoamount - 6);
+                howmany = howmany.substr(uptoamount + 7);
             }
             else
             {
-                targetMin = true;//if upto: is not found, then we need to have a minimum of the amount....
+                targetMin = true;//if atmost: is not found, then we need to have a minimum of the amount....
             }
             
             if (howmany.find("anyamount") != string::npos)
@@ -537,6 +593,12 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
     while (s1.size())
     {
         found = s1.find(",");
+        const size_t bracket = s1.find("[");
+        if (found != string::npos && bracket < found) //a comma inside [ ] belongs to a name: *[-Torbran, Thane of Red Fell;red]
+        {
+            const size_t bracketEnd = s1.find("]", bracket);
+            found = bracketEnd == string::npos ? bracketEnd : s1.find(",", bracketEnd);
+        }
         string typeName;
         if (found != string::npos)
         {
@@ -634,10 +696,35 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         }
                         attribute = attribute.substr(0, operatorPosition);
                     }
+                    else if ((operatorPosition = attribute.find_first_of("<>", 1)) != string::npos) //strictly less, strictly more
+                    {
+                        WParsedInt val(attribute.substr(operatorPosition + 1), NULL, card);
+                        comparisonCriterion = val.getValue();
+                        if (attribute[operatorPosition] == '<')
+                            comparisonMode = minus ? COMPARISON_AT_LEAST : COMPARISON_LESS;
+                        else
+                            comparisonMode = minus ? COMPARISON_AT_MOST : COMPARISON_GREATER;
+                        attribute = attribute.substr(0, operatorPosition);
+                    }
                 }
 
                 //Attacker
-                if (attribute.find("attacking") != string::npos)
+                if (attribute.find("hasattacked") != string::npos)
+                    cd->hasAttacked = true;
+                else if (attribute.find("hasblocked") != string::npos)
+                    cd->hasBlocked = true;
+                else if (attribute.find("blockingthis") != string::npos)
+                    cd->blocksThis = card;
+                else if (attribute.find("blockedbythis") != string::npos)
+                    cd->blockedByThis = card;
+                else if (attribute.find("oncreature") != string::npos)
+                    cd->onCreature = true;
+                else if (attribute.find("youown") != string::npos)
+                {
+                    cd->ownedBy = card ? card->controller() : NULL;
+                    cd->notOwned = minus;
+                }
+                else if (attribute.find("attacking") != string::npos)
                 {
                     if (minus)
                     {
@@ -689,6 +776,11 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 {
                     cd->foretellTurn = comparisonCriterion;
                     cd->foretoldComparisonMode = comparisonMode;
+                }
+                //the creature card nearest the top of its zone
+                else if (attribute == "topcreature")
+                {
+                    cd->topCreature = 1;
                 }
                 //Has been kicked
                 else if (attribute.find("kicked") != string::npos)
@@ -873,7 +965,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                     }
                     else
                     {
-                        cd->unsecuresetfresh(1);
+                        cd->unsecuresetfresh(attribute.find("freshany") != string::npos ? 2 : 1);
                     }
                 }
                 else if (attribute.find("recent") != string::npos)
@@ -1139,7 +1231,12 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         if (attribute.find("notshare!") != string::npos)                       
                             cd->mode = CardDescriptor::CD_NOR;
                         else
+                        {
                             cd->mode = CardDescriptor::CD_OR;
+                            cd->colors &= 0x3E; //the five colors: two artifacts share none
+                            if (!cd->colors)
+                                cd->onlyCard = card->target ? card->target : card;
+                        }
                     }
                     else if( CDtype.find("types") != string::npos )
                     {
@@ -1214,9 +1311,10 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 {
                     int attributefound = 0;
                     //Colors - remove Artifact and Land from the loop
-                    for (int cid = 1; cid < Constants::NB_Colors - 1; cid++)
+                    const bool isProtection = attribute.find("protection from ") != string::npos; //[protection from red] is not a red card
+                    for (int cid = 1; cid < Constants::NB_Colors - 1 && !isProtection; cid++)
                     { 
-                        if (attribute.find(Constants::MTGColorStrings[cid]) != string::npos)
+                        if (hasWord(attribute, Constants::MTGColorStrings[cid]))
                         {
                             attributefound = 1;
                             if (minus)
@@ -1240,7 +1338,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                             cd->CDnocolor = 1;
                     }
 
-                    if (attribute.find("chosencolor") != string::npos)
+                    if (card && attribute.find("chosencolor") != string::npos)
                     {
                         attributefound = 1;
                         if (minus)
@@ -1249,7 +1347,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                             cd->setColor(card->chooseacolor);
                     }
 
-                    if (attribute.find("chosentype") != string::npos)
+                    if (card && attribute.find("chosentype") != string::npos)
                     {
                         attributefound = 1;
                         if (minus)
@@ -1337,6 +1435,8 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                         //Abilities
                         for (int j = 0; j < Constants::NB_BASIC_ABILITIES; j++)
                         {
+                            if (j == Constants::HYDRA)
+                                continue; //[hydra] is the creature type
                             if (attribute.find(Constants::MTGBasicAbilities[j]) != string::npos)
                             {
                                 attributefound = 1;
@@ -1377,6 +1477,7 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             else
             {
                 delete (cd);
+                delete (tc);
                 return NULL;
             }
         }
@@ -1413,7 +1514,9 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
             }
             else
             {
-                ((TypeTargetChooser *) tc)->addType(typeName.c_str());
+                TypeTargetChooser * types = dynamic_cast<TypeTargetChooser *>(tc);
+                if (types) //not after "creature[..]": that is a chooser of another kind
+                    types->addType(typeName.c_str());
                 tc->maxtargets = maxtargets;
             }
         }
@@ -1486,9 +1589,14 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     maxtargets = _maxtargets;
     other = _other;
     targetMin = _targetMin;
+    onlyOpponents = false;
     done = false;
     autoChoice = false;
     attemptsToFill = 0;
+    atLeastOne = false;
+    upTo = false;
+    totalIsPower = false;
+    differentNames = false;
     if(source)
         Owner = source->controller();
     else
@@ -1534,6 +1642,11 @@ bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
                     return targetter->bypassTC;
             }
         }
+        else if (source && targetter && !withoutProtections && observer->isInGrave(card)) //only what others give it: its own abilities do not work there
+        {
+            if (card->has(Constants::SHROUD) && card->model && !card->model->data->basicAbilities[Constants::SHROUD]) return targetter->bypassTC;
+            if (card->CantBeTargetby(targetter)) return targetter->bypassTC;
+        }
         return true;
     }
     else if (dynamic_cast<Interruptible *>(target))
@@ -1542,9 +1655,31 @@ bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
     return false;
 }
 
+bool TargetChooser::fitsTotal(Targetable * target)
+{
+    MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target);
+    if (!card || alreadyHasTarget(target))
+        return true;
+    if (differentNames)
+        for (size_t i = 0; i < targets.size(); ++i)
+        {
+            MTGCardInstance * chosen = dynamic_cast<MTGCardInstance *>(targets[i]);
+            if (chosen && chosen->getLCName() == card->getLCName())
+                return false;
+        }
+    if (totalLimit.empty())
+        return true;
+    int total = totalIsPower ? card->power : card->getManaCost()->getConvertedCost();
+    for (size_t i = 0; i < targets.size(); ++i)
+        if (MTGCardInstance * chosen = dynamic_cast<MTGCardInstance *>(targets[i]))
+            total += totalIsPower ? chosen->power : chosen->getManaCost()->getConvertedCost();
+    WParsedInt limit(totalLimit, NULL, source);
+    return total <= limit.getValue();
+}
+
 int TargetChooser::addTarget(Targetable * target)
 {
-    if (canTarget(target))
+    if (canTarget(target) && fitsTotal(target))
     {
         TargetsList::addTarget(target);
 #if defined (ANDROID) //auto close... we need to close gui like swipe left...
@@ -1565,6 +1700,23 @@ int TargetChooser::ForceTargetListReady()
         forceTargetListReady = 1;
     }
     return forceTargetListReady;
+}
+
+bool TargetChooser::moreToChoose()
+{
+    if (!targetMin || !isOnlyAChoice() || maxtargets <= 1 || maxtargets >= 1000 || int(targets.size()) >= maxtargets)
+        return false;
+    for (int i = 0; i < 2; ++i)
+    {
+        MTGPlayerCards * cards = observer->players[i]->game;
+        MTGGameZone * zones[] = { cards->inPlay, cards->graveyard, cards->hand, cards->library, cards->exile, cards->reveal };
+        for (int k = 0; k < 6; ++k)
+            if (targetsZone(zones[k]))
+                for (int j = 0; j < zones[k]->nb_cards; ++j)
+                    if (!alreadyHasTarget(zones[k]->cards[j]) && canTarget(zones[k]->cards[j]))
+                        return true;
+    }
+    return false;
 }
 
 int TargetChooser::targetsReadyCheck()
@@ -1772,8 +1924,8 @@ void TypeTargetChooser::addType(const char * _type)
 
 void TypeTargetChooser::addType(int type)
 {
-    types[nbtypes] = type;
-    nbtypes++;
+    types.push_back(type);
+    nbtypes = types.size();
 }
 
 bool TypeTargetChooser::canTarget(Targetable * target,bool withoutProtections)
@@ -1938,12 +2090,21 @@ TargetZoneChooser::TargetZoneChooser(GameObserver *observer, int * _zones, int _
     init(_zones, _nbzones);
 }
 
+bool TargetZoneChooser::isOnlyAChoice() const
+{
+    if (!targetter)
+        return true;
+    for (int i = 0; i < nbzones; ++i)
+        if (!(zones[i] >= MTGGameZone::MY_HAND && zones[i] <= MTGGameZone::TARGETED_PLAYER_HAND)
+            && !(zones[i] >= MTGGameZone::MY_LIBRARY && zones[i] <= MTGGameZone::TARGETED_PLAYER_LIBRARY)
+            && !(zones[i] >= MTGGameZone::MY_REVEAL && zones[i] <= MTGGameZone::TARGETED_PLAYER_REVEAL))
+            return false;
+    return nbzones > 0;
+}
+
 int TargetZoneChooser::init(int * _zones, int _nbzones)
 {
-    for (int i = 0; i < _nbzones; i++)
-    {
-        zones[i] = _zones[i];
-    }
+    zones.assign(_zones, _zones + _nbzones);
     nbzones = _nbzones;
     return nbzones;
 }
@@ -2094,8 +2255,8 @@ bool DamageableTargetChooser::canTarget(Targetable * target, bool withoutProtect
         if (source && card->isInPlay(observer) && !withoutProtections)
         { 
             if (card->has(Constants::SHROUD)) return source->bypassTC;
-            if (card->protectedAgainst(targetter)) return source->bypassTC;
-            if (card->CantBeTargetby(targetter)) return source->bypassTC;
+            if (targetter && card->protectedAgainst(targetter)) return source->bypassTC; //none: a trigger only looks, it does not target
+            if (targetter && card->CantBeTargetby(targetter)) return source->bypassTC;
             if ((source->controller() != card->controller()) && card->has(Constants::HEXPROOF)) return source->bypassTC;
             if (card->has(Constants::PROTECTIONFROMCOLOREDSPELLS)){
                 if((source->spellTargetType.size()) && (source->hasColor(1)||source->hasColor(2)||source->hasColor(3)||source->hasColor(4)||source->hasColor(5)))

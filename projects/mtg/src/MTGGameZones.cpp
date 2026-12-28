@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 
+#include "ActionStack.h"
 #include "CardSelector.h"
 #include "MTGGameZones.h"
 #include "Player.h"
@@ -351,6 +352,8 @@ void MTGPlayerCards::drawFromLibrary()
 {
     if (!library->nb_cards)
     {
+        WEvent * e = NEW WEventDrawNothing(owner);
+        owner->getObserver()->receiveEvent(e);
         if (inPlay->hasAbility(Constants::CANTLOSE)
             || inPlay->hasAbility(Constants::CANTMILLLOSE)
             || owner->opponent()->game->inPlay->hasAbility(Constants::CANTWIN))
@@ -507,10 +510,22 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
     int doCopy = 1;
     bool shufflelibrary = false;
     bool bottomoflibrary = false;
+    bool replaced = false;
     bool inplaytoinplay = false;
     bool ripToken = false;
     if (card->discarderOwner)
         discarderOwner = card->discarderOwner;
+    //Obstinate Baloth: the opponent's spell makes you discard it, and it enters the battlefield with all that it does then
+    if (discarderOwner && card->has(Constants::DISCARDTOPLAYBYOPPONENT) && discarderOwner == card->controller()->opponent() && !asCopy
+        && from == card->controller()->game->hand && (to == g->players[0]->game->graveyard || to == g->players[1]->game->graveyard))
+    {
+        Spell * spell = NEW Spell(g, putInZone(card, from, card->controller()->game->temp));
+        spell->resolve();
+        copy = spell->source;
+        copy->discarderOwner = NULL; //when it dies, it dies
+        SAFE_DELETE(spell);
+        return copy;
+    }
     if (g->players[0]->game->battlefield->hasName("Rest in Peace")||g->players[1]->game->battlefield->hasName("Rest in Peace"))
         ripToken = true;
     //Madness or Put in Play...
@@ -531,9 +546,21 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         card->basicAbilities[(int)Constants::SHUFFLELIBRARYDEATH]))
         {
             to = g->players[i]->game->library;
+            replaced = true;
             shufflelibrary = card->basicAbilities[(int)Constants::SHUFFLELIBRARYDEATH];
             bottomoflibrary = card->basicAbilities[(int)Constants::BOTTOMLIBRARYDEATH];
         } 
+    }
+    if (replaced && from == to && from->hasCard(card)) //it is milled: it never leaves the library
+    {
+        if (shufflelibrary)
+            to->shuffle();
+        else
+        {
+            to->cards.erase(std::find(to->cards.begin(), to->cards.end(), card));
+            to->cards.insert(bottomoflibrary ? to->cards.begin() : to->cards.end(), card);
+        }
+        return card;
     }
     //Leyline of the Void, Yawgmoth's Agenda... effect...
     for(int i = 0; i < 2; ++i)
@@ -574,6 +601,17 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         doCopy = 0;
         asCopy = true;//don't send zone change event so it will not destroy the GUI when multiple switching of control...
         inplaytoinplay = true;//try sending different event...
+        if (from != to)
+        {
+            card->summoningSickness = 1; //its new controller did not have it since the beginning of the turn
+            card->leaveCombat();
+        }
+    }
+
+    if (!inplaytoinplay && (from == g->players[0]->game->inPlay || from == g->players[1]->game->inPlay) && !card->isPhased)
+    {
+        card->LKIpower = card->power; //as it last was: the -4/-4 that killed it counts
+        card->LKItoughness = card->toughness;
     }
 
     //Increase the number of time this card has been casted from commandzone to recalculate cost.
@@ -582,8 +620,11 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         card->controller()->numOfCommandCast++;
     }
 
+    const bool faceDown = card->isMorphed && card->morphed; //(a token that waited in "temp" is deleted below)
     if (!(copy = from->removeCard(card, doCopy)))
         return NULL; //ERROR
+    if ((to == g->players[0]->game->inPlay || to == g->players[1]->game->inPlay) && g->getCurrentGamePhase() == MTG_PHASE_ENDOFTURN && !inplaytoinplay)
+        copy->cameInEndStepOf = g->turn;
 
     for(int i = 0; i < 2; ++i)
     {
@@ -790,6 +831,16 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
                 ret->exerted = false;
         }
     }
+    if (faceDown && doCopy && !inplaytoinplay && (to == g->players[0]->game->battlefield || to == g->players[1]->game->battlefield)
+        && from != g->players[0]->game->stack && from != g->players[1]->game->stack) //manifested: what sees it enter sees a 2/2 without color
+    {
+        copy->setColor(0, 1);
+        copy->types.clear();
+        copy->setType("Creature");
+        copy->basicAbilities.reset();
+        copy->setPower(2);
+        copy->setToughness(2);
+    }
     if(!asCopy)
     {
         if(shufflelibrary)
@@ -867,17 +918,21 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
 
 }
 
-void MTGPlayerCards::discardRandom(MTGGameZone * from, MTGCardInstance * _stored)
+MTGCardInstance * MTGPlayerCards::discardRandom(MTGGameZone * from, MTGCardInstance * _stored, MTGCardInstance * except)
 {
-    if (!from->nb_cards)
-        return;
-    int r = owner->getObserver()->getRandomGenerator()->random() % (from->nb_cards);
+    const vector<MTGCardInstance *>::iterator stays = std::find(from->cards.begin(), from->cards.end(), except);
+    const int nb = from->nb_cards - (stays != from->cards.end() ? 1 : 0);
+    if (nb <= 0)
+        return NULL;
+    int r = owner->getObserver()->getRandomGenerator()->random() % nb;
+    if (r >= stays - from->cards.begin())
+        ++r;
     WEvent * e = NEW WEventCardDiscard(from->cards[r]);
     GameObserver * game = owner->getObserver();
     game->receiveEvent(e);
     if(_stored)
         from->cards[r]->discarderOwner = _stored->controller();
-    putInZone(from->cards[r], from, graveyard);
+    return putInZone(from->cards[r], from, graveyard);
 }
 
 int MTGPlayerCards::isInPlay(MTGCardInstance * card)
@@ -1431,7 +1486,10 @@ void MTGInPlay::untapAll()
     for (i = 0; i < nb_cards; i++)
     {
         MTGCardInstance * card = cards[i];
-        card->setUntapping();
+        if (card->basicAbilities[(int)Constants::DOESNOTUNTAP])
+            card->resetUntapping(); //and not later in the turn either
+        else
+            card->setUntapping();
         if (!card->basicAbilities[(int)Constants::DOESNOTUNTAP] && !card->basicAbilities[(int)Constants::SHACKLER])
         {
             if(card->exerted)
@@ -1952,6 +2010,11 @@ bool MTGPlayerCards::parseLine(const string& s)
         else if (areaS.compare("inplay") == 0 || areaS.compare("battlefield") == 0)
         {
             battlefield->parseLine(s.substr(limiter+1));
+            return true;
+        }
+        else if (areaS.compare("commandzone") == 0)
+        {
+            commandzone->parseLine(s.substr(limiter+1));
             return true;
         }
         else if (areaS.compare("removedfromgame") == 0 || areaS.compare("exile") == 0)

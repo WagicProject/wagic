@@ -1,0 +1,29 @@
+#P09b_cleanup_madness
+[INIT]
+endofturn
+[PLAYER1]
+hand:Hill Giant,Shock,Negate,Lava Axe,Rampant Growth,Naturalize,Murder,Basking Rootwalla
+[PLAYER2]
+[DO]
+next
+Basking Rootwalla
+no
+no
+no
+no
+choice 0
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:Hill Giant,Shock,Negate,Lava Axe,Rampant Growth,Naturalize,Murder
+inplay:Basking Rootwalla
+[PLAYER2]
+[END]

@@ -1,0 +1,39 @@
+#NAME: Ravenous Rats: the chosen card is cast instead of discarded
+#DESC: 608.2, 117.1: choosing and discarding is one step of the resolution. Nobody can cast
+#DESC: the chosen card in between. The Shock has to end in the graveyard without damage.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ravenous Rats
+manapool:{1}{B}
+[PLAYER2]
+hand:Shock,Forest
+inplay:Mountain
+[DO]
+Ravenous Rats
+no
+no
+choice 0
+p2
+no
+no
+choice 0
+Shock
+yes
+Mountain
+Shock
+p1
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Ravenous Rats
+life:20
+[PLAYER2]
+hand:Forest
+inplay:Mountain
+graveyard:Shock
+[END]
