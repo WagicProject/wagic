@@ -1,19 +1,25 @@
-#NAME:Budde's Ponza
-#DESC:Deck by Kai Budde, 2003
-Dwarven Blastminer *2
-Rorix Bladewing *2
-Siege-Gang Commander *3
-Hammer of Bogardan *2
-Lay Waste *4
-Molten Rain *4
-Pyrite Spellbomb *4
-Spark Spray *3
-Starstorm *4
-Stone Rain (8ED) *4
-Talisman of Impulse *4
-Mountain (8ED) *4
-Mountain (7ED) *4
-Mountain (MRD) *4
-Mountain (ONS) *4
-Mountain (ODY) *4
-Forgotten Cave (ONS) *4
+#NAME:Ponza
+#DESC:Fiery rain from the heavens
+#DESC:destroys both resources
+#DESC:and resolve
+#DESC:
+#DESC:Deck by Kai Budde (1979-2026)
+#DESC:World Champion 1999
+#DESC:36 top 8 finishes (1998-2024)
+Dwarven Blastminer (ONS) * 2
+Forgotten Cave (ONS) * 4
+Hammer of Bogardan (MIR) * 2
+Lay Waste (USG) * 4
+Molten Rain (MRD) * 4
+Mountain (7ED) * 4
+Mountain (8ED) * 4
+Mountain (MRD) * 4
+Mountain (ODY) * 4
+Mountain (ONS) * 4
+Pyrite Spellbomb (MRD) * 4
+Rorix Bladewing (ONS) * 2
+Siege-Gang Commander (SCG) * 3
+Spark Spray (SCG) * 3
+Starstorm (ONS) * 4
+Stone Rain (8ED) * 4
+Talisman of Impulse (MRD) * 4
