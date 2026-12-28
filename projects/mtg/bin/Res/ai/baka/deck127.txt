@@ -1,33 +1,25 @@
-#NAME:Forester
-#DESC:Modern G Midrange
+#NAME:Forest Guardians
+#DESC:The guardians protect the 
+#DESC:living magic of the ancient
+#DESC:woodlands.
 #HINT:combo hold(Regal Force|myhand)^cast(Regal Force|myhand)^restriction{type(creature|mybattlefield)~morethan~3}^totalmananeeded({4}{G}{G}{G})
 #HINT:combo hold(Primordial Hydra|myhand)^until(creature|mybattlefield)^cast(Primordial Hydra|myhand)^totalmananeeded({1}{G}{G})
-
-#20 creatures
-#4 3-drops
-Dungrove Elder * 4
-#4 4-drops
-Creakwood Liege * 4
-#4 6-drops
-Wurmcoil Engine * 2
-Vigor * 2
-#6 7-drops
-Tangle Golem * 4
-Regal Force * 2
-#2 x-drops
-Primordial Hydra * 2
-
-#2 artifacts
-Staff of Nin * 2
-
-#2 enchantments
-Rites of Flourishing * 2
-
-#14 spells
+Beacon of Creation (5DN) * 4
+Creakwood Liege (EVE) * 4
+Cultivate (PRM) * 4
+Dungrove Elder (PRM) * 4
+Forest (10E) * 4
+Forest (M10) * 4
+Forest (M11) * 4
+Forest (M12) * 4
+Forest (RAV) * 4
+Forest (ZEN) * 4
+Howl of the Night Pack (M10) * 2
+Primordial Hydra (PDP12) * 2
 Rampant Growth (10E) * 4
-Cultivate * 4
-Beacon of Creation * 4
-Howl of the Night Pack * 2
-
-#22 lands
-Forest (10E) * 22
+Regal Force (EVE) * 1
+Rites of Flourishing (FUT) * 2
+Staff of Nin (PRM) * 2
+Tangle Golem (DST) * 4
+Vigor (LRW)) * 2
+Wurmcoil Engine (PRM) * 1

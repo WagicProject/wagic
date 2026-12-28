@@ -33,6 +33,12 @@ void JMP3::init() {
 
 JMP3::JMP3() :
   m_volume(PSP_AUDIO_VOLUME_MAX), m_samplesPlayed(0), m_paused(true) {
+   m_channel = -1; //these were never set: an unknown channel was given back
+   m_mp3Handle = -1;
+   m_fileHandle = -1;
+   m_lastDecoded = 0;
+   m_playTime = 0;
+   m_loop = false;
 }
 
 JMP3::~JMP3() {
@@ -200,6 +206,20 @@ JLOG("End JMP3::load");
    return true;
 }
 
+#ifdef MP3_SUPPORT
+//The channel can only be given back when its last sound (26 ms) has been played. When it was not, no music could be
+//played any more, and the next track tried to get the channel for ever
+static void releaseChannel() {
+   const int NOT_RESERVED = (int) 0x80260008;
+   for (int i = 0; i < 40; ++i) {
+      const int ret = sceAudioSRCChRelease();
+      if (ret >= 0 || ret == NOT_RESERVED)
+         return;
+      sceKernelDelayThread(5000);
+   }
+}
+#endif
+
 bool JMP3::unload() {
 JLOG("Start JMP3::unload");
    if (!init_done) {
@@ -207,14 +227,24 @@ JLOG("Start JMP3::unload");
       return false;
    }
 #ifdef MP3_SUPPORT   
+   if (m_mp3Handle < 0) {
+      //already done, or never loaded: a second time would take the channel and the decoder away from the next track
+      if (m_fileHandle >= 0)
+         sceIoClose(m_fileHandle);
+      m_fileHandle = -1;
+      return true;
+   }
    if (m_channel >= 0)
-      sceAudioSRCChRelease();
+      releaseChannel();
+   m_channel = -1;
 
    sceMp3ReleaseMp3Handle(m_mp3Handle);
+   m_mp3Handle = -1;
 
    sceMp3TermResource();
 
    sceIoClose(m_fileHandle);
+   m_fileHandle = -1;
 
    //delete[] m_inBuffer;
 
@@ -268,9 +298,14 @@ bool JMP3::update() {
       } else {
          if (m_channel < 0 || m_lastDecoded != numDecoded) {
             if (m_channel >= 0)
-               sceAudioSRCChRelease();
+               releaseChannel();
 
             m_channel = sceAudioSRCChReserve(numDecoded / (2 * m_numChannels), m_samplingRate, m_numChannels);
+            if (m_channel < 0) {
+               releaseChannel();
+               sceKernelDelayThread(100000);
+               return true;
+            }
          }
 
          // Output

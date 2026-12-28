@@ -354,6 +354,8 @@ string GameStateMenu::loadRandomWallpaper()
     }
     file.close();
 
+    if (wallpapers.empty())
+        return wallpaper;
     int rnd = rand() % (wallpapers.size());
     wallpaper = wallpapers[rnd];
     return wallpaper;

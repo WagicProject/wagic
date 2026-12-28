@@ -6,6 +6,7 @@
 #include "OptionItem.h"
 #include "StyleManager.h"
 #include "Credits.h"
+#include "SavedFiles.h"
 
 const string Options::optionNames[] = {
 //Global options
@@ -739,6 +740,7 @@ string GameSettings::profileFile(string filename, string fallback, bool sanity)
 void GameSettings::reloadProfile()
 {
     SAFE_DELETE(profileOptions);
+    SavedFiles::finishAll(profileFile("", "", false) + "/");
     checkProfile();
 }
 

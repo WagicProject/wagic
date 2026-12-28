@@ -72,17 +72,17 @@ void MTGCard::setRarity(char _rarity)
 
 const string MTGCard::getImageName()
 {
-    std::stringstream out;
+    char out[24]; //asked for every card in every frame: a stringstream took 40 us on the PSP
     if (mtgid < 0)
     {
         //tokens that have negative id have an image name that is the absolute value of their id + letter "t"
-        out << -mtgid << "t.jpg";
+        sprintf(out, "%dt.jpg", -mtgid);
     }
     else
     {
-        out << mtgid << ".jpg";
+        sprintf(out, "%d.jpg", mtgid);
     }
-    return out.str();
+    return out;
 }
 
 void MTGCard::setPrimitive(CardPrimitive * cp)

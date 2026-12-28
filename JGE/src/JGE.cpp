@@ -384,7 +384,11 @@ u8 JGE::GetAnalogY()
     return JGEGetAnalogY();
 }
 
+// Read the same sample as the buttons in Run(), once per frame.
 static SceCtrlData gCtrlPad;
+
+u8 JGEGetAnalogX() { return gCtrlPad.Lx; }
+u8 JGEGetAnalogY() { return gCtrlPad.Ly; }
 
 void JGE::Run()
 {

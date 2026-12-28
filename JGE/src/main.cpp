@@ -311,11 +311,6 @@ int JGEGetTime()
     return (int)((curr * 1000) / gTickFrequency);
 }
 
-static SceCtrlData gCtrlPad;
-
-u8 JGEGetAnalogX() { return gCtrlPad.Lx; }
-u8 JGEGetAnalogY() { return gCtrlPad.Ly; }
-
 
 //------------------------------------------------------------------------------------------------
 // The main loop
