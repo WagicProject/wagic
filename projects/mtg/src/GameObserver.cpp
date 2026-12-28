@@ -286,6 +286,8 @@ void GameObserver::nextGamePhase()
 
 int GameObserver::cancelCurrentAction()
 {
+    if (targetChooser && targetChooser->source && targetChooser->source == cardWaitingForTargets)
+        cardWaitingForTargets->forgetX(); //the player will choose X again
     SAFE_DELETE(targetChooser);
     return mLayers->actionLayer()->cancelCurrentAction();
 }

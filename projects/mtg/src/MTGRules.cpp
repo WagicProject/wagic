@@ -463,8 +463,10 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
     //////the announced value.While an activated ability is on the stack, any X in   //////
     //////its activation cost equals the announced value.                            //////
     ///////////////////////////////////////////////////////////////////////////////////////
-    if (card->setX > -1)
+    //Choosing targets or paying extra costs brings us here several times, but X has to be added to the cost only once.
+    if (card->setX > -1 && (cost->hasX() || cost->hasSpecificX()))
     {
+        card->costBeforeX = cost->getCost(Constants::MTG_COLOR_ARTIFACT);
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(cost);
         Xcost->add(Constants::MTG_COLOR_ARTIFACT, card->setX);
@@ -976,7 +978,8 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
     //////the announced value.While an activated ability is on the stack, any X in   //////
     //////its activation cost equals the announced value.                            //////
     ///////////////////////////////////////////////////////////////////////////////////////
-    if (card->setX > -1)
+    //X has to be added to the cost only once, see MTGPutInPlayRule::reactToClick
+    if (card->setX > -1 && (alternateCost->hasX() || alternateCost->hasSpecificX()))
     {
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(alternateCost);

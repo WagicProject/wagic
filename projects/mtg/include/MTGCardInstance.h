@@ -56,6 +56,8 @@ public:
     int X;
     int castX;
     int setX;
+    int costBeforeX; //colorless part of the mana cost before X was added to it
+    void forgetX();
     int alternateCostPaid[ManaCost::MANA_PAID_WITH_BESTOW + 1]; 
     int paymenttype;
     int castMethod; /* Tells if the card reached its current zone by being cast or not (brought into the zone by an effect). non 0 == cast, 0 == not cast */
