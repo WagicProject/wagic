@@ -18,13 +18,10 @@ struct DamagerDamaged: TransientCardView
     int removeDamagesFrom(DamagerDamaged* source);
     void clearDamage();
     int sumDamages();
-    bool hasLethalDamage();
     DamagerDamaged(MTGCardInstance* card, float x, float y, bool show, Player* damageSelecter);
     DamagerDamaged(MTGCardInstance* card, const Pos& ref, bool show, Player* damageSelecter);
 
     ~DamagerDamaged();
-    using CardGui::Render;
-    void Render(CombatStep mode);
 };
 
 typedef DamagerDamaged DefenserDamaged;

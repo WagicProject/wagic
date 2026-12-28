@@ -2231,7 +2231,7 @@ bool GameObserver::processAction(const string& s)
     } else if (s.find("next") != string::npos) {
         userRequestNextGamePhase();
     } else if (s.find("combatok") != string::npos) {
-        mLayers->combatLayer()->clickOK();
+        mLayers->combatLayer()->replay(s.substr(s.find("combatok") + 8));
     } else if (s == "p1" || s == "p2") {
         cardClick(NULL, p);
     } else if (s.find("choice") != string::npos) {

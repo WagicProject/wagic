@@ -69,6 +69,7 @@ SOURCES += \
         src/CardGui.cpp\
         src/CardPrimitive.cpp\
         src/CardSelector.cpp\
+        src/GuiImpact.cpp\
         src/AutoMana.cpp\
         src/CarouselDeckView.cpp\
         src/Closest.cpp\
@@ -171,6 +172,7 @@ SOURCES += \
 HEADERS  += \
         include/SavedFiles.h\
         include/PanelLook.h\
+        include/GuiImpact.h\
         include/AutoMana.h\
         include/CarouselDeckView.h\
         include/DeckView.h\

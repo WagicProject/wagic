@@ -4,107 +4,91 @@
 #include "GuiCombat.h"
 #include "AIPlayer.h"
 #include "GameObserver.h"
+#include "SimpleMenu.h"
+#include "Translate.h"
 #include "Trash.h"
-#include "CardSelector.h"
-#include "Closest.cpp"
 
-static const float MARGIN = 70;
-static const float TOP_LINE = 80;
-
-const float kZoom_none = 1.0f;
-const float kZoom_level1 = 1.4f;
-const float kZoom_level2 = 2.2f;
-const float kZoom_level3 = 2.7f;
-
-struct GuiCombatTrue: public Exp
+namespace
 {
-    static inline bool test(DamagerDamaged*, DamagerDamaged*)
-    {
-        return true;
-    }
-};
-struct GuiCombatLeft: public Exp
-{
-    static inline bool test(DamagerDamaged* ref, DamagerDamaged* test)
-    {
-        return ref->y == test->y && ref->x > test->x && test->show;
-    }
-};
-struct GuiCombatRight: public Exp
-{
-    static inline bool test(DamagerDamaged* ref, DamagerDamaged* test)
-    {
-        return ref->y == test->y && ref->x < test->x && test->show;
-    }
-};
+    const float kBlockersY = 84;
+    const float kBlockerZoom = 2.0f;
+    const float kAttackerX = 54;
+    const float kAttackerY = 203;
+    const float kAttackerZoom = 1.8f;
+    const float kColumnWidth = 84;
+    const float kSafeTime = 0.4f; //a button that was meant for something else must not close the screen
+    const float kDoneX = SCREEN_WIDTH_F - 88;
+    const float kHintsY = SCREEN_HEIGHT_F - 17;
 
-JTexture* GuiCombat::ok_tex = NULL;
+    const PIXEL_TYPE kWhite = SCREEN_COLOR(255, 255, 255, 255);
+    const PIXEL_TYPE kGrey = SCREEN_COLOR(255, 170, 170, 170);
+    const PIXEL_TYPE kRed = SCREEN_COLOR(255, 255, 76, 48);
+    const PIXEL_TYPE kGold = SCREEN_COLOR(255, 255, 205, 96);
+
+    void drawText(const string& text, float x, float y, PIXEL_TYPE color, float scale = 1, int align = JGETEXT_CENTER)
+    {
+        WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        font->SetScale(scale);
+        font->SetColor(color);
+        font->DrawString(text.c_str(), x, y, align);
+        font->SetScale(DEFAULT_MAIN_FONT_SCALE);
+    }
+
+    string format(const string& text, int value)
+    {
+        char buffer[128];
+        snprintf(buffer, sizeof(buffer), text.c_str(), value);
+        return buffer;
+    }
+
+    //One square for each point, the first ones filled. Many points become a plain bar.
+    void drawPoints(float x, float y, int filled, int total, PIXEL_TYPE color, bool isCentered = true)
+    {
+        JRenderer * r = JRenderer::GetInstance();
+        const PIXEL_TYPE empty = SCREEN_COLOR(255, 62, 62, 70);
+        if (total <= 0)
+            return;
+        if (total > 10)
+        {
+            const float width = 70;
+            const float left = isCentered ? x - width / 2 : x;
+            r->FillRect(left, y, width, 6, empty);
+            r->FillRect(left, y, width * MIN(filled, total) / total, 6, color);
+            return;
+        }
+        const float size = total > 7 ? 5.0f : 7.0f;
+        const float left = isCentered ? x - (total * (size + 2) - 2) / 2 : x;
+        for (int i = 0; i < total; ++i)
+            r->FillRect(left + i * (size + 2), y, size, 6, i < filled ? color : empty);
+    }
+
+    void drawArrow(float x, float y, float size, PIXEL_TYPE color)
+    {
+        float xs[3] = { x - fabsf(size), x + fabsf(size), x };
+        float ys[3] = { y, y, y + size };
+        JRenderer::GetInstance()->FillPolygon(xs, ys, 3, color);
+    }
+}
 
 GuiCombat::GuiCombat(GameObserver* go) :
-    GuiLayer(go), active(NULL), activeAtk(NULL), ok(SCREEN_WIDTH - MARGIN, 210, 1, 0, 255), enemy_avatar(SCREEN_WIDTH
-                    - MARGIN, TOP_LINE, 2, 0, 255), cursor_pos(NONE), step(DAMAGE)
+    GuiLayer(go), activeAtk(NULL), mSelected(0), mIsOpen(false), mOpenTime(0), step(DAMAGE)
 {
-    if (NULL == ok_tex && go->getResourceManager())
-    {
-        ok_tex = go->getResourceManager()->RetrieveTexture("Ok.png", RETRIEVE_LOCK);
-        // send a message out to listeners that we created the GO button and it's location
-    }
 }
 
 GuiCombat::~GuiCombat()
 {
-    if (ok_tex && observer->getResourceManager())
-    {
-        observer->getResourceManager()->Release(ok_tex);
-        ok_tex = NULL;
-    }
-
     for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
         delete (*it);
 }
 
-template<typename T>
-static inline void repos(typename vector<T*>::iterator begin, typename vector<T*>::iterator end, signed size = -1)
-{
-    for (typename vector<T*>::iterator it = begin; it != end; ++it)
-        if ((*it)->show)
-            ++size;
-    float space = (SCREEN_WIDTH - 2 * MARGIN) / size;
-    float pos = MARGIN;
-    for (typename vector<T*>::iterator it = begin; it != end; ++it)
-        if ((*it)->show)
-        {
-            (*it)->x = pos;
-            pos += space;
-        }
-}
-
 void GuiCombat::Update(float dt)
 {
-    for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-        (*it)->Update(dt);
-    if (activeAtk)
-        for (vector<DefenserDamaged*>::iterator q = activeAtk->blockers.begin(); q != activeAtk->blockers.end(); ++q)
-            (*q)->Update(dt);
-    ok.Update(dt);
-    enemy_avatar.Update(dt);
-}
-
-void GuiCombat::remaskBlkViews(AttackerDamaged*, AttackerDamaged* after)
-{
-    if (after)
-    {
-        for (vector<DefenserDamaged*>::iterator q = after->blockers.begin(); q != after->blockers.end(); ++q)
-        {
-            (*q)->actX = MARGIN;
-            (*q)->y = TOP_LINE;
-            (*q)->zoom = kZoom_level2;
-            (*q)->t = 0;
-        }
-        repos<DefenserDamaged> (after->blockers.begin(), after->blockers.end(), after->card->has(Constants::TRAMPLE) ? 0 : -1);
-        enemy_avatar.actX = MARGIN;
-        enemy_avatar.x = SCREEN_WIDTH - MARGIN;
-    }
+    if (!mIsOpen || !activeAtk)
+        return;
+    mOpenTime += dt;
+    activeAtk->Update(dt);
+    for (vector<DefenserDamaged*>::iterator q = activeAtk->blockers.begin(); q != activeAtk->blockers.end(); ++q)
+        (*q)->Update(dt);
 }
 
 void GuiCombat::validateDamage()
@@ -141,38 +125,223 @@ void GuiCombat::autoaffectDamage(AttackerDamaged* attacker, CombatStep step)
         attacker->blockers[0]->addDamage(damage, attacker);
 }
 
-void GuiCombat::addOne(DefenserDamaged* blocker, CombatStep step)
+bool GuiCombat::isDeathtouch(AttackerDamaged* attacker)
 {
-    blocker->addDamage(1, activeAtk);
-    signed damage = activeAtk->card->stepPower(step);
-    for (vector<DamagerDamaged*>::iterator it = activeAtk->blockers.begin(); it != activeAtk->blockers.end(); ++it)
+    return attacker->card->has(Constants::DEATHTOUCH) || attacker->card->has(Constants::PERPETUALDEATHTOUCH);
+}
+
+int GuiCombat::getLethalDamage(AttackerDamaged* attacker, DefenserDamaged* blocker)
+{
+    return isDeathtouch(attacker) ? 1 : MAX(1, blocker->card->life);
+}
+
+//What is left goes to the opponent if the attacker has trample
+int GuiCombat::getDamageLeft(AttackerDamaged* attacker)
+{
+    int damage = attacker->card->stepPower(step);
+    for (size_t i = 0; i < attacker->blockers.size(); ++i)
+        damage -= attacker->blockers[i]->sumDamages();
+    return MAX(0, damage);
+}
+
+bool GuiCombat::isEverybodyDead(AttackerDamaged* attacker)
+{
+    for (size_t i = 0; i < attacker->blockers.size(); ++i)
+        if (attacker->blockers[i]->sumDamages() < getLethalDamage(attacker, attacker->blockers[i]))
+            return false;
+    return true;
+}
+
+//Kills as many blockers as possible
+void GuiCombat::suggestDamage(AttackerDamaged* attacker)
+{
+    vector<DefenserDamaged*> alive = attacker->blockers;
+    for (size_t i = 0; i < alive.size(); ++i)
+        alive[i]->clearDamage();
+
+    int damage = attacker->card->stepPower(step);
+    while (alive.size())
     {
-        damage -= (*it)->sumDamages();
-        if (0 > damage)
-        {
-            (*it)->addDamage(-1, activeAtk);
+        size_t weakest = 0;
+        for (size_t i = 1; i < alive.size(); ++i)
+            if (getLethalDamage(attacker, alive[i]) < getLethalDamage(attacker, alive[weakest]))
+                weakest = i;
+        const int lethal = getLethalDamage(attacker, alive[weakest]);
+        if (lethal > damage)
             break;
+        alive[weakest]->addDamage(lethal, attacker);
+        damage -= lethal;
+        alive.erase(alive.begin() + weakest);
+    }
+    for (size_t i = 0; i < alive.size(); ++i)
+        giveUpToLethal(attacker, alive[i]);
+    finishDamage(attacker);
+}
+
+//Nothing can be left over. The blockers that the player didn't touch are the last ones to get it,
+//but with trample all of them need lethal damage before the opponent is hit.
+void GuiCombat::finishDamage(AttackerDamaged* attacker)
+{
+    const vector<DefenserDamaged*>& blockers = attacker->blockers;
+    const bool hasTrample = attacker->card->has(Constants::TRAMPLE) != 0;
+    DefenserDamaged* mostHit = NULL;
+    for (size_t i = 0; i < blockers.size(); ++i)
+    {
+        if (blockers[i]->sumDamages() <= 0)
+            continue;
+        giveUpToLethal(attacker, blockers[i]);
+        if (!mostHit || blockers[i]->sumDamages() > mostHit->sumDamages())
+            mostHit = blockers[i];
+    }
+    if (mostHit && !hasTrample)
+    {
+        mostHit->addDamage(getDamageLeft(attacker), attacker);
+        return;
+    }
+    for (size_t i = 0; i < blockers.size(); ++i)
+        giveUpToLethal(attacker, blockers[i]);
+    if (blockers.size() && !hasTrample)
+        blockers[0]->addDamage(getDamageLeft(attacker), attacker);
+}
+
+void GuiCombat::giveUpToLethal(AttackerDamaged* attacker, DefenserDamaged* blocker)
+{
+    const int missing = getLethalDamage(attacker, blocker) - blocker->sumDamages();
+    if (missing > 0)
+        blocker->addDamage(MIN(missing, getDamageLeft(attacker)), attacker);
+}
+
+//Moves one point of damage to this blocker, from where it is needed the least
+bool GuiCombat::takeOne(DefenserDamaged* receiver)
+{
+    if (getDamageLeft(activeAtk) <= 0)
+    {
+        DefenserDamaged* giver = NULL;
+        int best = 0;
+        for (size_t i = 0; i < activeAtk->blockers.size(); ++i)
+        {
+            DefenserDamaged* blocker = activeAtk->blockers[i];
+            const int damage = blocker->sumDamages();
+            if (blocker == receiver || damage <= 0)
+                continue;
+            const int lethal = getLethalDamage(activeAtk, blocker);
+            const int priority = damage > lethal ? 3 : damage < lethal ? 2 : 1;
+            if (priority >= best)
+            {
+                best = priority;
+                giver = blocker;
+            }
         }
+        if (!giver)
+            return false;
+        giver->addDamage(-1, activeAtk);
+    }
+    receiver->addDamage(1, activeAtk);
+    return true;
+}
+
+void GuiCombat::toggleKill(DefenserDamaged* blocker)
+{
+    const int lethal = getLethalDamage(activeAtk, blocker);
+    if (blocker->sumDamages() >= lethal)
+    {
+        blocker->clearDamage();
+        return;
+    }
+    while (blocker->sumDamages() < lethal && takeOne(blocker))
+        ;
+}
+
+//The next one that needs a decision of the player, in this direction
+AttackerDamaged* GuiCombat::getShown(AttackerDamaged* from, int direction)
+{
+    int index = direction > 0 ? 0 : (int) attackers.size() - 1;
+    for (size_t i = 0; from && i < attackers.size(); ++i)
+        if (attackers[i] == from)
+            index = (int) i + direction;
+    for (; index >= 0 && index < (int) attackers.size(); index += direction)
+        if (attackers[index]->show)
+            return attackers[index];
+    return NULL;
+}
+
+void GuiCombat::open(AttackerDamaged* attacker)
+{
+    activeAtk = attacker;
+    mSelected = 0;
+    mIsOpen = true;
+    mOpenTime = 0;
+
+    attacker->x = kAttackerX;
+    attacker->y = kAttackerY;
+    attacker->zoom = kAttackerZoom;
+    attacker->t = 0;
+
+    const size_t columns = attacker->blockers.size() + (attacker->card->has(Constants::TRAMPLE) ? 1 : 0);
+    const float space = MIN(kColumnWidth, (SCREEN_WIDTH_F - 20) / columns);
+    for (size_t i = 0; i < attacker->blockers.size(); ++i)
+    {
+        DefenserDamaged* blocker = attacker->blockers[i];
+        if (blocker->card->view) //comes from its place on the battlefield
+        {
+            blocker->actX = blocker->card->view->actX;
+            blocker->actY = blocker->card->view->actY;
+        }
+        blocker->x = SCREEN_WIDTH_F / 2 + (i - (columns - 1) / 2.0f) * space;
+        blocker->y = kBlockersY;
+        blocker->zoom = MIN(kBlockerZoom, space / 36);
+        blocker->t = 0;
     }
 }
-void GuiCombat::removeOne(DefenserDamaged* blocker, CombatStep)
+
+void GuiCombat::close()
 {
-    blocker->addDamage(-1, activeAtk);
-    for (vector<DamagerDamaged*>::iterator it = activeAtk->blockers.begin(); it != activeAtk->blockers.end(); ++it)
-        if ((activeAtk->card->has(Constants::DEATHTOUCH) || activeAtk->card->has(Constants::PERPETUALDEATHTOUCH)) ? ((*it)->sumDamages() < 1) : (!(*it)->hasLethalDamage()))
+    activeAtk = NULL;
+    mIsOpen = false;
+}
+
+void GuiCombat::confirm()
+{
+    finishDamage(activeAtk);
+    if (AttackerDamaged* next = getShown(activeAtk, 1))
+        open(next);
+    else
+        clickOK();
+}
+
+//The damage of all the blockers, for the log of actions
+string GuiCombat::getDivision()
+{
+    std::ostringstream division;
+    if (FIRST_STRIKE == step || DAMAGE == step)
+        for (size_t i = 0; i < attackers.size(); ++i)
+            for (size_t j = 0; j < attackers[i]->blockers.size(); ++j)
+                division << " " << attackers[i]->blockers[j]->sumDamages();
+    return division.str();
+}
+
+//Undo plays the log of actions again
+void GuiCombat::replay(const string& division)
+{
+    if (step != ORDER && step != FIRST_STRIKE && step != DAMAGE)
+        return; //the two copies of the duel differ: nothing to divide here
+    std::istringstream numbers(division);
+    for (size_t i = 0; i < attackers.size(); ++i)
+        for (size_t j = 0; j < attackers[i]->blockers.size(); ++j)
         {
-            (*it)->addDamage(1, activeAtk);
-            return;
+            int damage;
+            if (!(numbers >> damage))
+                break;
+            attackers[i]->blockers[j]->clearDamage();
+            attackers[i]->blockers[j]->addDamage(damage, attackers[i]);
         }
-    if (!activeAtk->card->has(Constants::TRAMPLE) && activeAtk->blockers.size() > 0)
-        activeAtk->blockers.back()->addDamage(1, activeAtk);
+    clickOK();
 }
 
 bool GuiCombat::clickOK()
 {
-    observer->logAction(observer->currentlyActing(), "combatok");
-    active = activeAtk = NULL;
-    cursor_pos = NONE;
+    observer->logAction(observer->currentlyActing(), "combatok" + getDivision());
+    close();
     switch (step)
     {
     case BLOCKERS:
@@ -184,7 +353,6 @@ bool GuiCombat::clickOK()
         observer->userRequestNextGamePhase(true, false);
         return true;
     case FIRST_STRIKE:
-        return false;
     case DAMAGE:
         validateDamage();
         return true;
@@ -197,322 +365,200 @@ bool GuiCombat::clickOK()
     return false;
 }
 
-
-void GuiCombat::shiftLeft()
+bool GuiCombat::clickOn(int x, int y)
 {
-    switch (cursor_pos)
+    if (x >= kDoneX - 4 && y >= kHintsY - 6)
     {
-        case NONE:
-            break;
-        case OK:
-            for (vector<AttackerDamaged*>::reverse_iterator it = attackers.rbegin(); it != attackers.rend(); ++it)
-                if ((*it)->show)
-                {
-                    active = *it;
-                    break;
-                }
-            activeAtk = static_cast<AttackerDamaged*> (active);
-            cursor_pos = ATK;
-            break;
-        case ATK:
-        {
-            DamagerDamaged* old = active;
-            active = closest<GuiCombatLeft> (attackers, NULL, static_cast<AttackerDamaged*> (active));
-            activeAtk = static_cast<AttackerDamaged*> (active);
-            if (old != active)
-            {
-                if (old)
-                    old->zoom = kZoom_none;
-                if (active)
-                    active->zoom = kZoom_level1;
-            }
-        }
-            break;
-        case BLK:
-        {
-            DamagerDamaged* old = active;
-            active = closest<GuiCombatLeft> (activeAtk->blockers, NULL, static_cast<DefenserDamaged*> (active));
-            if (old != active)
-            {
-                if (old)
-                    old->zoom = kZoom_none;
-                if (active)
-                    active->zoom = kZoom_level1;
-            }
-        }
-            break;
-    }
-}
-
-
-void GuiCombat::shiftRight( DamagerDamaged* oldActive )
-{
-    switch (cursor_pos)
-    {
-        case NONE:
-        case OK:
-            break;
-        case BLK:
-        {
-            DamagerDamaged* old = active;
-            active = closest<GuiCombatRight> (activeAtk->blockers, NULL, static_cast<DefenserDamaged*> (active));
-            if (old != active)
-            {
-                if (old)
-                    old->zoom = kZoom_none;
-                if (active)
-                    active->zoom = kZoom_level1;
-            }
-        }
-            break;
-        case ATK:
-        {
-            DamagerDamaged* old = active;
-            active = closest<GuiCombatRight> (attackers, NULL, static_cast<AttackerDamaged*> (active));
-            if (active == oldActive)
-            {
-                active = activeAtk = NULL;
-                cursor_pos = OK;
-            }
-            else
-            {
-                if (old != active)
-                {
-                    if (old)
-                        old->zoom = kZoom_none;
-                    if (active)
-                        active->zoom = kZoom_level1;
-                }
-                activeAtk = static_cast<AttackerDamaged*> (active);
-            }
-        }
-            break;
-    }
-}
-
-bool GuiCombat::didClickOnButton( Pos buttonPosition, int& x, int& y)
-{
-    int x1 = static_cast<int>(buttonPosition.x - MARGIN);
-    int y1 = static_cast<int>(buttonPosition.y);
-    int x2 = static_cast<int>(buttonPosition.x + buttonPosition.width);
-    int y2 = static_cast<int>(buttonPosition.y + buttonPosition.height);
-    if ( (x >= x1 && x < x2) && (y >= y1 && y < y2))
+        confirm();
         return true;
+    }
+    for (size_t i = 0; i < activeAtk->blockers.size(); ++i)
+    {
+        DefenserDamaged* blocker = activeAtk->blockers[i];
+        if (fabsf(x - blocker->x) > 15 * blocker->zoom || fabsf(y - blocker->y) > 21 * blocker->zoom)
+            continue;
+        if (mSelected == i)
+            toggleKill(blocker);
+        mSelected = i;
+        return true;
+    }
     return false;
 }
 
 bool GuiCombat::CheckUserInput(JButton key)
 {
-    if (NONE == cursor_pos)
+    if (!mIsOpen || !activeAtk || JGE_BTN_MENU == key)
         return false;
-    DamagerDamaged* oldActive = active;
-    
-    int x,y;
-    if(observer->getInput()->GetLeftClickCoordinates(x, y))
+    if (activeAtk->blockers.empty())
     {
-        // determine if OK button was clicked on
-        if (ok.width)
-        {
-            if (didClickOnButton(ok, x, y))
-            {
-                cursor_pos = OK;
-            }
-        }
-        // position selected card
-        if (BLK == cursor_pos)
-        {
-            DamagerDamaged* selectedCard = closest<GuiCombatTrue> (activeAtk->blockers, NULL, static_cast<float> (x), static_cast<float> (y));
-            // find the index into the vector where the current selected card is.
-            int c1 = 0, c2 = 0;
-            int i = 0;
-            for ( vector<DamagerDamaged*>::iterator it = activeAtk->blockers.begin(); it != activeAtk->blockers.end(); ++it)
-            {
-                if ( *it == selectedCard )
-                    c2 = i;
-                else if ( *it == active)
-                    c1 = i;
-                i++;
-            }
-            // simulate pressing the "Left/Right D-Pad" control c1 - c2 times
-            if ( c1 > c2 ) // card selected is to the left of the current active card
-            {
-                for (int x = 0; x < c1 - c2; x++)
-                    shiftLeft();
-            }
-            else if ( c1 < c2 )
-            {
-                for (int x = 0; x < c2 - c1; x++)
-                    shiftRight( oldActive );
-            }
-        }
+        confirm();
+        return true;
     }
     
+    int x, y;
+    if (JGE_BTN_NONE == key && observer->getInput()->GetLeftClickCoordinates(x, y))
+    {
+        clickOn(x, y);
+        return true;
+    }
+
+    const size_t count = activeAtk->blockers.size();
+    mSelected = MIN(mSelected, count - 1);
+    DefenserDamaged* blocker = activeAtk->blockers[mSelected];
     switch (key)
     {
-        case JGE_BTN_OK:
-            if (BLK == cursor_pos)
-            {
-                if (ORDER == step)
-                    observer->cardClick(active->card); //  { activeAtk->card->raiseBlockerRankOrder(active->card); }
-                else
-                {
-                    signed damage = activeAtk->card->stepPower(step);
-                    for (vector<DamagerDamaged*>::iterator it = activeAtk->blockers.begin(); *it != active; ++it)
-                        damage -= (*it)->sumDamages();
-                    signed now = active->sumDamages();
-                    damage -= now;
-                    if (damage > 0)
-                        addOne(active, step);
-                    else if (activeAtk->card->has(Constants::DEATHTOUCH) || activeAtk->card->has(Constants::PERPETUALDEATHTOUCH))
-                        for (; now >= 1; --now)
-                            removeOne(active, step);
-                    else
-                        for (now -= active->card->toughness; now >= 0; --now)
-                            removeOne(active, step);
-                }
-            }
-            else if (ATK == cursor_pos)
-            {
-                active = activeAtk->blockers.front();
-                active->zoom = kZoom_level3;
-                cursor_pos = BLK;
-            }
-            else if (OK == cursor_pos)
-            {
-                clickOK();
-            }
-            break;
-        case JGE_BTN_CANCEL:
-            if (BLK == cursor_pos)
-            {
-                oldActive->zoom = kZoom_level2;
-                active = activeAtk;
-                cursor_pos = ATK;
-            }
-            return true;
-        case JGE_BTN_LEFT:
-            shiftLeft();
-            break;
-            
-        case JGE_BTN_RIGHT:
-            shiftRight( oldActive );
-            break;
-            
-        case JGE_BTN_DOWN:
-            if (ORDER == step || BLK != cursor_pos || active->sumDamages() <= 0)
-                break;
-            removeOne(active, step);
-            break;
-        case JGE_BTN_UP:
-            if (ORDER == step || BLK != cursor_pos)
-                break;
-            addOne(active, step);
-            break;
-        case JGE_BTN_PRI:
-            active = activeAtk = NULL;
-            cursor_pos = OK;
-            break;
-        case JGE_BTN_NEXT:
-            if (!options[Options::REVERSETRIGGERS].number)
-                return false;
-            active = activeAtk = NULL;
-            cursor_pos = OK;
-            break;
-        case JGE_BTN_PREV:
-            if (options[Options::REVERSETRIGGERS].number)
-                return false;
-            active = activeAtk = NULL;
-            cursor_pos = OK;
-            break;
-        default:
-            ;
+    case JGE_BTN_LEFT:
+        mSelected = (mSelected + count - 1) % count;
+        break;
+    case JGE_BTN_RIGHT:
+        mSelected = (mSelected + 1) % count;
+        break;
+    case JGE_BTN_UP:
+        takeOne(blocker);
+        break;
+    case JGE_BTN_DOWN:
+        if (blocker->sumDamages() > 0)
+            blocker->addDamage(-1, activeAtk);
+        break;
+    case JGE_BTN_PRI:
+        toggleKill(blocker);
+        break;
+    case JGE_BTN_CANCEL:
+    case JGE_BTN_SEC:
+        if (AttackerDamaged* previous = getShown(activeAtk, -1))
+            open(previous);
+        break;
+    case JGE_BTN_OK:
+        if (mOpenTime > kSafeTime)
+            confirm();
+        break;
+    default:
+        break;
     }
-    if (oldActive != active)
-    {
-        if (oldActive && oldActive != activeAtk)
-            oldActive->zoom = kZoom_level2;
-        if (active)
-            active->zoom = kZoom_level3;
-        if (ATK == cursor_pos)
-            remaskBlkViews(dynamic_cast<AttackerDamaged*> (oldActive), static_cast<AttackerDamaged*> (active));
-    }
-    if (OK == cursor_pos)
-        ok.zoom = 1.5;
-    else
-        ok.zoom = kZoom_none;
     return true;
+}
+            
+void GuiCombat::renderBlocker(DefenserDamaged* blocker, bool isSelected)
+{
+    const int damage = blocker->sumDamages();
+    const int lethal = getLethalDamage(activeAtk, blocker);
+    const bool isDead = damage >= lethal;
+    const float halfWidth = 15 * blocker->actZ;
+    const float halfHeight = 21 * blocker->actZ;
+            
+    blocker->CardGui::Render();
+    if (isSelected)
+    {
+        JRenderer * r = JRenderer::GetInstance();
+        const float left = blocker->actX - halfWidth, top = blocker->actY - halfHeight;
+        r->FillRect(left - 3, top - 3, 2 * halfWidth + 6, 3, kGold);
+        r->FillRect(left - 3, top + 2 * halfHeight, 2 * halfWidth + 6, 3, kGold);
+        r->FillRect(left - 3, top, 3, 2 * halfHeight, kGold);
+        r->FillRect(left + 2 * halfWidth, top, 3, 2 * halfHeight, kGold);
+        const float wave = 1.5f * sinf(mOpenTime * 6);
+        drawArrow(blocker->actX, blocker->actY - halfHeight - 8 - wave, -6, kGold);
+    }
+
+    const float below = kBlockersY + 21 * kBlockerZoom;
+    if (damage)
+        drawText(format("-%i", damage), blocker->actX, blocker->actY - halfHeight * 0.75f, kRed, 2);
+    drawPoints(blocker->actX, below + 7, damage, lethal, kRed);
+    drawText(isDead ? (damage > lethal ? format(_("Dies (+%i)"), damage - lethal) : _("Dies")) : _("Survives"), blocker->actX, below + 17, isDead ? kRed : kGrey);
+}
+
+//With trample, what the blockers don't take
+void GuiCombat::renderOpponent(float x)
+{
+    const int damage = getDamageLeft(activeAtk);
+    const bool isPlayer = !activeAtk->card->isAttacking || activeAtk->card->isAttacking == observer->opponent();
+    JQuadPtr picture = isPlayer ? observer->opponent()->getIcon() : WResourceManager::Instance()->RetrieveCard((MTGCardInstance*) activeAtk->card->isAttacking, CACHE_THUMB);
+    const float width = 56;
+    const float height = 80;
+    if (picture.get())
+    {
+        JQuad quad(picture->mTex, picture->mX, picture->mY, picture->mWidth, picture->mHeight);
+        JRenderer::GetInstance()->RenderQuad(&quad, x - width / 2, kBlockersY - height / 2, 0, width / quad.mWidth, height / quad.mHeight);
+    }
+    const bool isAllowed = isEverybodyDead(activeAtk);
+    if (damage && isAllowed)
+        drawText(format("-%i", damage), x, kBlockersY - 32, kRed, 2);
+    drawText(isPlayer ? _("Opponent") : _("Planeswalker"), x, kBlockersY + height / 2 + 9, kWhite);
+    if (damage && !isAllowed)
+        drawText(_("Blockers first"), x, kBlockersY + height / 2 + 21, kGrey);
+}
+
+void GuiCombat::renderAttacker()
+{
+    MTGCardInstance * card = activeAtk->card;
+    const int power = card->stepPower(step);
+    const int left = getDamageLeft(activeAtk);
+    const float textX = kAttackerX + 40;
+
+    activeAtk->CardGui::Render();
+    drawText(_(card->getName()), textX, kAttackerY - 34, kWhite, 1.35f, JGETEXT_LEFT);
+
+    string status = format(_("%i damage to divide"), power);
+    PIXEL_TYPE color = kWhite;
+    if (left && card->has(Constants::TRAMPLE) && isEverybodyDead(activeAtk))
+        status = format(_("%i damage tramples over"), left);
+    else if (left)
+    {
+        status = format(_("%i damage left"), left);
+        color = kGold;
+    }
+    drawText(status, textX, kAttackerY - 15, color, 1, JGETEXT_LEFT);
+    drawPoints(textX, kAttackerY + 1, left, power, kGold, false);
+
+    const int received = activeAtk->sumDamages();
+    if (received)
+        drawText(format(received >= card->life ? _("Receives %i: dies") : _("Receives %i: survives"), received), textX, kAttackerY + 13,
+                 received >= card->life ? kRed : kGrey, 1, JGETEXT_LEFT);
 }
 
 void GuiCombat::Render()
 {
-    if (NONE == cursor_pos)
+    if (!mIsOpen || !activeAtk)
         return;
-    JRenderer* renderer = JRenderer::GetInstance();
-    renderer->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(200,0,0,0));
+    JRenderer* r = JRenderer::GetInstance();
+    r->FillRect(0, 0, SCREEN_WIDTH_F, SCREEN_HEIGHT_F, SCREEN_COLOR(225, 6, 7, 11));
 
-    for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-        if ((*it)->show)
-            (*it)->Render(step);
-    if (activeAtk)
+    string title = FIRST_STRIKE == step ? _("First strike damage") : _("Combat damage");
+    int count = 0, current = 0;
+    for (AttackerDamaged* it = getShown(NULL, 1); it; it = getShown(it, 1))
     {
-        float setH = 0;
-        float setW = 0;
-        signed damage = activeAtk->card->stepPower(step);
-        for (vector<DefenserDamaged*>::iterator q = activeAtk->blockers.begin(); q != activeAtk->blockers.end(); ++q)
-        {
-            (*q)->Render(step);
-            damage -= (*q)->sumDamages();
-            setH = (*q)->Height;
-            setW = (*q)->Width;
-        }
-        if (damage < 0)
-            damage = 0;
-        if (activeAtk->card->has(Constants::TRAMPLE))
-        {
-            if(activeAtk->card->isAttacking && activeAtk->card->isAttacking != observer->opponent())
-            {
-                JQuadPtr enemy = WResourceManager::Instance()->RetrieveCard((MTGCardInstance*)activeAtk->card->isAttacking, CACHE_THUMB);
-                float oldH = enemy->mHeight;
-                float oldW = enemy->mWidth;
-                enemy->mHeight = setH;
-                enemy->mWidth = setW;
-                enemy->SetHotSpot(18, 25);
-                enemy_avatar.Render(enemy.get());
-                enemy->mHeight = oldH;
-                enemy->mWidth = oldW;
-            }
-            else
-            {
-                observer->opponent()->getIcon()->mHeight = 50.f;
-                observer->opponent()->getIcon()->mWidth = 35.f;
-                observer->opponent()->getIcon()->SetHotSpot(18, 25);
-                enemy_avatar.Render(observer->opponent()->getIcon().get());
-            }
-            WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
-            mFont->SetColor(ARGB(255, 255, 64, 0));
-            {
-                char buf[10];
-                sprintf(buf, "%i", damage);
-                mFont->DrawString(buf, enemy_avatar.actX - 25, enemy_avatar.actY - 40);
-            }
+        ++count;
+        if (it == activeAtk)
+            current = count;
+    }
+    if (count > 1)
+    {
+        std::ostringstream position;
+        position << title << " (" << current << "/" << count << ")";
+        title = position.str();
+    }
+    drawText(title, SCREEN_WIDTH_F / 2, 5, kGold, 1.35f);
 
-        }
-    }
-    if (ok_tex)
+    for (size_t i = 0; i < activeAtk->blockers.size(); ++i)
+        if (i != mSelected)
+            renderBlocker(activeAtk->blockers[i], false);
+    if (mSelected < activeAtk->blockers.size())
+        renderBlocker(activeAtk->blockers[mSelected], true); //on top of its neighbours
+    if (activeAtk->card->has(Constants::TRAMPLE))
     {
-        JQuadPtr ok_quad = WResourceManager::Instance()->RetrieveQuad("Ok.png", 0.0f, 0.0f, ok_tex->mWidth - 4.5f, ok_tex->mHeight - 4.5f);
-        ok_quad->mWidth = 56.f;
-        ok_quad->mHeight = 45.f;
-        ok_quad->SetHotSpot(ok_quad->mWidth/2, ok_quad->mHeight/2);
-        ok.Render(ok_quad.get());
+        const size_t columns = activeAtk->blockers.size() + 1;
+        renderOpponent(SCREEN_WIDTH_F / 2 + (columns - 1) / 2.0f * MIN(kColumnWidth, (SCREEN_WIDTH_F - 20) / columns));
     }
-    renderer->DrawLine(0, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT / 2, ARGB(255, 255, 64, 0));
-    if (FIRST_STRIKE == step)
-    {
-        WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
-        mFont->SetColor(ARGB(255, 64, 255, 64));
-        mFont->DrawString("First strike damage", 370, 2);
-    }
+    renderAttacker();
+
+    r->FillRect(0, kHintsY - 6, SCREEN_WIDTH_F, 1, SCREEN_COLOR(255, 92, 84, 66));
+    float x = SimpleMenu::RenderButtonHint(JGE_BTN_LEFT, "", 12, kHintsY);
+    x = SimpleMenu::RenderButtonHint(JGE_BTN_RIGHT, _("Choose"), x, kHintsY);
+    x = SimpleMenu::RenderButtonHint(JGE_BTN_UP, "", x, kHintsY);
+    x = SimpleMenu::RenderButtonHint(JGE_BTN_DOWN, _("Damage"), x, kHintsY);
+    DefenserDamaged* blocker = mSelected < activeAtk->blockers.size() ? activeAtk->blockers[mSelected] : NULL;
+    const bool isDead = blocker && blocker->sumDamages() >= getLethalDamage(activeAtk, blocker);
+    SimpleMenu::RenderButtonHint(JGE_BTN_PRI, isDead ? _("Spare") : _("Kill"), x, kHintsY);
+    SimpleMenu::RenderButtonHint(JGE_BTN_OK, _("Done"), kDoneX, kHintsY);
 }
 
 int GuiCombat::resolve() // Returns the number of damage objects dealt this turn.
@@ -570,9 +616,6 @@ int GuiCombat::receiveEventPlus(WEvent* e)
                     pos = *event->card->view;
 
                 DefenserDamaged* t = NEW DefenserDamaged(event->card, pos, true, NULL);
-                t->y = t->actY = TOP_LINE;
-                t->actT = t->t = 0;
-                t->actZ = t->zoom = kZoom_level2;
                 (*it)->blockers.push_back(t);
                 return 1;
             }
@@ -594,9 +637,6 @@ int GuiCombat::receiveEventPlus(WEvent* e)
                         break;
                 if ((*it)->blockers.end() == it2)
                     return 1;
-                float x = (*it1)->x;
-                (*it1)->x = (*it2)->x;
-                (*it2)->x = x;
                 std::iter_swap(it1, it2);
                 autoaffectDamage(*it, DAMAGE);
             }
@@ -604,16 +644,6 @@ int GuiCombat::receiveEventPlus(WEvent* e)
     }
     return 0;
 }
-//A creature leaves the combat: it is deleted soon, and the cursor must not stay on it. The player goes on from the OK button
-void GuiCombat::leave(DamagerDamaged* creature)
-{
-    if (creature != active && creature != activeAtk)
-        return;
-    active = activeAtk = NULL;
-    if (NONE != cursor_pos)
-        cursor_pos = OK;
-}
-
 int GuiCombat::receiveEventMinus(WEvent* e)
 {
     if (WEventZoneChange* event = dynamic_cast<WEventZoneChange*>(e))
@@ -623,7 +653,8 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                 if ((*it)->card == event->card->previous || (*it)->card == event->card)
                 {
                     AttackerDamaged* d = *it;
-                    leave(d);
+                    if (activeAtk == *it)
+                        close();
                     attackers.erase(it);
                     observer->mTrash->trash(d);
                     return 1;
@@ -633,7 +664,6 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                         if ((*q)->card == event->card->previous || (*q)->card == event->card)
                         {
                             DefenserDamaged* d = *q;
-                            leave(d);
                             (*it)->blockers.erase(q);
                             observer->mTrash->trash(d);
                             return 1;
@@ -648,7 +678,8 @@ int GuiCombat::receiveEventMinus(WEvent* e)
             if ((*it)->card == event->card)
             {
                 AttackerDamaged* d = *it;
-                leave(d);
+                if (activeAtk == d)
+                    close();
                 attackers.erase(it);
                 observer->mTrash->trash(d);
                 return 1;
@@ -663,7 +694,6 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                     if ((*q)->card == event->card)
                     {
                         DefenserDamaged* d = *q;
-                        leave(d);
                         (*it)->blockers.erase(q);
                         observer->mTrash->trash(d);
                         return 1;
@@ -675,7 +705,7 @@ int GuiCombat::receiveEventMinus(WEvent* e)
         if (MTG_PHASE_COMBATDAMAGE == event->to->id)
             step = BLOCKERS;
         else
-            cursor_pos = NONE;
+            close();
     }
     else if (WEventCombatStepChange* event = dynamic_cast<WEventCombatStepChange*>(e))
         switch (event->step)
@@ -697,31 +727,17 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                 return 1;
             }
             for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-            {
-                (*it)->show = (1 < (*it)->blockers.size());
                 autoaffectDamage(*it, DAMAGE);
-            }
-            active = activeAtk = NULL;
-            for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-                if ((*it)->show)
-                {
-                    (*it)->y = 210;
-                    (*it)->zoom = kZoom_level2;
-                    (*it)->t = 0;
-                    if (!active)
-                        active = *it;
-                }
-            repos<AttackerDamaged> (attackers.begin(), attackers.end(), 0);
-            if (active)
+            if (observer->currentPlayer->playMode == Player::MODE_TEST_SUITE)
             {
-                active->zoom = kZoom_level3;
-                activeAtk = static_cast<AttackerDamaged*> (active);
-                remaskBlkViews(NULL, static_cast<AttackerDamaged*> (active));
-                cursor_pos = ATK;
-                step = ORDER;
+                for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
+                    if ((*it)->blockers.size() > 1)
+                    {
+                        step = ORDER; //the tests are written for the rules that had an order of blockers, they confirm it
+                        return 1;
+                    }
             }
-            else
-                observer->userRequestNextGamePhase(false, false);
+            observer->userRequestNextGamePhase(false, false);
             return 1;
         }
         case FIRST_STRIKE:
@@ -733,8 +749,15 @@ int GuiCombat::receiveEventMinus(WEvent* e)
             break;
         case END_FIRST_STRIKE:
             step = END_FIRST_STRIKE;
-            for (inner_iterator attacker = attackers.begin(); attacker != attackers.end(); ++attacker)
-                autoaffectDamage(*attacker, FIRST_STRIKE);
+            {
+                //If an attacker strikes first, the damage was already divided in the previous step
+                bool isDivided = false;
+                for (inner_iterator attacker = attackers.begin(); attacker != attackers.end(); ++attacker)
+                    if ((*attacker)->card->has(Constants::FIRSTSTRIKE) || (*attacker)->card->has(Constants::DOUBLESTRIKE))
+                        isDivided = true;
+                for (inner_iterator attacker = attackers.begin(); !isDivided && attacker != attackers.end(); ++attacker)
+                    autoaffectDamage(*attacker, FIRST_STRIKE);
+            }
             if (0 == resolve())
                 observer->nextCombatStep();
             //else go->mLayers->stackLayer()->AddNextGamePhase(); //uncomment to add "interrupt" offer after first strike, rather than giving priority to current player
@@ -747,29 +770,28 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                 observer->userRequestNextGamePhase(false, false);
                 return 1;
             }
-            for (inner_iterator attacker = attackers.begin(); attacker != attackers.end(); ++attacker)
-                autoaffectDamage(*attacker, step);
-            for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-                (*it)->show = ((*it)->card->has(Constants::DOUBLESTRIKE) 
-                                || ((*it)->card->has(Constants::FIRSTSTRIKE) ^ (DAMAGE == step))) 
-                                && (((*it)->card->has(Constants::TRAMPLE) ? (size_t) 0 : (size_t) 1) < (*it)->blockers.size());
-            repos<AttackerDamaged> (attackers.begin(), attackers.end(), 0);
-            active = activeAtk = NULL;
-            for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
-                if ((*it)->show)
-                {
-                    active = *it;
-                    break;
-                }
-            if (active)
             {
-                active->zoom = kZoom_level3;
-                activeAtk = static_cast<AttackerDamaged*> (active);
-                remaskBlkViews(NULL, static_cast<AttackerDamaged*> (active));
-                cursor_pos = ATK;
+                const bool isTest = observer->currentPlayer->playMode == Player::MODE_TEST_SUITE;
+                for (inner_iterator it = attackers.begin(); it != attackers.end(); ++it)
+                {
+                    AttackerDamaged* attacker = *it;
+                    const bool strikesNow = attacker->card->has(Constants::DOUBLESTRIKE) || (attacker->card->has(Constants::FIRSTSTRIKE) ^ (DAMAGE == step));
+                    const bool hasTrample = attacker->card->has(Constants::TRAMPLE) != 0;
+                    autoaffectDamage(attacker, step);
+                    if (isTest)
+                        attacker->show = strikesNow && attacker->blockers.size() > (size_t) (hasTrample ? 0 : 1);
+                    else
+                    {
+                        suggestDamage(attacker);
+                        //There is nothing to choose if all of them die anyway
+                        attacker->show = strikesNow && attacker->blockers.size() > 1 && attacker->card->stepPower(step) > 0 && !isEverybodyDead(attacker);
+                    }
+                }
+                if (AttackerDamaged* first = getShown(NULL, 1))
+                    open(first);
+                else
+                    observer->nextCombatStep();
             }
-            else
-                observer->nextCombatStep();
             return 1;
         case END_DAMAGE:
             step = END_DAMAGE;

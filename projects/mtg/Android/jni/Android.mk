@@ -142,6 +142,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/WParsedInt.cpp \
         $(MTG_PATH)/src/WResourceManager.cpp \
         $(MTG_PATH)/src/DeckView.cpp \
+        $(MTG_PATH)/src/GuiImpact.cpp \
         $(MTG_PATH)/src/AutoMana.cpp \
         $(MTG_PATH)/src/CarouselDeckView.cpp \
         $(MTG_PATH)/src/GridDeckView.cpp \

@@ -80,6 +80,7 @@ namespace
         { "Hand direction", "Your open hand in a column or in a row." },
         { "Mana display", "How your mana is drawn." },
         { "Reverse left and right triggers", "Swaps \001 and \002 in duels: your hand and the next phase." },
+        { "Damage effects", "The screen reacts when a player takes a lot of damage." },
         { "Display InGame extra information", "Shows more details in duels." },
         { "Theme", "The pictures of the whole game." },
         { "Theme Style", "A variation of the theme." },
@@ -158,6 +159,7 @@ void GameStateOptions::Start()
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::HANDDIRECTION, "Hand direction", 1, 1, 0)));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MANADISPLAY, "Mana display", 3, 1, 0)));
     list->Add(NEW OptionInteger(Options::REVERSETRIGGERS, "Reverse left and right triggers"));
+    addReversed(list, Options::DISABLEIMPACT, "Damage effects");
     list->Add(NEW OptionInteger(Options::OSD, "Display InGame extra information"));
     optionsTabs->Add(list);
 

@@ -396,6 +396,7 @@
     <ClCompile Include="src\GuiCombat.cpp" />
     <ClCompile Include="src\GuiFrame.cpp" />
     <ClCompile Include="src\GuiHand.cpp" />
+    <ClCompile Include="src\GuiImpact.cpp" />
     <ClCompile Include="src\GuiLayers.cpp" />
     <ClCompile Include="src\GuiMana.cpp" />
     <ClCompile Include="src\GuiPhaseBar.cpp" />
@@ -530,6 +531,7 @@
     <ClInclude Include="include\GuiCombat.h" />
     <ClInclude Include="include\GuiFrame.h" />
     <ClInclude Include="include\GuiHand.h" />
+    <ClInclude Include="include\GuiImpact.h" />
     <ClInclude Include="include\GuiLayers.h" />
     <ClInclude Include="include\GuiMana.h" />
     <ClInclude Include="include\GuiPhaseBar.h" />
