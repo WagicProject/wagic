@@ -1,0 +1,12 @@
+include mtg.txt
+[INIT]
+mode=mtg
+combatattackers
+[PLAYER1]
+life:20
+inplay:grizzly bears,forest,forest
+auto=lord(*) haste
+auto=@next secondmain:wingame opponent
+[PLAYER2]
+life:2
+inplay:mountain,mountain

@@ -1,0 +1,13 @@
+#NAME:First Forest
+#DESC:Big creatures. Elves give you more mana, so your beasts come early, and Giant Growth wins any fight. A good deck to begin with.
+Forest (7ED) *24
+Llanowar Elves (7ED) *4
+Grizzly Bears (7ED) *4
+Wood Elves (7ED) *4
+Trained Armodon (7ED) *4
+Giant Spider (7ED) *4
+Spined Wurm (7ED) *4
+Giant Growth (7ED) *4
+Blanchwood Armor (7ED) *4
+Monstrous Growth (7ED) *3
+Thorn Elemental (7ED) *1

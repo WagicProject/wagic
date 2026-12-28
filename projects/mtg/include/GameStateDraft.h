@@ -1,6 +1,7 @@
 #ifndef _GAME_STATE_DRAFT_H_
 #define _GAME_STATE_DRAFT_H_
 
+#include "Tip.h"
 #include "Draft.h"
 #include "DraftView.h"
 #include "GameState.h"
@@ -30,6 +31,7 @@ public:
     static string status(const Draft& draft); //"Pack 2, card 5"
 
 private:
+    Tip mTip; //the first time a new player is here
     enum Screen { PICK, CARDS, BUILD, TABLE, OPENING };
     enum { GRID = 5 };
 

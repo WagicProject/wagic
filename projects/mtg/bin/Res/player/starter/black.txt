@@ -1,0 +1,16 @@
+#NAME:Dark Water
+#DESC:It kills what stands in its way, and brings back its own dead. Rats and imps slip past the enemy while Dark Banishing clears the table.
+Swamp (7ED) *24
+Drudge Skeletons (7ED) *3
+Scathe Zombies (7ED) *4
+Razortooth Rats (7ED) *4
+Bog Imp (7ED) *3
+Foul Imp (7ED) *3
+Gravedigger (7ED) *3
+Bog Wraith (7ED) *2
+Giant Cockroach (7ED) *2
+Abyssal Specter (7ED) *2
+Dark Banishing (7ED) *4
+Raise Dead (7ED) *3
+Soul Feast (7ED) *2
+Nightmare (7ED) *1

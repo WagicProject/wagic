@@ -52,7 +52,10 @@ const string Options::optionNames[] = {
   "classicLoading",
   "singleShelf",
   "noShelfMotion",
+  "noReminders",
+  "noGuidance",
   "noChallengeLine",
+  "introDue",
   "disableImpact",
   "disableAutoMana",
   "font",
@@ -613,6 +616,7 @@ GameSettings options;
 
 GameSettings::GameSettings()
 {
+    seenTips = newCard = 0;
     styleMan = NULL;
     globalOptions = NULL;
     theGame = NULL;
@@ -809,6 +813,10 @@ void GameSettings::checkProfile()
     if (!profileOptions)
     {
         profileOptions = NEW GameOptions(profileFile(PLAYER_SETTINGS, "", false));
+        string flags;
+        seenTips = newCard = 0;
+        if (JFileSystem::GetInstance()->readIntoString(profileFile("learning.txt"), flags))
+            sscanf(flags.c_str(), "%i %i", &seenTips, &newCard);
         //Backwards compatibility hack for unlocked modes.
         for (int x = Options::BEGIN_AWARDS; x < Options::LAST_NAMED; x++)
         {
@@ -855,6 +863,9 @@ void GameSettings::checkProfile()
     }
     if (!ok && setId >= 0)
     {
+        int core = setlist["7ED"];
+        if (core >= 0 && MTGCollection()->countBySet(core) > 200 && !fileExists(pcFile.c_str()))
+            setId = core;
         //Save this set as "unlocked"
         (*profileOptions)[Options::optionSet(setId)] = 1;
         profileOptions->save();
@@ -877,6 +888,15 @@ void GameSettings::createUsersFirstDeck(int setId)
     MTGDeck *mCollection = NEW MTGDeck(options.profileFile(PLAYER_COLLECTION, "", false).c_str(), MTGCollection());
     if (mCollection->totalCards() > 0)
         return;
+
+    //A new player chooses a deck (WelcomeScreen). These are the cards to change it with
+    if (setlist[setId] == "7ED" && !fileExists(profileFile("deck1.txt", "", false).c_str()) && !fileExists(mCollection->getFilename().c_str()))
+    {
+        (*profileOptions)[Options::AIDECKS_UNLOCKED] = 3;
+        (*profileOptions)[Options::CLOSEDHAND] = OptionClosedHand::VISIBLE;
+        (*profileOptions)[Options::INTRODUE] = 1;
+        profileOptions->save();
+    }
 
     //10 lands of each
     int sets[] = { setId };

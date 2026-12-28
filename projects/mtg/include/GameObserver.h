@@ -23,6 +23,8 @@ class MTGAbility;
 class MTGCardInstance;
 struct CardGui;
 class Player;
+class Lesson;
+class Coach;
 class TargetChooser;
 class Rules;
 class TestSuiteGame;
@@ -67,6 +69,8 @@ class GameObserver{
   //Online duels (see OnlineDuel): the two players run the same duel, and tell each other every move
   int mOnlineSide; //which player sits at this machine; -1: not an online duel
   int mOnlineFirst; //who starts
+  Coach * coach; //helps a new player who hesitates; else NULL
+  Lesson * lesson; //leads a new player through this duel, and hears of each button first; else NULL
   static int sAlive; //how many duels exist now
   bool mApplyingRemote; //a move of the friend is being played here
   int mOnlineInterruptOn[2][32]; //each player's "interrupt at this phase" settings, as in the options

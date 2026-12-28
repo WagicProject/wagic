@@ -1,0 +1,47 @@
+<?xml version="1.0" ?>
+
+<page id="attack">
+<type>duel</type>
+<lesson>attack</lesson>
+<onwin>mana</onwin>
+<onlose>attack</onlose>
+</page>
+
+<page id="mana">
+<type>duel</type>
+<lesson>mana</lesson>
+<onwin>block</onwin>
+<onlose>mana</onlose>
+</page>
+
+<page id="block">
+<type>duel</type>
+<lesson>block</lesson>
+<onwin>spell</onwin>
+<onlose>block</onlose>
+</page>
+
+<page id="spell">
+<type>duel</type>
+<lesson>spell</lesson>
+<onwin>flying</onwin>
+<onlose>spell</onlose>
+</page>
+
+<page id="flying">
+<type>duel</type>
+<lesson>flying</lesson>
+<onwin>duel</onwin>
+<onlose>flying</onlose>
+</page>
+
+<page id="duel">
+<type>duel</type>
+<lesson>duel</lesson>
+<onwin>End</onwin>
+<onlose>duel</onlose>
+</page>
+
+<page id="End">
+<type>dialog</type>
+</page>

@@ -1,6 +1,7 @@
 #ifndef _GAME_STATE_SHOP_H_
 #define _GAME_STATE_SHOP_H_
 
+#include "Tip.h"
 #include "Surprises.h"
 #include <JGE.h>
 #include "GameState.h"
@@ -89,6 +90,10 @@ private:
     MTGPacks * packlist;
     bool mTouched;
     Grumble mGrumble;
+    Tip mTip; //leads a new player
+    bool mJustBought;
+    void teach();
+    void openGift();
     bool needLoad;
     int mPrices[SHOP_ITEMS];
     int mCounts[SHOP_ITEMS];
@@ -106,6 +111,9 @@ private:
     int mDreamFoils; //how many foils the open pack gave, if it is a Dream Pack
     int missingFoils(vector<MTGCard *> * some = NULL) const;
     void stockDream(int slot);
+#ifdef PSP
+    bool mPackChecked, mRarityTip, mFoilTip;
+#endif
     string mPackShown[BOOSTER_SLOTS], mPackPicture[BOOSTER_SLOTS]; //the picture of each pack on sale, looked for once
     bool renderPack(int slot);
     void renderPackLabel(float width, float height, const string& name);

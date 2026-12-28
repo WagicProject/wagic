@@ -1,0 +1,13 @@
+include mtg.txt
+[INIT]
+mode=mtg
+secondmain
+[PLAYER1]
+life:2
+inplay:grizzly bears,giant spider,forest,forest,forest
+library:forest,forest,forest,forest,forest
+[PLAYER2]
+life:2
+inplay:wind drake,island,island,island
+library:island,island,island,island,island
+auto=lord(creature|mybattlefield) mustattack

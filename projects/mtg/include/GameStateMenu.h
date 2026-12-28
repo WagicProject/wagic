@@ -10,12 +10,14 @@
 #include "MTGDeck.h"
 
 class PlayScreen;
+class WelcomeScreen;
 
 class GameStateMenu: public GameState, public JGuiListener
 {
 private:
     PlayScreen * playScreen; //"Play"
     int mPlayWaits; //since when it waits for its pictures, behind the main menu; 0: it does not
+    WelcomeScreen * welcome; //what a new player sees first
     void openPlayScreen();
     void readAhead();
     JGuiController* mGuiController;

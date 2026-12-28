@@ -1,4 +1,6 @@
 #include "PrecompiledHeader.h"
+#include "Coach.h"
+#include "Learning.h"
 #include "TranslateKeys.h"
 
 #include "DeckMenu.h"
@@ -593,6 +595,30 @@ void GameStateDuel::afterEndScreen()
 #endif
 
 //The challenges of this duel. They are for a single duel of the classic format, with a deck the player chose
+//A new player changed the deck for the first time: the card they put in is in the first hand of the next duel
+void GameStateDuel::giveNewCard()
+{
+    if (!options.newCard || !Learning::has(Learning::DECK_CHANGED) || OnlineDuel::instance() || mDraftDuel || !Learning::leads() || mParent->players[0] != PLAYER_TYPE_HUMAN)
+        return;
+    MTGPlayerCards * mine = game->players[0]->game;
+    if (mine->hand->cards.size() < 7)
+        return;
+    MTGCardInstance * card = NULL;
+    for (size_t i = 0; !card && i < mine->hand->cards.size(); ++i)
+        if (mine->hand->cards[i]->getMTGId() == options.newCard)
+            card = mine->hand->cards[i];
+    for (size_t i = 0; !card && i < mine->library->cards.size(); ++i)
+        if (mine->library->cards[i]->getMTGId() == options.newCard)
+        {
+            mine->putInZone(mine->hand->cards.back(), mine->hand, mine->library);
+            card = mine->putInZone(mine->library->cards[i], mine->library, mine->hand);
+        }
+    if (card && game->coach)
+        game->coach->say(_("Your new card is in your hand!"));
+    if (card) //another deck: it waits
+        Learning::remember(options.seenTips | (1 << Learning::NEW_CARD_DRAWN), 0);
+}
+
 void GameStateDuel::beginChallenges()
 {
     mChallengesOn = false;
@@ -1213,6 +1239,8 @@ void GameStateDuel::Update(float dt)
         {
             game->startGame(mParent->gameType, mParent->rules);
             beginChallenges();
+            if (!OnlineDuel::instance())
+                game->coach = Coach::create(game);
             if (!options[Options::NOFOILEFFECTS].number && game->getPlayersNumber() == 2
                 && !game->localPlayer()->isAI())
             {
@@ -1269,6 +1297,9 @@ void GameStateDuel::Update(float dt)
         if (!OnlineDuel::instance() || !OnlineDuel::instance()->isGivingUp())
             game->Update(dt);
         mMissedFor += dt;
+        giveNewCard();
+        if (game->coach)
+            game->coach->update(dt);
         //run a "post update" init call in the rules. This is for things such as Manapool, which gets emptied in the update
         // That's mostly because of a legacy bug, where we use the update sequence for some things when we should use events (such as phase changes)
         mParent->rules->postUpdateInit(game);
@@ -1277,6 +1308,8 @@ void GameStateDuel::Update(float dt)
         if(mParent->mpNetwork) ((NetworkGameObserver*)game)->synchronize();
 #endif
 
+        if (game->didWin() && !OnlineDuel::instance() && Learning::leads() && mParent->players[0] == PLAYER_TYPE_HUMAN && mParent->players[1] == PLAYER_TYPE_CPU)
+            Learning::done(Learning::DUELED);
         if (game->didWin())
         {
             //the following section will be called only in a classic or demo gamemode and if a tournament or match with more than one game is activ
@@ -1714,6 +1747,8 @@ void GameStateDuel::Render()
         OnlineDuel::instance()->renderStatus(game);
     if (mGamePhase == DUEL_STATE_PLAY)
         renderChallengeLine();
+    if (game && game->coach && !menu && !game->didWin() && mGamePhase == DUEL_STATE_PLAY)
+        game->coach->render();
 
 #ifdef AI_CHANGE_TESTING
     if (game && totalTestGames)

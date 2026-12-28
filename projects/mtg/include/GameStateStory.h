@@ -13,6 +13,7 @@ private:
     StoryFlow * flow;
     SimpleMenu * menu;
     void leave();
+    bool isLesson() const;
 public:
     GameStateStory(GameApp* parent);
     ~GameStateStory();

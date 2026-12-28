@@ -1321,6 +1321,8 @@ void ActionStack::Update(float dt)
             cancelInterruptOffer();
         }
     }
+    if (askIfWishesToInterrupt && observer->lesson) //a first duel does not ask what a new player cannot answer yet
+        cancelInterruptOffer();
     if (observer->isOnline() && askIfWishesToInterrupt && observer->mExtraPayment)
     {
         observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC); //as Render() does against the computer

@@ -18,6 +18,7 @@
 #include "DeckManager.h"
 #include "DeckMetaData.h"
 #include "FriendLink.h"
+#include "Learning.h"
 #include "MenuSheet.h"
 #include "ModRules.h"
 #include "Rules.h"
@@ -104,6 +105,17 @@ namespace
 
 namespace
 {
+    //The tab "Learn": first the mini duels, the pages of campaigns/Learn to play
+    const struct { const char * page; const char * name; const char * text; } kLessons[] = {
+        { "attack", "1. Attack", "Your enemy has 2 life left. Attack with your bear and win the duel.\n\nAbout one minute." },
+        { "mana", "2. Lands and creatures", "Play a land, and use its mana for your first creature.\n\nAbout one minute." },
+        { "block", "3. Block", "A goblin attacks you. Put a creature in its way.\n\nAbout one minute." },
+        { "spell", "4. Cast a spell", "A giant stands in front of your bear. A spell clears the way.\n\nAbout one minute." },
+        { "flying", "5. Flying", "Your enemy attacks through the air. Read your cards: one of them can stop it.\n\nAbout one minute." },
+        { "duel", "6. A whole duel", "You both have 10 life and a small deck. Everything together, from the first card to the last hit." }
+    };
+    const int kLessonCount = sizeof(kLessons) / sizeof(*kLessons);
+
     const int kTournament = -1; //the format that is not a rules file
     const float kLine = 36;
     const float kStartY = MenuSheet::kTop + 156, kStartHeight = 34;
@@ -305,6 +317,7 @@ PlayScreen::PlayScreen(GameApp * app) :
         mTabs.push_back(TAB_STORY);
     mTabs.push_back(TAB_CHALLENGES);
     mTabs.push_back(TAB_DRAFT);
+    mTabs.push_back(TAB_LEARN);
     for (size_t i = 0; i < mTabs.size(); ++i)
         if (mTabs[i] == gTab)
             mTab = i;
@@ -709,13 +722,15 @@ void PlayScreen::openDetails(DeckMetaData * deck)
     mPopup = NEW SimplePopup(0, this, Fonts::MAIN_FONT, "Detailed Information", deck, MTGCollection());
 }
 
-void PlayScreen::startStory(const string& folder)
+void PlayScreen::startStory(const string& folder, const string& page)
 {
     mParent->players[0] = PLAYER_TYPE_HUMAN;
     mParent->players[1] = PLAYER_TYPE_CPU;
     mParent->rules = Rules::getRulesByFilename("story.txt");
     mParent->gameType = mParent->rules->gamemode;
     mParent->story = folder;
+    mParent->storyPage = page;
+    mParent->storyAlone = false;
     leaveTo(GAME_STATE_STORY);
 }
 
@@ -1122,6 +1137,8 @@ int PlayScreen::lines() const
         return Challenge::LEVELS;
     case TAB_DRAFT:
         return mDraft.stage == Draft::NONE ? Draft::kSetCount : 2;
+    case TAB_LEARN:
+        return kLessonCount + Learning::COUNT;
     default:
         return 1;
     }
@@ -1243,6 +1260,11 @@ PlayScreen::Result PlayScreen::updateDuel(int key)
 
 PlayScreen::Result PlayScreen::updateLines(int key)
 {
+    if (tab() == TAB_LEARN && key == JGE_BTN_PRI)
+    {
+        options[Options::NOGUIDANCE].number = Learning::enabled() ? 1 : 0;
+        options.save();
+    }
     if (key != JGE_BTN_OK)
         return STAY;
     if (tab() == TAB_DRAFT)
@@ -1256,6 +1278,8 @@ PlayScreen::Result PlayScreen::updateLines(int key)
         gStory = mStories[mCursor[TAB_STORY]];
         startStory(gStory);
     }
+    else if (tab() == TAB_LEARN && mCursor[TAB_LEARN] < kLessonCount)
+        startStory("Learn to play", kLessons[mCursor[TAB_LEARN]].page); //campaigns/Learn to play
     return STAY;
 }
 
@@ -1282,7 +1306,7 @@ void PlayScreen::Render()
 
 void PlayScreen::renderHeader()
 {
-    static const char * const all[] = { "Duel", "Friend", "Story", "Challenges", "Draft" };
+    static const char * const all[] = { "Duel", "Friend", "Story", "Challenges", "Draft", "Learn" };
     const char * names[TAB_COUNT];
     for (size_t i = 0; i < mTabs.size(); ++i)
         names[i] = all[mTabs[i]];
@@ -1396,7 +1420,21 @@ void PlayScreen::renderLines()
             name = _("No stories");
         break;
     default:
-        break;
+        for (int i = 0; i < kLessonCount; ++i)
+            names.push_back(_(kLessons[i].name));
+        for (int i = 0; i < Learning::COUNT; ++i)
+            names.push_back(_(Learning::topic(i)[0]));
+        for (int i = 2; selected >= kLessonCount && i <= 6; ++i)
+        {
+            name = _(Learning::topic(selected - kLessonCount)[1]);
+            const string part = ButtonHints::text(Learning::topic(selected - kLessonCount)[i]);
+            text += (text.size() && part.size() ? " " : "") + part;
+        }
+        if (selected < kLessonCount)
+        {
+            text = _(kLessons[selected].text);
+            action = _("Start");
+        }
     }
 
     MenuSheet::panel();
@@ -1411,5 +1449,7 @@ void PlayScreen::renderLines()
     MenuSheet::Hints hints;
     if (action.size())
         hints.add(JGE_BTN_OK, action);
+    if (tab() == TAB_LEARN)
+        hints.add(JGE_BTN_PRI, Learning::enabled() ? _("Turn tips off") : _("Turn tips on"));
     hints.back(_("Back"));
 }

@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 
+#include "Learning.h"
 #include "MenuSound.h"
 
 #include "GameStateDraft.h"
@@ -644,6 +645,15 @@ void GameStateDraft::Update(float dt)
     mView.update(dt);
     if (mFlyId && (mFly += dt) >= kFlyTime)
         mFlyId = 0;
+    mTip.say(Learning::leads() && !Learning::has(Learning::SAW_DRAFT) && mScreen == PICK && mDeal < 0 ? "This is a draft. Take one card, and the rest goes to the next player. Stay with one or two colours: you build a deck from these cards." : NULL, true);
+    mTip.update(dt);
+    if (mTip.waits())
+    {
+        while (const JButton key = mEngine->ReadButton())
+            if (mTip.reads(key))
+                Learning::done(Learning::SAW_DRAFT);
+        return;
+    }
     const JButton key = mEngine->ReadButton();
     if (mScreen == OPENING)
     {
@@ -712,6 +722,7 @@ void GameStateDraft::Render()
     if (mScreen == PICK)
     {
         renderPick();
+        mTip.render(120, 90, 240);
     }
     else if (mScreen == TABLE)
         renderTable();

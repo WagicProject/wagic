@@ -50,6 +50,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/CardSelector.cpp\
     ../src/CarouselDeckView.cpp\
     ../src/Closest.cpp\
+    ../src/Coach.cpp\
     ../src/Counters.cpp\
     ../src/Credits.cpp\
     ../src/Damage.cpp\
@@ -129,6 +130,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/SimpleMenuItem.cpp\
     ../src/SimplePad.cpp\
     ../src/SimplePopup.cpp\
+    ../src/Speech.cpp\
     ../src/StoryFlow.cpp\
     ../src/Subtypes.cpp\
     ../src/StyleManager.cpp\
@@ -149,6 +151,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/WinstonScreen.cpp\
     ../src/DuelFacts.cpp\
     ../src/ThisDescriptor.cpp\
+    ../src/Tip.cpp\
     ../src/Token.cpp\
     ../src/Translate.cpp\
     ../src/TranslateKeys.cpp\
@@ -158,6 +161,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/utils.cpp\
     ../src/WCachedResource.cpp\
     ../src/WDataSrc.cpp\
+    ../src/WelcomeScreen.cpp\
     ../src/WEvent.cpp\
     ../src/WFilter.cpp\
     ../src/WFont.cpp\
@@ -185,6 +189,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../../../JGE/src/JResourceManager.cpp\
     ../../../JGE/src/JSpline.cpp\
     ../../../JGE/src/JSprite.cpp\
+    ../src/Lesson.cpp\
     ../../../JGE/src/Vector2D.cpp\
     ../../../JGE/src/tinyxml/tinystr.cpp\
     ../../../JGE/src/tinyxml/tinyxml.cpp\

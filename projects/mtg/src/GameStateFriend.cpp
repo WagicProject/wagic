@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 
+#include "Learning.h"
 #include "MenuSound.h"
 
 #include "GameStateFriend.h"
@@ -322,6 +323,12 @@ void GameStateFriend::Update(float dt)
     mLink->update(JGEGetTime());
     if (before != FriendLink::CONNECTED && mLink->state() == FriendLink::CONNECTED)
         mLines.clear();
+    mTip.say(Learning::leads() && !Learning::has(Learning::SAW_FRIEND) && mLink->state() == FriendLink::LOOKING ? "Here you meet a friend, who opens this place too. Then you duel, trade cards, or draft together." : NULL, true);
+    mTip.update(dt);
+    if (mTip.waits())
+        while (const JButton key = mEngine->ReadButton())
+            if (mTip.reads(key))
+                Learning::done(Learning::SAW_FRIEND);
     //the one who accepts gets connected by a button, not in the update above: so this looks at the state itself
     if (mLink->state() != FriendLink::CONNECTED)
     {
@@ -599,6 +606,7 @@ void GameStateFriend::Render()
         hint(JGE_BTN_SEC, state == FriendLink::ASKED ? _("Not now") : _("Cancel"));
     }
 
+    mTip.render(120, 96, 240);
     if (mBannerTime > 0)
     {
         const int alpha = (int) (255 * std::min(1.0f, std::min(mBannerTime / 0.4f, (3.5f - mBannerTime) / 0.15f)));

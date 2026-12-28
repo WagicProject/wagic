@@ -81,6 +81,11 @@ SOURCES += \
         src/GameStateFriend.cpp\
         src/UnlockProgress.cpp\
         src/DeckShare.cpp\
+        src/Lesson.cpp\
+        src/WelcomeScreen.cpp\
+        src/Speech.cpp\
+        src/Tip.cpp\
+        src/Coach.cpp\
         src/OnlineDuel.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
@@ -202,6 +207,11 @@ HEADERS  += \
         include/GameStateFriend.h\
         include/UnlockProgress.h\
         include/DeckShare.h\
+        include/Lesson.h\
+        include/WelcomeScreen.h\
+        include/Speech.h\
+        include/Tip.h\
+        include/Coach.h\
         include/OnlineDuel.h\
         include/PanelLook.h\
         include/GuiImpact.h\

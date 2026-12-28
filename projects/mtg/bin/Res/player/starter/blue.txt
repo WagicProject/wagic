@@ -1,0 +1,16 @@
+#NAME:Clear Sky
+#DESC:Creatures that fly, and tricks. Your drakes attack through the air while turtles guard the ground. Unsummon sends a big enemy home.
+Island (7ED) *24
+Storm Crow (7ED) *4
+Wind Drake (7ED) *4
+Fighting Drake (7ED) *3
+Vigilant Drake (7ED) *3
+Air Elemental (7ED) *2
+Horned Turtle (7ED) *3
+Prodigal Sorcerer (7ED) *3
+Phantom Warrior (7ED) *2
+Coral Merfolk (7ED) *2
+Unsummon (7ED) *4
+Inspiration (7ED) *3
+Flight (7ED) *2
+Mahamoti Djinn (7ED) *1

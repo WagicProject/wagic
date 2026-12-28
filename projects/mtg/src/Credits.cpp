@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "Learning.h"
 
 #include "Challenges.h"
 #include "Credits.h"
@@ -212,7 +213,7 @@ Credits::Credits()
     mSymbol = -1;
     mFirstLine = 0;
     mRevealAge = 0;
-    mCheckedRewards = mChoiceDue = false;
+    mCheckedRewards = mChoiceDue = mSetTip = false;
 #endif
     p1 = NULL;
     p2 = NULL;
@@ -288,6 +289,8 @@ void Credits::Update(float dt)
     }
     if (!counting())
     {
+        if (mRevealAge == 0 && progress.unlockedSet >= 0)
+            mSetTip = Learning::first(Learning::SET);
         if (mRevealAge == 0 && progress.unlockedDeck && options[Options::SFXVOLUME].number > 0)
             WResourceManager::Instance()->PlaySample("bonus.wav");
         mRevealAge += std::min(dt, 0.05f);
@@ -786,6 +789,7 @@ void Credits::setChosen(int id)
     progress.points = UnlockProgress::points();
     if (id < 0) return;
     revealSet(id);
+    mSetTip = Learning::first(Learning::SET);
     // A challenger may also have granted an expansion on the same duel.
     mRevealAge = 0.01f;
     if (options[Options::SFXVOLUME].number > 0)
@@ -825,8 +829,12 @@ void Credits::renderAward()
         }
         else
             write(setlist[progress.unlockedSet],x,y-6,1,gold(),JGETEXT_CENTER);
-        write(_("New set unlocked"),240,179,0.98f,gold(),JGETEXT_CENTER,425);
+        const bool compact = progress.unlockedDeck || progress.challenger;
+        write(mSetTip && compact ? _("New set unlocked. Look for its cards and packs in the Shop.") :
+            _("New set unlocked"),240,179,0.98f,gold(),JGETEXT_CENTER,425);
         heading(progress.unlockedSetName,195,1.08f,white());
+        if (mSetTip && !compact)
+            write(_("Look for its cards and packs in the Shop."),240,217,.94f,white(),JGETEXT_CENTER,390);
         if (progress.unlockedDeck)
             write(with(progress.copiedCards ? _("%s joins your opponents, and their deck is yours too") : _("New opponent    %s"),progress.unlockedDeckName),
                 240,217,.9f,gold(),JGETEXT_CENTER,425);

@@ -85,6 +85,7 @@ public:
         return state;
     }
 
+    bool isOpen() const { return Open == state; }
     bool covers(const Pos * object) const; //is it under the open hand?
 
     HandLimitor* limitor;

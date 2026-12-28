@@ -1,0 +1,13 @@
+include mtg.txt
+[INIT]
+mode=mtg
+secondmain
+[PLAYER1]
+life:2
+inplay:trained armodon,forest,forest,forest
+library:forest,forest,forest,forest,forest
+[PLAYER2]
+life:3
+inplay:goblin raider,mountain,mountain
+library:mountain,mountain,mountain,mountain,mountain
+auto=lord(creature|mybattlefield) mustattack
