@@ -24,7 +24,7 @@ Command Tower (*) * 1
 Conclave Mentor (*) * 1
 Cultivate (*) * 1
 Death's Presence (*) * 1
-Defiler of Vigor (*) * 1
+Forgotten Ancient (*) * 1
 Dusk Legion Duelist (*) * 1
 Enduring Scalelord (*) * 1
 Evolution Sage (*) * 1
@@ -71,7 +71,7 @@ Plains (CMM) (*) * 4
 Pledge of Unity (*) * 1
 Rampant Growth (*) * 1
 Renata, Called to the Hunt (*) * 1
-Resourceful Defense (*) * 1
+Juniper Order Ranger (*) * 1
 Rhythm of the Wild (*) * 1
 Shalai, Voice of Plenty (*) * 1
 Sol Ring (*) * 1

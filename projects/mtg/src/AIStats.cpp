@@ -144,8 +144,12 @@ AIStat * AIStats::find(MTGCard * source)
     return NULL;
 }
 
+bool AIStats::onDisk = true;
+
 void AIStats::load(char * filename)
 {
+    if (!onDisk)
+        return;
     std::string contents;
     if (JFileSystem::GetInstance()->readIntoString(filename, contents))
     {
@@ -169,6 +173,8 @@ void AIStats::load(char * filename)
 }
 void AIStats::save()
 {
+    if (!onDisk)
+        return;
     std::ofstream file;
     if (JFileSystem::GetInstance()->openForWrite(file, filename))
     {

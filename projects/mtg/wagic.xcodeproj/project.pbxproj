@@ -90,6 +90,8 @@
 		12059DC714980B7300DAC43B /* GameStateMenu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377131291C60500B9016A /* GameStateMenu.cpp */; };
 		12059DC814980B7300DAC43B /* GameStateOptions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377141291C60500B9016A /* GameStateOptions.cpp */; };
 		12059DC914980B7300DAC43B /* GameStateShop.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377151291C60500B9016A /* GameStateShop.cpp */; };
+		FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
+		E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
@@ -328,6 +330,8 @@
 		CEA3777D1291C60500B9016A /* GameStateMenu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377131291C60500B9016A /* GameStateMenu.cpp */; };
 		CEA3777E1291C60500B9016A /* GameStateOptions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377141291C60500B9016A /* GameStateOptions.cpp */; };
 		CEA3777F1291C60500B9016A /* GameStateShop.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377151291C60500B9016A /* GameStateShop.cpp */; };
+		915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
+		46048D8D53817746F98DB78C /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
@@ -637,6 +641,8 @@
 		CEA376AA1291C60500B9016A /* GameStateMenu.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateMenu.h; sourceTree = "<group>"; };
 		CEA376AB1291C60500B9016A /* GameStateOptions.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateOptions.h; sourceTree = "<group>"; };
 		CEA376AC1291C60500B9016A /* GameStateShop.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateShop.h; sourceTree = "<group>"; };
+		776CE68923725DE77C09D35E /* AICombat.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AICombat.h; sourceTree = "<group>"; };
+		0CBA497D1CC3520573C37EFD /* AIParams.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AIParams.h; sourceTree = "<group>"; };
 		99AE398D64AF26F796FB4367 /* AutoMana.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AutoMana.h; sourceTree = "<group>"; };
 		D7B0EE002D371BA04E9BE912 /* CardRefs.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardRefs.h; sourceTree = "<group>"; };
 		5EEB6C46085D469A53607AE7 /* SavedFiles.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = SavedFiles.h; sourceTree = "<group>"; };
@@ -742,6 +748,8 @@
 		CEA377131291C60500B9016A /* GameStateMenu.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateMenu.cpp; sourceTree = "<group>"; };
 		CEA377141291C60500B9016A /* GameStateOptions.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateOptions.cpp; sourceTree = "<group>"; };
 		CEA377151291C60500B9016A /* GameStateShop.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateShop.cpp; sourceTree = "<group>"; };
+		CB869B85995F66EEB14682C6 /* AIChoices.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AIChoices.cpp; sourceTree = "<group>"; };
+		470316F7378471B65128366E /* AICombat.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AICombat.cpp; sourceTree = "<group>"; };
 		25C25BE900256E4257F00B6B /* AutoMana.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AutoMana.cpp; sourceTree = "<group>"; };
 		B64CC4318E31A759CF8542C7 /* CardRefs.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardRefs.cpp; sourceTree = "<group>"; };
 		B806BC8737B786393621675C /* WParsedInt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WParsedInt.cpp; sourceTree = "<group>"; };
@@ -1338,6 +1346,8 @@
 				CEA376AA1291C60500B9016A /* GameStateMenu.h */,
 				CEA376AB1291C60500B9016A /* GameStateOptions.h */,
 				CEA376AC1291C60500B9016A /* GameStateShop.h */,
+				776CE68923725DE77C09D35E /* AICombat.h */,
+				0CBA497D1CC3520573C37EFD /* AIParams.h */,
 				99AE398D64AF26F796FB4367 /* AutoMana.h */,
 				D7B0EE002D371BA04E9BE912 /* CardRefs.h */,
 				5EEB6C46085D469A53607AE7 /* SavedFiles.h */,
@@ -1465,6 +1475,8 @@
 				CEA377131291C60500B9016A /* GameStateMenu.cpp */,
 				CEA377141291C60500B9016A /* GameStateOptions.cpp */,
 				CEA377151291C60500B9016A /* GameStateShop.cpp */,
+				CB869B85995F66EEB14682C6 /* AIChoices.cpp */,
+				470316F7378471B65128366E /* AICombat.cpp */,
 				25C25BE900256E4257F00B6B /* AutoMana.cpp */,
 				B64CC4318E31A759CF8542C7 /* CardRefs.cpp */,
 				B806BC8737B786393621675C /* WParsedInt.cpp */,
@@ -1861,6 +1873,8 @@
 				12059DC714980B7300DAC43B /* GameStateMenu.cpp in Sources */,
 				12059DC814980B7300DAC43B /* GameStateOptions.cpp in Sources */,
 				12059DC914980B7300DAC43B /* GameStateShop.cpp in Sources */,
+				FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */,
+				E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */,
 				341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */,
 				E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */,
 				75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */,
@@ -2042,6 +2056,8 @@
 				CEA3777D1291C60500B9016A /* GameStateMenu.cpp in Sources */,
 				CEA3777E1291C60500B9016A /* GameStateOptions.cpp in Sources */,
 				CEA3777F1291C60500B9016A /* GameStateShop.cpp in Sources */,
+				915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */,
+				46048D8D53817746F98DB78C /* AICombat.cpp in Sources */,
 				E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */,
 				9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */,
 				9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */,

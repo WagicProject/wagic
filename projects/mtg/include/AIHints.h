@@ -33,6 +33,8 @@ public:
     vector<string>casting;
     map<string,string>cardTargets;
     string manaNeeded;
+    //plan(a|b;c): the deck wins with (a or b) and c
+    vector<vector<string> > plan;
     int mSourceId;
     AIHint(string line);
 };
@@ -62,6 +64,7 @@ public:
     bool HintSaysItsForCombo(GameObserver* observer,MTGCardInstance * card = NULL);
     bool canWeCombo(GameObserver* observer,MTGCardInstance * card = NULL,AIPlayerBaka * Ai = NULL);
     vector<string> mCastOrder();
+    const vector<vector<string> > * planWith(const string& name, size_t& piece);
     void add(string line);
     ~AIHints();
 };

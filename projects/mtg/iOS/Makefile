@@ -32,6 +32,8 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/ActionElement.cpp\
     ../src/ActionLayer.cpp\
     ../src/ActionStack.cpp\
+    ../src/AIChoices.cpp\
+    ../src/AICombat.cpp\
     ../src/AIHints.cpp\
     ../src/AIMomirPlayer.cpp\
     ../src/AIPlayer.cpp\

@@ -59,6 +59,8 @@ SOURCES += \
         src/AIMomirPlayer.cpp\
         src/AIPlayer.cpp\
         src/AIPlayerBaka.cpp\
+        src/AICombat.cpp\
+        src/AIChoices.cpp\
         src/AIStats.cpp\
         src/CardRefs.cpp\
         src/AllAbilities.cpp\
@@ -181,6 +183,8 @@ HEADERS  += \
         include/ModRules.h\
         include/AIHints.h\
         include/AIPlayerBaka.h\
+        include/AICombat.h\
+        include/AIParams.h\
         include/AIPlayerBakaB.h\
         include/DeckEditorMenu.h\
         include/WResourceManagerImpl.h\

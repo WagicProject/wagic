@@ -3,10 +3,12 @@
 
 #include "AIPlayer.h"
 #include "AllAbilities.h"
+#include "AIParams.h"
 
 class AIStats;
 class AIHints;
 class AIHint;
+class Spell;
 
 
 //Would love to define those classes as private nested classes inside of AIPlayerBaka, but they are used by AIHints (which itself should be known only by AIPlayerBaka anyways)
@@ -74,10 +76,14 @@ class AIPlayerBaka: public AIPlayer{
     virtual int interruptIfICan();
     virtual int chooseAttackers();
     virtual int chooseBlockers();
+    int chooseAttackersByFight();
+    int chooseBlockersByFight();
+    void keepBestTarget(TargetChooser * tc, vector<Targetable*>& targets, bool mine);
     int finishTargets(TargetChooser * tc);
     void keepWithinTotal(TargetChooser * tc, vector<Targetable*>& targets);
     void keepDifferentNames(vector<Targetable*>& targets);
     enum { kMostActsInAStep = 60 };
+    virtual int mostActs() const { return kMostActsInAStep; }
     int mActsTurn, mActsPhase, mActs; //how many things were done in this step of this turn
     virtual int canFirstStrikeKill(MTGCardInstance * card, MTGCardInstance *ennemy);
     virtual int effectBadOrGood(MTGCardInstance * card, int mode = MODE_PUTINTOPLAY, TargetChooser * tc = NULL);
@@ -91,6 +97,8 @@ class AIPlayerBaka: public AIPlayer{
 
     virtual vector<MTGAbility*> canPayMana(MTGCardInstance * card, ManaCost * mCost, int anytypeofmana);
     virtual vector<MTGAbility*> canPayMana(MTGCardInstance * card, ManaCost * mCost, int anytypeofmana, map<MTGCardInstance*, bool> &usedCards, bool searchingAgain = false);
+    //the lands (and other sources of mana) to tap for a cost; empty: it cannot be paid, or is paid from the mana pool (AIChoices.cpp)
+    vector<MTGAbility*> findPayment(MTGCardInstance * card, ManaCost * cost, int anytypeofmana);
     virtual vector<MTGAbility*> canPaySunBurst(ManaCost * mCost = NULL);
 
     virtual MTGCardInstance * chooseCard(TargetChooser * tc, MTGCardInstance * source, int random = 0);
@@ -108,6 +116,26 @@ class AIPlayerBaka: public AIPlayer{
     float timer;
     virtual MTGCardInstance * FindCardToPlay(ManaCost * potentialMana, const char * type);
     vector<MTGCardInstance*>comboCards;
+
+    //What to do beyond "the most expensive card I can pay" (AIChoices.cpp)
+    enum { ROLE_NONE, ROLE_COUNTER, ROLE_FOG, ROLE_WIPE, ROLE_REMOVAL, ROLE_TRICK, ROLE_DRAW };
+    int roleOf(MTGCardInstance * card);
+    bool answer(); //somebody did something, or a step of a turn ends: do I play a card from my hand? false: no
+    MTGCardInstance * planMain(ManaCost * mana); //a card that comes before all others in my main phase
+    MTGCardInstance * chooseLand(ManaCost * mana);
+    MTGCardInstance * tryCard(ManaCost * mana, MTGCardInstance * card); //the card if it can be played now (gotPayments: how), else NULL
+    bool castCard(MTGCardInstance * card); //pays for it and clicks it
+    bool notNow(MTGCardInstance * card); //the search for a card passes over this one
+    float wipeGain(MTGCardInstance * card, int x); //creatures they lose minus creatures I lose
+    int incomingDamage();
+    MTGCardInstance * mOnly; //the search looks at this card alone, and is sure about it
+    int mFogTurn; //the turn in which I last played a fog: one is enough
+    bool mIgnoreHints; //the card has a better reason to be played than the hints of the deck
+    float landWorth(MTGCardInstance * land, bool useNow); //what this land adds to the ones I have
+    const vector<vector<string> > * planOf(MTGCardInstance * card, size_t& piece); //the plan this card is a piece of
+    bool pieceComesFirst(MTGCardInstance * card);
+    MTGCardInstance * startCombo(ManaCost * mana); //the first card of the combo in comboHint, if it can be paid
+    bool mSearching; //tryCard is at work
 
     //used by MomirPlayer, hence protected instead of private
     virtual int getEfficiency(OrderedAIAction * action);
@@ -136,6 +164,7 @@ class AIPlayerBaka: public AIPlayer{
     }; // Possbile alternative costs to be used for AI.
 
     vector<MTGAbility*>gotPayments;
+    AIParams params; //what this player may do and how it weighs things
 
     AIPlayerBaka(GameObserver *observer, string deckFile, string deckfileSmall, string avatarFile, MTGDeck * deck = NULL);
     AIHint * comboHint;
