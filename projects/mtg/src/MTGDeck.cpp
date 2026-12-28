@@ -1449,9 +1449,11 @@ int MTGDeck::save(const string& destFileName, bool useExpandedDescriptions, cons
         }
 
         file.close();
-        JFileSystem::GetInstance()->Rename(tmp, destFileName);
+        if (!file.fail()) //a full memory card: what is there already is better than half of the new one
+            return JFileSystem::GetInstance()->Rename(tmp, destFileName) ? 1 : 0;
+        JFileSystem::GetInstance()->Remove(tmp);
     }
-    return 1;
+    return 0;
 }
 
 /***
