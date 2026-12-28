@@ -310,7 +310,7 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
         return formattedText;
 
     std::string::size_type found = text.find_first_of("{}");
-    if(!noremove)
+    if(!noremove && neofont) //else the cards draw them as pictures
     {
         while (found != string::npos)
         {
@@ -318,6 +318,14 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
             found = text.find_first_of("{}", found + 1);
         }
     }
+    else if (!noremove) //"{(g/w)}" as "{g/w}": a line may end after a )
+        for (; found != string::npos; found = text.find_first_of("{}", found + 1))
+            while (text[found] == '{' && found + 1 < text.size() && text[found + 1] != '}')
+            {
+                const std::string::size_type bracket = text.find_first_of("()}", found + 1);
+                if (bracket == string::npos || text[bracket] == '}') break;
+                text.erase(bracket, 1);
+            }
     int defL = noremove?44:0;
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAGIC_FONT);
     mFont->FormatText(text, formattedText, defL);

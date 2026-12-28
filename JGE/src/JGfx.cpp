@@ -9,6 +9,7 @@
 //-------------------------------------------------------------------------------------
 
 #include <malloc.h>
+#include <algorithm>
 #include <pspgu.h>
 #include <pspgum.h>
 #include <fastmath.h>
@@ -2165,13 +2166,14 @@ void JRenderer::DrawRoundRect( float x1,float y1, float w,float h,float radius,P
 		float nextq = q+1;
 		if(i<0)
 		{
+			//(beyond the radius there is no root: a line was drawn across the whole screen)
 			q=(float)sqrt(radius*radius - (-i)*(-i));
-			nextq=(float)sqrt(radius*radius - (-i+1)*(-i+1));
+			nextq=(float)sqrt(std::max(0.0f, radius*radius - (-i+1)*(-i+1)));
 		}
 		else if (i > y2-y1)
 		{
-			q=(float)sqrt(radius*radius - (i-(y2-y1))*(i-(y2-y1)));
-			nextq=(float)sqrt(radius*radius - (i+1-(y2-y1))*(i+1-(y2-y1)));
+			q=(float)sqrt(std::max(0.0f, radius*radius - (i-(y2-y1))*(i-(y2-y1))));
+			nextq=(float)sqrt(std::max(0.0f, radius*radius - (i+1-(y2-y1))*(i+1-(y2-y1))));
 		}
 		if (nextq == q) nextq = q+1;
 		if (i==-radius || i == y2-y1+radius-1){
