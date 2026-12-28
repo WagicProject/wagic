@@ -26,7 +26,7 @@ OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/Subtypes.o objs/TargetChooser.o objs/TargetsList.o\
 	objs/ThisDescriptor.o objs/Token.o objs/Translate.o objs/TranslateKeys.o\
 	objs/Trash.o objs/utils.o objs/WEvent.o objs/WResourceManager.o\
-	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o objs/Challenges.o objs/CoverArt.o objs/BinderCover.o objs/DeckBoxes.o objs/Personalize.o objs/DuelFacts.o\
+	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o objs/Challenges.o objs/Draft.o objs/DraftView.o objs/CoverArt.o objs/BinderCover.o objs/DeckBoxes.o objs/Personalize.o objs/GameStateDraft.o objs/DuelFacts.o\
 	objs/WFont.o objs/WParsedInt.o objs/BoosterOpening.o objs/WonDeck.o objs/CardBurn.o objs/Binders.o objs/GameStateBinders.o objs/UnlockProgress.o objs/GuiImpact.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/PlayScreen.o objs/DeckView.o objs/DeckShare.o
 DEPS = $(patsubst objs/%.o, deps/%.d, $(OBJS))
 

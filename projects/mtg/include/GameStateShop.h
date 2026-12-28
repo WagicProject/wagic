@@ -123,6 +123,10 @@ private:
     string descPurchase(int controlId, bool tiny = false);
 public:
     GameStateShop(GameApp* parent);
+    //Notes the new cards of a pack for the binders, gives a foil with some luck, and makes the scene of its opening (NULL: the player
+    //skips these). Before the cards are added to the collection
+    static BoosterOpening * openPack(const string& name, MTGDeck * booster, PlayerData * playerdata, DeckDataWrapper * myCollection, bool dream,
+        MTGCard ** foilReward = NULL, int * dreamFoils = NULL);
     virtual ~GameStateShop();
     virtual void Start();
     virtual void End();

@@ -1060,6 +1060,11 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
             if (!s.size()) continue;
             if (s[0] == '#')
             {
+                if (isCollection && s.compare(0, 6, "#SWAP:") == 0)
+                {
+                    tradeReceipts.push_back(s);
+                    continue;
+                }
                 if (isCollection && s.compare(0, 6, "#FOIL:") == 0)
                 {
                     std::istringstream entry(s.substr(6));
@@ -1544,6 +1549,8 @@ int MTGDeck::save(const string& destFileName, bool useExpandedDescriptions, cons
         for (std::set<int>::const_iterator it = foilPrintings.begin(); it != foilPrintings.end(); ++it)
             file << "#FOIL:" << *it << '\n';
 
+        for (size_t i = 0; i < tradeReceipts.size(); ++i)
+            file << tradeReceipts[i] << '\n';
         //save sideboards
         if(Sideboard.size())
         {

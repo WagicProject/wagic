@@ -35,7 +35,8 @@ struct DuelSetup
     int deckId;
     bool premade; //one of the ready-made decks, for a player who has none
     int opponent; //the number of the deck, or GameStateDuel::MENUITEM_EVIL_TWIN
-    DuelSetup() : valid(false), match(CNOGMENU_ITEM_SINGLE_GAME), deckId(0), premade(false), opponent(0) {}
+    bool draft; //the next duel of the draft: both decks come from there
+    DuelSetup() : valid(false), match(CNOGMENU_ITEM_SINGLE_GAME), deckId(0), premade(false), opponent(0), draft(false) {}
 };
 
 #endif

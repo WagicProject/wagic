@@ -102,8 +102,11 @@
 		19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
 		12F6AFFF9FDE8E3800F5AB5B /* DeckBoxes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */; };
 		E25F59E37C5A57A68AD133FB /* DeckShare.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB708ED7C99D6B737A3C451D /* DeckShare.cpp */; };
+		B17E2F6474A4E597E07C5B88 /* Draft.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F90BCD934E29BFDF3F811E7E /* Draft.cpp */; };
+		6EB350A6D9050D354F8BDBBF /* DraftView.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F472E8B2CB3DA855CA00424 /* DraftView.cpp */; };
 		3996E561E94BFD2B32C36BA5 /* DuelFacts.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */; };
 		EFBB44E944D2AFF1352353DD /* GameStateBinders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 16C8872133F1DC2D93180114 /* GameStateBinders.cpp */; };
+		BBBF90E6AA3B437C77580F0A /* GameStateDraft.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8DBF542F6C2234BAFC6E84F5 /* GameStateDraft.cpp */; };
 		514DFA94B3B9B77D95E63DB9 /* WonDeck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F2C41B73F875D115E2C878C8 /* WonDeck.cpp */; };
 		696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
@@ -357,8 +360,11 @@
 		5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
 		179EC33A3856FAC7AD2B533B /* DeckBoxes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */; };
 		709C46C95BC133FF8693CD62 /* DeckShare.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB708ED7C99D6B737A3C451D /* DeckShare.cpp */; };
+		F10596CDF13878C530B35FDF /* Draft.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F90BCD934E29BFDF3F811E7E /* Draft.cpp */; };
+		6523BE824DA1C0A40F5C1FD9 /* DraftView.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F472E8B2CB3DA855CA00424 /* DraftView.cpp */; };
 		61075C5578C3BE85D2E786EA /* DuelFacts.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */; };
 		91D4A03293AF7544F66AB093 /* GameStateBinders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 16C8872133F1DC2D93180114 /* GameStateBinders.cpp */; };
+		5F53C7472A8CD5003142E62E /* GameStateDraft.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8DBF542F6C2234BAFC6E84F5 /* GameStateDraft.cpp */; };
 		6D3B91043CDA019D8165B38E /* WonDeck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F2C41B73F875D115E2C878C8 /* WonDeck.cpp */; };
 		6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
@@ -683,8 +689,11 @@
 		614CCE760FC681A22679F6A6 /* CoverArt.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CoverArt.h; sourceTree = "<group>"; };
 		FDE00519466F255E6B15B646 /* DeckBoxes.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DeckBoxes.h; sourceTree = "<group>"; };
 		F3F0C0E4E05BB1674B4A35BE /* DeckShare.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DeckShare.h; sourceTree = "<group>"; };
+		D7F8073E712F73A9293EC8F5 /* Draft.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Draft.h; sourceTree = "<group>"; };
+		81564C0E172B38887491243A /* DraftView.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DraftView.h; sourceTree = "<group>"; };
 		32A592A3CF4AA5D6AB39295D /* DuelFacts.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DuelFacts.h; sourceTree = "<group>"; };
 		7BD849DC15DC2701DCF11C82 /* GameStateBinders.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateBinders.h; sourceTree = "<group>"; };
+		5255BE248E15076051927686 /* GameStateDraft.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateDraft.h; sourceTree = "<group>"; };
 		027C07B21CDB713C2715D552 /* WonDeck.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = WonDeck.h; sourceTree = "<group>"; };
 		35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GuiImpact.h; sourceTree = "<group>"; };
 		71E251E74EEF9E866317C740 /* MenuSound.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = MenuSound.h; sourceTree = "<group>"; };
@@ -805,8 +814,11 @@
 		6FF5B241485147CF3F5E26FC /* CoverArt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CoverArt.cpp; sourceTree = "<group>"; };
 		F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DeckBoxes.cpp; sourceTree = "<group>"; };
 		AB708ED7C99D6B737A3C451D /* DeckShare.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DeckShare.cpp; sourceTree = "<group>"; };
+		F90BCD934E29BFDF3F811E7E /* Draft.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Draft.cpp; sourceTree = "<group>"; };
+		7F472E8B2CB3DA855CA00424 /* DraftView.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DraftView.cpp; sourceTree = "<group>"; };
 		ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DuelFacts.cpp; sourceTree = "<group>"; };
 		16C8872133F1DC2D93180114 /* GameStateBinders.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateBinders.cpp; sourceTree = "<group>"; };
+		8DBF542F6C2234BAFC6E84F5 /* GameStateDraft.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateDraft.cpp; sourceTree = "<group>"; };
 		F2C41B73F875D115E2C878C8 /* WonDeck.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WonDeck.cpp; sourceTree = "<group>"; };
 		DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GuiImpact.cpp; sourceTree = "<group>"; };
 		5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = MenuSound.cpp; sourceTree = "<group>"; };
@@ -1418,8 +1430,11 @@
 				614CCE760FC681A22679F6A6 /* CoverArt.h */,
 				FDE00519466F255E6B15B646 /* DeckBoxes.h */,
 				F3F0C0E4E05BB1674B4A35BE /* DeckShare.h */,
+				D7F8073E712F73A9293EC8F5 /* Draft.h */,
+				81564C0E172B38887491243A /* DraftView.h */,
 				32A592A3CF4AA5D6AB39295D /* DuelFacts.h */,
 				7BD849DC15DC2701DCF11C82 /* GameStateBinders.h */,
+				5255BE248E15076051927686 /* GameStateDraft.h */,
 				027C07B21CDB713C2715D552 /* WonDeck.h */,
 				35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */,
 				71E251E74EEF9E866317C740 /* MenuSound.h */,
@@ -1562,8 +1577,11 @@
 				6FF5B241485147CF3F5E26FC /* CoverArt.cpp */,
 				F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */,
 				AB708ED7C99D6B737A3C451D /* DeckShare.cpp */,
+				F90BCD934E29BFDF3F811E7E /* Draft.cpp */,
+				7F472E8B2CB3DA855CA00424 /* DraftView.cpp */,
 				ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */,
 				16C8872133F1DC2D93180114 /* GameStateBinders.cpp */,
+				8DBF542F6C2234BAFC6E84F5 /* GameStateDraft.cpp */,
 				F2C41B73F875D115E2C878C8 /* WonDeck.cpp */,
 				DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */,
 				5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */,
@@ -1975,8 +1993,11 @@
 				19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */,
 				12F6AFFF9FDE8E3800F5AB5B /* DeckBoxes.cpp in Sources */,
 				E25F59E37C5A57A68AD133FB /* DeckShare.cpp in Sources */,
+				B17E2F6474A4E597E07C5B88 /* Draft.cpp in Sources */,
+				6EB350A6D9050D354F8BDBBF /* DraftView.cpp in Sources */,
 				3996E561E94BFD2B32C36BA5 /* DuelFacts.cpp in Sources */,
 				EFBB44E944D2AFF1352353DD /* GameStateBinders.cpp in Sources */,
+				BBBF90E6AA3B437C77580F0A /* GameStateDraft.cpp in Sources */,
 				514DFA94B3B9B77D95E63DB9 /* WonDeck.cpp in Sources */,
 				696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */,
 				22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */,
@@ -2173,8 +2194,11 @@
 				5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */,
 				179EC33A3856FAC7AD2B533B /* DeckBoxes.cpp in Sources */,
 				709C46C95BC133FF8693CD62 /* DeckShare.cpp in Sources */,
+				F10596CDF13878C530B35FDF /* Draft.cpp in Sources */,
+				6523BE824DA1C0A40F5C1FD9 /* DraftView.cpp in Sources */,
 				61075C5578C3BE85D2E786EA /* DuelFacts.cpp in Sources */,
 				91D4A03293AF7544F66AB093 /* GameStateBinders.cpp in Sources */,
+				5F53C7472A8CD5003142E62E /* GameStateDraft.cpp in Sources */,
 				6D3B91043CDA019D8165B38E /* WonDeck.cpp in Sources */,
 				6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */,
 				D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */,

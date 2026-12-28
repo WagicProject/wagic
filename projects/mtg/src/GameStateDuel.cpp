@@ -20,6 +20,8 @@
 #include "Rules.h"
 #include "ModRules.h"
 #include "GameApp.h"
+#include "AIPlayerBaka.h"
+#include "GameStateDraft.h"
 
 #ifdef TESTSUITE
 #include "TestSuiteAI.h"
@@ -140,6 +142,7 @@ GameState(parent, "duel")
     mGamePhase = DUEL_STATE_UNSET;
     challenges = NULL;
     mChallengesOn = false;
+    mDraftDuel = false;
     rematchDecks[0].valid = rematchDecks[1].valid = false;
     gameOverChoice = 0;
 
@@ -189,6 +192,7 @@ void GameStateDuel::Start()
 
     SAFE_DELETE(challenges);
     mChallengesOn = false;
+    mDraftDuel = false;
 
 #ifdef NETWORK_SUPPORT
     if(!mParent->mpNetwork) {
@@ -233,6 +237,12 @@ void GameStateDuel::Start()
     }
 
     menu = NULL;
+    if (setup.valid && setup.draft)
+    {
+        beginDraftDuel();
+        mEngine->ResetInput();
+        return;
+    }
     if (setup.valid)
     {
         begin(setup);
@@ -349,6 +359,40 @@ void GameStateDuel::begin(const DuelSetup& setup)
     setGamePhase(DUEL_STATE_PLAY);
 }
 
+//The player's draft deck against that of the next opponent at the table
+void GameStateDuel::beginDraftDuel()
+{
+    Draft draft;
+    if (!draft.load(GameStateDraft::file()) || draft.duel() == Draft::DUELS)
+    {
+        mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+        setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
+        return;
+    }
+    mDraftDuel = true;
+    if (hasMatchMenu())
+        setMatch(CNOGMENU_ITEM_SINGLE_GAME);
+    const int foe = draft.foes[draft.duel()];
+    MTGDeck * mine = draft.makeDeck(draft.deck, _("Your draft deck"));
+    game->loadPlayer(0, NEW HumanPlayer(game, "draft_you", "draft_you", true, mine)); //true: no statistics are kept, as for a ready-made deck
+    MTGDeck * theirs = draft.makeDeck(draft.brain.build(draft.picks[foe]), draft.foeName(foe));
+    AIPlayerBaka * player = NEW AIPlayerBaka(game, "draft_foe", "draft_foe", draft.foeAvatar(foe), theirs);
+    player->deckId = 0;
+    game->loadPlayer(1, player);
+    OpponentsDeckid = 0;
+    setAISpeed();
+    setGamePhase(DUEL_STATE_PLAY);
+}
+
+void GameStateDuel::endDraftDuel()
+{
+    Draft draft;
+    if (!mDraftDuel || !draft.load(GameStateDraft::file()) || draft.duel() == Draft::DUELS)
+        return;
+    draft.results[draft.duel()] = game->didWin(game->players[0]) ? 1 : -1;
+    draft.save(GameStateDraft::file());
+}
+
 int GameStateDuel::createPlayerDeckMenu()
 {
     SAFE_DELETE(deckmenu);
@@ -455,6 +499,11 @@ void GameStateDuel::updateRewards(float dt)
     {
         if (key == JGE_BTN_OK) mSetChooser = NEW SetChooser();
     }
+    else if (mDraftDuel)
+    {
+        if (key == JGE_BTN_OK || key == JGE_BTN_SEC)
+            mParent->SetNextState(GAME_STATE_DRAFT);
+    }
     else if (key == JGE_BTN_CANCEL && canChallenge())
     {
         OpponentsDeckid = rematchDecks[1].number = credits->progress.challenger;
@@ -476,6 +525,11 @@ void GameStateDuel::renderRewardActions()
         SimpleMenu::RenderButtonHint(JGE_BTN_OK, skip ? _("Show total") : _("Choose a new set"), skip ? 196 : 173, 248);
         return;
     }
+    if (mDraftDuel)
+    {
+        SimpleMenu::RenderButtonHint(JGE_BTN_OK, _("Back to the draft"), 186, 248);
+        return;
+    }
     SimpleMenu::RenderButtonHint(JGE_BTN_OK, rematchDecks[0].valid && rematchDecks[1].valid ? _("Rematch") : _("Play again"), 66, 248);
     SimpleMenu::RenderButtonHint(JGE_BTN_PRI, _("Next duel"), 200, 248);
     SimpleMenu::RenderButtonHint(JGE_BTN_SEC, _("Home"), 354, 248);
@@ -491,6 +545,12 @@ void GameStateDuel::afterEndScreen()
         if (!mSetChooser->empty())
             return;
         SAFE_DELETE(mSetChooser);
+    }
+
+    if (mDraftDuel)
+    {
+        mParent->SetNextState(GAME_STATE_DRAFT);
+        return;
     }
 
     int challenger = credits ? credits->progress.challenger : 0;
@@ -1260,6 +1320,7 @@ void GameStateDuel::Update(float dt)
                 if (game->players[1]->playMode != Player::MODE_TEST_SUITE)
                 {
                     credits->compute(game, mParent, mChallengesOn ? challenges : NULL);
+                    endDraftDuel();
                     if (!options[Options::DISABLEIMPACT].number)
                         WResourceManager::Instance()->PlaySample(game->didWin(game->players[0]) ? "card_rare.wav" : "defeat.wav");
                 }
@@ -1371,7 +1432,7 @@ void GameStateDuel::Update(float dt)
                 }
                 if (mChallengesOn && challenges->canRetry())
                     menu->Add(MENUITEM_START_AGAIN, "Start again");
-                menu->Add(MENUITEM_MAIN_MENU, "Back to main menu"); //leaves the duel: far from "Continue"
+                menu->Add(MENUITEM_MAIN_MENU, mDraftDuel ? "Leave the duel" : "Back to main menu"); //leaves the duel: far from "Continue"
             }
             setGamePhase(DUEL_STATE_MENU);
         }
@@ -1456,7 +1517,7 @@ void GameStateDuel::Update(float dt)
                 SAFE_DELETE(menu);
             }
         }
-        mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+        mParent->DoTransition(TRANSITION_FADE, mDraftDuel ? GAME_STATE_DRAFT : GAME_STATE_MENU); //a draft duel that was left can be played again
 
         break;
     case DUEL_STATE_END:

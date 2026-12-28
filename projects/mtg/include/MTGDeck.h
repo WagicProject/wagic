@@ -259,6 +259,8 @@ public:
     map<int, int> cards;
     // Permanent cosmetic unlocks by printing ID, used by the profile collection.
     std::set<int> foilPrintings;
+    // Local receipts tell which cards of a draft were handed over already.
+    vector<string> tradeReceipts;
     string meta_desc;
     string meta_name;
     bool meta_commander;

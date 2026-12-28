@@ -42,6 +42,9 @@ public:
     /// The binder of a set of this pack, as it was before the pack: cards the player has, cards in all
     void addBinder(int setId, int have, int total);
     bool isFinished() const { return mStage == DONE; }
+    bool isSealed() const { return mStage == SEALED; }
+    /// A pack of a draft: it is over when the wrapper is gone, the cards are laid out by the draft
+    void onlyWrapper() { mOnlyWrapper = true; }
     /// A color of the rainbow, "at" goes round from 0 to 1
     static PIXEL_TYPE rainbow(float at, float alpha);
     static const char * const kFoilSound;
@@ -70,6 +73,7 @@ private:
     std::string mPackName;
     std::string mPicture; //file name, empty if there is no picture to show
     bool mMeasured; //the picture was there, and gave the pack its size
+    bool mOnlyWrapper;
     bool mParty; //foils are celebrated
     bool mSung; //the fanfare of this foil was played
     size_t mFoil; //the place of the first foil; mPulls.size() if there is none
