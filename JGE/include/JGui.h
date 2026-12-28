@@ -104,6 +104,8 @@ public:
     enum { SOUND_MOVE, SOUND_CHOOSE, SOUND_BACK };
     static void (*sSound)(int what); //told what the player just did in a list; NULL: nobody listens
 
+    void listen(JGE* engine) { mEngine = engine; } //NULL: the buttons are not for this one
+
     vector<JGuiObject*> mObjects;
 
     vector<JGuiObject*> mButtons;

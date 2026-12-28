@@ -215,7 +215,7 @@ static bool hasDuelFoil(MTGCardInstance * card, GameObserver * game)
 {
     return game && !game->foilPrintings.empty() && card->owner && card->model
         && !card->isToken && !card->morphed && !card->hasCopiedToken
-        && game->getPlayersNumber() == 2 && card->owner == game->players[0]
+        && game->getPlayersNumber() == 2 && card->owner == game->localPlayer()
         && game->foilPrintings.count(card->model->getMTGId());
 }
 

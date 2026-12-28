@@ -150,6 +150,7 @@ MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardIns
     abilityFirst = NULL;
     abilitySecond = NULL;
     abilityString = coreAbility;
+    mUsingButton = false;
     initCD = false;
 
     afterReveal = "";
@@ -213,6 +214,8 @@ MTGRevealingCards::MTGRevealingCards(GameObserver* observer, int _id, MTGCardIns
 void MTGRevealingCards::Update(float dt)
 {
 
+    if (!initCD && game->isOnline() && game->guiOpenDisplay)
+        game->guiOpenDisplay->toggleDisplay(); //a pile somebody only looks at: it is open on one machine
     if (game->OpenedDisplay  != this->revealDisplay && !initCD)//wait your turn
     {
         //if any carddisplays are open, dont do anything until theyre closed, then wait your turn if multiple reveals trigger.
@@ -365,6 +368,9 @@ void MTGRevealingCards::Update(float dt)
             this->removeFromGame();
     }
 
+    const JButton pressed = game->mLayers->actionLayer()->takeRevealButton(revealDisplay);
+    if (pressed != JGE_BTN_NONE)
+        useButton(pressed, true);
     if (revealDisplay)
     {
         revealDisplay->Update(dt);
@@ -458,13 +464,46 @@ void MTGRevealingCards::Render()
     //(and when it has no use for them, the player who answers something needs them to go on)
     const bool idle = game->isInterrupting && (abilitySecond || choicesDone()) && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
         && !game->mLayers->actionLayer()->getCurrentTargetChooser();
-    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt))
+        && (!game->isOnline() || (source->controller() == game->localPlayer() && (!game->isInterrupting || game->isInterrupting == source->controller())));
     if (listens)
         CheckUserInput(mEngine->ReadButton());
-    if (listens)
+    if (listens && !game->isOnline())
         revealDisplay->CheckUserInput(mEngine->ReadButton());
     revealDisplay->Render();
     return;
+}
+
+//Against a friend only the player who chooses may use the buttons, and the friend's machine is told what was done with them
+bool MTGRevealingCards::CheckUserInput(JButton key)
+{
+    if (!game->isOnline())
+        return useButton(key, false);
+    if (mUsingButton || source->controller() != game->localPlayer() || !game->onlineMayActNow()
+        || (game->isInterrupting && game->isInterrupting != source->controller()))
+        return false; //also while a button is at work: what it does updates the duel, and that comes back here
+    if (game->mLayers->actionLayer()->menuObject || game->mLayers->stackLayer()->askIfWishesToInterrupt
+        || (game->isInterrupting && (abilitySecond || choicesDone()) && game->mLayers->stackLayer()->count(0, NOT_RESOLVED) && !game->mLayers->actionLayer()->getCurrentTargetChooser()))
+        return false;
+    if (game->mLayers->actionLayer()->holdKey(key))
+        return key != JGE_BTN_NONE;
+    TargetChooser * tc = game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool leaves = JGE_BTN_SEC == key || JGE_BTN_PREV == key || JGE_BTN_NEXT == key || JGE_BTN_MENU == key;
+    const bool enough = tc && (tc->targetMin == false || tc->maxtargets == TargetChooser::UNLITMITED_TARGETS);
+    if (tc ? leaves && enough : (leaves && !abilitySecond) || (JGE_BTN_OK == key && !abilitySecond) || ((leaves || JGE_BTN_OK == key) && isLeftOpen()))
+    {
+        std::ostringstream action;
+        action << "reveal " << (JGE_BTN_OK == key ? 1 : 0);
+        game->logAction(source->controller(), action.str());
+        mUsingButton = true;
+        game->mLayers->actionLayer()->useRevealButton(key);
+        mUsingButton = false;
+        return true;
+    }
+    mUsingButton = true;
+    const bool result = useButton(key, false);
+    mUsingButton = false;
+    return result;
 }
 
 bool MTGRevealingCards::choicesDone()
@@ -481,7 +520,7 @@ bool MTGRevealingCards::isLeftOpen()
         && !layer->isWaitingForAnswer() && !game->mExtraPayment && !game->mLayers->stackLayer()->count(0, NOT_RESOLVED);
 }
 
-bool MTGRevealingCards::CheckUserInput(JButton key)
+bool MTGRevealingCards::useButton(JButton key, bool remote)
 {
     if (!initCD)
         return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
@@ -541,7 +580,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
         }
         else if (!tc && !abilitySecond)//the actions of the first card have finished and we're done looking at the cards.
         {           //or the first ability was an "all(" which was not a mover ability.
-            CheckUserInput(JGE_BTN_OK);
+            useButton(JGE_BTN_OK, remote);
         }
         return false;
     }
@@ -563,7 +602,7 @@ bool MTGRevealingCards::CheckUserInput(JButton key)
 
         }
     }
-    if (revealDisplay)
+    if (revealDisplay && !remote) //a click on a card is a move of its own
         return revealDisplay->CheckUserInput(key);
     return false;
 }
@@ -639,6 +678,7 @@ MTGScryCards::MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * ca
     delayedAbilityString = "";
     revealTopAmount = 1;//scry, then reveal the top card and do effect.
 
+    mUsingButton = false;
     initCD = false;
     RevealZone = source->controller()->game->reveal;
     zone =RevealZone;
@@ -679,6 +719,8 @@ MTGScryCards::MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * ca
 
 void MTGScryCards::Update(float dt)
 {
+    if (!initCD && game->isOnline() && game->guiOpenDisplay)
+        game->guiOpenDisplay->toggleDisplay(); //a pile somebody only looks at: it is open on one machine
     if (game->OpenedDisplay != this->revealDisplay && !initCD)
         return;
     if (game->mLayers->actionLayer()->menuObject)
@@ -697,6 +739,9 @@ void MTGScryCards::Update(float dt)
         game->OpenedDisplay = revealDisplay;
         this->removeFromGame();
     }
+    const JButton pressed = game->mLayers->actionLayer()->takeRevealButton(revealDisplay);
+    if (pressed != JGE_BTN_NONE)
+        useButton(pressed, true);
     if (revealDisplay)
     {
         revealDisplay->Update(dt);
@@ -806,19 +851,53 @@ void MTGScryCards::Render()
     //(and when it has no use for them, the player who answers something needs them to go on)
     const bool idle = game->isInterrupting && abilitySecond && game->mLayers->stackLayer()->count(0, NOT_RESOLVED)
         && !game->mLayers->actionLayer()->getCurrentTargetChooser();
-    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt));
+    const bool listens = !(source->controller()->isHuman() && (idle || game->mLayers->stackLayer()->askIfWishesToInterrupt))
+        && (!game->isOnline() || (source->controller() == game->localPlayer() && (!game->isInterrupting || game->isInterrupting == source->controller())));
     if (listens)
         CheckUserInput(mEngine->ReadButton());
     if (revealDisplay)
     {
-        if (listens)
+        if (listens && !game->isOnline())
             revealDisplay->CheckUserInput(mEngine->ReadButton());
-        revealDisplay->Render();
+        if (!game->isOnline() || source->controller() == game->localPlayer())
+            revealDisplay->Render(); //the friend does not see these cards
     }
     return;
 }
 
+//Against a friend only the player who chooses may use the buttons, and the friend's machine is told what was done with them
 bool MTGScryCards::CheckUserInput(JButton key)
+{
+    if (!game->isOnline())
+        return useButton(key, false);
+    if (mUsingButton || source->controller() != game->localPlayer() || !game->onlineMayActNow()
+        || (game->isInterrupting && game->isInterrupting != source->controller()))
+        return false; //also while a button is at work: what it does updates the duel, and that comes back here
+    if (game->mLayers->actionLayer()->menuObject || game->mLayers->stackLayer()->askIfWishesToInterrupt
+        || (game->isInterrupting && abilitySecond && game->mLayers->stackLayer()->count(0, NOT_RESOLVED) && !game->mLayers->actionLayer()->getCurrentTargetChooser()))
+        return false;
+    if (game->mLayers->actionLayer()->holdKey(key))
+        return key != JGE_BTN_NONE;
+    TargetChooser * tc = game->mLayers->actionLayer()->getCurrentTargetChooser();
+    const bool leaves = JGE_BTN_SEC == key || JGE_BTN_PREV == key || JGE_BTN_NEXT == key || JGE_BTN_MENU == key;
+    const bool enough = tc && (tc->targetMin == false || tc->maxtargets == TargetChooser::UNLITMITED_TARGETS);
+    if (tc ? leaves && enough : (leaves && !abilitySecond) || (JGE_BTN_OK == key && (!abilitySecond || isOver(game, abilitySecond))))
+    {
+        std::ostringstream action;
+        action << "reveal " << (JGE_BTN_OK == key ? 1 : 0);
+        game->logAction(source->controller(), action.str());
+        mUsingButton = true;
+        game->mLayers->actionLayer()->useRevealButton(key);
+        mUsingButton = false;
+        return true;
+    }
+    mUsingButton = true;
+    const bool result = useButton(key, false);
+    mUsingButton = false;
+    return result;
+}
+
+bool MTGScryCards::useButton(JButton key, bool remote)
 {
     if (!initCD)
         return false; //another window is open, and this one waits: it took the cards away from it, and none of the two could be closed
@@ -875,7 +954,7 @@ bool MTGScryCards::CheckUserInput(JButton key)
         }
         else if (!tc && !abilitySecond)
         {           
-            CheckUserInput(JGE_BTN_OK);
+            useButton(JGE_BTN_OK, remote);
         }
         return false;
     }
@@ -938,7 +1017,7 @@ bool MTGScryCards::CheckUserInput(JButton key)
             }
         }
     }
-    if (revealDisplay)
+    if (revealDisplay && !remote) //a click on a card is a move of its own
         return revealDisplay->CheckUserInput(key);
     return false;
 }
@@ -2820,7 +2899,7 @@ MTGCardInstance * AAConjure::makeCard()
     string newName = cardNamed;
     if(newName.find(";")){//if it's a list of cards we choose one randomly (e.g. Tome of the Infinite)
         vector<string> names = split(newName, ';');
-        newName = names.at(std::rand() % names.size());
+        newName = names.at((game->isOnline() ? game->getRandomGenerator()->random() : std::rand()) % names.size()); //online: the same for both players
     }
     MTGCardInstance * card = NULL;
     MTGCard * cardData = MTGCollection()->getCardByName(newName, source->setId);
@@ -10934,7 +11013,7 @@ void AACastCard::Update(float dt)
         if(cardNamed.find("randomcard") != string::npos){ //cast a random card from collection.
             MTGCard *rndCard = NULL;
             while(!rndCard || rndCard->data->isLand())
-                rndCard = MTGCollection()->getCardById(MTGCollection()->ids.at(std::rand() % (MTGCollection()->ids).size()));
+                rndCard = MTGCollection()->getCardById(MTGCollection()->ids.at((game->isOnline() ? game->getRandomGenerator()->random() : std::rand()) % (MTGCollection()->ids).size()));
             cardNamed = rndCard->data->name;
         }
         if (cardNamed.find("imprintedcard") != string::npos)
@@ -11560,6 +11639,8 @@ bool ATutorialMessage::CheckUserInput(JButton key)
 
 void ATutorialMessage::Update(float dt)
 {
+    if (game->isOnline())
+        mDontShow = true; //no lessons in a duel against a friend: they would hold one of the two games up
     if (!game->mLayers->stackLayer()->getCurrentTutorial() && !mDontShow)
         game->mLayers->stackLayer()->setCurrentTutorial(this);
 

@@ -779,9 +779,10 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
         intValue = 0;
         WParsedInt * value = NEW WParsedInt(s.substr(7).c_str(), NULL, card);
         if(value){
+            GameObserver * duel = card ? card->getObserver() : NULL; //online: the same number for both players
             const int choices = value->getValue();
             if (choices) //"genrandtype:*:myhand" with an empty hand: 0
-                intValue = std::rand() % choices;
+                intValue = (duel && duel->isOnline() ? duel->getRandomGenerator()->random() : std::rand()) % choices;
             SAFE_DELETE(value);
         }
     }
@@ -1128,7 +1129,7 @@ void WParsedInt::init(string s, Spell * spell, MTGCardInstance * card)
     }
     else if ((s == "cursedscrollresult" || s == "magusofscrollresult") && (card->controller()->game->hand->nb_cards > 0))//return 1 if the choosen card has to give damage (e.g. Cursed Scroll, Magus od the Scroll).
     {
-        intValue = (card->controller()->game->hand->cards[std::rand() % card->controller()->game->hand->nb_cards]->name == card->name)?1:0;
+        intValue = (card->controller()->game->hand->cards[(card->getObserver() && card->getObserver()->isOnline() ? card->getObserver()->getRandomGenerator()->random() : std::rand()) % card->controller()->game->hand->nb_cards]->name == card->name)?1:0;
     }
     else if (s == "mypos" || s == "bushidopoints")//hand,exile,grave & library only (library zpos is inverted so the recent one is always the top) -- bushido point
     {

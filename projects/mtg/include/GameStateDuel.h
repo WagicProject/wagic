@@ -336,6 +336,7 @@ public:
         MENUITEM_CONFIRM_SELECT_ALL = -35,
         MENUITEM_REMATCH = -36,
         MENUITEM_NEW_DUEL = -37,
+        MENUITEM_CONCEDE = -38,
         MENUITEM_START_AGAIN = -43,
         MENUITEM_MORE_INFO = kInfoMenuID
     };

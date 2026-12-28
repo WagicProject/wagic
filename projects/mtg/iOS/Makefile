@@ -32,6 +32,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/ActionElement.cpp\
     ../src/ActionLayer.cpp\
     ../src/ActionStack.cpp\
+    ../src/AdhocTransport.cpp\
     ../src/AIChoices.cpp\
     ../src/AICombat.cpp\
     ../src/AIHints.cpp\
@@ -64,6 +65,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/DeckView.cpp\
     ../src/DuelLayers.cpp\
     ../src/ExtraCost.cpp\
+    ../src/FriendLink.cpp\
     ../src/GameApp.cpp\
     ../src/GameLauncher.cpp\
     ../src/GameObserver.cpp\
@@ -72,6 +74,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/GameStateBinders.cpp\
     ../src/GameStateDeckViewer.cpp\
     ../src/GameStateDuel.cpp\
+    ../src/GameStateFriend.cpp\
     ../src/GameStateMenu.cpp\
     ../src/GameStateOptions.cpp\
     ../src/GameStateShop.cpp\
@@ -108,6 +111,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/MTGPack.cpp\
     ../src/MTGRules.cpp\
     ../src/ObjectAnalytics.cpp\
+    ../src/OnlineDuel.cpp\
     ../src/OptionItem.cpp\
     ../src/PhaseRing.cpp\
     ../src/Player.cpp\
@@ -141,6 +145,8 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/CardBurn.cpp\
     ../src/DeckBoxes.cpp\
     ../src/Personalize.cpp\
+    ../src/Winston.cpp\
+    ../src/WinstonScreen.cpp\
     ../src/DuelFacts.cpp\
     ../src/ThisDescriptor.cpp\
     ../src/Token.cpp\

@@ -826,7 +826,7 @@ void Rules::initGame(GameObserver *g, bool currentPlayerSet)
     DebugTrace("RULES Init Game\n");
 
     //Set the current player/phase
-    if (g->currentPlayer->playMode!= Player::MODE_TEST_SUITE &&  g->mRules->gamemode!= GAME_TYPE_STORY)
+    if (g->currentPlayer->playMode!= Player::MODE_TEST_SUITE &&  g->mRules->gamemode!= GAME_TYPE_STORY && !g->isOnline())
     {
         if(OptionWhosFirst::WHO_R == options[Options::FIRSTPLAYER].number)
             initState.player = g->getRandomGenerator()->random() % 2;
@@ -837,6 +837,8 @@ void Rules::initGame(GameObserver *g, bool currentPlayerSet)
     {
         g->currentPlayerId = initState.player;
     }
+    if (g->isOnline())
+        g->currentPlayerId = g->mOnlineFirst; //both players agreed on it
     g->currentPlayer =  g->players[g->currentPlayerId];
     g->currentActionPlayer = g->currentPlayer;
     //the player decides about a mulligan before anyone has made a move, also when the computer starts

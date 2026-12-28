@@ -278,7 +278,7 @@ void DuelLayers::renderPassing()
 {
     if (!isPassingTurn() && mNoteTime <= 0)
         return;
-    const float y = 21;
+    const float y = observer->isOnline() ? 45.0f : 21.0f; //under what is said about the friend
     JRenderer::GetInstance()->FillRoundRect(120, y, 228, 10, 6, SCREEN_COLOR(226, 16, 15, 18));
     if (!isPassingTurn())
     {
@@ -295,6 +295,8 @@ void DuelLayers::Update(float dt, Player * currentPlayer)
         objects[i]->Update(dt);
 
     int isAI = currentPlayer->isAI() || currentPlayer != getObserver()->players[mPlayerViewIndex]; // Fix for 2 players hand.
+    if (!getObserver()->onlineMayActNow())
+        isAI = 1; //a move of the friend was just played: the buttons wait one frame
     if (isAI && !currentPlayer->getObserver()->isLoading() && !getObserver()->isOpeningHandAsked())
         currentPlayer->Act(dt);
 
@@ -303,7 +305,7 @@ void DuelLayers::Update(float dt, Player * currentPlayer)
 #ifdef PSP
     //the stick only looks, so it always works, unless something lies over the cards
     const bool boardInput = !observer->isLoading() && !avatars->openPile() && !action->shownWindow()
-        && !stack->isChoosing() && !combat->isOpen() && !action->menuObject && !(mQuestion && mSettle > 0);
+        && !stack->isChoosing() && !combat->isOpen() && !(action->menuObject && action->isMyMenu()) && !(mQuestion && mSettle > 0);
     mCardSelector->UpdatePointer(dt, boardInput);
     if (mCardSelector->isPointing() && mQuestion)
         stack->readOn();

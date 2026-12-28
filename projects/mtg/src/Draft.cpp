@@ -545,6 +545,27 @@ vector<int> Draft::makePack()
     return pack;
 }
 
+vector<int> Draft::makeStack(const string& setId, unsigned int seed, int count)
+{
+    vector<int> stack;
+    set = setId;
+    mState = seed ? seed : 1;
+    random(1);
+    readSet();
+    if (mPool[0].size() < PACK || mPool[1].size() < 3)
+        return stack;
+    for (int i = 0; i < count; ++i)
+    {
+        const vector<int> pack = makePack();
+        stack.insert(stack.end(), pack.begin(), pack.end());
+    }
+    for (size_t i = stack.size(); i > 1; --i)
+        std::swap(stack[i - 1], stack[random((unsigned int) i)]);
+    return stack;
+}
+
+//One pack in six has a foil, as in the shop. Which one is read from the state of the dice without throwing them: the cards of the
+//packs stay the same as before there were foils
 void Draft::deal(vector<int> * to, int * foil)
 {
     for (int i = 0; i < SEATS; ++i)

@@ -12,9 +12,10 @@
 #include "utils.h"
 #include <sstream>
 
-/** How the new screens look: dark panels with gold writing on the game's background */
+/** How the screens that go online look ("Play a friend" and others): one dark panel with gold writing on the game's background */
 namespace PanelLook
 {
+    const float kPanelX = 60, kPanelY = 44, kPanelWidth = 360, kPanelHeight = 196;
     const float kCenter = SCREEN_WIDTH_F / 2;
     const float kHintY = 254;
 
@@ -46,6 +47,24 @@ namespace PanelLook
         font->DrawString(text.c_str(), x, y, align);
         font->SetScale(DEFAULT_MAIN_FONT_SCALE);
         font->SetColor(white());
+    }
+
+    //A longer text, centered, on as many lines as it needs (up to maxLines). Returns the y under it
+    inline float writeLines(const string& text, float y, float scale, PIXEL_TYPE color, int maxLines, float lineHeight = 16)
+    {
+        WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        font->SetScale(scale);
+        vector<string> lines;
+        std::stringstream wrapped(wordWrap(text, kPanelWidth - 36, font->mFontID));
+        for (string line; std::getline(wrapped, line); ) lines.push_back(line);
+        if ((int) lines.size() > maxLines)
+        {
+            lines.resize(maxLines);
+            lines.back() += " ...";
+        }
+        for (size_t i = 0; i < lines.size(); ++i, y += lineHeight)
+            write(lines[i], kCenter, y, scale, color, JGETEXT_CENTER, kPanelWidth - 24);
+        return y;
     }
 
     inline string with(const string& text, const string& name)
@@ -121,6 +140,31 @@ namespace PanelLook
         if (right.size())
             write(right, SCREEN_WIDTH_F - left, 14, 1, white(), JGETEXT_RIGHT, 165);
         r->FillRect(0, 33, SCREEN_WIDTH_F, 1, SCREEN_COLOR(150, 138, 122, 88));
+    }
+
+    //The background, the name of the screen, a few words at the right, and the empty panel
+    inline void renderFrame(const string& title, const string& right)
+    {
+        renderBackground(110);
+        JRenderer * r = JRenderer::GetInstance();
+        titleBar(title, right);
+        SimpleMenu::RenderPanel(kPanelX, kPanelY, kPanelWidth, kPanelHeight);
+        r->FillRect(0, 246, SCREEN_WIDTH_F, 26, SCREEN_COLOR(140, 0, 0, 0));
+    }
+
+    //Numbered steps: what the player has to do outside the game
+    inline void renderSteps(const string& title, const char * const * steps, int count, const string& after)
+    {
+        write(title, kCenter, kPanelY + 14, 1.15f, gold(), JGETEXT_CENTER, kPanelWidth - 24);
+        for (int i = 0; i < count; ++i)
+        {
+            const char number[2] = { (char) ('1' + i), 0 };
+            const float y = kPanelY + 50 + i * 27;
+            JRenderer::GetInstance()->FillCircle(kPanelX + 26, y + 7, 9, SCREEN_COLOR(255, 96, 76, 40));
+            write(number, kPanelX + 26, y, 1, white(), JGETEXT_CENTER);
+            write(ButtonHints::text(steps[i]), kPanelX + 44, y, 1, white(230), JGETEXT_LEFT, kPanelWidth - 60);
+        }
+        write(after, kCenter, kPanelY + 168, 0.9f, grey(), JGETEXT_CENTER, kPanelWidth - 24);
     }
 }
 

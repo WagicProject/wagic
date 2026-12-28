@@ -64,7 +64,16 @@ class GameObserver{
   bool mLoading;
   void nextGamePhase();
  public:
+  //Online duels (see OnlineDuel): the two players run the same duel, and tell each other every move
+  int mOnlineSide; //which player sits at this machine; -1: not an online duel
+  int mOnlineFirst; //who starts
   static int sAlive; //how many duels exist now
+  bool mApplyingRemote; //a move of the friend is being played here
+  int mOnlineInterruptOn[2][32]; //each player's "interrupt at this phase" settings, as in the options
+  bool isOnline() const { return mOnlineSide >= 0; }
+  Player * localPlayer() const { return players[mOnlineSide > 0 ? 1 : 0]; }
+  bool applyRemoteAction(const string& s);
+  bool onlineMayActNow() const; //false right after a move of the friend was played: see OnlineDuel::mayActNow
  protected:
   void shuffleLibrary(Player* p);
   Player* createPlayer(const string& playerMode
@@ -176,6 +185,10 @@ class GameObserver{
   //The computer starts, and the player has not said yet whether the first hand is kept: the computer waits for that
   bool openingHandPending;
   bool isOpeningHandAsked();
+  void afterMoves();
+  bool mayMulliganOnline(); //against a friend: at the start of the player's own first turn
+  bool mulliganAsked; //online: chosen in the menu, and played as a move of its own as soon as the player may act
+  bool isDraw; //online: both players died at the same time
   void serumMulligan(Player* player = NULL);
   Player* getPlayer(size_t index) { return players[index];};
   bool isStarted() { return (mLayers!=NULL);};
@@ -198,7 +211,7 @@ class GameObserver{
       } else if(!aPlayer) {
           // somebody won and we don't care who
           return true;
-      } else if(gameOver == aPlayer) {
+      } else if(gameOver == aPlayer || isDraw) {
           // aPlayer lost
           return false;
       } else {

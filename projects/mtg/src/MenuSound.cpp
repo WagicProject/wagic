@@ -36,7 +36,7 @@ void MenuSound::play(Kind kind)
         WResourceManager::Instance()->PlaySample(kFiles[kind]);
         return;
     }
-    //no two cards in a row sound the same. (Not with rand(): this is also heard in duels, and must not change their dice)
+    //no two cards in a row sound the same. (Not with rand(): this is also heard in duels, and both players of a friend duel need the same dice)
     static const char * const slides[] = { "card_slide.wav", "card_slide_2.wav", "card_slide_3.wav" };
     static const unsigned char order[] = { 0, 1, 2, 0, 2, 1, 2 };
     static int at = 0;

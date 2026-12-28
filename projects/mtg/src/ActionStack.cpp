@@ -788,7 +788,16 @@ int ActionStack::addAbility(MTGAbility * ability)
     ++abilitiesInPhase;
     StackAbility * stackAbility = NEW StackAbility(observer, mObjects.size(), ability);
     int result = addAction(stackAbility);
-    if (!observer->players[0]->isAI() && ability->source->controller() == observer->players[0] && 0
+    if (observer->isOnline())
+    {
+        const int who = ability->source->controller() == observer->players[1] ? 1 : 0;
+        //not looking at whether this machine shows a graveyard or a library: the friend's machine may not
+        if (dynamic_cast<GenericTargetAbility *>(ability) && ability->canBeInterrupted && !observer->players[who]->game->reveal->cards.size())
+            interruptDecision[who] = NOT_DECIDED;
+        else
+            interruptDecision[who] = DONT_INTERRUPT;
+    }
+    else if (!observer->players[0]->isAI() && ability->source->controller() == observer->players[0] && 0
         == options[Options::INTERRUPTMYABILITIES].number)
     {
         if((observer->gameType() == GAME_TYPE_MOMIR && ability->aType == MTGAbility::FORCED_TOKEN_CREATOR)||
@@ -797,7 +806,7 @@ int ActionStack::addAbility(MTGAbility * ability)
         else
             interruptDecision[0] = DONT_INTERRUPT;
     }
-    if (observer->OpenedDisplay && observer->players[0]->game->reveal->cards.size())
+    if (!observer->isOnline() && observer->OpenedDisplay && observer->players[0]->game->reveal->cards.size())
     {
         interruptDecision[0] = DONT_INTERRUPT;
     }
@@ -918,7 +927,12 @@ Spell * ActionStack::addSpell(MTGCardInstance * _source, TargetChooser * tc, Man
                     observer->receiveEvent(NEW WEventTarget(aim->source, _source, WEventTarget::CAST));
         }
     }
-    if (!observer->players[0]->isAI() && _source->controller() == observer->players[0] && 0 == options[Options::INTERRUPTMYSPELLS].number)
+    if (observer->isOnline())
+    {
+        //the same on both machines, whatever the settings: nobody is asked about their own spell
+        interruptDecision[_source->controller() == observer->players[1] ? 1 : 0] = forcedinterrupt ? INTERRUPT : DONT_INTERRUPT;
+    }
+    else if (!observer->players[0]->isAI() && _source->controller() == observer->players[0] && 0 == options[Options::INTERRUPTMYSPELLS].number)
     {
         if(forcedinterrupt)
             interruptDecision[0] = INTERRUPT;
@@ -1307,7 +1321,14 @@ void ActionStack::Update(float dt)
             cancelInterruptOffer();
         }
     }
-    if (askIfWishesToInterrupt)
+    if (observer->isOnline() && askIfWishesToInterrupt && observer->mExtraPayment)
+    {
+        observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC); //as Render() does against the computer
+        observer->mExtraPayment->forget();
+        observer->mExtraPayment = NULL;
+    }
+    //online, the friend's time to answer runs on the friend's machine
+    if (askIfWishesToInterrupt && (!observer->isOnline() || (askIfWishesToInterrupt == observer->localPlayer() && observer->onlineMayActNow())))
     {
         // WALDORF - added code to use a game option setting to determine how
         // long the Interrupt timer should be. If it is set to zero (0), the
@@ -1608,7 +1629,8 @@ CardSelector * ActionStack::selector()
 //Is the question for the player at this screen?
 bool ActionStack::isAskedHere()
 {
-    return askIfWishesToInterrupt && askIfWishesToInterrupt->displayStack();
+    return askIfWishesToInterrupt && askIfWishesToInterrupt->displayStack()
+        && (!observer->isOnline() || askIfWishesToInterrupt == observer->localPlayer());
 }
 
 //What can be read while somebody is asked about it, the newest last
@@ -1631,7 +1653,7 @@ void ActionStack::arrange()
     if (mode != ACTIONSTACK_STANDARD || !askIfWishesToInterrupt)
         return;
     mPanelX = selector()->showsAtRight() ? kLeftPanelX : kPanelX;
-    mPanelY = 2;
+    mPanelY = isAskedHere() ? 2.0f : 46.0f; //under what is said about the friend
     mRows.clear();
     mIsOpen = selector()->isOnStack();
     int chosen = 0;
@@ -1694,7 +1716,10 @@ void ActionStack::renderUnasked()
 //What the buttons do. On a card of the player's hand Cross means that card, and not "no"
 void ActionStack::renderChoices(float y, bool withCard)
 {
-    const string respond = _(kInterruptString), pass = _(kNoString), passAll = _(kNoToAllString);
+    const bool online = observer->isOnline();
+    const string respond = online ? _(" Respond") : _(kInterruptString);
+    const string pass = online ? _(" Pass") : _(kNoString);
+    const string passAll = online ? _(" Pass all") : _(kNoToAllString);
     const bool all = mRows.size() > 1;
     WFont * font = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
     font->SetScale(DEFAULT_MAIN_FONT_SCALE);
@@ -1784,7 +1809,8 @@ void ActionStack::Render()
         renderUnasked();
         if (!askIfWishesToInterrupt || !askIfWishesToInterrupt->displayStack())
             return;
-        if (observer->mExtraPayment)
+        const bool asked = isAskedHere();
+        if (asked && observer->mExtraPayment && !observer->isOnline()) //online, in Update: this is drawn on one machine only
         {
             observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
             observer->mExtraPayment->forget();
@@ -1797,16 +1823,19 @@ void ActionStack::Render()
         for (size_t i = mRows.size(); i-- > 0;)
             if (mRows[i]->card())
                 newest = mRows[i];
+        if (!asked && !newest)
+            return; //the friend is asked whether a step may end, and says so on the friend's own screen
 
         const float rows = mIsOpen ? std::min((int) mRows.size(), (int) kMostRows) * kRowHeight + 2 : 0;
         std::ostringstream title;
-        title << _(kInterruptMessageString);
-        if (options[Options::INTERRUPT_SECONDS].number != 0 && timer >= 0)
+        title << (!asked ? _("On the stack") : observer->isOnline() ? _("Respond or pass?") : _(kInterruptMessageString));
+        if (asked && options[Options::INTERRUPT_SECONDS].number != 0 && timer >= 0)
             title << " " << static_cast<int>(timer);
         if (!mIsOpen && newest)
             title << "  " << _(newest->card()->getName());
-        renderPanel(title.str(), JGE_BTN_CANCEL, view, 37 + rows);
-        renderChoices(mPanelY + 20, isOnOwnHand());
+        renderPanel(title.str(), JGE_BTN_CANCEL, view, (asked ? 37 : 21) + rows);
+        if (asked)
+            renderChoices(mPanelY + 20, isOnOwnHand());
         if (mIsOpen)
             renderRows(static_cast<Interruptible *>(dynamic_cast<Interruptible *>(selector()->chosen())));
     }

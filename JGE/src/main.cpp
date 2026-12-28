@@ -35,9 +35,9 @@
 #ifdef DEVHOOK
 PSP_MODULE_INFO(JGEApp_Title, 0, 1, 1);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-//256 is not enough for the network to correctly start,
-// let's find an appropriate value the day JGE has working network
-PSP_HEAP_SIZE_KB(-256);
+//What the game leaves to others: the wireless and internet parts of the PSP and their threads ("Play a friend").
+//256 was not enough for the network to correctly start
+PSP_HEAP_SIZE_KB(-1536);
 
 #else
 

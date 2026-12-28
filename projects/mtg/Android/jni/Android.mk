@@ -32,6 +32,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/ActionElement.cpp \
         $(MTG_PATH)/src/ActionLayer.cpp \
         $(MTG_PATH)/src/ActionStack.cpp \
+        $(MTG_PATH)/src/AdhocTransport.cpp \
         $(MTG_PATH)/src/AIChoices.cpp \
         $(MTG_PATH)/src/AICombat.cpp \
         $(MTG_PATH)/src/AIHints.cpp \
@@ -63,6 +64,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/DeckStats.cpp \
         $(MTG_PATH)/src/DuelLayers.cpp \
         $(MTG_PATH)/src/ExtraCost.cpp \
+        $(MTG_PATH)/src/FriendLink.cpp \
         $(MTG_PATH)/src/GameApp.cpp \
         $(MTG_PATH)/src/GameLauncher.cpp \
         $(MTG_PATH)/src/GameObserver.cpp \
@@ -71,6 +73,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/GameStateBinders.cpp \
         $(MTG_PATH)/src/GameStateDeckViewer.cpp \
         $(MTG_PATH)/src/GameStateDuel.cpp \
+        $(MTG_PATH)/src/GameStateFriend.cpp \
         $(MTG_PATH)/src/GameStateMenu.cpp \
         $(MTG_PATH)/src/GameStateOptions.cpp \
         $(MTG_PATH)/src/GameStateShop.cpp \
@@ -104,6 +107,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/MTGPack.cpp \
         $(MTG_PATH)/src/MTGRules.cpp \
         $(MTG_PATH)/src/ObjectAnalytics.cpp \
+        $(MTG_PATH)/src/OnlineDuel.cpp \
         $(MTG_PATH)/src/OptionItem.cpp \
         $(MTG_PATH)/src/PhaseRing.cpp \
         $(MTG_PATH)/src/Player.cpp \
@@ -136,6 +140,8 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/Binders.cpp \
         $(MTG_PATH)/src/DeckBoxes.cpp \
         $(MTG_PATH)/src/Personalize.cpp \
+        $(MTG_PATH)/src/Winston.cpp \
+        $(MTG_PATH)/src/WinstonScreen.cpp \
         $(MTG_PATH)/src/DuelFacts.cpp \
         $(MTG_PATH)/src/TestSuiteAI.cpp \
         $(MTG_PATH)/src/ThisDescriptor.cpp \

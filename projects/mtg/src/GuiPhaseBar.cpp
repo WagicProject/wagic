@@ -144,7 +144,7 @@ void GuiPhaseBar::Render()
     {
         font->SetColor(ARGB(255, 128, 128, 128));
     }
-    if (observer->currentlyActing() != observer->currentPlayer)
+    if (!observer->isOnline() && observer->currentlyActing() != observer->currentPlayer)
     {
         if (observer->currentPlayer == mpDuelLayers->getRenderedPlayer())
         {

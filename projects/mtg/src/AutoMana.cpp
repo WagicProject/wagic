@@ -83,6 +83,8 @@ bool AutoMana::isEnabled(Player * player)
 {
     if (player->playMode == Player::MODE_TEST_SUITE)
         return player->testAutoMana;
+    if (player->getObserver() && player->getObserver()->isOnline())
+        return true; //the same for both players, whatever their settings
     return !player->isAI() && !options[Options::DISABLEAUTOMANA].number;
 }
 

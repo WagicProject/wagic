@@ -4,7 +4,7 @@
 #include <JGE.h>
 #include "Draft.h"
 
-/** What the screens of a draft draw */
+/** What the screens of both drafts (against the computer, against a friend) draw the same way */
 namespace DraftLook
 {
     const float kGridX = 14, kGridY = 40, kStepX = 49, kStepY = 66.5f; //small cards

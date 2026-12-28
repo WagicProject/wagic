@@ -15,6 +15,7 @@
 #include <set>
 
 class ALoseAbilities;
+class CardDisplay;
 class GuiLayer;
 class Targetable;
 class WEvent;
@@ -34,6 +35,9 @@ public:
     ActionElement * menuAbility(size_t line) const { return line < menuAbilities.size() ? menuAbilities[line] : NULL; }; //NULL: "Cancel", or gone
     MTGCardInstance * currentActionCard;
     int stuffHappened;
+    int mPendingChoice; //-1: none
+    JButton mPendingKey;
+    bool mPlayingPending;
     virtual void Render();
     virtual void Update(float dt);
     bool CheckUserInput(JButton key);
@@ -58,8 +62,18 @@ public:
     void ButtonPressedOnMultipleChoice(int choice = -1);
     void doReactTo(int menuIndex);
     void cancelPayment();
+    //Against a friend: a button for the window of revealed cards. On both machines the window uses it in its own Update, as it does without
+    //a friend: a second choice without a target is made and done there. Made outside, it was removed before it was done.
+    void useRevealButton(JButton key);
+    JButton takeRevealButton(CardDisplay * window);
+    JButton mRevealButton;
+    //Against a friend what is pressed in a menu or in a window of revealed cards is played as the next frame starts:
+    //there the friend's machine plays it too. In the middle of an update things would happen in another order here.
+    void playPending();
     Player * windowOwner() const; //the player who chooses in the window of revealed cards that is open, or NULL
     CardDisplay * shownWindow() const; //the window of revealed cards, if this player sees it
+    bool holdKey(JButton key); //true: kept for the next frame
+    bool isMyMenu(); //against a friend: the one who is asked sits here
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);
