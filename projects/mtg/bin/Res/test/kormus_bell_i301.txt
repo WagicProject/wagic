@@ -10,17 +10,17 @@
 firstmain
 [PLAYER1]
 inplay:Dingus Staff,Kormus Bell,Swamp
-hand:terror
-manapool:{1}{B}
+hand:murder
+manapool:{1}{B}{B}
 [PLAYER2]
 [DO]
-# Lets Kill the Swamp
-Terror
+# Lets Kill the Swamp: it is black, so Terror cannot
+Murder
 Swamp
 [ASSERT]
 firstmain
 [PLAYER1]
 inplay:Dingus Staff,Kormus Bell
-graveyard:terror,swamp
+graveyard:murder,swamp
 life:18
 [END]

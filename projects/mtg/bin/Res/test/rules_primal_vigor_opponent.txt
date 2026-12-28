@@ -1,0 +1,28 @@
+#Primal Vigor doubles the tokens of the opponent too: four Soldiers, not six
+[INIT]
+firstmain
+[PLAYER1]
+hand:Raise the Alarm
+manapool:{1}{W}
+[PLAYER2]
+inplay:Primal Vigor
+[DO]
+Raise the Alarm
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Raise the Alarm
+inplay:*,*,*,*
+[PLAYER2]
+inplay:Primal Vigor
+[END]

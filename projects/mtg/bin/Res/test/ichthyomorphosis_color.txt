@@ -1,0 +1,20 @@
+#The Fish is blue and no longer black: Doom Blade kills it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Ichthyomorphosis,Doom Blade
+manapool:{2}{U}{1}{B}
+[PLAYER2]
+inplay:Hypnotic Specter
+[DO]
+Ichthyomorphosis
+Hypnotic Specter
+Doom Blade
+Hypnotic Specter
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Ichthyomorphosis,Doom Blade
+[PLAYER2]
+graveyard:Hypnotic Specter
+[END]

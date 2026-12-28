@@ -1,0 +1,34 @@
+#Transcendent Message {X}{U}{U}{U}{U} with convoke: X = 2 with UUU and three creatures, the blue one pays the fourth U
+[INIT]
+firstmain
+[PLAYER1]
+hand:Transcendent Message
+inplay:Merfolk of the Pearl Trident,Hill Giant,Llanowar Elves
+manapool:{U}{U}{U}
+library:Forest,Island,Swamp,Plains
+[PLAYER2]
+
+[DO]
+Transcendent Message
+show
+choice 2
+show
+Merfolk of the Pearl Trident
+Hill Giant
+show
+Llanowar Elves
+no
+no
+show
+Llanowar Elves
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Plains,Swamp
+library:Forest,Island
+inplay:Merfolk of the Pearl Trident,Hill Giant,Llanowar Elves
+graveyard:Transcendent Message
+[PLAYER2]
+
+[END]

@@ -1,0 +1,22 @@
+#Leaves play in any way: the top card is exiled
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Unsummon,Boomerang
+inplay:Experimental Synthesizer
+library:Island
+manapool:{U}{U}
+[PLAYER2]
+
+[DO]
+Boomerang
+Experimental Synthesizer
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:Unsummon,Experimental Synthesizer
+graveyard:Boomerang
+exile:Island
+[PLAYER2]
+
+[END]

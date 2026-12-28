@@ -1,0 +1,22 @@
+#A discarded card goes to exile
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Necropotence,Merfolk Looter
+hand:Island
+library:Forest
+[PLAYER2]
+
+[DO]
+Merfolk Looter
+choice 0
+Island
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Necropotence,Merfolk Looter
+hand:Forest
+exile:Island
+[PLAYER2]
+
+[END]

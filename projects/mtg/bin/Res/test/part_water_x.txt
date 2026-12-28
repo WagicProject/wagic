@@ -1,0 +1,32 @@
+#{X}{X}: X is half of the mana paid for it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Part Water
+inplay:Grizzly Bears,Balduvian Bears
+manapool:{4}{U}
+[PLAYER2]
+inplay:Island
+life:20
+[DO]
+Part Water
+choice 4
+Grizzly Bears
+Balduvian Bears
+next
+next
+Grizzly Bears
+Balduvian Bears
+next
+next
+next
+next
+[ASSERT]
+SECONDMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Balduvian Bears
+graveyard:Part Water
+[PLAYER2]
+inplay:Island
+life:16
+[END]

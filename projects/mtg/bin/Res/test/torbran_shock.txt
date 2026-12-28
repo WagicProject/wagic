@@ -1,0 +1,20 @@
+#Torbran, Thane of Red Fell (473109): a red source deals 2 more to the opponent
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:473109
+hand:Shock
+manapool:{R}
+[PLAYER2]
+
+[DO]
+Shock
+p2
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:473109
+graveyard:Shock
+[PLAYER2]
+life:16
+[END]

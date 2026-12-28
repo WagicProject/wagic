@@ -1,0 +1,22 @@
+#Exile X creature cards from the graveyard, a 4/4 token (same number as the card) for each: they live through Pyroclasm
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Hour of Eternity,Pyroclasm
+graveyard:Grizzly Bears,Balduvian Bears
+manapool:{4}{U}{U}{U}{1}{R}
+[PLAYER2]
+[DO]
+Hour of Eternity
+choice 4
+Grizzly Bears
+Balduvian Bears
+Pyroclasm
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Balduvian Bears
+graveyard:Hour of Eternity,Pyroclasm
+exile:*,*
+[PLAYER2]
+[END]

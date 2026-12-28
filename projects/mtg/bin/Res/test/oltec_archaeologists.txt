@@ -1,0 +1,21 @@
+#Return an artifact
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Oltec Archaeologists
+graveyard:Icy Manipulator
+manapool:{4}{W}
+[PLAYER2]
+
+[DO]
+Oltec Archaeologists
+choice 0
+Icy Manipulator
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Oltec Archaeologists
+hand:Icy Manipulator
+[PLAYER2]
+
+[END]

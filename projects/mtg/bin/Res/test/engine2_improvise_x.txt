@@ -1,0 +1,37 @@
+#Universal Surveillance {X}{U}{U}{U} with improvise: X is asked, and X = 2 needs two artifacts besides UUU
+[INIT]
+firstmain
+[PLAYER1]
+hand:Universal Surveillance
+inplay:Sisay's Ring,Ur-Golem's Eye,Thran Dynamo
+manapool:{U}{U}{U}
+library:Forest,Island,Swamp,Plains
+[PLAYER2]
+
+[DO]
+Universal Surveillance
+choice 1
+show
+choice 1
+show
+Sisay's Ring
+show
+Ur-Golem's Eye
+no
+no
+show
+Sisay's Ring
+Ur-Golem's Eye
+Thran Dynamo
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Plains,Swamp
+library:Forest,Island
+inplay:Sisay's Ring,Ur-Golem's Eye,Thran Dynamo
+graveyard:Universal Surveillance
+manapool:{C}{C}{C}
+[PLAYER2]
+
+[END]

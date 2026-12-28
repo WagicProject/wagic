@@ -1,0 +1,23 @@
+#My upkeep: I sacrifice a permanent of mine that is no land and no token
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+[PLAYER2]
+inplay:Doom Foretold,Grizzly Bears
+library:Swamp,Island
+[DO]
+eot
+next
+choice 0
+Grizzly Bears
+next
+next
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+[PLAYER2]
+inplay:Doom Foretold
+graveyard:Grizzly Bears
+library:Swamp
+hand:Island
+[END]

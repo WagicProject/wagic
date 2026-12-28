@@ -1,0 +1,23 @@
+#X times: the opponent chooses to lose 3 life
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Torment of Hailfire
+manapool:{2}{B}{B}
+[PLAYER2]
+inplay:Grizzly Bears
+hand:Forest
+[DO]
+Torment of Hailfire
+choice 2
+choice 0
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Torment of Hailfire
+[PLAYER2]
+inplay:Grizzly Bears
+hand:Forest
+life:14
+[END]

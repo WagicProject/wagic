@@ -1,0 +1,30 @@
+#Axelrod Gunnarson and Craw Wurm kill each other: "whenever a creature dealt damage by this dies" still hears it
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Axelrod Gunnarson
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+goto attackers
+Axelrod Gunnarson
+goto blockers
+Craw Wurm
+next
+no
+no
+show
+p2
+no
+no
+show
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+life:21
+graveyard:Axelrod Gunnarson
+[PLAYER2]
+life:19
+graveyard:Craw Wurm
+[END]

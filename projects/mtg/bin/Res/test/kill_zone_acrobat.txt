@@ -1,0 +1,28 @@
+#Sacrifice for flying: the ground blocker can not block it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Kill-Zone Acrobat,Grizzly Bears
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+next
+next
+Kill-Zone Acrobat
+next
+choice 0
+Grizzly Bears
+Hill Giant
+next
+next
+next
+next
+[ASSERT]
+END
+[PLAYER1]
+inplay:Kill-Zone Acrobat
+graveyard:Grizzly Bears
+[PLAYER2]
+inplay:Hill Giant
+life:17
+[END]

@@ -1,0 +1,21 @@
+#3 damage to a creature of the opponent
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Chandra's Triumph
+inplay:Balduvian Bears
+manapool:{1}{R}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Chandra's Triumph
+Balduvian Bears
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Chandra's Triumph
+inplay:Balduvian Bears
+[PLAYER2]
+graveyard:Grizzly Bears
+[END]

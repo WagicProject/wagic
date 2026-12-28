@@ -1,0 +1,25 @@
+#Seven other cards leave the graveyard for Bone Dragon
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Bone Dragon,Forest,Island,Swamp,Plains,Mountain,Shock,Terror
+manapool:{3}{B}{B}
+[PLAYER2]
+
+[DO]
+Bone Dragon
+Forest
+Island
+Swamp
+Plains
+Mountain
+Shock
+Terror
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Bone Dragon
+exile:Forest,Island,Swamp,Plains,Mountain,Shock,Terror
+[PLAYER2]
+
+[END]

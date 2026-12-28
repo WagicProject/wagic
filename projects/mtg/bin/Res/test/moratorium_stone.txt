@@ -1,0 +1,22 @@
+#The target, and every card with the same name in graveyards and in play
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Moratorium Stone,Balduvian Bears
+graveyard:Craw Wurm
+manapool:{2}{W}{B}
+[PLAYER2]
+inplay:752
+graveyard:2217,3984
+[DO]
+Moratorium Stone
+choice 1
+2217
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Balduvian Bears
+graveyard:Craw Wurm,Moratorium Stone
+[PLAYER2]
+exile:752,2217,3984
+[END]

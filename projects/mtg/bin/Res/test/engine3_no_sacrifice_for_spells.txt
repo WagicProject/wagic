@@ -1,0 +1,21 @@
+#Angel of Jubilation: creatures can't be sacrificed to cast spells (Altar's Reap)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Angel of Jubilation,Bog Imp,Ornithopter
+hand:Altar's Reap
+library:Island,Island
+manapool:{1}{B}
+[PLAYER2]
+[DO]
+Altar's Reap
+Bog Imp
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Angel of Jubilation,Bog Imp,Ornithopter
+hand:Altar's Reap
+library:Island,Island
+manapool:{1}{B}
+[PLAYER2]
+[END]

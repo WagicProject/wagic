@@ -1,0 +1,25 @@
+#Extraplanar Lens with a Forest: two mana from a Forest while it is there, one after it is gone (one green pays for Shatter)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Extraplanar Lens,Shatter
+manapool:{3}{1}{R}
+inplay:Forest,Forest,Forest
+[PLAYER2]
+[DO]
+Extraplanar Lens
+choice 0
+Forest
+Forest
+Shatter
+Extraplanar Lens
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+manapool:{G}{G}
+inplay:Forest,Forest
+exile:*
+graveyard:Extraplanar Lens,Shatter
+[PLAYER2]
+[END]

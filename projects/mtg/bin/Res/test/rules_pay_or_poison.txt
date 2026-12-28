@@ -1,0 +1,20 @@
+#Sabertooth Cobra: the damaged player, who does not pay {2}, gets another poison counter. (The game crashed)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Sabertooth Cobra
+[PLAYER2]
+[DO]
+goto attackers
+Sabertooth Cobra
+goto combatdamage
+choice 1
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Sabertooth Cobra
+[PLAYER2]
+life:18
+poisonCount:2
+[END]

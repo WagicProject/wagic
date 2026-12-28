@@ -1,0 +1,31 @@
+#In the opponent's turn Grond, the Gatebreaker (616919) is no creature, although there is an Army: Day of Judgment leaves it
+[INIT]
+firstmain
+[PLAYER1]
+inplay:616919
+hand:Lazotep Reaver
+manapool:{1}{B}
+[PLAYER2]
+inplay:Plains,Snow-Covered Plains,Island,Mountain
+hand:Day of Judgment
+library:Swamp,Swamp
+[DO]
+Lazotep Reaver
+eot
+goto firstmain
+Plains
+Snow-Covered Plains
+Island
+Mountain
+Day of Judgment
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:616919
+graveyard:Lazotep Reaver
+[PLAYER2]
+inplay:Plains,Snow-Covered Plains,Island,Mountain
+graveyard:Day of Judgment
+library:*
+hand:*
+[END]

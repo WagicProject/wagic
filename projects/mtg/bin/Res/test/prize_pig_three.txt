@@ -1,0 +1,27 @@
+#Three life: three ribbons, removed again, and it untaps
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Prize Pig
+hand:Healing Salve
+manapool:{W}
+[PLAYER2]
+
+[DO]
+Prize Pig
+choice 0
+Healing Salve
+choice 0
+p1
+Prize Pig
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Prize Pig
+graveyard:Healing Salve
+life:23
+manapool:{W}{W}
+[PLAYER2]
+
+[END]

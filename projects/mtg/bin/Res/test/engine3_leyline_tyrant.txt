@@ -1,0 +1,23 @@
+#Leyline Tyrant dies: its controller pays X red mana, X damage to any target
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Leyline Tyrant
+hand:Murder
+manapool:{1}{B}{B}{R}{R}{R}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Murder
+Leyline Tyrant
+choice 0
+choice 0
+choice 0
+Hill Giant
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Leyline Tyrant,Murder
+[PLAYER2]
+graveyard:Hill Giant
+[END]

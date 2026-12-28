@@ -1,0 +1,24 @@
+#Angel of Jubilation: nobody can pay life for the Phyrexian mana of Gut Shot; with red mana it is cast
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Angel of Jubilation,Mountain
+hand:Gut Shot
+[PLAYER2]
+inplay:Goblin Piker,Raging Goblin
+[DO]
+Gut Shot
+Goblin Piker
+Mountain
+Gut Shot
+Raging Goblin
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Angel of Jubilation,Mountain
+graveyard:Gut Shot
+life:20
+[PLAYER2]
+inplay:Goblin Piker
+graveyard:Raging Goblin
+[END]

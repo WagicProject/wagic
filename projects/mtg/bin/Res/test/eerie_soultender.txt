@@ -1,0 +1,20 @@
+#From the graveyard: another creature card goes to the hand
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Eerie Soultender,Grizzly Bears
+manapool:{4}{B}
+[PLAYER2]
+
+[DO]
+Eerie Soultender
+choice 0
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+exile:Eerie Soultender
+hand:Grizzly Bears
+[PLAYER2]
+
+[END]

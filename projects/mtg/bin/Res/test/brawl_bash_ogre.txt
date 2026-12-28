@@ -1,0 +1,26 @@
+#Attack: sacrifice another creature for +2/+2 (3+2=5)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Brawl-Bash Ogre,Grizzly Bears
+[PLAYER2]
+
+[DO]
+next
+next
+Brawl-Bash Ogre
+next
+choice 0
+Grizzly Bears
+next
+next
+next
+next
+[ASSERT]
+END
+[PLAYER1]
+inplay:Brawl-Bash Ogre
+graveyard:Grizzly Bears
+[PLAYER2]
+life:15
+[END]

@@ -1,0 +1,30 @@
+#Landfall: may attack this turn only
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Forest
+inplay:Shoal Serpent
+[PLAYER2]
+[DO]
+Forest
+next
+next
+Shoal Serpent
+next
+next
+next
+next
+eot
+next
+eot
+next
+goto combatattackers
+Shoal Serpent
+eot
+[ASSERT]
+UNTAP
+[PLAYER1]
+inplay:Shoal Serpent,Forest
+[PLAYER2]
+life:15
+[END]

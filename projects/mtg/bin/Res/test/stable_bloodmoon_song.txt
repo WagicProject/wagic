@@ -1,0 +1,27 @@
+#Song of the Dryads on a creature while Blood Moon is in play, then the Song is destroyed: the bear is a bear again and hits for 2 (it stayed a land)
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:song of the dryads,naturalize
+inplay:grizzly bears,blood moon
+manapool:{W}{W}{W}{W}{W}{W}{G}{G}{G}{G}{G}{G}{G}{G}{R}{R}{R}{R}{R}{R}
+[PLAYER2]
+[DO]
+song of the dryads
+grizzly bears
+naturalize
+song of the dryads
+next
+next
+grizzly bears
+next
+next
+next
+[ASSERT]
+COMBATEND
+[PLAYER1]
+inplay:grizzly bears,blood moon
+graveyard:song of the dryads,naturalize
+[PLAYER2]
+life:18
+[END]
