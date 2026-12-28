@@ -1,0 +1,39 @@
+#P01b_mindrot_answer
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mind Rot
+manapool:{2}{B}
+[PLAYER2]
+hand:Hill Giant,Shock,Negate
+manapool:{R}
+[DO]
+Mind Rot
+p2
+no
+no
+no
+no
+choice 0
+Hill Giant
+Shock
+yes
+Shock
+p1
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Mind Rot
+[PLAYER2]
+hand:Negate
+graveyard:Hill Giant,Shock
+manapool:{R}
+[END]

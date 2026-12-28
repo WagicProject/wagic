@@ -1,0 +1,34 @@
+#P02b_barter_one
+[INIT]
+firstmain
+[PLAYER1]
+hand:Barter in Blood
+manapool:{2}{B}{B}
+[PLAYER2]
+inplay:Hill Giant,Grizzly Bears,Elvish Warrior
+[DO]
+Barter in Blood
+no
+no
+no
+no
+choice 0
+Grizzly Bears
+done
+Hill Giant
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Barter in Blood
+[PLAYER2]
+inplay:Elvish Warrior
+graveyard:Grizzly Bears,Hill Giant
+[END]

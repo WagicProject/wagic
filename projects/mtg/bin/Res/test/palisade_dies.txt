@@ -1,0 +1,21 @@
+#Palisade Giant has 7 toughness: 3 + 5 damage to others kills it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Lava Spike,Lava Axe
+manapool:{R}{4}{R}
+[PLAYER2]
+inplay:Palisade Giant
+[DO]
+Lava Spike
+p2
+Lava Axe
+p2
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Lava Spike,Lava Axe
+[PLAYER2]
+graveyard:Palisade Giant
+life:20
+[END]

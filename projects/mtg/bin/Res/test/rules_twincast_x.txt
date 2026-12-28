@@ -1,0 +1,30 @@
+#NAME: copy of Volcanic Geyser with X=3 has X=3
+[INIT]
+firstmain
+[PLAYER1]
+hand:Volcanic Geyser
+manapool:{3}{R}{R}
+[PLAYER2]
+hand:Twincast
+manapool:{U}{U}
+[DO]
+Volcanic Geyser
+choice 3
+yes
+Twincast
+Volcanic Geyser
+no
+no
+choice 0
+p1
+choice 0
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Volcanic Geyser
+life:17
+[PLAYER2]
+graveyard:Twincast
+life:17
+[END]

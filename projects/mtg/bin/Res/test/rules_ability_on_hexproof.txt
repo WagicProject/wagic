@@ -1,0 +1,33 @@
+#608.2b: the target got hexproof in response, so the ability of Flametongue Kavu does nothing (4 damage would kill the 4/4)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Flametongue Kavu
+manapool:{3}{R}
+[PLAYER2]
+inplay:Hill Giant
+hand:Ranger's Guile
+manapool:{G}
+[DO]
+Flametongue Kavu
+no
+no
+choice 0
+Hill Giant
+no
+yes
+Ranger's Guile
+Hill Giant
+endinterruption
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Flametongue Kavu
+[PLAYER2]
+inplay:Hill Giant
+graveyard:Ranger's Guile
+[END]

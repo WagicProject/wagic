@@ -1,0 +1,32 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Banishing Light
+manapool:{W}{2}
+[PLAYER2]
+hand:Disenchant
+inplay:Air Elemental,Hill Giant
+manapool:{W}{1}
+[DO]
+Banishing Light
+no
+no
+choice 0
+Air Elemental
+no
+yes
+Disenchant
+Banishing Light
+no
+endinterruption
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Banishing Light
+[PLAYER2]
+graveyard:Disenchant
+inplay:Air Elemental,Hill Giant
+[END]

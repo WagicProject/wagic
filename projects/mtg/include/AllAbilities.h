@@ -898,6 +898,27 @@ public:
     }
 };
 
+//a player had to draw from an empty library
+class TrDrewNothing: public Trigger
+{
+public:
+    TrDrewNothing(GameObserver* observer, int id, MTGCardInstance * source, bool once = false) :
+        Trigger(observer, id, source, once)
+    {
+    }
+
+    int triggerOnEventImpl(WEvent * event)
+    {
+        WEventDrawNothing * e = dynamic_cast<WEventDrawNothing *> (event);
+        return (e && e->player == source->controller()) ? 1 : 0;
+    }
+
+    TrDrewNothing * clone() const
+    {
+        return NEW TrDrewNothing(*this);
+    }
+};
+
 class TrCardMutated: public Trigger
 {
 public:
@@ -1454,10 +1475,14 @@ public:
     int triggeredTurn;
     bool thiscontroller;
     bool thisopponent;
+    bool together; //"whenever this is dealt damage": once for all that is dealt at the same time
+    int counted; //the last combat damage it triggered for
     TrDamaged(GameObserver* observer, int id, MTGCardInstance * source, TargetChooser * tc, TargetChooser * fromTc = NULL, int type = 0, bool sourceUntapped = false, bool limitOnceATurn = false, bool once = false, bool thiscontroller = false, bool thisopponent = false) :
         Trigger(observer, id, source, once, tc), fromTc(fromTc), type(type), sourceUntapped(sourceUntapped), limitOnceATurn(limitOnceATurn), thiscontroller(thiscontroller), thisopponent(thisopponent)
     {
         triggeredTurn = -1;
+        together = false;
+        counted = 0;
     }
 
     int triggerOnEventImpl(WEvent * event)
@@ -1480,6 +1505,15 @@ public:
             if(thisopponent)
                 if(e->damage->target == (Damageable *)source->controller())
                     return 0;
+        }
+        if (together && e->damage->together)
+        {
+            if (counted == e->damage->together)
+            {
+                game->mLayers->stackLayer()->addToAmount(source, e->damage->damage);
+                return 0;
+            }
+            counted = e->damage->together;
         }
         e->damage->target->thatmuch = e->damage->damage;
         e->damage->source->thatmuch = e->damage->damage;
@@ -1616,18 +1650,20 @@ class TrTargeted: public Trigger
 public:
     TargetChooser * fromTc;
     int type;
+    bool beforeCost; //"this spell costs {2} less if it targets", ward
     bool limitOnceATurn;
     int triggeredTurn;
     TrTargeted(GameObserver* observer, int id, MTGCardInstance * source, TargetChooser * tc, TargetChooser * fromTc = NULL, int type = 0, bool once = false, bool limitOnceATurn = false) :
     Trigger(observer, id, source, once, tc), fromTc(fromTc), type(type), limitOnceATurn(limitOnceATurn)
     {
         triggeredTurn = -1;
+        beforeCost = false;
     }
 
     int triggerOnEventImpl(WEvent * event)
     {
         WEventTarget * e = dynamic_cast<WEventTarget *> (event);
-        if (!e) return 0;
+        if (!e || e->stage == (beforeCost ? WEventTarget::CAST : WEventTarget::CHOSEN)) return 0;
         if (limitOnceATurn && triggeredTurn == game->turn)
             return 0;
         if (!tc->canTarget(e->card)) return 0;
@@ -2313,7 +2349,11 @@ public:
     MTGAbility * sideEffects;
     string usesBeforeSideEffects;
     string tcString;
+    MTGAbility * after; //one time, after all the targets
+    virtual void reach(CardRefs & refs);
+    virtual void forget(const std::set<ActionElement *> & gone);
 
+    bool choice; //no target by the rules, but chosen while something resolves (the card to discard): nobody can act before it happens
     GenericTargetAbility(GameObserver* observer, string newName, string castRestriction, int _id, MTGCardInstance * _source, TargetChooser * _tc, MTGAbility * a, ManaCost * _cost = NULL, string limit = "",MTGAbility * sideEffects = NULL,string usesBeforeSideEffects = "", int restrictions = 0, MTGGameZone * dest = NULL,string tcString ="");
     const string getMenuText();
     ~GenericTargetAbility();
@@ -2509,7 +2549,7 @@ public:
         value_before_modification = ((MTGCardInstance *) target)->basicAbilities.test(ability);
 
         assert(modifier < 2);
-        ((MTGCardInstance *) target)->basicAbilities.set(ability, modifier > 0);
+        ((MTGCardInstance *) target)->addKeyword(this, ability, modifier > 0);
 
         return MTGAbility::addToGame();
     }
@@ -2517,7 +2557,7 @@ public:
     int destroy()
     {
          assert(modifier < 2);
-        ((MTGCardInstance *) target)->basicAbilities.set(ability, value_before_modification);
+        ((MTGCardInstance *) target)->endKeyword(this, ability, value_before_modification);
 
         return 1;
     }
@@ -2566,7 +2606,7 @@ public:
             stateBeforeActivation = _target->basicAbilities.test(ability);
 
             assert(value < 2);
-            _target->basicAbilities.set(ability, value > 0);
+            _target->addKeyword(this, ability, value > 0);
 
             return InstantAbility::addToGame();
         }
@@ -2580,7 +2620,7 @@ public:
     {
         MTGCardInstance * _target = (MTGCardInstance *) target;
         if (_target)
-            _target->basicAbilities.set(ability, stateBeforeActivation);
+            _target->endKeyword(this, ability, stateBeforeActivation);
         return 1;
     }
 
@@ -3096,7 +3136,12 @@ public:
         }
         else
         {
-            ((MTGCardInstance *) target)->removeptbonus(wppt->power.getValue(),wppt->toughness.getValue());
+            MTGCardInstance * card = (MTGCardInstance *) target;
+            if (card->isSwitchedPT)
+                card->switchPT(false);
+            card->removeptbonus(wppt->power.getValue(),wppt->toughness.getValue());
+            if (card->isSwitchedPT)
+                card->switchPT(true);
         }
         return 1;
     }
@@ -5465,7 +5510,9 @@ public:
         MTGAbility(observer, _id, _source, _target)
     {
         originalController = _target->controller();
-        MTGCardInstance * copy = _target->changeController(game->currentlyActing());
+        Player * thief = game->currentlyActing();
+        MTGCardInstance * copy = _target->changeController(thief);
+        copy->takeControl(this, thief, originalController);
         target = copy;
         source->target = copy;
     }
@@ -5474,9 +5521,11 @@ public:
     {
         MTGCardInstance * _target = (MTGCardInstance *) target;
         Player * p = _target->controller();
-        if (p && p->game->inPlay->hasCard(_target))
+        const bool deciding = _target->thieves.size() && _target->thieves.back().first == this;
+        Player * next = _target->endControl(this);
+        if (deciding && next != p && p && p->game->inPlay->hasCard(_target))
         { //if the target is still in game -> spell was destroyed
-            _target->changeController(originalController);
+            _target->changeController(next);
         }
         return 1;
     }
@@ -5524,6 +5573,45 @@ public:
     }
 };
 
+//activated abilities cost more or less: abilitycost(kind,amount,cards), the kind is equip, cycling, loyalty or any
+class AAbilityCost: public MTGAbility
+{
+public:
+    string kind;
+    string cards;
+    int amount;
+    TargetChooser * tc;
+
+    AAbilityCost(GameObserver* observer, int id, MTGCardInstance * source, string kind, int amount, string cards);
+    int changeFor(ActivatedAbility * ability);
+    virtual void reach(CardRefs & refs);
+    AAbilityCost * clone() const;
+    ~AAbilityCost();
+};
+
+//counters the abilities of the opponent that wait on the stack: all of them, or the next one to resolve
+class AACounterAbilities: public ActivatedAbility
+{
+public:
+    bool all;
+    AACounterAbilities(GameObserver* observer, int id, MTGCardInstance * source, bool all);
+    int resolve();
+    const string getMenuText();
+    AACounterAbilities * clone() const;
+};
+
+//damage to its controller and their other permanents goes to this card
+class ARedirectDamage: public MTGAbility
+{
+public:
+    REDamageRedirection * re;
+    ARedirectDamage(GameObserver* observer, int id, MTGCardInstance * source);
+    int addToGame();
+    int destroy();
+    ARedirectDamage * clone() const;
+    ~ARedirectDamage();
+};
+
 //reduce or increase manacost of target by color:amount------------------------------------------
 class AAlterCost: public MTGAbility
 {
@@ -5537,6 +5625,13 @@ MTGCardInstance * manaReducer;
     int amount;
     int tempAmount;
     int type;
+    string changing; //a number that changes, counted again after a draw or a new phase
+    bool applied, countAgain;
+    void apply();
+    void undo();
+    int counted();
+    int receiveEvent(WEvent * event);
+    void Update(float dt);
     AAlterCost(GameObserver* observer, int id, MTGCardInstance * source, MTGCardInstance * target, int amount, int type);
     int addToGame();
     int destroy();
@@ -5723,6 +5818,10 @@ public:
     string to, from;
     REDamagePrevention * re;
     int type;
+    string ofEach; //empty: all of the damage
+    MTGAbility * whenPrevented;
+    virtual void reach(CardRefs & refs);
+    virtual void forget(const std::set<ActionElement *> & gone);
 
     APreventDamageTypes(GameObserver* observer, int id, MTGCardInstance * source, string to, string from, int type = 0);
     int addToGame();
@@ -5895,6 +5994,7 @@ public:
     bool opponentturn;
     bool once;
     bool checkexile;
+    bool begun;
     Player * abilityOwner;
 
     APhaseAction(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * target, string sAbility, int restrictions = 0, int _phase =
@@ -6074,6 +6174,8 @@ public:
     bool blinkhand;
     MTGCardInstance * Blinked;
     bool resolved;
+    int madeInEndStepOf; //the turn: "the next end step" is not the one it was made in
+    bool untilItLeaves; //"exile it until this leaves the battlefield" (Banisher Priest), not "when this leaves, return it" (Oblivion Ring)
     MTGAbility * stored;
     ABlink(GameObserver* observer, int _id, MTGCardInstance * card, MTGCardInstance * _target, bool blinkueot = false, bool blinkForSource = false, bool blinkhand = false, MTGAbility * stored = NULL);
     void Update(float dt);
@@ -7264,10 +7366,10 @@ public:
         {
             nbOpponents = 0;
             MTGCardInstance * opponent = source->getNextOpponent();
-            while (opponent && !opponent->has(Constants::FLANKING) && game->currentlyActing() == source->controller()->opponent())
+            while (opponent && nbOpponents < 20 && game->currentlyActing() == source->controller()->opponent())
             {
-                opponents[nbOpponents] = opponent;
-                nbOpponents++;
+                if (!opponent->has(Constants::FLANKING)) //the others behind it have none all the same
+                    opponents[nbOpponents++] = opponent;
                 opponent = source->getNextOpponent(opponent);
             }
             for (int i = 0; i < nbOpponents; i++)

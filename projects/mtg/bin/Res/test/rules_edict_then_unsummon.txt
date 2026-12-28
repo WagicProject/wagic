@@ -1,0 +1,36 @@
+#NAME: Diabolic Edict: the chosen creature leaves before it is sacrificed
+#DESC: 608.2, 117.1: P2 chooses and sacrifices while the Edict resolves; nobody can act in between. The Bears are
+#DESC: chosen, so they are sacrificed. The game puts the choice on the stack: Unsummon saves the Bears, and the Edict takes nothing.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Diabolic Edict
+manapool:{1}{B}
+[PLAYER2]
+inplay:Grizzly Bears,White Knight
+hand:Unsummon
+manapool:{U}
+[DO]
+Diabolic Edict
+p2
+no
+no
+choice 0
+Grizzly Bears
+yes
+Unsummon
+Grizzly Bears
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Diabolic Edict
+[PLAYER2]
+inplay:White Knight
+graveyard:Grizzly Bears
+hand:Unsummon
+manapool:{U}
+[END]

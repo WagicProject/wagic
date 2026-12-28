@@ -71,6 +71,7 @@ class GameObserver{
  public:
   int currentPlayerId;
   CombatStep combatStep;
+  int dealing; //counts the times damage is dealt together (combat), negative in between
   int turn;
   int forceShuffleLibraries();
   int targetListIsSet(MTGCardInstance * card);

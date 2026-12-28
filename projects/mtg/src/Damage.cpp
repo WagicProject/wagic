@@ -33,6 +33,7 @@ void Damage::init(MTGCardInstance * _source, Damageable * _target, int _damage, 
     if (_damage < 0)
         _damage = 0; //Negative damages cannot happen
     damage = _damage;
+    together = 0;
     mHeight = 40;
     type = ACTION_DAMAGE;
 }
@@ -42,6 +43,7 @@ int Damage::resolve()
     if (damage < 0)
         damage = 0; //Negative damages cannot happen
     state = RESOLVED_OK;
+    together = MAX(observer->dealing, 0);
     WEvent * e = NEW WEventDamage(this);
     //Replacement Effects
     e = observer->replacementEffects->replace(e);
@@ -77,6 +79,8 @@ int Damage::resolve()
         target->preventable = 0;
     }
 
+    if (observer->mLayers && damage > 0)
+        damage *= observer->mLayers->actionLayer()->multiplier(e);
     //-------------------------------------------------
     //Ajani Steadfast ---
     if(target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && (((MTGCardInstance*)target)->hasType("planeswalker") || ((MTGCardInstance*)target)->hasType("battle")) && ((MTGCardInstance*)target)->controller()->forcefield)
@@ -96,7 +100,9 @@ int Damage::resolve()
         if ((_target)->has(Constants::PHANTOM))
         {
             damage = 0;
-            (_target)->counters->removeCounter(1, 1);
+            if (observer->dealing <= 0 || _target->hurtTogether != observer->dealing) //once for all that is dealt together
+                (_target)->counters->removeCounter(1, 1);
+            _target->hurtTogether = observer->dealing;
         }
         if ((_target)->has(Constants::ABSORB))
         {
@@ -177,7 +183,7 @@ int Damage::resolve()
     }
     int a = damage;
 
-    if (target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && (source->has(Constants::WITHER) || source->has(
+    if (target->type_as_damageable == Damageable::DAMAGEABLE_MTGCARDINSTANCE && ((MTGCardInstance *) target)->isCreature() && (source->has(Constants::WITHER) || source->has(
                     Constants::INFECT)))
     {
         // Damage for WITHER or poison on creatures. This should probably go in replacement effects
@@ -220,6 +226,8 @@ int Damage::resolve()
         Player * _target = (Player *) target;
         if(!_target->inPlay()->hasAbility(Constants::CANTCHANGELIFE))
             a = target->dealDamage(damage);
+        target->lifeLostThisTurn += damage;
+        observer->receiveEvent(NEW WEventLife(_target, -damage, source));
         target->damageCount += damage;
         if(typeOfDamage == 2)
             target->nonCombatDamage += damage;
@@ -361,12 +369,15 @@ DamageStack::DamageStack(GameObserver *observer)
  */
 int DamageStack::resolve()
 {
+    GameObserver * duel = ((Interruptible*)this)->getObserver();
+    duel->dealing = abs(duel->dealing) + 1;
     for (int i = (int)(mObjects.size()) - 1; i >= 0; i--)
     {
         Damage * damage = (Damage*) mObjects[i];
         if (damage->state == NOT_RESOLVED)
             damage->resolve();
     }
+    duel->dealing = -duel->dealing;
     ((Interruptible*)this)->getObserver()->receiveEvent(NEW WEventDamageStackResolved());
     return 1;
 }

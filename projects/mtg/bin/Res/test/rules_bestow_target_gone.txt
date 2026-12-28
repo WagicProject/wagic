@@ -1,0 +1,29 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Nyxborn Rollicker
+inplay:Grizzly Bears
+manapool:{R}{1}
+[PLAYER2]
+hand:Shock
+manapool:{R}
+[DO]
+Nyxborn Rollicker
+choice 1
+Grizzly Bears
+no
+yes
+Shock
+Grizzly Bears
+no
+endinterruption
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Nyxborn Rollicker
+graveyard:Grizzly Bears
+[PLAYER2]
+graveyard:Shock
+[END]

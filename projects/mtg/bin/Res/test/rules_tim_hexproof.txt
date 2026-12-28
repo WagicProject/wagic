@@ -1,0 +1,25 @@
+#NAME: Shock ability; target gains hexproof but no toughness
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Avatar of Woe
+[PLAYER2]
+hand:Blossoming Defense
+inplay:Runeclaw Bear
+manapool:{G}
+[DO]
+Avatar of Woe
+Runeclaw Bear
+no
+yes
+Blossoming Defense
+Runeclaw Bear
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Avatar of Woe
+[PLAYER2]
+inplay:Runeclaw Bear
+graveyard:Blossoming Defense
+[END]

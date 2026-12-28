@@ -110,6 +110,11 @@ WEventcardDraw::WEventcardDraw(Player * player, int nb_cards) :
 {
 }
 
+WEventDrawNothing::WEventDrawNothing(Player * player) :
+    player(player)
+{
+}
+
     WEventDraw::WEventDraw(Player * player, int nb_cards,MTGAbility * cardDraw) ://happens at the call for drawfromlibrary
 player(player), nb_cards(nb_cards),drawAbility(cardDraw)
 {
@@ -146,8 +151,8 @@ WEventVampire::WEventVampire(MTGCardInstance * card,MTGCardInstance * source,MTG
 {
 }
 
-WEventTarget::WEventTarget(MTGCardInstance * card,MTGCardInstance * source) :
-    WEventCardUpdate(card),card(card),source(source)
+WEventTarget::WEventTarget(MTGCardInstance * card,MTGCardInstance * source, int stage) :
+    WEventCardUpdate(card),card(card),source(source),stage(stage)
 {
 }
 

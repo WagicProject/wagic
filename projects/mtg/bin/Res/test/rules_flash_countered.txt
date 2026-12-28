@@ -1,0 +1,26 @@
+#NAME: Flashback spell countered: exiled
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Dematerialize
+manapool:{5}{U}{U}
+[PLAYER2]
+hand:Counterspell
+inplay:Grizzly Bears
+manapool:{U}{U}
+[DO]
+Dematerialize
+Grizzly Bears
+no
+yes
+Counterspell
+Dematerialize
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Dematerialize
+[PLAYER2]
+graveyard:Counterspell
+inplay:Grizzly Bears
+[END]

@@ -1,0 +1,21 @@
+#NAME: Madness at the end of the turn, card is the second in the hand
+#DESC: 514.1 and 702.35: a card discarded for hand size can be cast for its madness cost
+[INIT]
+cleanup
+[PLAYER1]
+hand:Hill Giant,Basking Rootwalla,Healing Salve,Cancel,Lava Spike,Unsummon,Shock,Giant Growth
+library:Hill Giant,Hill Giant,Hill Giant
+[PLAYER2]
+library:Hill Giant,Hill Giant,Hill Giant
+[DO]
+Basking Rootwalla
+choice 0
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:*,*,*,*,*,*,*
+inplay:Basking Rootwalla
+library:*,*,*
+[PLAYER2]
+library:*,*,*
+[END]

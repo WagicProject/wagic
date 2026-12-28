@@ -1,0 +1,24 @@
+#Slaughter the Strong: each player keeps creatures with total power 4 (2+1), the rest is sacrificed
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Slaughter the Strong
+inplay:Grizzly Bears,Raging Goblin,Craw Wurm
+manapool:{1}{W}{W}
+[PLAYER2]
+
+[DO]
+Slaughter the Strong
+choice 0
+Craw Wurm
+Grizzly Bears
+Raging Goblin
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Raging Goblin
+graveyard:Slaughter the Strong,Craw Wurm
+[PLAYER2]
+
+[END]

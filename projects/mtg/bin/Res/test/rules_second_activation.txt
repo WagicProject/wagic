@@ -1,0 +1,29 @@
+#113.7a/608.2: two activations of one ability on the stack; both must deal their damage
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Goblin Bombardment,Grizzly Bears,Hill Giant
+[PLAYER2]
+
+[DO]
+Goblin Bombardment
+Grizzly Bears
+p2
+yes
+Goblin Bombardment
+Hill Giant
+p1
+endinterruption
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Goblin Bombardment
+graveyard:Grizzly Bears,Hill Giant
+life:19
+[PLAYER2]
+life:19
+[END]

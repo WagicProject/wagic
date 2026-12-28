@@ -1,0 +1,34 @@
+#NAME: proof_12_copy_keeps_own_keywords
+#DESC: CR 707.2: Wind Drake that becomes a copy of Grizzly Bears does not fly: Plummet has no target.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Cytoshape,Plummet
+inplay:Wind Drake,Grizzly Bears
+manapool:{1}{G}{U}
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+Cytoshape
+Grizzly Bears
+no
+no
+choice 0
+Wind Drake
+no
+no
+goto combatattackers
+Wind Drake
+next
+Craw Wurm
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+hand:Plummet
+inplay:Grizzly Bears
+graveyard:Cytoshape,Wind Drake
+[PLAYER2]
+inplay:Craw Wurm
+life:20
+[END]

@@ -1,0 +1,33 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Murder
+inplay:Doubling Season,Butcher Ghoul
+manapool:{B}{B}{1}
+[PLAYER2]
+hand:Shock
+manapool:{R}
+[DO]
+Murder
+Butcher Ghoul
+no
+no
+no
+no
+no
+next
+yes
+Shock
+Butcher Ghoul
+endinterruption
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Doubling Season,Butcher Ghoul
+graveyard:Murder
+[PLAYER2]
+graveyard:Shock
+[END]

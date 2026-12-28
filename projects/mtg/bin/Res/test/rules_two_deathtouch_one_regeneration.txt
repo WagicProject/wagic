@@ -1,0 +1,29 @@
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Drudge Skeletons
+manapool:{B}
+[PLAYER2]
+inplay:Typhoid Rats,Sedge Scorpion
+[DO]
+Drudge Skeletons
+no
+no
+goto combatattackers
+Drudge Skeletons
+next
+Typhoid Rats
+Sedge Scorpion
+next
+next
+next
+no
+no
+[ASSERT]
+combatdamage
+[PLAYER1]
+inplay:Drudge Skeletons
+[PLAYER2]
+inplay:Sedge Scorpion
+graveyard:Typhoid Rats
+[END]

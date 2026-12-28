@@ -225,6 +225,7 @@ public:
         GRANTEDFLASHBACK_COST = 38,
         FORCED_TOKEN_CREATOR = 39,
         HIDDENVIEW = 40,
+        ABILITY_COST = 41,
     };
 };
 
@@ -276,6 +277,8 @@ public:
     {
         return 0; //This is a trigger, this function should not be called
     }
+    int multiplies; //not a trigger at all: "it deals double that damage instead" (Furnace of Rath), "you gain twice that much life instead"
+    bool mayTrigger();
     int triggerOnEvent(WEvent * event);
     virtual int triggerOnEventImpl(WEvent * event) = 0;
 
@@ -295,6 +298,9 @@ public:
     string usesBeforeSideEffects;
     int uses;
     string castRestriction;
+    int costChange; //what others add to the colorless part of its cost, already in the cost
+
+    void changeCost(int wanted);
 
     ActivatedAbility(GameObserver* observer, int id, MTGCardInstance* card, ManaCost* _cost = NULL, int _restrictions = NO_RESTRICTION, string limit = "", MTGAbility* sideEffect = NULL, string usesBeforeSideEffects = "",string castRestriction = "");
     ActivatedAbility(const ActivatedAbility& a);
@@ -426,6 +432,11 @@ class TriggerNextPhase : public TriggerAtPhase
 {
 public:
     int destroyActivated;
+    int madeOnTurn; //made in the phase it waits for (Blind with Anger in an end step): it is about the next one, but a stolen creature goes home at cleanup
+    bool madeInPhase;
+    bool returns;
+    void begin();
+    virtual int trigger();
     bool sourceUntapped;
     bool sourceTap;
     bool once,activeTrigger;

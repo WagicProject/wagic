@@ -1,0 +1,40 @@
+#P01_duress_answer
+# CR 608.2d, 117.3b: nobody gets priority between the choice and the discard
+[INIT]
+firstmain
+[PLAYER1]
+hand:Duress
+manapool:{B}
+[PLAYER2]
+hand:Lightning Bolt,Hill Giant
+manapool:{R}
+[DO]
+Duress
+p2
+no
+no
+no
+no
+choice 0
+Lightning Bolt
+no
+yes
+Lightning Bolt
+p1
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Duress
+[PLAYER2]
+hand:Hill Giant
+graveyard:Lightning Bolt
+manapool:{R}
+[END]

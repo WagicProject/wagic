@@ -1,0 +1,25 @@
+#Footbottom Feast: two creatures on top, one card drawn
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Footbottom Feast
+graveyard:Grizzly Bears,Raging Goblin
+library:Forest
+manapool:{2}{B}
+[PLAYER2]
+
+[DO]
+Footbottom Feast
+choice 0
+Grizzly Bears
+Raging Goblin
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:Raging Goblin
+library:Forest,Grizzly Bears
+graveyard:Footbottom Feast
+[PLAYER2]
+
+[END]

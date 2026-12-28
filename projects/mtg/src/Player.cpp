@@ -180,6 +180,11 @@ int Player::gainOrLoseLife(int value, MTGCardInstance* source)
     if (value>0 && (opponent()->game->battlefield->hasAbility(Constants::NOLIFEGAINOPPONENT)||game->battlefield->hasAbility(Constants::NOLIFEGAIN)))//nolifegain
         return 0;
 
+    if (value > 0 && observer->mLayers)
+    {
+        WEventLife gain(this, value, source && source->name.empty() && source->storedSourceCard ? source->storedSourceCard : source);
+        value *= observer->mLayers->actionLayer()->multiplier(&gain);
+    }
     thatmuch = abs(value); //the value that much is a variable to be used with triggered abilities.
     //ie:when ever you gain life, draw that many cards. when used in a trigger draw:thatmuch, will return the value
     //that the triggered event stored in the card for "that much".

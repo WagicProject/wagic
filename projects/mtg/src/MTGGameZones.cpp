@@ -351,6 +351,8 @@ void MTGPlayerCards::drawFromLibrary()
 {
     if (!library->nb_cards)
     {
+        WEvent * e = NEW WEventDrawNothing(owner);
+        owner->getObserver()->receiveEvent(e);
         if (inPlay->hasAbility(Constants::CANTLOSE)
             || inPlay->hasAbility(Constants::CANTMILLLOSE)
             || owner->opponent()->game->inPlay->hasAbility(Constants::CANTWIN))
@@ -574,6 +576,17 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
         doCopy = 0;
         asCopy = true;//don't send zone change event so it will not destroy the GUI when multiple switching of control...
         inplaytoinplay = true;//try sending different event...
+        if (from != to)
+        {
+            card->summoningSickness = 1; //its new controller did not have it since the beginning of the turn
+            card->leaveCombat();
+        }
+    }
+
+    if (!inplaytoinplay && (from == g->players[0]->game->inPlay || from == g->players[1]->game->inPlay) && !card->isPhased)
+    {
+        card->LKIpower = card->power; //as it last was: the -4/-4 that killed it counts
+        card->LKItoughness = card->toughness;
     }
 
     //Increase the number of time this card has been casted from commandzone to recalculate cost.
@@ -584,6 +597,8 @@ MTGCardInstance * MTGPlayerCards::putInZone(MTGCardInstance * card, MTGGameZone 
 
     if (!(copy = from->removeCard(card, doCopy)))
         return NULL; //ERROR
+    if ((to == g->players[0]->game->inPlay || to == g->players[1]->game->inPlay) && g->getCurrentGamePhase() == MTG_PHASE_ENDOFTURN && !inplaytoinplay)
+        copy->cameInEndStepOf = g->turn;
 
     for(int i = 0; i < 2; ++i)
     {
@@ -1431,7 +1446,10 @@ void MTGInPlay::untapAll()
     for (i = 0; i < nb_cards; i++)
     {
         MTGCardInstance * card = cards[i];
-        card->setUntapping();
+        if (card->basicAbilities[(int)Constants::DOESNOTUNTAP])
+            card->resetUntapping(); //and not later in the turn either
+        else
+            card->setUntapping();
         if (!card->basicAbilities[(int)Constants::DOESNOTUNTAP] && !card->basicAbilities[(int)Constants::SHACKLER])
         {
             if(card->exerted)

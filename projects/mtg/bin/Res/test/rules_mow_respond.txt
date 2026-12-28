@@ -1,0 +1,29 @@
+#NAME: Man-o'-War: the opponent answers the ability with hexproof
+[INIT]
+firstmain
+[PLAYER1]
+hand:Man-o'-War
+manapool:{2}{U}
+[PLAYER2]
+inplay:Hill Giant
+hand:Blossoming Defense
+manapool:{G}
+[DO]
+Man-o'-War
+no
+no
+choice 0
+Hill Giant
+no
+yes
+Blossoming Defense
+Hill Giant
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Man-o'-War
+[PLAYER2]
+inplay:Hill Giant
+graveyard:Blossoming Defense
+[END]

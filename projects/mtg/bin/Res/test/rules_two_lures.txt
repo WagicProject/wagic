@@ -1,0 +1,27 @@
+#Lure on a flyer and Taunting Elf: a ground creature cannot block the flyer, so it must block the Elf
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Stormfront Pegasus,Taunting Elf,Craw Wurm
+hand:Lure
+manapool:{1}{G}{G}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Lure
+Stormfront Pegasus
+goto combatattackers
+Stormfront Pegasus
+Taunting Elf
+Craw Wurm
+next
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Stormfront Pegasus,Lure,Craw Wurm
+graveyard:Taunting Elf
+[PLAYER2]
+inplay:Hill Giant
+life:12
+[END]

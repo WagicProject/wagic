@@ -401,7 +401,7 @@ abilities=hiddenface
 aicode=activate target(*[zpos<=4]|mylibrary) moveto(hand)
 auto=counter(0/0,4,loyalty)
 auto={C(0/0,1,Loyalty)}:name(+1: Reveal four from top and reveal an enchantment) reveal:4 optionone name(Look at the top four cards) target(*[enchantment]|reveal) moveto(myhand) optiononeend optiontwo name(put on bottom) all(*|reveal) bottomoflibrary optiontwoend revealend
-auto={C(0/0,-3,Loyalty)}:name(-3: Exile creature or enchantment) target(creature,enchantment|opponentbattlefield) (blink)forsrc restriction{type(enchantment|mybattlefield)~morethan~0}
+auto={C(0/0,-3,Loyalty)}:name(-3: Exile creature or enchantment) target(creature,enchantment|opponentbattlefield) (blink)forsrcuntil restriction{type(enchantment|mybattlefield)~morethan~0}
 auto={C(0/0,-7,Loyalty)}:name(-7: Return all enchantments) moveTo(myBattlefield) all(enchantment|myGraveyard)
 text=+1: Look at the top four cards of your library. You may reveal an enchantment card from among them and put that card into your hand. Put the rest on the bottom of your library in a random order. -- -3: Exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield. -- -7: Return all enchantment cards from your graveyard to the battlefield.
 mana={2}{G}{W}
@@ -984,8 +984,8 @@ subtype=Elspeth
 [/card]
 [card]
 name=Elspeth, Storm Slayer
+abilities=tokenizer
 auto=counter(0/0,5,loyalty)
-auto=@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)
 auto={C(0/0,+1,Loyalty)}:create(soldier:creature soldier:1/1:white)
 auto={C(0/0,0,Loyalty)}:all(creature|myBattlefield) transforms((,newability[counter(1/1)],flying)) uynt
 auto={C(0/0,-3,Loyalty)}:destroy target(creature[manacost>=3]|opponentBattlefield)
@@ -1535,7 +1535,7 @@ subtype=Jace
 name=Jace, Wielder of Mysteries
 abilities=cantmilllose
 auto=counter(0/0,4,loyalty)
-auto=@drawof(player) restriction{type(*|mylibrary)~equalto~0}:wingame
+auto=@drewnothing:wingame
 auto={C(0/0,1,Loyalty)}:name(+1: Target player mills two and draws a card) target(player) deplete:2 && draw:1 controller
 auto={C(0/0,-8,Loyalty)}:name(-8: Draw seven cards if no cards are in library win the game) if type(*|mylibrary)~lessthan~8 then wingame else draw:7
 text=If you would draw a card while your library has no cards in it, you win the game instead. -- +1: Target player mills two cards. Draw a card. -- -8: Draw seven cards. Then if your library has no cards in it, you win the game.
@@ -1862,7 +1862,7 @@ subtype=Kasmina
 [card]
 name=Kasmina, Enigmatic Mentor
 auto=counter(0/0,5,loyalty)
-auto=@targeted(*[creature;planeswalker]|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(*[creature;planeswalker]|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto={C(0/0,-2,Loyalty)}:name(-2: Create a 2/2 Wizard, draw and discard a card) token(Wizard,Creature Wizard,2/2,blue) && _LOOT_
 text=Spells your opponents cast that target a creature or planeswalker you control cost {2} more to cast. -- -2: Create a 2/2 blue Wizard creature token. Draw a card, then discard a card.
 mana={3}{U}
@@ -1896,7 +1896,7 @@ name=Kaya, Geist Hunter
 auto=counter(0/0,3,Loyalty)
 auto={C(0/0,1,Loyalty)}:name(+1: Creatures gain deathtouch) all(creature|mybattlefield) deathtouch ueot
 auto={C(0/0,1,Loyalty)}:name(+1: Creatures gain deathtouch and put counter) target(creature[token]|mybattlefield) counter(1/1) && all(creature|mybattlefield) deathtouch ueot
-auto={C(0/0,-2,Loyalty)}:name(-2: Double the tokens) transforms((,newability[@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)])) ueot
+auto={C(0/0,-2,Loyalty)}:name(-2: Double the tokens) tokenizer ueot
 auto={C(0/0,-6,Loyalty)}:name(-6: Exile cards) all(*|graveyard) moveto(exile) and!( _SPIRITTOKEN_ )!
 text=+1: Creatures you control gain deathtouch until end of turn. Put a +1/+1 counter on up to one target creature token you control. -- -2: Until end of turn, if one or more tokens would be created under your control, twice that many of those tokens are created instead. -- -6: Exile all cards from all graveyards, then create a 1/1 white Spirit creature token with flying for each card exiled this way.
 mana={1}{W}{B}
@@ -1931,8 +1931,8 @@ subtype=Kaya
 [card]
 name=Kaya, Orzhov Usurper
 auto=counter(0/0,3,loyalty)
-auto={C(0/0,1,Loyalty)}:name(+1: Exile two single cards in graveyard) moveTo(exile) target(<upto:2>*|graveyard) && ability$!name(Gain life) if type(creature[fresh]|exile)~morethan~0 then life:2!$ controller
-auto={C(0/0,-1,Loyalty)}:name(-1: Exile nonland permanent wit mana cost 1 or less) moveTo(exile) target(*[-land;manacost<=1|battlefield])
+auto={C(0/0,1,Loyalty)}:name(+1: Exile two single cards in graveyard) moveTo(exile) target(<upto:2>*|graveyard) thenonce this(variable{chosencreatures}>0) life:2 controller
+auto={C(0/0,-1,Loyalty)}:name(-1: Exile nonland permanent with mana cost 1 or less) moveTo(exile) target(*[-land;manacost<=1]|battlefield)
 auto={C(0/0,-5,Loyalty)}:name(-5: Deal damage equal to exile) damage:type:*:opponentExile opponent && life:type:*:opponentExile controller
 text=+1: Exile up to two target cards from a single graveyard. You gain 2 life if at least one creature card was exiled this way. -- -1: Exile target nonland permanent with mana value 1 or less. -- -5: Kaya, Orzhov Usurper deals damage to target player equal to the number of cards that player owns in exile and you gain that much life.
 mana={1}{W}{B}
@@ -2320,6 +2320,7 @@ subtype=Nahiri
 name=Nahiri, Storm of Stone
 auto=counter(0/0,6,loyalty)
 auto=this(variable{controllerturn}>0) lord(creature|myBattlefield) first strike
+auto=this(variable{controllerturn}>0) abilitycost(equip,-1,*|mybattlefield)
 auto={C(0/0,-1,Loyalty)}:name(-1: Deals 1 damage to tapped creature) damage:1 target(creature[tapped])
 auto={C(0/0,-2,Loyalty)}:name(-2: Deals 2 damage to tapped creature) damage:2 target(creature[tapped])
 auto={C(0/0,-3,Loyalty)}:name(-3: Deals 3 damage to tapped creature) damage:3 target(creature[tapped])

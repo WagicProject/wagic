@@ -751,8 +751,8 @@ toughness=4
 [/card]
 [card]
 name=Adrix and Nev, Twincasters
+abilities=tokenizer
 auto=_WARD2_
-auto=@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)
 text=Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- If one or more tokens would be created under your control, twice that many of those tokens are created instead.
 mana={2}{G}{U}
 type=Legendary Creature
@@ -1799,7 +1799,7 @@ toughness=5
 [/card]
 [card]
 name=Alabaster Host Intercessor
-auto=target(creature|opponentbattlefield) (blink)forsrc
+auto=target(creature|opponentbattlefield) (blink)forsrcuntil
 aicode=activate target(plains|mylibrary) moveto(hand)
 autohand={2}{cycle}:name(search plain) Reveal:type:*:mylibrary revealzone(mylibrary) optionone name(choose card) target(<1>plains|reveal) transforms((,newability[all(other *|reveal) moveto(mylibrary) and!(shuffle)!],newability[moveto(hand)])) optiononeend optiontwo name(shuffle) bottomoflibrary target(<1>*|reveal) and!( all(*|reveal) bottomoflibrary and!(shuffle)! )! optiontwoend revealend
 text=When Alabaster Host Intercessor enters, exile target creature an opponent controls until Alabaster Host Intercessor leaves the battlefield. -- Plainscycling {2} ({2}, Discard this card: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.)
@@ -2001,7 +2001,7 @@ toughness=2
 [card]
 name=Alhammarret's Archive
 abilities=lifefaker
-auto=@lifeof(player) from(*[-lifefaker]|*):life:thatmuch
+auto=@lifeof(player) doubled:life:thatmuch
 auto=replacedraw if compare(currentphase)~equalto~3 then draw:1 noreplace else draw:2 noreplace
 text=If you would gain life, you gain twice that much life instead. -- If you would draw a card except the first one you draw in each of your draw steps, draw two cards instead.
 mana={5}
@@ -2956,7 +2956,7 @@ color=white
 name=Angel of Condemnation
 abilities=flying,vigilance
 auto={2}{W}{T}:(blink)ueot target(other creature|battlefield)
-auto=@exerted(this):(blink)forsrc target(other creature|battlefield)
+auto=@exerted(this):(blink)forsrcuntil target(other creature|battlefield)
 auto={2}{W}{T}:exert && freeze
 text=Flying, vigilance -- {2}{W}, {T}: Exile another target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step. -- {2}{W}, {T}, Exert Angel of Condemnation: Exile another target creature until Angel of Condemnation leaves the battlefield. (An exerted creature won't untap during your next untap step.)
 mana={2}{W}{W}
@@ -3034,7 +3034,7 @@ toughness=5
 [card]
 name=Angel of Sanctions
 abilities=flying
-auto=may (blink)forsrc target(*[-land]|opponentbattlefield)
+auto=may (blink)forsrcuntil target(*[-land]|opponentbattlefield)
 autograveyard={5}{W}{E}:name(Embalm) clone and!( transforms((Zombie,removemc,white)) forever )! asSorcery
 text=Flying -- When Angel of Sanctions enters, you may exile target nonland permanent an opponent controls until Angel of Sanctions leaves the battlefield. -- Embalm {5}{W} ({5}{W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Angel with no mana cost. Embalm only as a sorcery.)
 mana={3}{W}{W}
@@ -3325,15 +3325,12 @@ type=Sorcery
 [/card]
 [card]
 name=Angrath's Marauders
-auto=@damaged(creature|myBattlefield) from(*[-Angrath's Marauders]|myzones):damage:thatmuch all(trigger[to])
-auto=@damaged(creature|opponentBattlefield) from(*[-Angrath's Marauders]|*):damage:thatmuch all(trigger[to])
-auto=@combatdamaged(creature|opponentBattlefield) from(this):damage:thatmuch all(trigger[to])
-auto=@damageof(player) from(*[-Angrath's Marauders]|myzones):damage:thatmuch controller
-auto=@damagefoeof(player) from(*[-Angrath's Marauders]|*):damage:thatmuch opponent
-auto=@combatdamagefoeof(player) from(this):damage:thatmuch all(trigger[to])
-auto=@damaged(planeswalker|myBattlefield) from(*[-Angrath's Marauders]|myzones):damage:thatmuch all(trigger[to])
-auto=@damaged(planeswalker|opponentBattlefield) from(*[-Angrath's Marauders]|*):damage:thatmuch all(trigger[to])
-auto=@combatdamaged(planeswalker|opponentBattlefield) from(this):damage:thatmuch all(trigger[to])
+auto=@damaged(creature|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(creature|opponentBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damageof(player) from(*|myzones) doubled:damage:thatmuch controller
+auto=@damagefoeof(player) from(*|myzones) doubled:damage:thatmuch opponent
+auto=@damaged(planeswalker|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(planeswalker|opponentBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
 text=If a source you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.
 mana={5}{R}{R}
 type=Creature
@@ -3483,8 +3480,8 @@ toughness=1
 [card]
 name=Annex Sentry
 abilities=poisontoxic
-auto=name(exile target artifact) target(artifact[manacost<=3]|opponentBattlefield) (blink)forsrc
-auto=name(exile target creature) target(creature[manacost<=3]|opponentBattlefield) (blink)forsrc
+auto=name(exile target artifact) target(artifact[manacost<=3]|opponentBattlefield) (blink)forsrcuntil
+auto=name(exile target creature) target(creature[manacost<=3]|opponentBattlefield) (blink)forsrcuntil
 text=Toxic 1 (Players dealt combat damage by this creature also get a poison counter.) -- When Annex Sentry enters, exile target artifact or creature an opponent controls with mana value 3 or less until Annex Sentry leaves the battlefield.
 mana={2}{W}
 type=Artifact Creature
@@ -3647,10 +3644,10 @@ type=Enchantment
 [/card]
 [card]
 name=Anthem of Rakdos
-auto=@damaged(creature|myBattlefield) from(*[-Anthem of Rakdos]|myzones):damage:thatmuch all(trigger[to])
-auto=@damaged(creature|opponentBattlefield) from(*[-Anthem of Rakdos]|*):damage:thatmuch all(trigger[to])
-auto=@damageof(player) from(*[-Anthem of Rakdos]|myzones):damage:thatmuch controller
-auto=@damagefoeof(player) from(*[-Anthem of Rakdos]|*):damage:thatmuch opponent
+auto=@damaged(creature|myBattlefield) from(*|myzones) doubled restriction{type(*|myhand)~lessthan~1}:damage:thatmuch all(trigger[to])
+auto=@damaged(creature|opponentBattlefield) from(*|myzones) doubled restriction{type(*|myhand)~lessthan~1}:damage:thatmuch all(trigger[to])
+auto=@damageof(player) from(*|myzones) doubled restriction{type(*|myhand)~lessthan~1}:damage:thatmuch controller
+auto=@damagefoeof(player) from(*|myzones) doubled restriction{type(*|myhand)~lessthan~1}:damage:thatmuch opponent
 auto=@combat(attacking) source(creature|myBattlefield):name(Attacking creature gets 2/0) all(trigger[to]) transforms((,newability[2/0])) ueot
 auto=@combat(attacking) source(creature|myBattlefield):name(Deal 1 damage) damage:1 controller
 text=Whenever a creature you control attacks, it gets +2/+0 until end of turn and Anthem of Rakdos deals 1 damage to you. -- Hellbent - As long as you have no cards in hand, if a source you control would deal damage to a creature or player, it deals double that damage to that creature or player instead.
@@ -5284,7 +5281,8 @@ type=Enchantment
 [card]
 name=Arms Scavenger
 auto=@each my upkeep:name(Draft a card) transforms((,newability[choice name(Boots of Speed) conjure cards(Boots of Speed) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Cliffhaven Kitesail) conjure cards(Cliffhaven Kitesail) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Colossus Hammer) conjure cards(Colossus Hammer) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Dueling Rapier) conjure cards(Dueling Rapier) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Spare Dagger) conjure cards(Spare Dagger) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Tormentor's Helm) conjure cards(Tormentor's Helm) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Goldvein Pick) conjure cards(Goldvein Pick) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Jousting Lance) conjure cards(Jousting Lance) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Mask of Immolation) conjure cards(Mask of Immolation) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Mirror Shield) conjure cards(Mirror Shield) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Relic Axe) conjure cards(Relic Axe) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Rogue's Gloves) conjure cards(Rogue's Gloves) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Scavenged Blade) conjure cards(Scavenged Blade) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Shield of the Realm) conjure cards(Shield of the Realm) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!],newability[choice name(Ceremonial Knife) conjure cards(Ceremonial Knife) zone(myhand) and!( moveto(myexile) and!( canplayfromexile ueot )! )!])) oneshot
-text=At the beginning of your upkeep, draft a card from Arms Scavenger's spellbook, then exile it. Until the end of turn, you may play that card.
+auto=abilitycost(equip,-1,*|mybattlefield)
+text=At the beginning of your upkeep, draft a card from Arms Scavenger's spellbook, then exile it. Until the end of turn, you may play that card. -- Equip abilities you activate cost {1} less to activate.
 mana={1}{R}
 type=Creature
 subtype=Human Warrior
@@ -6444,9 +6442,8 @@ toughness=5
 [/card]
 [card]
 name=Auriok Steelshaper
-auto=lord(*[Equipment]|mycastingzone) altercost(colorless,-1)
-auto=this(gear > 0) lord(creature[Soldier]|myBattlefield) 1/1
-auto=this(gear > 0) lord(creature[Knight]|myBattlefield) 1/1
+auto=abilitycost(equip,-1,*|mybattlefield)
+auto=this(gear > 0) lord(*[soldier;knight]|myBattlefield) 1/1
 text=Equip costs you pay cost {1} less. -- As long as Auriok Steelshaper is equipped, Soldier and/or Knight creatures you control get +1/+1.
 mana={1}{W}
 type=Creature
@@ -8589,9 +8586,10 @@ type=Sorcery
 name=Battle at the Helvault
 auto=counter(0/0,1,Lore)
 auto=@each my firstmain:counter(0/0,1,Lore)
-auto=may name(Exile opponent permanent) target(*[-land&-saga]|opponentbattlefield) (blink)forsrc
-auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}) may name(Exile opponent permanent) name(Exile opponent permanent) target(*[-land&-saga]|opponentbattlefield) (blink)forsrc
-auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}) may name(Exile your permanent) name(Exile your permanent) target(*[-land&-saga]|mybattlefield) (blink)forsrc
+auto=may name(Exile opponent permanent) target(*[-land&-saga]|opponentbattlefield) (blink)forsrcuntil
+auto=may name(Exile your permanent) target(*[-land&-saga]|mybattlefield) (blink)forsrcuntil
+auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}=) may name(Exile opponent permanent) name(Exile opponent permanent) target(*[-land&-saga]|opponentbattlefield) (blink)forsrcuntil
+auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.2.Lore}=) may name(Exile your permanent) name(Exile your permanent) target(*[-land&-saga]|mybattlefield) (blink)forsrcuntil
 auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.3.Lore}) name(Sacrifice) sacrifice(this)
 auto=@counteradded(0/0,1,Lore) from(this):this(counter{0/0.3.Lore}) name(Create avacyn) token(Avacyn)
 text=(As this Saga enters and after your draw step, add a lore counter.) -- I, II - For each player, exile up to one target non-Saga, nonland permanent that player controls until Battle at the Helvault leaves the battlefield. -- III - Create Avacyn, a legendary 8/8 white Angel creature token with flying, vigilance, and indestructible.
@@ -10114,27 +10112,27 @@ type=Artifact
 [/card]
 [card]
 name=Bishop of Binding
-auto=if type(creature[power=0]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 0) name(Exile creature with power 0) transforms((,newability[(blink)forsrc target(creature[power=0]|opponentbattlefield)])) forever
-auto=if type(creature[power=1]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 1) name(Exile creature with power 1) transforms((,newability[(blink)forsrc target(creature[power=1]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 1/1) name(target vampire gets 1/1) target(vampire|battlefield) 1/1 ueot])) forever
-auto=if type(creature[power=2]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 2) name(Exile creature with power 2) transforms((,newability[(blink)forsrc target(creature[power=2]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 2/2) name(target vampire gets 2/2) target(vampire|battlefield) 2/2 ueot])) forever
-auto=if type(creature[power=3]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 3) name(Exile creature with power 3) transforms((,newability[(blink)forsrc target(creature[power=3]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 3/3) name(target vampire gets 3/3) target(vampire|battlefield) 3/3 ueot])) forever
-auto=if type(creature[power=4]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 4) name(Exile creature with power 4) transforms((,newability[(blink)forsrc target(creature[power=4]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 4/4) name(target vampire gets 4/4) target(vampire|battlefield) 4/4 ueot])) forever
-auto=if type(creature[power=5]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 5) name(Exile creature with power 5) transforms((,newability[(blink)forsrc target(creature[power=5]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 5/5) name(target vampire gets 5/5) target(vampire|battlefield) 5/5 ueot])) forever
-auto=if type(creature[power=6]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 6) name(Exile creature with power 6) transforms((,newability[(blink)forsrc target(creature[power=6]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 6/6) name(target vampire gets 6/6) target(vampire|battlefield) 6/6 ueot])) forever
-auto=if type(creature[power=7]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 7) name(Exile creature with power 7) transforms((,newability[(blink)forsrc target(creature[power=7]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 7/7) name(target vampire gets 7/7) target(vampire|battlefield) 7/7 ueot])) forever
-auto=if type(creature[power=8]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 8) name(Exile creature with power 8) transforms((,newability[(blink)forsrc target(creature[power=8]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 8/8) name(target vampire gets 8/8) target(vampire|battlefield) 8/8 ueot])) forever
-auto=if type(creature[power=9]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 9) name(Exile creature with power 9) transforms((,newability[(blink)forsrc target(creature[power=9]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 9/9) name(target vampire gets 9/9) target(vampire|battlefield) 9/9 ueot])) forever
-auto=if type(creature[power=10]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 10) name(Exile creature with power 10) transforms((,newability[(blink)forsrc target(creature[power=10]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 10/10) name(target vampire gets 10/10) target(vampire|battlefield) 10/10 ueot])) forever
-auto=if type(creature[power=11]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 11) name(Exile creature with power 11) transforms((,newability[(blink)forsrc target(creature[power=11]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 11/11) name(target vampire gets 11/11) target(vampire|battlefield) 11/11 ueot])) forever
-auto=if type(creature[power=12]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 12) name(Exile creature with power 12) transforms((,newability[(blink)forsrc target(creature[power=12]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 12/12) name(target vampire gets 12/12) target(vampire|battlefield) 12/12 ueot])) forever
-auto=if type(creature[power=13]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 13) name(Exile creature with power 13) transforms((,newability[(blink)forsrc target(creature[power=13]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 13/13) name(target vampire gets 13/13) target(vampire|battlefield) 13/13 ueot])) forever
-auto=if type(creature[power=14]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 14) name(Exile creature with power 14) transforms((,newability[(blink)forsrc target(creature[power=14]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 14/14) name(target vampire gets 14/14) target(vampire|battlefield) 14/14 ueot])) forever
-auto=if type(creature[power=15]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 15) name(Exile creature with power 15) transforms((,newability[(blink)forsrc target(creature[power=15]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 15/15) name(target vampire gets 15/15) target(vampire|battlefield) 15/15 ueot])) forever
-auto=if type(creature[power=16]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 16) name(Exile creature with power 16) transforms((,newability[(blink)forsrc target(creature[power=16]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 16/16) name(target vampire gets 16/16) target(vampire|battlefield) 16/16 ueot])) forever
-auto=if type(creature[power=17]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 17) name(Exile creature with power 17) transforms((,newability[(blink)forsrc target(creature[power=17]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 17/17) name(target vampire gets 17/17) target(vampire|battlefield) 17/17 ueot])) forever
-auto=if type(creature[power=18]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 18) name(Exile creature with power 18) transforms((,newability[(blink)forsrc target(creature[power=18]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 18/18) name(target vampire gets 18/18) target(vampire|battlefield) 18/18 ueot])) forever
-auto=if type(creature[power=19]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 19) name(Exile creature with power 19) transforms((,newability[(blink)forsrc target(creature[power=19]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 19/19) name(target vampire gets 19/19) target(vampire|battlefield) 19/19 ueot])) forever
-auto=if type(creature[power>=20]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 20) name(Exile creature with power 20) transforms((,newability[(blink)forsrc target(creature[power>=20]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 20/20) name(target vampire gets 20/20) target(vampire|battlefield) 20/20 ueot])) forever
+auto=if type(creature[power=0]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 0) name(Exile creature with power 0) transforms((,newability[(blink)forsrcuntil target(creature[power=0]|opponentbattlefield)])) forever
+auto=if type(creature[power=1]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 1) name(Exile creature with power 1) transforms((,newability[(blink)forsrcuntil target(creature[power=1]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 1/1) name(target vampire gets 1/1) target(vampire|battlefield) 1/1 ueot])) forever
+auto=if type(creature[power=2]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 2) name(Exile creature with power 2) transforms((,newability[(blink)forsrcuntil target(creature[power=2]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 2/2) name(target vampire gets 2/2) target(vampire|battlefield) 2/2 ueot])) forever
+auto=if type(creature[power=3]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 3) name(Exile creature with power 3) transforms((,newability[(blink)forsrcuntil target(creature[power=3]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 3/3) name(target vampire gets 3/3) target(vampire|battlefield) 3/3 ueot])) forever
+auto=if type(creature[power=4]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 4) name(Exile creature with power 4) transforms((,newability[(blink)forsrcuntil target(creature[power=4]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 4/4) name(target vampire gets 4/4) target(vampire|battlefield) 4/4 ueot])) forever
+auto=if type(creature[power=5]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 5) name(Exile creature with power 5) transforms((,newability[(blink)forsrcuntil target(creature[power=5]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 5/5) name(target vampire gets 5/5) target(vampire|battlefield) 5/5 ueot])) forever
+auto=if type(creature[power=6]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 6) name(Exile creature with power 6) transforms((,newability[(blink)forsrcuntil target(creature[power=6]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 6/6) name(target vampire gets 6/6) target(vampire|battlefield) 6/6 ueot])) forever
+auto=if type(creature[power=7]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 7) name(Exile creature with power 7) transforms((,newability[(blink)forsrcuntil target(creature[power=7]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 7/7) name(target vampire gets 7/7) target(vampire|battlefield) 7/7 ueot])) forever
+auto=if type(creature[power=8]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 8) name(Exile creature with power 8) transforms((,newability[(blink)forsrcuntil target(creature[power=8]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 8/8) name(target vampire gets 8/8) target(vampire|battlefield) 8/8 ueot])) forever
+auto=if type(creature[power=9]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 9) name(Exile creature with power 9) transforms((,newability[(blink)forsrcuntil target(creature[power=9]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 9/9) name(target vampire gets 9/9) target(vampire|battlefield) 9/9 ueot])) forever
+auto=if type(creature[power=10]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 10) name(Exile creature with power 10) transforms((,newability[(blink)forsrcuntil target(creature[power=10]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 10/10) name(target vampire gets 10/10) target(vampire|battlefield) 10/10 ueot])) forever
+auto=if type(creature[power=11]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 11) name(Exile creature with power 11) transforms((,newability[(blink)forsrcuntil target(creature[power=11]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 11/11) name(target vampire gets 11/11) target(vampire|battlefield) 11/11 ueot])) forever
+auto=if type(creature[power=12]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 12) name(Exile creature with power 12) transforms((,newability[(blink)forsrcuntil target(creature[power=12]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 12/12) name(target vampire gets 12/12) target(vampire|battlefield) 12/12 ueot])) forever
+auto=if type(creature[power=13]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 13) name(Exile creature with power 13) transforms((,newability[(blink)forsrcuntil target(creature[power=13]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 13/13) name(target vampire gets 13/13) target(vampire|battlefield) 13/13 ueot])) forever
+auto=if type(creature[power=14]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 14) name(Exile creature with power 14) transforms((,newability[(blink)forsrcuntil target(creature[power=14]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 14/14) name(target vampire gets 14/14) target(vampire|battlefield) 14/14 ueot])) forever
+auto=if type(creature[power=15]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 15) name(Exile creature with power 15) transforms((,newability[(blink)forsrcuntil target(creature[power=15]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 15/15) name(target vampire gets 15/15) target(vampire|battlefield) 15/15 ueot])) forever
+auto=if type(creature[power=16]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 16) name(Exile creature with power 16) transforms((,newability[(blink)forsrcuntil target(creature[power=16]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 16/16) name(target vampire gets 16/16) target(vampire|battlefield) 16/16 ueot])) forever
+auto=if type(creature[power=17]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 17) name(Exile creature with power 17) transforms((,newability[(blink)forsrcuntil target(creature[power=17]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 17/17) name(target vampire gets 17/17) target(vampire|battlefield) 17/17 ueot])) forever
+auto=if type(creature[power=18]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 18) name(Exile creature with power 18) transforms((,newability[(blink)forsrcuntil target(creature[power=18]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 18/18) name(target vampire gets 18/18) target(vampire|battlefield) 18/18 ueot])) forever
+auto=if type(creature[power=19]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 19) name(Exile creature with power 19) transforms((,newability[(blink)forsrcuntil target(creature[power=19]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 19/19) name(target vampire gets 19/19) target(vampire|battlefield) 19/19 ueot])) forever
+auto=if type(creature[power>=20]|opponentbattlefield)~morethan~0 then choice name(Exile creature with power 20) name(Exile creature with power 20) transforms((,newability[(blink)forsrcuntil target(creature[power>=20]|opponentbattlefield)],newability[_ATTACKING_name(target vampire gets 20/20) name(target vampire gets 20/20) target(vampire|battlefield) 20/20 ueot])) forever
 text=When Bishop of Binding enters, exile target creature an opponent controls until Bishop of Binding leaves the battlefield. -- Whenever Bishop of Binding attacks, target Vampire gets +X/+X until end of turn, where X is the power of the exiled card.
 mana={3}{W}
 type=Creature
@@ -11067,7 +11065,7 @@ type=Land
 [card]
 name=Blind Fury
 restriction=before battle damage
-auto=all(creature) transforms((,newability[-trample],newability[@combatdamaged(creature) from(this):damage:thatmuch all(trigger[to])])) ueot
+auto=all(creature) transforms((,newability[-trample],newability[@combatdamaged(creature) from(this) doubled:damage:thatmuch all(trigger[to])])) ueot
 text=Cast Blind Fury only before the combat damage step. -- All creatures lose trample until end of turn. If a creature would deal combat damage to a creature this turn, it deals double that damage to that creature instead.
 mana={2}{R}{R}
 type=Instant
@@ -12897,7 +12895,7 @@ type=Sorcery
 [card]
 name=Boon Reflection
 abilities=lifefaker
-auto=@lifeof(player) from(*[-lifefaker]):life:thatmuch
+auto=@lifeof(player) doubled:life:thatmuch
 text=If you would gain life, you gain twice that much life instead.
 mana={4}{W}
 type=Enchantment
@@ -12998,7 +12996,7 @@ toughness=5
 [card]
 name=Boreal Elemental
 abilities=flying
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying -- Spells your opponents cast that target Boreal Elemental cost {2} more to cast.
 mana={4}{U}
 type=Creature
@@ -13126,7 +13124,7 @@ type=Instant
 [/card]
 [card]
 name=Borrowed Time
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=When Borrowed Time enters, exile target nonland permanent an opponent controls until Borrowed Time leaves the battlefield.
 mana={2}{W}
 type=Enchantment
@@ -14510,7 +14508,7 @@ name=Bronze Guardian
 abilities=double strike
 anyzone=type:artifact:myBattlefield/5 cdaactive
 auto=_WARD2_
-auto=@targeted(other artifact|mybattlefield) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(other artifact|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Double strike -- Ward {2} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- Other artifacts you control have ward {2}. -- Bronze Guardian's power is equal to the number of artifacts you control.
 mana={4}{W}
 type=Artifact Creature
@@ -14693,7 +14691,7 @@ backside=Moonrage Brute
 restriction=compare(isflipped)~equalto~0
 anyzone={0}:doubleside(backside)
 auto=if type(*[day;night]|battlefield)~equalto~0 then name(It becomes day) activate castcard(noevent named!:Day:!)
-auto=name(Exile a creature) target(creature|opponentbattlefield) (blink)forsrc
+auto=name(Exile a creature) target(creature|opponentbattlefield) (blink)forsrcuntil
 text=When this creature enters or transforms into Brutal Cathar, exile target creature an opponent controls until this creature leaves the battlefield. -- Daybound (If a player casts no spells during their own turn, it becomes night next turn.) // Moonrage Brute
 mana={2}{W}
 type=Creature
@@ -14888,7 +14886,7 @@ toughness=1
 [card]
 name=Buried in the Garden
 target=land
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 auto=teach(land) transforms((,newability[@tappedformana(this):chooseacolor add{chosencolor} chooseend]))
 text=Enchant land -- When Buried in the Garden enters, exile target nonland permanent you don't control until Buried in the Garden leaves the battlefield. -- Whenever enchanted land is tapped for mana, its controller adds an additional one mana of any color.
 mana={2}{G}{W}
@@ -15505,9 +15503,9 @@ type=Sorcery
 [card]
 name=Calamity Bearer
 auto=transforms((,double strike)) forever
-auto=@damaged(*|battlefield) from(*[-Calamity Bearer&giant]|myzones):name(Deals double damage) all(trigger[to]) name(Deals double damage) damage:thatmuch
-auto=@damageof(player) from(*[-Calamity Bearer&giant]|myzones):name(Deals double damage) damage:thatmuch controller
-auto=@damagefoeof(player) from(*[-Calamity Bearer&giant]|myzones):name(Deals double damage) damage:thatmuch opponent
+auto=@damaged(*|battlefield) from(*[giant]|myzones) doubled:name(Deals double damage) all(trigger[to]) name(Deals double damage) damage:thatmuch
+auto=@damageof(player) from(*[giant]|myzones) doubled:name(Deals double damage) damage:thatmuch controller
+auto=@damagefoeof(player) from(*[giant]|myzones) doubled:name(Deals double damage) damage:thatmuch opponent
 text=If a Giant source you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.
 mana={2}{R}{R}
 type=Creature
@@ -15722,7 +15720,7 @@ type=Sorcery
 [card]
 name=Callaphe, Beloved of the Sea
 auto=type:manaU:mybattlefield/3 cdaactive
-auto=@targeted(*[creature;enchantment]|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(*[creature;enchantment]|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 text=Callaphe's power is equal to your devotion to blue. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.) -- Creatures and enchantments you control have "Spells your opponents cast that target this permanent cost {1} more to cast".
 mana={1}{U}{U}
 type=Legendary Enchantment Creature
@@ -16083,8 +16081,8 @@ toughness=0
 [card]
 name=Captain Eberhart
 abilities=double strike
-auto=all(*[fresh]|myhand) transforms((,newability[changecost(colorless:-1)])) ueot
-auto=all(*[fresh]|opponenthand) transforms((,newability[changecost(colorless:+1)])) ueot
+auto=lord(*[fresh]|myhand) altercost(colorless,-1)
+auto=lord(*[fresh]|opponenthand) altercost(colorless,+1)
 text=Double strike -- Spells cast from among cards you drew this turn cost {1} less to cast. -- Spells cast from among cards your opponents drew this turn cost {1} more to cast.
 mana={1}{W}
 type=Legendary Creature
@@ -16726,7 +16724,7 @@ type=Instant
 [card]
 name=Cast Out
 abilities=flash,cycling
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 autohand=__CYCLING__({W})
 text=Flash -- When Cast Out enters, exile target nonland permanent an opponent controls until Cast Out leaves the battlefield. -- Cycling {W} ({W}, Discard this card: Draw a card.)
 mana={3}{W}
@@ -17713,7 +17711,7 @@ toughness=2
 [card]
 name=Chains of Custody
 target=creature|myBattlefield
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 auto=teach(creature) transforms((,newability[_WARD2_]))
 text=Enchant creature you control -- When Chains of Custody enters, exile target nonland permanent an opponent controls until Chains of Custody leaves the battlefield. -- Enchanted creature has ward {2}. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)
 mana={2}{W}
@@ -18229,8 +18227,7 @@ toughness=4
 [card]
 name=Chant of Vitu-Ghazi
 other={convoke} name(Convoke)
-auto=preventalldamage from(creature|*) ueot
-auto=life:pdcount controller ueot
+auto=preventalldamage from(creature|*) ueot whenprevented life:thatmuch controller
 text=Convoke (Each creature you tap while casting this spell reduces its cost by {1} or by one mana of that creature's color.) -- Prevent all damage that would be dealt by creatures this turn. You gain life equal to the damage prevented this way.
 mana={6}{W}{W}
 type=Instant
@@ -18419,8 +18416,8 @@ toughness=5
 [card]
 name=Charging Tuskodon
 abilities=trample
-auto=@combatdamagefoeof(player) from(this):damage:thatmuch opponent
-auto=@combatdamageof(player) from(this):damage:thatmuch controller
+auto=@combatdamagefoeof(player) from(this) doubled:damage:thatmuch opponent
+auto=@combatdamageof(player) from(this) doubled:damage:thatmuch controller
 text=Trample -- If Charging Tuskodon would deal combat damage to a player, it deals double that damage to that player instead.
 mana={3}{R}{R}
 type=Creature
@@ -18471,7 +18468,7 @@ toughness=5
 [/card]
 [card]
 name=Charix, the Raging Isle
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto={3}:type:island:myBattlefield/-type:island:myBattlefield ueot
 text=Spells your opponents cast that target Charix, the Raging Isle cost {2} more to cast. -- {3}:Charix gets +X/-X until end of turn, where X is the number of Islands you control.
 mana={2}{U}{U}
@@ -19402,7 +19399,7 @@ toughness=1
 [/card]
 [card]
 name=Citizen's Arrest
-auto=(blink)forsrc target(creature,planeswalker|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature,planeswalker|opponentbattlefield)
 text=When Citizen's Arrest enters, exile target creature or planeswalker an opponent controls until Citizen's Arrest leaves the battlefield.
 mana={1}{W}{W}
 type=Enchantment
@@ -19421,9 +19418,9 @@ subtype=Equipment
 [card]
 name=City on Fire
 other={convoke} name(Convoke)
-auto=@damaged(player) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
-auto=@damaged(planeswalker) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
-auto=@damaged(creature) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
+auto=@damaged(player) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
+auto=@damaged(planeswalker) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
+auto=@damaged(creature) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
 text=Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) -- If a source you control would deal damage to a permanent or player, it deals triple that damage instead.
 mana={5}{R}{R}{R}
 type=Enchantment
@@ -21408,7 +21405,7 @@ toughness=2
 [card]
 name=Conclave Tribunal
 other={convoke} name(Convoke)
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) -- When Conclave Tribunal enters, exile target nonland permanent an opponent controls until Conclave Tribunal leaves the battlefield.
 mana={3}{W}
 type=Enchantment
@@ -21768,7 +21765,7 @@ toughness=2
 [card]
 name=Constable of the Realm
 auto=_RENOWN_(2)
-auto=@totalcounteradded(1/1) from(this):may name(Exile non-land permanent) target(*[-land]|battlefield) (blink)forsrc
+auto=@totalcounteradded(1/1) from(this):may name(Exile non-land permanent) target(other *[-land]|battlefield) (blink)forsrcuntil
 text=Renown 2 (When this creature deals combat damage to a player, if it isn't renowned, put two +1/+1 counters on it and it becomes renowned.) -- Whenever one or more +1/+1 counters are put on Constable of the Realm, exile up to one other target nonland permanent until Constable of the Realm leaves the battlefield.
 mana={4}{W}
 type=Creature
@@ -22106,7 +22103,7 @@ toughness=3
 [card]
 name=Coppercoat Vanguard
 auto=lord(other *[human]|myBattlefield) 1/0
-auto=@targeted(other *[human]|myBattlefield) from(*|opponentzones):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(other *[human]|myBattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 text=Each other Human you control gets +1/+0 and has ward {1}. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)
 mana={1}{W}
 type=Creature
@@ -22254,7 +22251,7 @@ toughness=2
 [/card]
 [card]
 name=Corpse Dance
-target=creature|mygraveyard
+target=creature[topcreature]|mygraveyard
 buyback={4}{B}
 auto=moveto(myBattlefield) and!( transforms((,haste,newability[unearth])) ueot )!
 text=Buyback {2} (You may pay an additional {2} as you cast this spell. If you do, put this card into your hand as it resolves.) -- Return the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.
@@ -23845,7 +23842,7 @@ name=Crystal Carapace
 abilities=cycling
 target=creature
 auto=teach(creature) +3/+3
-auto=@targeted(mytgt) from(*|opponentstack):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentstack) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 autohand=__CYCLING__({2})
 text=Enchant creature -- Enchanted creature gets +3/+3 and has ward {2}. -- Cycling {2} ({2}, Discard this card: Draw a card.)
 mana={3}{G}
@@ -24000,7 +23997,7 @@ toughness=4
 [card]
 name=Cultist of the Absolute
 auto=lord(creature[iscommander]|mybattlefield) transforms((,newability[3/3],flying,deathtouch,newability[@each my upkeep:name(Sacrifice a creature) sacrifice notaTarget(creature|myBattlefield)]))
-auto=@targeted(creature[iscommander]|mybattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(creature[iscommander]|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
 text=Commander creatures you own get +3/+3 and have flying, deathtouch, "Ward-Pay 3 life," and "At the beginning of your upkeep, sacrifice a creature."
 mana={B}
 type=Legendary Enchantment
@@ -24256,7 +24253,7 @@ toughness=3
 [card]
 name=Curse of Bloodletting
 target=player
-auto=@damaged(targetedplayer) from(*[-Curse of Bloodletting]|*):damage:thatmuch targetedplayer
+auto=@damaged(targetedplayer) from(*|*) doubled:damage:thatmuch targetedplayer
 text=Enchant player -- If a source would deal damage to enchanted player, it deals double that damage to that player instead.
 mana={3}{R}{R}
 type=Enchantment
@@ -25259,8 +25256,8 @@ type=Artifact
 [card]
 name=Darksteel Mutation
 target=creature
-auto=indestructible
 auto=loseabilities
+auto=indestructible
 auto=teach(creature) becomes(Artifact Creature Insect,0/1)
 text=Enchant creature -- Enchanted creature is an Insect artifact creature with base power and toughness 0/1 and has indestructible, and it loses all other abilities, card types, and creature types.
 mana={1}{W}
@@ -26541,8 +26538,8 @@ type=Enchantment
 [card]
 name=Deep-Cavern Bat
 abilities=flying,lifelink
-aicode=activate hand(blink)forsrc notaTarget(*[-land]|targetedpersonshand)
-auto=target(opponent) reveal:type:*:targetedpersonshand revealzone(targetedpersonshand) optionone hand(blink)forsrc notaTarget(*[-land]|reveal) optiononeend optiontwo name(put back) all(*|reveal) moveto(hand) optiontwoend revealend
+aicode=activate hand(blink)forsrcuntil notaTarget(*[-land]|targetedpersonshand)
+auto=target(opponent) reveal:type:*:targetedpersonshand revealzone(targetedpersonshand) optionone hand(blink)forsrcuntil notaTarget(*[-land]|reveal) optiononeend optiontwo name(put back) all(*|reveal) moveto(hand) optiontwoend revealend
 text=Flying, lifelink -- When Deep-Cavern Bat enters, look at target opponent's hand. You may exile a nonland card from it until Deep-Cavern Bat leaves the battlefield.
 mana={1}{B}
 type=Creature
@@ -27366,7 +27363,7 @@ toughness=1
 [/card]
 [card]
 name=Deputy of Detention
-auto=may name(exile) target(*[-land]|battlefield) transforms((,newability[all(*[share!name!]) becomes(expelled)])) ueot && all(expelled) (blink)forsrc
+auto=may name(exile) target(*[-land]|opponentBattlefield) transforms((,newability[all(*[share!name!]|myBattlefield) becomes(expelled)])) ueot && all(expelled) (blink)forsrcuntil
 text=When Deputy of Detention enters, exile target nonland permanent an opponent controls and all other nonland permanents that player controls with the same name as that permanent until Deputy of Detention leaves the battlefield.
 mana={1}{W}{U}
 type=Creature
@@ -28080,9 +28077,9 @@ subtype=Equipment
 [card]
 name=Dictate of the Twin Gods
 abilities=flash
-auto=@damaged(creature) from(*[-Dictate of the Twin Gods]|*):damage:thatmuch all(trigger[to])
-auto=@damaged(player) from(*[-Dictate of the Twin Gods]|*):damage:thatmuch all(trigger[to])
-auto=@damaged(planeswalker) from(*[-Dictate of the Twin Gods]|*):damage:thatmuch all(trigger[to])
+auto=@damaged(creature) from(*|*) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(player) from(*|*) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(planeswalker) from(*|*) doubled:damage:thatmuch all(trigger[to])
 text=Flash -- If a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.
 mana={3}{R}{R}
 type=Enchantment
@@ -28138,7 +28135,7 @@ type=Sorcery
 [/card]
 [card]
 name=Diffusion Sliver
-auto=@targeted(creature[sliver]|myBattlefield) from(*|opponentstack,opponentbattlefield,opponentexile,opponenthand,opponentlibrary):target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(creature[sliver]|myBattlefield) from(*|opponentstack,opponentbattlefield,opponentexile,opponenthand,opponentlibrary) beforecost:target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Whenever a Sliver creature you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}.
 mana={1}{U}
 type=Creature
@@ -29608,7 +29605,7 @@ type=Sorcery
 [/card]
 [card]
 name=Doubling Season
-auto=@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)
+abilities=tokenizer
 auto=@totalcounteradded(any) from(*|myBattlefield) duplicate(all) nocost:ability$!name(Double the counter) donothing!$ controller
 text=If an effect would put one or more tokens onto the battlefield under your control, it puts twice that many of those tokens onto the battlefield instead. -- If an effect would place one or more counters on a permanent you control, it places twice that many of those counters on that permanent instead.
 mana={4}{G}
@@ -29905,7 +29902,7 @@ type=Sorcery
 [/card]
 [card]
 name=Dragon's Disciple
-auto=@targeted(*[dragon]|myBattlefield) from(*|opponentstack):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(*[dragon]|myBattlefield) from(*|opponentstack) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 auto=if type(*[dragon]|mybattlefield)~morethan~0 then counter(1/1)
 auto=if type(*[dragon]|mybattlefield)~equalto~0 then if type(*[dragon]|myhand)~morethan~0 then may name(Reveal a dragon) counter(1/1)
 text=As Dragon's Disciple enters, you may reveal a Dragon card from your hand. If you do, or if you control a Dragon, Dragon's Disciple enters with a +1/+1 counter on it. -- Dragons you control have ward {1}. (Whenever a Dragon you control becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)
@@ -31728,7 +31725,7 @@ toughness=1
 [card]
 name=Dusk Rose Reliquary
 auto=_WARD2_
-auto=(blink)forsrc target(*[artifact;creature]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[artifact;creature]|opponentbattlefield)
 text=As an additional cost to cast this spell, sacrifice an artifact or creature. -- Ward {2} -- When Dusk Rose Reliquary enters, exile target artifact or creature an opponent controls until Dusk Rose Reliquary leaves the battlefield.
 mana={W}{S(*[creature;artifact]|mybattlefield)}
 type=Artifact
@@ -32119,7 +32116,7 @@ toughness=2
 [/card]
 [card]
 name=Dwarven Forge-Chanter
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
 auto=@movedTo(*[-creature]|mystack):1/1 ueot
 text=Ward-Pay 2 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2 life.) -- Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)
 mana={1}{R}
@@ -32854,7 +32851,7 @@ toughness=2
 [card]
 name=Eidolon of Obstruction
 abilities=first strike
-auto=lord(planeswalker|opponentBattlefield) activatedability altercost(colorless,+1)
+auto=abilitycost(loyalty,1,planeswalker|opponentbattlefield)
 text=First strike -- Loyalty abilities of planeswalkers your opponents control cost {1} more to activate.
 mana={1}{W}
 type=Enchantment Creature
@@ -33787,6 +33784,7 @@ toughness=2
 [/card]
 [card]
 name=Embalmer's Tools
+auto=abilitycost(any,-1,creature|mygraveyard)
 auto={T(zombie[-tapped]|mybattlefield)}:deplete:1 target(player)
 text=Activated abilities of creature cards in your graveyard cost {1} less to activate. -- Tap an untapped Zombie you control: Target player mills a card.
 mana={2}
@@ -34905,6 +34903,7 @@ toughness=4
 [card]
 name=Eowyn, Lady of Rohan
 auto=@each my combatbegins:name(Choose a creature) target(creature|battlefield) transforms((,newability[if cantargetcard(*[geared]|*) then becomes(^^first strike^vigilance) ueot],newability[if cantargetcard(*[-geared]|*) then choice name(Gains first strike) name(Gains first strike) becomes(^^first strike) ueot],newability[if cantargetcard(*[-geared]|*) then choice name(Gains vigilance) name(Gains vigilance) becomes(^^vigilance) ueot])) ueot
+auto=abilitycost(equip,-1,*|mybattlefield)
 text=At the beginning of combat on your turn, target creature gains your choice of first strike or vigilance until end of turn. If that creature is equipped, it gains first strike and vigilance until end of turn instead. -- Equip abilities you activate cost {1} less to activate.
 mana={2}{W}
 type=Legendary Creature
@@ -35365,7 +35364,7 @@ toughness=4
 [card]
 name=Esior, Wardwing Familiar
 abilities=flying,partner
-auto=@targeted(*[iscommander]|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 3 more) name(This spell costs 3 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(*[iscommander]|myBattlefield) from(*[instant;sorcery;aura]|opponentzones) beforecost:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*[instant;sorcery;aura]|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
 text=Flying -- Spells your opponents cast that target one or more commanders you control cost {3} more to cast. -- Partner (You can have two commanders if both have partner.)
 mana={1}{U}
 type=Legendary Creature
@@ -39451,8 +39450,7 @@ toughness=3
 [card]
 name=Fiendish Duo
 abilities=First strike
-auto=@damagefoeof(player) from(*[-Fiendish Duo]|myzones):damage:thatmuch opponent
-auto=@combatdamagefoeof(player) from(this):damage:thatmuch opponent
+auto=@damagefoeof(player) from(*|*) doubled:damage:thatmuch opponent
 text=First strike -- If a source would deal damage to an opponent, it deals double that damage to that player instead.
 mana={4}{R}{R}
 type=Creature
@@ -39530,9 +39528,9 @@ type=Sorcery
 [/card]
 [card]
 name=Fiery Emancipation
-auto=@damaged(player) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
-auto=@damaged(planeswalker) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
-auto=@damaged(creature) from(*|myBattlefield,myStack,myGraveyard,mySideboard,myExile):all(trigger[to]) damage:twicethatmuch
+auto=@damaged(player) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
+auto=@damaged(planeswalker) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
+auto=@damaged(creature) from(other *|myBattlefield,myStack,myGraveyard,mySideboard,myExile) tripled:all(trigger[to]) damage:twicethatmuch
 text=If a source you control would deal damage to a permanent or player, it deals triple that damage to that permanent or player instead.
 mana={3}{R}{R}{R}
 type=Enchantment
@@ -39930,12 +39928,12 @@ type=Instant
 [/card]
 [card]
 name=Fire Servant
-auto=@damaged(creature|myBattlefield) from(*[instant;sorcery;red]|myzones):damage:thatmuch all(trigger[to])
-auto=@damaged(creature|opponentBattlefield) from(*[instant;sorcery;red]|*):damage:thatmuch all(trigger[to])
-auto=@damageof(player) from(*[instant;sorcery;red]|myzones):damage:thatmuch controller
-auto=@damagefoeof(player) from(*[instant;sorcery;red]|*):damage:thatmuch opponent
-auto=@damaged(planeswalker|myBattlefield) from(*[instant;sorcery;red]|myzones):damage:thatmuch all(trigger[to])
-auto=@damaged(planeswalker|opponentBattlefield) from(*[instant;sorcery;red]|*):damage:thatmuch all(trigger[to])
+auto=@damaged(creature|myBattlefield) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(creature|opponentBattlefield) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damageof(player) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch controller
+auto=@damagefoeof(player) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch opponent
+auto=@damaged(planeswalker|myBattlefield) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(planeswalker|opponentBattlefield) from(*[instant;sorcery;red]|myzones) doubled:damage:thatmuch all(trigger[to])
 text=If a red instant or sorcery spell you control would deal damage, it deals double that damage instead.
 mana={3}{R}{R}
 type=Creature
@@ -41158,7 +41156,7 @@ toughness=2
 name=Flowering of the White Tree
 auto=lord(creature[legendary]|myBattlefield) 2/1
 auto=lord(creature[-legendary]|myBattlefield) 1/1
-auto=@targeted(creature[legendary]|myBattlefield) from(*|opponentzones):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(creature[legendary]|myBattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 text=Legendary creatures you control get +2/+1 and have ward {1}. -- Nonlegendary creatures you control get +1/+1.
 mana={W}{W}
 type=Legendary Enchantment
@@ -41198,7 +41196,7 @@ toughness=5
 [/card]
 [card]
 name=Fluctuator
-auto=lord(*[cycling]|mycastingzone) altercost(colorless,-2)
+auto=abilitycost(cycling,-2,*|myhand)
 text=Cycling abilities you activate cost up to {2} less to activate.
 mana={2}
 type=Artifact
@@ -41400,7 +41398,7 @@ type=Enchantment
 [/card]
 [card]
 name=Food Coma
-auto=target(creature|opponentbattlefield) (blink)forsrc
+auto=target(creature|opponentbattlefield) (blink)forsrcuntil
 auto=_FOOD_
 text=When Food Coma enters, exile target creature an opponent controls until Food Coma leaves the battlefield. Create a Food token. (It's an artifact with "{2}, {T}, Sacrifice this artifact: You gain 3 life.")
 mana={3}{W}
@@ -41647,7 +41645,7 @@ type=Instant
 [/card]
 [card]
 name=Forever Young
-auto=may name(Return creature to library) target(<anyamount>creature|mygraveyard) moveTo(mylibrary) && draw:1 controller
+auto=may name(Return creature to library) target(<anyamount>creature|mygraveyard) moveTo(mylibrary) thenonce draw:1 controller
 auto=may name(Just draw) draw:1 controller
 text=Put any number of target creature cards from your graveyard on top of your library. -- Draw a card.
 mana={1}{B}
@@ -42619,7 +42617,7 @@ type=Snow Instant
 [/card]
 [card]
 name=Frost Titan
-auto=@targeted(this) from(opponent):target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(opponent) beforecost:target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto=target(*) transforms((,newability[tap],newability[frozen]))
 auto=_ATTACKING_target(*) transforms((,newability[tap],newability[frozen]))
 text=Whenever Frost Titan becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}. -- Whenever Frost Titan enters or attacks, tap target permanent. It doesn't untap during its controller's next untap step.
@@ -43022,8 +43020,9 @@ toughness=5
 [/card]
 [card]
 name=Furnace of Rath
-auto=@damaged(creature) from(*[-Furnace of Rath]|*):damage:thatmuch all(trigger[to])
-auto=@damaged(player) from(*[-Furnace of Rath]|*):damage:thatmuch all(trigger[to])
+auto=@damaged(creature) from(*|*) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(player) from(*|*) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(planeswalker) from(*|*) doubled:damage:thatmuch all(trigger[to])
 text=If a source would deal damage to a creature or player, it deals double that damage to that creature or player instead.
 mana={1}{R}{R}{R}
 type=Enchantment
@@ -43700,7 +43699,7 @@ name=Gargantuan Slabhorn
 abilities=trample
 auto=_WARD2_
 auto=lord(other *[isflipped]|myBattlefield) trample
-auto=@targeted(other *[isflipped]|myBattlefield) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(other *[isflipped]|myBattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Trample, ward {2} -- Other transformed permanents you control have trample and ward {2}.
 color=green,blue
 type=Creature
@@ -44534,7 +44533,7 @@ toughness=4
 [/card]
 [card]
 name=Gev, Scaled Scorch
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
 auto=@movedTo(other creature|mybattlefield) restriction{compare(oplifelost)~morethan~0}:all(trigger) counter(1/1) ueot
 auto=@movedTo(Lizard|mystack):damage:1 target(opponent)
 text=Ward-Pay 2 life. -- Other creatures you control enter with an additional +1/+1 counter on them for each opponent who lost life this turn. -- Whenever you cast a Lizard spell, Gev, Scaled Scorch deals 1 damage to target opponent.
@@ -45819,7 +45818,7 @@ toughness=1
 [/card]
 [card]
 name=Glass Casket
-auto=(blink)forsrc target(creature[manacost<=3]|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature[manacost<=3]|opponentbattlefield)
 text=When Glass Casket enters, exile target creature an opponent controls with mana value {3} or less until Glass Casket leaves the battlefield.
 mana={1}{W}
 type=Artifact
@@ -46256,6 +46255,7 @@ toughness=3
 name=Gloom
 auto=lord(*[white]|mycastingzone) altercost(colorless,+3)
 auto=lord(*[white]|opponentcastingzone) altercost(colorless,+3)
+auto=abilitycost(any,3,enchantment[white]|battlefield)
 text=White spells cost {3} more to cast. -- Activated abilities of white enchantments cost {3} more to activate.
 mana={2}{B}
 type=Enchantment
@@ -46376,7 +46376,7 @@ name=Glorious Protector
 abilities=foretell,flash,flying
 autohand=_FORETELL_
 autoexile={2}{W} restriction{compare(canforetellcast)~morethan~0}:name(Cast with foretell) name(Cast with foretell) activate castcard(alternative)
-auto=may name(Exile non-angel creatures) target(<anyamount>creature[-angel]|mybattlefield) (blink)forsrc
+auto=may name(Exile non-angel creatures) target(<anyamount>creature[-angel]|mybattlefield) (blink)forsrcuntil
 text=Flash -- Flying -- When Glorious Protector enters, you may exile any number of non-Angel creatures you control until Glorious Protector leaves the battlefield.
 mana={2}{W}{W}
 type=Creature
@@ -47035,7 +47035,7 @@ type=Sorcery
 [card]
 name=Goblin Goliath
 auto=_GOBLINTOKEN_
-auto={3}{R}{T}:name(Double damage) transforms((,newability[@damagefoeof(player) from(*[-Goblin Goliath]|*):damage:thatmuch opponent],newability[@combatdamagefoeof(player) from(this):damage:thatmuch opponent])) ueot
+auto={3}{R}{T}:name(Double damage) transforms((,newability[@damagefoeof(player) from(*|myzones) doubled:damage:thatmuch opponent])) ueot
 text=When Goblin Goliath enters, create a number of 1/1 red Goblin creature tokens equal to the number of opponents you have. -- {3}{R}, {T}: If a source you control would deal damage to an opponent this turn, it deals double that damage to that player instead.
 mana={4}{R}{R}
 type=Creature
@@ -47464,7 +47464,7 @@ type=Land
 [card]
 name=Gold-Forged Thopteryx
 abilities=flying,lifelink
-auto=@targeted(*[legendary]|myBattlefield) from(*|opponentstack):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(*[legendary]|myBattlefield) from(*|opponentstack) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying, lifelink -- Each legendary permanent you control has ward {2}. (Whenever it becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)
 mana={W}{U}
 type=Artifact Creature
@@ -47639,10 +47639,8 @@ type=Artifact Land
 [card]
 name=Goldnight Castigator
 abilities=flying,haste
-auto=@damaged(this) from(*[-Goldnight Castigator]|*):damage:thatmuch all(this)
-auto=@combatdamaged(this) from(creature[Goldnight Castigator]|opponentBattlefield):damage:thatmuch all(this)
-auto=@damageof(player) from(*[-Goldnight Castigator]|*):damage:thatmuch all(trigger[to])
-auto=@combatdamageof(player) from(creature[Goldnight Castigator]|opponentBattlefield):damage:thatmuch controller
+auto=@damaged(this) from(*|*) doubled:damage:thatmuch all(this)
+auto=@damageof(player) from(*|*) doubled:damage:thatmuch all(trigger[to])
 text=Flying, haste -- If a source would deal damage to you, it deals double that damage to you instead. -- If a source would deal damage to Goldnight Castigator, it deals double that damage to Goldnight Castigator instead.
 mana={2}{R}{R}
 type=Creature
@@ -48346,7 +48344,7 @@ toughness=4
 [/card]
 [card]
 name=Grasp of Fate
-auto=choice (blink)forsrc target(*[-land]|opponentbattlefield)
+auto=choice (blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=When Grasp of Fate enters, for each opponent, exile up to one target nonland permanent that player controls until Grasp of Fate leaves the battlefield. (Those permanents return under their owners' control.)
 mana={1}{W}{W}
 type=Enchantment
@@ -48371,7 +48369,7 @@ subtype=Desert
 [card]
 name=Grasping Giant
 abilities=Vigilance
-auto=@combat(blocked) source(this) from(creature):all(trigger[to]) creature[blocked] (blink)forsrc oneshot
+auto=@combat(blocked) source(this) from(creature):all(trigger[from]) (blink)forsrcuntil oneshot
 text=Vigilance -- Whenever Grasping Giant becomes blocked by a creature, exile that creature until Grasping Giant leaves the battlefield.
 mana={5}{W}
 type=Creature
@@ -48434,8 +48432,9 @@ toughness=1
 [/card]
 [card]
 name=Gratuitous Violence
-auto=@damaged(creature) from(creature|mybattlefield):damage:thatmuch all(trigger[to])
-auto=@damaged(player) from(creature|mybattlefield):damage:thatmuch all(trigger[to])
+auto=@damaged(creature) from(creature|mybattlefield) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(player) from(creature|mybattlefield) doubled:damage:thatmuch all(trigger[to])
+auto=@damaged(planeswalker) from(creature|mybattlefield) doubled:damage:thatmuch all(trigger[to])
 text=If a creature you control would deal damage to a creature or player, it deals double that damage to that creature or player instead.
 mana={2}{R}{R}{R}
 type=Enchantment
@@ -48599,7 +48598,7 @@ name=Graveyard Glutton
 abilities=nightbound
 backside=Graveyard Trespasser
 auto=if type(*[day;night]|battlefield)~equalto~0 then if type(*[nonight]|battlefield)~equalto~0 then name(It becomes night) name(It becomes night) name(It becomes night) activate castcard(noevent named!:Night:!)
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=may name(Exile 2 cards) target(<upto:2>*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 auto=_ATTACKING_may name(Exile 2 cards) target(<upto:2>*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 text=Ward-Discard a card. -- Whenever Graveyard Glutton enters or attacks, exile up to two target cards from graveyards. For each creature card exiled this way, each opponent loses 1 life and you gain 1 life. -- Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn.) // Graveyard Trespasser
@@ -48626,7 +48625,7 @@ backside=Graveyard Glutton
 restriction=compare(isflipped)~equalto~0
 anyzone={0}:doubleside(backside)
 auto=if type(*[day;night]|battlefield)~equalto~0 then name(It becomes day) activate castcard(noevent named!:Day:!)
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=may name(Exile a card) target(*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 auto=_ATTACKING_may name(Exile a card) target(*|graveyard) moveto(exile) and!( if cantargetcard(*[creature]|*) then life:-1 opponent && life:1 controller )!
 text=Ward-Discard a card. -- Whenever Graveyard Trespasser enters or attacks, exile up to one target card from a graveyard. If a creature card was exiled this way, each opponent loses 1 life and you gain 1 life. -- Daybound (If a player casts no spells during their own turn, it becomes night next turn.) // Graveyard Glutton
@@ -51106,7 +51105,10 @@ type=Sorcery
 [/card]
 [card]
 name=Hardened Berserker
-auto=_ATTACKING_all(*|mycastingzone):altercost(colorless,-1) ueot
+auto=_ATTACKING_counter(0/0,1,Cheaper)
+auto=this(counter{0/0.1.Cheaper}>0) lord(*|mycastingzone) altercost(colorless,-1)
+auto=@movedto(*|mystack):removeallcounters(0/0,1,Cheaper) all(this)
+auto=@each end:removeallcounters(0/0,1,Cheaper) all(this)
 text=Whenever Hardened Berserker attacks, the next spell you cast this turn costs {1} less to cast.
 mana={2}{R}
 type=Creature
@@ -52316,7 +52318,7 @@ toughness=4
 name=Heliod, the Warped Eclipse
 backside=Heliod, the Radiant Dawn
 auto=lord(*[-land]|mycastingzone) asflash
-auto=@drawn(opponent):all(*|mycastingzone) altercost(colorless,-1)
+auto=lord(*|mycastingzone) altercost(colorless,-odrewcount)
 text=You may cast spells as though they had flash. -- Spells you cast cost {1} less to cast for each card your opponents have drawn this turn.
 color=blue,white
 type=Legendary Enchantment Creature
@@ -53137,7 +53139,7 @@ type=Instant
 [/card]
 [card]
 name=Hieromancer's Cage
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=When Hieromancer's Cage enters, exile target nonland permanent an opponent controls until Hieromancer's Cage leaves the battlefield.
 mana={3}{W}
 type=Enchantment
@@ -53523,7 +53525,7 @@ toughness=4
 [card]
 name=Hixus, Prison Warden
 abilities=flash
-auto=@combatdamageof(player) from(creature|battlefield):this(cantargetcard(*[fresh]|*)) name(Exile creature) all(trigger[from]) (blink)forsrc
+auto=@combatdamageof(player) from(creature|battlefield):this(cantargetcard(*[fresh]|*)) name(Exile creature) all(trigger[from]) (blink)forsrcuntil
 text=Flash (You may cast this spell any time you could cast an instant.) -- Whenever a creature deals combat damage to you, if Hixus, Prison Warden entered the battlefield this turn, exile that creature until Hixus leaves the battlefield. (That creature returns under its owner's control.)
 mana={3}{W}{W}
 type=Legendary Creature
@@ -54357,7 +54359,9 @@ toughness=3
 [card]
 name=Hostile Negotiations
 auto=life:-3 controller
-auto=all(*[zpos<=5]|mylibrary) moveto(myexile) and!( all(*[zpos=6]|mylibrary) moveto(myexile) and!( ability$!name(Return 3 exile card to opponent hand) name(Return 3 exile card to opponent hand) target(<3>*[fresh]|opponentexile) moveto(opponenthand)!$ opponent )! )!
+auto=all(*[zpos<=3]|mylibrary) moveto(myexile) and!( becomes(firstpile) ueot )!
+auto=all(*[zpos>=4;zpos<=6]|mylibrary) moveto(myexile) and!( becomes(secondpile) ueot )!
+auto=ability$!name(Choose a pile) choice name(First pile to hand) all(firstpile|opponentexile) moveto(opponenthand) && all(secondpile|opponentexile) moveto(opponentgraveyard) _ choice name(Second pile to hand) all(secondpile|opponentexile) moveto(opponenthand) && all(firstpile|opponentexile) moveto(opponentgraveyard)!$ opponent
 text=Exile the top three cards of your library in a face-down pile, then exile the top three cards of your library in another face-down pile. Look at the cards in each pile, then turn a pile of your choice face up. An opponent chooses one of those piles. Put all cards in the chosen pile into your hand and the rest into your graveyard. You lose 3 life.
 mana={3}{B}
 type=Instant
@@ -55537,7 +55541,7 @@ type=Snow Artifact
 [/card]
 [card]
 name=Idol of Endurance
-auto=(blink)forsrc all(creature[manacost<=3]|myGraveyard)
+auto=(blink)forsrcuntil all(creature[manacost<=3]|myGraveyard)
 auto={1}{W}{T}:may activate castcard(normal) target(creature[manacost<=3]|myexile)
 text=When Idol of Endurance enters, exile all creature cards with mana value 3 or less from your graveyard until Idol of Endurance leaves the battlefield. -- {1}{W}, {T}: Until end of turn, you may cast a creature spell from among the cards exiled with Idol of Endurance without paying its mana cost.
 mana={2}{W}
@@ -56443,7 +56447,7 @@ subtype=Saga
 [card]
 name=In the Trenches
 auto=lord(creature|myBattlefield) +1/+1
-auto=this(cantargetcard(*[-effectdone]) {5}{W}:name(Exile nonland permanent) name(Exile nonland permanent) becomes(effectdone) forever && transforms((,newability[name(Exile nonland permanent) (blink)forsrc target(*[-land]|opponentbattlefield)])) forever asSorcery
+auto=this(cantargetcard(*[-effectdone]) {5}{W}:name(Exile nonland permanent) name(Exile nonland permanent) becomes(effectdone) forever && transforms((,newability[name(Exile nonland permanent) (blink)forsrcuntil target(*[-land]|opponentbattlefield)])) forever asSorcery
 text=Creatures you control get +1/+1. -- {5}{W}: Exile target nonland permanent you don't control until In the Trenches leaves the battlefield. Activate only as a sorcery and only once.
 mana={1}{W}{W}
 type=Enchantment
@@ -57414,11 +57418,11 @@ toughness=3
 [card]
 name=Inquisitor's Flail
 auto={2}:equip
-auto=@combatdamageof(player) from(mytgt):damage:thatmuch controller
-auto=@combatdamagefoeof(player) from(mytgt):damage:thatmuch opponent
-auto=@combatdamaged(creature) from(mytgt):all(trigger[to]) damage:thatmuch
-auto=@combatdamaged(planeswalker) from(mytgt):all(trigger[to]) damage:thatmuch
-auto=teach(creature) transforms((,newability[@combatdamaged(this):damage:thatmuch all(this)]))
+auto=@combatdamageof(player) from(mytgt) doubled:damage:thatmuch controller
+auto=@combatdamagefoeof(player) from(mytgt) doubled:damage:thatmuch opponent
+auto=@combatdamaged(creature) from(mytgt) doubled:all(trigger[to]) damage:thatmuch
+auto=@combatdamaged(planeswalker) from(mytgt) doubled:all(trigger[to]) damage:thatmuch
+auto=teach(creature) transforms((,newability[@combatdamaged(this) doubled:damage:thatmuch all(this)]))
 text=If equipped creature would deal combat damage, it deals double that damage instead. -- If another creature would deal combat damage to equipped creature, it deals double that damage to equipped creature instead. -- Equip {2}
 mana={2}
 type=Artifact
@@ -57796,7 +57800,7 @@ name=Insult // Injury
 abilities=hasaftermath
 otherrestriction=type(creature|battlefield)~morethan~0
 flashback={2}{R} name(Injury)
-auto=ifnot paid(flashback) then token(Insult Emblem,Emblem,0/0,shroud,indestructible,notrigger,unearth) and!( transforms((,newability[@damaged(planeswalker|opponentBattlefield) from(*[-Insult Emblem]|*):damage:thatmuch all(trigger[to])],newability[@damaged(creature|opponentBattlefield) from(*[-Insult Emblem]|*):damage:thatmuch all(trigger[to])],newability[@damagefoeof(player) from(*[-Insult Emblem]|*):damage:thatmuch opponent],newability[@damaged(planeswalker|myBattlefield) from(*[-Insult Emblem]|myzones):damage:thatmuch all(trigger[to])],newability[@damaged(creature|myBattlefield) from(*[-Insult Emblem]|myzones):damage:thatmuch all(trigger[to])],newability[@damageof(player) from(*[-Insult Emblem]|myzones):damage:thatmuch controller])) ueot )!
+auto=ifnot paid(flashback) then token(Insult Emblem,Emblem,0/0,shroud,indestructible,notrigger,unearth) and!( transforms((,newability[@damaged(planeswalker|opponentBattlefield) from(*|*) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(creature|opponentBattlefield) from(*|*) doubled:damage:thatmuch all(trigger[to])],newability[@damagefoeof(player) from(*|*) doubled:damage:thatmuch opponent],newability[@damaged(planeswalker|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(creature|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damageof(player) from(*|myzones) doubled:damage:thatmuch controller])) ueot )!
 auto=if paid(flashback) then choice name(Damage creature) name(Damage creature) damage:2 target(creature|battlefield) && ability$!name(Damage player) name(Damage player) damage:2 target(player)!$ controller
 text=Damage can't be prevented this turn. If a source you control would deal damage this turn, it deals double that damage instead. -- Aftermath (Cast this spell only from your graveyard. Then exile it.) Injury deals 2 damage to target creature and 2 damage to target player.
 mana={2}{R}
@@ -59078,7 +59082,7 @@ toughness=5
 [/card]
 [card]
 name=Ironscale Hydra
-auto=@combatdamagefoeof(this) from(creature):phantom && counter(1/1)
+auto=preventallcombatdamage to(this) from(creature|*) whenprevented counter(1/1)
 text=If a creature would deal combat damage to Ironscale Hydra, prevent that damage and put a +1/+1 counter on Ironscale Hydra.
 mana={3}{G}{G}
 type=Creature
@@ -60444,8 +60448,8 @@ subtype=Aura
 [card]
 name=Journey to Oblivion
 abilities=affinityparty
-auto=target(*[-land]|opponentBattlefield) (blink)forsrc
-text=This spell cost {1} less to cast for each creature in your party. (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.) When Journey to Oblivion enters, exile target nonland permanent an opponent controls until Journey to Oblivion leaves the battlefield.
+auto=target(*[-land]|opponentBattlefield) (blink)forsrcuntil
+text=This spell costs {1} less to cast for each creature in your party. (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.) When Journey to Oblivion enters, exile target nonland permanent an opponent controls until Journey to Oblivion leaves the battlefield.
 mana={4}{W}
 type=Enchantment
 [/card]
@@ -60588,7 +60592,7 @@ toughness=1
 [card]
 name=Jubilant Skybonder
 abilities=flying
-auto=@targeted(creature|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(creature[flying]|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying -- Creatures you control with flying have "Spells your opponents cast that target this creature cost 2 more to cast."
 mana={1}{WU}{WU}
 type=Creature
@@ -60888,6 +60892,7 @@ name=Kadena's Silencer
 facedown={3}
 autofacedown={1}{U}:morph
 autofaceup=counter(1/1)
+autofaceup=counterability(all)
 text=When Kadena's Silencer is turned face up, counter all abilities your opponents control. -- Megamorph {1}{U} (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its megamorph cost and put a +1/+1 counter on it.)
 mana={1}{U}
 type=Creature
@@ -62501,7 +62506,7 @@ toughness=2
 [card]
 name=Killian, Ink Duelist
 abilities=lifelink,menace
-auto=@targeted(creature|mybattlefield) from(*[instant;sorcery]|myzones):name(Spells cost 2 less) add{C}{C}
+auto=@targeted(creature|mybattlefield) from(*[instant;sorcery]|myzones) beforecost:name(Spells cost 2 less) add{C}{C}
 text=Lifelink -- Menace (This creature can't be blocked except by two or more creatures.) -- Spells you cast that target a creature cost 2 less to cast.
 mana={W}{B}
 type=Legendary Creature
@@ -62934,7 +62939,7 @@ toughness=1
 [card]
 name=Kitesail Freebooter
 abilities=flying
-auto=hand(blink)forsrc target(*[-land;-creature]|opponenthand)
+auto=hand(blink)forsrcuntil target(*[-land;-creature]|opponenthand)
 text=Flying -- When Kitesail Freebooter enters, target opponent reveals their hand. You choose a noncreature, nonland card from it. Exile that card until Kitesail Freebooter leaves the battlefield.
 mana={1}{B}
 type=Creature
@@ -63567,7 +63572,7 @@ toughness=3
 [/card]
 [card]
 name=Kopala, Warden of Waves
-auto=@targeted(merfolk|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(merfolk|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Spells your opponents cast that target a Merfolk you control cost {2} more to cast. -- Abilities your opponents activate that target a Merfolk you control cost {2} more to activate.
 mana={1}{U}{U}
 type=Legendary Creature
@@ -63964,8 +63969,8 @@ subtype=Food Equipment
 [card]
 name=Kroxa and Kunoros
 abilities=lifelink,menace,vigilance
-auto=may moveTo(exile) notaTarget(<5>*|mygraveyard) and!( target(creature|mygraveyard) moveTo(battlefield) )! restriction{type(*|mygraveyard)~morethan~5}
-auto=_ATTACKING_may moveTo(exile) notaTarget(<5>*|mygraveyard) and!( target(creature|mygraveyard) moveTo(battlefield) )! restriction{type(*|mygraveyard)~morethan~5}
+auto=may name(Exile five cards) moveTo(exile) notaTarget(<5>*|mygraveyard) restriction{type(*|mygraveyard)~morethan~4} thenonce may name(Return a creature) target(creature|mygraveyard) moveTo(mybattlefield)
+auto=_ATTACKING_may name(Exile five cards) moveTo(exile) notaTarget(<5>*|mygraveyard) restriction{type(*|mygraveyard)~morethan~4} thenonce may name(Return a creature) target(creature|mygraveyard) moveTo(mybattlefield)
 text=Vigilance, menace, lifelink -- Whenever Kroxa and Kunoros enters or attacks, you may exile five cards from your graveyard. When you do, return target creature card from your graveyard to the battlefield.
 mana={3}{R}{W}{B}
 type=Legendary Creature
@@ -65208,7 +65213,7 @@ name=Leather Armor
 auto={999}:equip
 auto={0}:name(equip) rehook target(creature|mybattlefield) limit:1 asSorcery
 auto=teach(creature) 0/1
-auto=@targeted(mytgt) from(*|opponentstack):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentstack) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 text=Equipped creature gets +0/+1 and has ward {1}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.) -- Equip {0}. Activate only once each turn.
 mana={1}
 type=Artifact
@@ -65719,7 +65724,7 @@ subtype=Equipment
 [card]
 name=Leyline Binding
 abilities=flash,affinitybasiclandtypes
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=Flash -- Domain - This spell costs {1} less to cast for each basic land type among lands you control. -- When Leyline Binding enters, exile target nonland permanent an opponent controls until Leyline Binding leaves the battlefield.
 mana={5}{W}
 type=Enchantment
@@ -65728,7 +65733,7 @@ type=Enchantment
 name=Leyline Immersion
 target=creature[legendary]
 auto=teach(creature) transforms((,newability[this(variable{type:*[-land]:myrestrictedcastingzone}>0) {T}:name(Add 5 mana) name(Add 5 mana) thisforeach(variable{5}) ability$!name(Choose one) choice add{W} _ choice add{U} _ choice add{R} _ choice add{G} _ choice add{B}!$ controller]))
-auto=@targeted(mytgt) from(*|opponentstack):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentstack) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentstack) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Enchant legendary creature -- Enchanted creature has ward {2} and "{T}: Add five mana in any combination of colors. Spend this mana only to cast spells."
 mana={3}{G}
 type=Enchantment
@@ -65788,10 +65793,9 @@ type=Enchantment
 [card]
 name=Leyline of Combustion
 abilities=leyline
-auto=@targeted(*|mybattlefield) from(*|opponentbattlefield):damage:2 opponent
-auto=@targeted(*|mybattlefield) from(*|opponenthand):damage:2 opponent
+auto=@targeted(*|mybattlefield) from(*|opponentzones):damage:2 opponent
 auto=@targeted(player) from(*|opponentbattlefield):damage:2 opponent
-auto=@targeted(player) from(*|opponenthand):damage:2 opponent
+auto=@targeted(player) from(*|opponentstack):damage:2 opponent
 text=If Leyline of Combustion is in your opening hand, you may begin the game with it on the battlefield. -- Whenever you and/or at least one permanent you control becomes the target of a spell or ability an opponent controls, Leyline of Combustion deals 2 damage to that player.
 mana={2}{R}{R}
 type=Enchantment
@@ -68159,26 +68163,26 @@ toughness=2
 name=Lumbering Battlement
 abilities=vigilance
 auto=choice name(Exile 0 creatures) name(Exile 0 creatures) donothing
-auto=if type(creature[-token]|mybattlefield)~morethan~0 then choice name(Exile 1 creature) name(Exile 1 creature) transforms((,newability[target(creature[-token]|mybattlefield) (blink)forsrc],newability[2/2])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~1 then choice name(Exile 2 creatures) name(Exile 2 creatures) transforms((,newability[target(<2>creature[-token]|mybattlefield) (blink)forsrc],newability[4/4])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~2 then choice name(Exile 3 creatures) name(Exile 3 creatures) transforms((,newability[target(<3>creature[-token]|mybattlefield) (blink)forsrc],newability[6/6])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~3 then choice name(Exile 4 creatures) name(Exile 4 creatures) transforms((,newability[target(<4>creature[-token]|mybattlefield) (blink)forsrc],newability[8/8])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~4 then choice name(Exile 5 creatures) name(Exile 5 creatures) transforms((,newability[target(<5>creature[-token]|mybattlefield) (blink)forsrc],newability[10/10])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~5 then choice name(Exile 6 creatures) name(Exile 6 creatures) transforms((,newability[target(<6>creature[-token]|mybattlefield) (blink)forsrc],newability[12/12])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~6 then choice name(Exile 7 creatures) name(Exile 7 creatures) transforms((,newability[target(<7>creature[-token]|mybattlefield) (blink)forsrc],newability[14/14])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~7 then choice name(Exile 8 creatures) name(Exile 8 creatures) transforms((,newability[target(<8>creature[-token]|mybattlefield) (blink)forsrc],newability[16/16])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~8 then choice name(Exile 9 creatures) name(Exile 9 creatures) transforms((,newability[target(<9>creature[-token]|mybattlefield) (blink)forsrc],newability[18/18])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~9 then choice name(Exile 10 creatures) name(Exile 10 creatures) transforms((,newability[target(<10>creature[-token]|mybattlefield) (blink)forsrc],newability[20/20])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~10 then choice name(Exile 11 creatures) name(Exile 11 creatures) transforms((,newability[target(<11>creature[-token]|mybattlefield) (blink)forsrc],newability[22/22])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~11 then choice name(Exile 12 creatures) name(Exile 12 creatures) transforms((,newability[target(<12>creature[-token]|mybattlefield) (blink)forsrc],newability[24/24])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~12 then choice name(Exile 13 creatures) name(Exile 13 creatures) transforms((,newability[target(<13>creature[-token]|mybattlefield) (blink)forsrc],newability[26/26])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~13 then choice name(Exile 14 creatures) name(Exile 14 creatures) transforms((,newability[target(<14>creature[-token]|mybattlefield) (blink)forsrc],newability[28/28])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~14 then choice name(Exile 15 creatures) name(Exile 15 creatures) transforms((,newability[target(<15>creature[-token]|mybattlefield) (blink)forsrc],newability[30/30])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~15 then choice name(Exile 16 creatures) name(Exile 16 creatures) transforms((,newability[target(<16>creature[-token]|mybattlefield) (blink)forsrc],newability[32/32])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~16 then choice name(Exile 17 creatures) name(Exile 17 creatures) transforms((,newability[target(<17>creature[-token]|mybattlefield) (blink)forsrc],newability[34/34])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~17 then choice name(Exile 18 creatures) name(Exile 18 creatures) transforms((,newability[target(<18>creature[-token]|mybattlefield) (blink)forsrc],newability[36/36])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~18 then choice name(Exile 19 creatures) name(Exile 19 creatures) transforms((,newability[target(<19>creature[-token]|mybattlefield) (blink)forsrc],newability[38/38])) forever
-auto=if type(creature[-token]|mybattlefield)~morethan~19 then choice name(Exile 20 creatures) name(Exile 20 creatures) transforms((,newability[target(<20>creature[-token]|mybattlefield) (blink)forsrc],newability[40/40])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~0 then choice name(Exile 1 creature) name(Exile 1 creature) transforms((,newability[target(other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[2/2])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~1 then choice name(Exile 2 creatures) name(Exile 2 creatures) transforms((,newability[target(<2>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[4/4])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~2 then choice name(Exile 3 creatures) name(Exile 3 creatures) transforms((,newability[target(<3>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[6/6])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~3 then choice name(Exile 4 creatures) name(Exile 4 creatures) transforms((,newability[target(<4>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[8/8])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~4 then choice name(Exile 5 creatures) name(Exile 5 creatures) transforms((,newability[target(<5>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[10/10])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~5 then choice name(Exile 6 creatures) name(Exile 6 creatures) transforms((,newability[target(<6>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[12/12])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~6 then choice name(Exile 7 creatures) name(Exile 7 creatures) transforms((,newability[target(<7>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[14/14])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~7 then choice name(Exile 8 creatures) name(Exile 8 creatures) transforms((,newability[target(<8>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[16/16])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~8 then choice name(Exile 9 creatures) name(Exile 9 creatures) transforms((,newability[target(<9>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[18/18])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~9 then choice name(Exile 10 creatures) name(Exile 10 creatures) transforms((,newability[target(<10>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[20/20])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~10 then choice name(Exile 11 creatures) name(Exile 11 creatures) transforms((,newability[target(<11>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[22/22])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~11 then choice name(Exile 12 creatures) name(Exile 12 creatures) transforms((,newability[target(<12>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[24/24])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~12 then choice name(Exile 13 creatures) name(Exile 13 creatures) transforms((,newability[target(<13>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[26/26])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~13 then choice name(Exile 14 creatures) name(Exile 14 creatures) transforms((,newability[target(<14>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[28/28])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~14 then choice name(Exile 15 creatures) name(Exile 15 creatures) transforms((,newability[target(<15>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[30/30])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~15 then choice name(Exile 16 creatures) name(Exile 16 creatures) transforms((,newability[target(<16>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[32/32])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~16 then choice name(Exile 17 creatures) name(Exile 17 creatures) transforms((,newability[target(<17>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[34/34])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~17 then choice name(Exile 18 creatures) name(Exile 18 creatures) transforms((,newability[target(<18>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[36/36])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~18 then choice name(Exile 19 creatures) name(Exile 19 creatures) transforms((,newability[target(<19>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[38/38])) forever
+auto=if type(other creature[-token]|mybattlefield)~morethan~19 then choice name(Exile 20 creatures) name(Exile 20 creatures) transforms((,newability[target(<20>other creature[-token]|mybattlefield) (blink)forsrcuntil],newability[40/40])) forever
 text=Vigilance -- When Lumbering Battlement enters, exile any number of other nontoken creatures you control until it leaves the battlefield. -- Lumbering Battlement gets +2/+2 for each card exiled with it.
 mana={4}{W}
 type=Creature
@@ -68992,7 +68996,7 @@ toughness=1
 [card]
 name=Maha, Its Feathers Night
 abilities=flying,trample
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=lord(creature|opponentBattlefield) transforms((,newability[settoughness=1]))
 text=Flying, trample -- Ward-Discard a card. -- Creatures your opponents control have base toughness 1.
 mana={3}{B}{B}
@@ -69124,7 +69128,7 @@ toughness=2
 [/card]
 [card]
 name=Makeshift Binding
-auto=target(creature|opponentbattlefield) (blink)forsrc
+auto=target(creature|opponentbattlefield) (blink)forsrcuntil
 auto=life:2
 text=When Makeshift Binding enters, exile target creature an opponent controls until Makeshift Binding leaves the battlefield. You gain 2 life.
 mana={2}{W}
@@ -69843,7 +69847,8 @@ type=Enchantment
 [/card]
 [card]
 name=March from the Tomb
-auto=all(ally[manacost<=8]|mygraveyard) moveTo(mybattlefield)
+target=<totalmana:8>creature[ally]|mygraveyard
+auto=moveTo(mybattlefield)
 text=Return any number of target Ally creature cards with total mana value 8 or less from your graveyard to the battlefield.
 mana={3}{W}{B}
 type=Sorcery
@@ -71710,7 +71715,7 @@ auto={T}:add{U}
 auto={T}:add{R}
 auto={T}:add{B}
 auto={1}{R}{T}:damage:2 opponent
-auto={2}{W}{T}:ability$!name(Destroy attacking creature) name(Destroy attacking creature) notaTarget(creature[attacking]|battlefield) destroy!$ opponent
+auto={2}{W}{T}:ability$!name(Destroy attacking creature) name(Destroy attacking creature) notaTarget(creature[hasattacked]|battlefield) destroy!$ opponent
 text=(Transforms from Path of Mettle.) -- {T}: Add one mana of any color. -- {1}{R}, {T}: Metzali, Tower of Triumph deals 2 damage to each opponent. -- {2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.
 type=Legendary Land
 [/card]
@@ -72463,26 +72468,26 @@ toughness=3
 [/card]
 [card]
 name=Minthara, Merciless Soul
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~1}:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[1]] name(pay 1 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~2}:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[2]] name(pay 2 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~3}:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentzones) transforms((,newability[pay[[3]] name(pay 3 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~4}:choice name(This spell costs 4 more) name(This spell costs 4 more) target(*|opponentzones) transforms((,newability[pay[[4]] name(pay 4 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~5}:choice name(This spell costs 5 more) name(This spell costs 5 more) target(*|opponentzones) transforms((,newability[pay[[5]] name(pay 5 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~6}:choice name(This spell costs 6 more) name(This spell costs 6 more) target(*|opponentzones) transforms((,newability[pay[[6]] name(pay 6 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~7}:choice name(This spell costs 7 more) name(This spell costs 7 more) target(*|opponentzones) transforms((,newability[pay[[7]] name(pay 7 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~8}:choice name(This spell costs 8 more) name(This spell costs 8 more) target(*|opponentzones) transforms((,newability[pay[[8]] name(pay 8 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~9}:choice name(This spell costs 9 more) name(This spell costs 9 more) target(*|opponentzones) transforms((,newability[pay[[9]] name(pay 9 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~10}:choice name(This spell costs 10 more) name(This spell costs 10 more) target(*|opponentzones) transforms((,newability[pay[[10]] name(pay 10 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~11}:choice name(This spell costs 11 more) name(This spell costs 11 more) target(*|opponentzones) transforms((,newability[pay[[11]] name(pay 11 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~12}:choice name(This spell costs 12 more) name(This spell costs 12 more) target(*|opponentzones) transforms((,newability[pay[[12]] name(pay 12 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~13}:choice name(This spell costs 13 more) name(This spell costs 13 more) target(*|opponentzones) transforms((,newability[pay[[13]] name(pay 13 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~14}:choice name(This spell costs 14 more) name(This spell costs 14 more) target(*|opponentzones) transforms((,newability[pay[[14]] name(pay 14 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~15}:choice name(This spell costs 15 more) name(This spell costs 15 more) target(*|opponentzones) transforms((,newability[pay[[15]] name(pay 15 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~16}:choice name(This spell costs 16 more) name(This spell costs 16 more) target(*|opponentzones) transforms((,newability[pay[[16]] name(pay 16 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~17}:choice name(This spell costs 17 more) name(This spell costs 17 more) target(*|opponentzones) transforms((,newability[pay[[17]] name(pay 17 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~18}:choice name(This spell costs 18 more) name(This spell costs 18 more) target(*|opponentzones) transforms((,newability[pay[[18]] name(pay 18 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~equalto~19}:choice name(This spell costs 19 more) name(This spell costs 19 more) target(*|opponentzones) transforms((,newability[pay[[19]] name(pay 19 mana) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*|opponentzones) restriction{compare(hascntexperience)~morethan~19}:choice name(This spell costs 20 more) name(This spell costs 20 more) target(*|opponentzones) transforms((,newability[pay[[20]] name(pay 20 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~1}:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~2}:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~3}:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~4}:choice name(This spell costs 4 more) name(This spell costs 4 more) target(*|opponentzones) transforms((,newability[pay[[{4}]] name(pay 4 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~5}:choice name(This spell costs 5 more) name(This spell costs 5 more) target(*|opponentzones) transforms((,newability[pay[[{5}]] name(pay 5 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~6}:choice name(This spell costs 6 more) name(This spell costs 6 more) target(*|opponentzones) transforms((,newability[pay[[{6}]] name(pay 6 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~7}:choice name(This spell costs 7 more) name(This spell costs 7 more) target(*|opponentzones) transforms((,newability[pay[[{7}]] name(pay 7 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~8}:choice name(This spell costs 8 more) name(This spell costs 8 more) target(*|opponentzones) transforms((,newability[pay[[{8}]] name(pay 8 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~9}:choice name(This spell costs 9 more) name(This spell costs 9 more) target(*|opponentzones) transforms((,newability[pay[[{9}]] name(pay 9 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~10}:choice name(This spell costs 10 more) name(This spell costs 10 more) target(*|opponentzones) transforms((,newability[pay[[{10}]] name(pay 10 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~11}:choice name(This spell costs 11 more) name(This spell costs 11 more) target(*|opponentzones) transforms((,newability[pay[[{11}]] name(pay 11 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~12}:choice name(This spell costs 12 more) name(This spell costs 12 more) target(*|opponentzones) transforms((,newability[pay[[{12}]] name(pay 12 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~13}:choice name(This spell costs 13 more) name(This spell costs 13 more) target(*|opponentzones) transforms((,newability[pay[[{13}]] name(pay 13 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~14}:choice name(This spell costs 14 more) name(This spell costs 14 more) target(*|opponentzones) transforms((,newability[pay[[{14}]] name(pay 14 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~15}:choice name(This spell costs 15 more) name(This spell costs 15 more) target(*|opponentzones) transforms((,newability[pay[[{15}]] name(pay 15 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~16}:choice name(This spell costs 16 more) name(This spell costs 16 more) target(*|opponentzones) transforms((,newability[pay[[{16}]] name(pay 16 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~17}:choice name(This spell costs 17 more) name(This spell costs 17 more) target(*|opponentzones) transforms((,newability[pay[[{17}]] name(pay 17 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~18}:choice name(This spell costs 18 more) name(This spell costs 18 more) target(*|opponentzones) transforms((,newability[pay[[{18}]] name(pay 18 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~equalto~19}:choice name(This spell costs 19 more) name(This spell costs 19 more) target(*|opponentzones) transforms((,newability[pay[[{19}]] name(pay 19 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost restriction{compare(hascntexperience)~morethan~19}:choice name(This spell costs 20 more) name(This spell costs 20 more) target(*|opponentzones) transforms((,newability[pay[[{20}]] name(pay 20 mana) donothing?fizzle])) oneshot
 auto=@each my end restriction{revolt}:name(Put experience counter) counter(0/0,1,Experience)
 auto=@each my end restriction{revolt}:alterexperience:1 controller
 auto=lord(creature|mybattlefield) pexperience/0 nonstatic
@@ -73246,7 +73251,7 @@ toughness=9
 [/card]
 [card]
 name=Mishra, Tamer of Mak Fawa
-auto=@targeted(*|myBattlefield) from(*|opponentzones):choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*|mybattlefield) sacrifice])) oneshot
+auto=@targeted(*|myBattlefield) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*|mybattlefield) sacrifice])) oneshot
 auto=lord(artifact|mygraveyard) {1}{B}{R}:name(Unearth) moveto(mybattlefield) and!( transforms((,haste,newability[unearth],newability[exiledeath])) forever )! asSorcery
 text=Permanents you control have "Ward-Sacrifice a permanent." -- Each artifact card in your graveyard has unearth {1}{B}{R}. ({1}{B}{R}: Return the card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)
 mana={3}{B}{R}
@@ -73910,7 +73915,7 @@ toughness=3
 [/card]
 [card]
 name=Mondrak, Glory Dominus
-auto=@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)
+abilities=tokenizer
 auto={1}{p(W)}{p(W)}{S(other *[artifact;creature]|mybattlefield)}{S(other *[artifact;creature]|mybattlefield)}:counter(0/0.1.Indestructible)
 auto=this(counter{0/0.1.Indestructible}) indestructible
 text=If one or more tokens would be created under your control, twice that many of those tokens are created instead. -- {1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak, Glory Dominus. ({W/P} can be paid with either {W} or 2 life.)
@@ -74168,7 +74173,7 @@ name=Moonrage Brute
 abilities=first strike,nightbound
 backside=Brutal Cathar
 auto=if type(*[day;night]|battlefield)~equalto~0 then if type(*[nonight]|battlefield)~equalto~0 then name(It becomes night) name(It becomes night) name(It becomes night) activate castcard(noevent named!:Night:!)
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
 text=First strike -- Ward-Pay 3 life. -- Nightbound (If a player casts at least two spells during their own turn, it becomes day next turn) // Brutal Cathar
 type=Creature
 subtype=Werewolf
@@ -74301,7 +74306,8 @@ toughness=4
 [/card]
 [card]
 name=Moorland Rescuer
-auto=_DIES_name(Exile and return creatures) all(trigger[to]) name(Exile and return creatures) transforms((,newability[moveto(exile)],newability[name(Return creatures) target(<anyamount>creature[power<=p]|mygraveyard) moveto(mybattlefield)])) oneshot
+auto=_DIES_all(trigger[to]) moveto(exile)
+auto=_DIES_may name(Return creatures) target(<totalpower:p>other creature|mygraveyard) moveto(mybattlefield)
 text=When Moorland Rescuer dies, return any number of other creature cards with total power X or less from your graveyard to the battlefield, where X is Moorland Rescuer's power. Exile Moorland Rescuer.
 mana={5}{W}
 type=Creature
@@ -77526,7 +77532,7 @@ toughness=1
 [card]
 name=Nimble Obstructionist
 abilities=flash,flying,cycling
-autohand=__CYCLING__({2}{U})
+autohand={2}{U}{cycle}:name(cycling) counterability(next) && draw:1 controller
 text=Flash -- Flying -- Cycling {2}{U} ({2}{U}, Discard this card: Draw a card.) -- When you cycle Nimble Obstructionist, counter target activated or triggered ability you don't control.
 mana={2}{U}
 type=Creature
@@ -77644,7 +77650,7 @@ name=Nine-Fingers Keene
 abilities=menace
 aicode=activate transforms((,newability[if type(*[gate;zpos<=9]|mylibrary)~morethan~0 then target(*[gate;zpos<=9]|mylibrary) moveto(mybattlefield) and!( if type(*[gate]|mybattlefield)~morethan~8 then all(*[zpos<=9]|mylibrary) moveto(hand) else all(*[zpos<=9]|mylibrary) moveto(myreveal) and!( bottomoflibrary )! )!],newability[if type(*[gate;zpos<=9]|mylibrary)~equalto~0 then if type(*[gate]|mybattlefield)~morethan~8 then all(*[zpos<=9]|mylibrary) moveto(hand) else all(*[zpos<=9]|mylibrary) moveto(myreveal) and!( bottomoflibrary )!])) ueot
 auto=@combatdamaged(player) from(this):name(Look top 9 cards) reveal:9 optionone name(Put gate in play) target(<upto:1>*[gate]|reveal) moveto(mybattlefield) optiononeend optiontwo if type(*[gate]|mybattlefield)~morethan~8 then name(Put in hand) all(*|myreveal) moveto(hand) else name(Put On Bottom) target(*|reveal) bottomoflibrary and!( all(*|myreveal) bottomoflibrary )! bottomoflibrary optiontwoend revealend
-auto=@targeted(*[iscommander]|mybattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
 text=Menace -- Ward-Pay 9 life. -- Whenever Nine-Fingers Keene deals combat damage to a player, look at the top nine cards of your library. You may put a Gate card from among them onto the battlefield. Then if you control nine or more Gates, put the rest into your hand. Otherwise, put the rest on the bottom of your library in a random order.
 mana={1}{B}{G}{U}
 type=Legendary Creature
@@ -79916,7 +79922,7 @@ subtype=Aura
 [card]
 name=On Thin Ice
 target=land[snow]|mybattlefield
-auto=(blink)forsrc target(creature|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature|opponentbattlefield)
 text=Enchant snow land you control -- When On Thin Ice enters, exile target creature an opponent controls until On Thin Ice leaves the battlefield.
 mana={W}
 type=Snow Enchantment
@@ -80993,7 +80999,7 @@ type=Instant
 [card]
 name=Ossification
 target=land[basic]|myBattlefield
-auto=(blink)forsrc target(creature,planeswalker|opponentBattlefield)
+auto=(blink)forsrcuntil target(creature,planeswalker|opponentBattlefield)
 text=Enchant basic land you control -- When Ossification enters, exile target creature or planeswalker an opponent controls until Ossification leaves the battlefield.
 mana={1}{W}
 type=Enchantment
@@ -81534,7 +81540,7 @@ type=Instant
 [card]
 name=Ovika, Enigma Goliath
 abilities=flying
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs 3 mana and 3 life more) name(This spell costs 3 mana and 3 life more) target(*|opponentzones) transforms((,newability[pay[[{3}{L:3}]] name(pay 3 mana and 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs 3 mana and 3 life more) name(This spell costs 3 mana and 3 life more) target(*|opponentzones) transforms((,newability[pay[[{3}{L:3}]] name(pay 3 mana and 3 life) donothing?fizzle])) oneshot
 auto=@movedTo(*[-creature]|mystack):name(Create goblin) all(trigger[to]) transforms((,newability[name(Create goblin) token(Phyrexian Goblin^Creature Phyrexian Goblin^1/1^red)*manacost and!( transforms((,haste)) ueot )!])) ueot
 text=Flying -- Ward {3}, Pay 3 life. -- Whenever you cast a noncreature spell, create X 1/1 red Phyrexian Goblin creature tokens, where X is the mana value of that spell. They gain haste until end of turn.
 mana={5}{U}{R}
@@ -81605,7 +81611,7 @@ toughness=4
 [card]
 name=Owlin Shieldmage
 abilities=flying
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
 text=Flying -- Ward-Pay 3 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 3 life.)
 mana={3}{W}{B}
 type=Creature
@@ -81984,8 +81990,7 @@ type=Instant
 [/card]
 [card]
 name=Palisade Giant
-abilities=cantlifelose
-auto=@damageof(player):life:thatmuch controller && damage:thatmuch all(this)
+auto=redirectdamagetothis
 text=All damage that would be dealt to you or another permanent you control is dealt to Palisade Giant instead.
 mana={4}{W}{W}
 type=Creature
@@ -83448,7 +83453,7 @@ toughness=4
 [card]
 name=Phial of Galadriel
 abilities=lifefaker
-auto=@lifeof(player) from(*[-lifefaker]) restriction{compare(lifetotal)~lessthan~6}:name(Gain twice life) life:thatmuch
+auto=@lifeof(player) doubled restriction{compare(lifetotal)~lessthan~6}:name(Gain twice life) life:thatmuch
 auto=replacedraw if compare(phandcount)~equalto~0 then draw:2 noreplace else draw:1 noreplace
 auto={T}:add{W}
 auto={T}:add{U}
@@ -83621,26 +83626,26 @@ name=Phyrexian Fleshgorger
 abilities=lifelink,menace
 other={1}{B}{B} name(Prototype)
 auto=alternative becomes(,3/3,black)
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~1}:choice name(This spell costs 1 life more) name(This spell costs 1 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:1}]] name(pay 1 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~2}:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~3}:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~4}:choice name(This spell costs 4 life more) name(This spell costs 4 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:4}]] name(pay 4 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~5}:choice name(This spell costs 5 life more) name(This spell costs 5 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:5}]] name(pay 5 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~6}:choice name(This spell costs 6 life more) name(This spell costs 6 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:6}]] name(pay 6 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~7}:choice name(This spell costs 7 life more) name(This spell costs 7 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~8}:choice name(This spell costs 8 life more) name(This spell costs 8 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:8}]] name(pay 8 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~9}:choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~10}:choice name(This spell costs 10 life more) name(This spell costs 10 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:10}]] name(pay 10 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~11}:choice name(This spell costs 11 life more) name(This spell costs 11 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:11}]] name(pay 11 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~12}:choice name(This spell costs 12 life more) name(This spell costs 12 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:12}]] name(pay 12 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~13}:choice name(This spell costs 13 life more) name(This spell costs 13 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:13}]] name(pay 13 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~14}:choice name(This spell costs 14 life more) name(This spell costs 14 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:14}]] name(pay 14 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~15}:choice name(This spell costs 15 life more) name(This spell costs 15 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:15}]] name(pay 15 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~16}:choice name(This spell costs 16 life more) name(This spell costs 16 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:16}]] name(pay 16 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~17}:choice name(This spell costs 17 life more) name(This spell costs 17 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:17}]] name(pay 17 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~18}:choice name(This spell costs 18 life more) name(This spell costs 18 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:18}]] name(pay 18 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~equalto~19}:choice name(This spell costs 19 life more) name(This spell costs 19 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:19}]] name(pay 19 life) donothing?fizzle])) oneshot
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones) restriction{compare(p)~morethan~19}:choice name(This spell costs 20 life more) name(This spell costs 20 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:20}]] name(pay 20 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~1}:choice name(This spell costs 1 life more) name(This spell costs 1 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:1}]] name(pay 1 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~2}:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~3}:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~4}:choice name(This spell costs 4 life more) name(This spell costs 4 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:4}]] name(pay 4 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~5}:choice name(This spell costs 5 life more) name(This spell costs 5 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:5}]] name(pay 5 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~6}:choice name(This spell costs 6 life more) name(This spell costs 6 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:6}]] name(pay 6 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~7}:choice name(This spell costs 7 life more) name(This spell costs 7 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~8}:choice name(This spell costs 8 life more) name(This spell costs 8 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:8}]] name(pay 8 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~9}:choice name(This spell costs 9 life more) name(This spell costs 9 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:9}]] name(pay 9 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~10}:choice name(This spell costs 10 life more) name(This spell costs 10 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:10}]] name(pay 10 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~11}:choice name(This spell costs 11 life more) name(This spell costs 11 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:11}]] name(pay 11 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~12}:choice name(This spell costs 12 life more) name(This spell costs 12 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:12}]] name(pay 12 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~13}:choice name(This spell costs 13 life more) name(This spell costs 13 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:13}]] name(pay 13 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~14}:choice name(This spell costs 14 life more) name(This spell costs 14 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:14}]] name(pay 14 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~15}:choice name(This spell costs 15 life more) name(This spell costs 15 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:15}]] name(pay 15 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~16}:choice name(This spell costs 16 life more) name(This spell costs 16 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:16}]] name(pay 16 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~17}:choice name(This spell costs 17 life more) name(This spell costs 17 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:17}]] name(pay 17 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~18}:choice name(This spell costs 18 life more) name(This spell costs 18 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:18}]] name(pay 18 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~equalto~19}:choice name(This spell costs 19 life more) name(This spell costs 19 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:19}]] name(pay 19 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost restriction{compare(p)~morethan~19}:choice name(This spell costs 20 life more) name(This spell costs 20 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:20}]] name(pay 20 life) donothing?fizzle])) oneshot
 text=Prototype {1}{B}{B} - 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.) -- Menace, lifelink -- Ward-Pay life equal to Phyrexian Fleshgorger's power.
 mana={7}
 type=Artifact Creature
@@ -84654,7 +84659,7 @@ auto=this(variable{type:*[equipment]:mybattlefield}=2) {2}:name(Equip) name(Equi
 auto=this(variable{type:*[equipment]:mybattlefield}=3) {1}:name(Equip) name(Equip) target(creature|myBattlefield) rehook asSorcery
 auto=this(variable{type:*[equipment]:mybattlefield}>=4) {0}:name(Equip) name(Equip) target(creature|myBattlefield) rehook asSorcery
 auto=teach(creature) 3/3
-auto=@targeted(mytgt) from(*|opponentstack):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentstack) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
 text=Equipped creature gets +3/+3 and has ward {1}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.) -- Equip {3}. This ability costs {1} less to activate for each other Equipment you control.
 mana={2}{W}
 type=Artifact
@@ -84681,9 +84686,7 @@ type=Instant
 [card]
 name=Plated Pegasus
 abilities=flash,flying
-auto=all(creature|battlefield) absorb
-auto=@damaged(controller):life:1 controller
-auto=@damaged(opponent):life:1 opponent
+auto=preventpart(1) to(player,creature) from(*[instant;sorcery]|*)
 text=Flash (You may cast this spell any time you could cast an instant.) -- Flying -- If a spell would deal damage to a creature or player, prevent 1 damage that spell would deal to that creature or player.
 mana={2}{W}
 type=Creature
@@ -85283,7 +85286,7 @@ type=Land
 [/card]
 [card]
 name=Portable Hole
-auto=(blink)forsrc target(*[-land;manacost<=2]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land;manacost<=2]|opponentbattlefield)
 text=When Portable Hole enters, exile target nonland permanent an opponent controls with mana value 2 or less until Portable Hole leaves the battlefield.
 mana={W}
 type=Artifact
@@ -85580,7 +85583,7 @@ toughness=4
 [card]
 name=Prayer of Binding
 abilities=flash
-auto=may (blink)forsrc target(*[-land]|opponentbattlefield)
+auto=may (blink)forsrcuntil target(*[-land]|opponentbattlefield)
 auto=life:2
 text=Flash -- When Prayer of Binding enters, exile up to one target nonland permanent an opponent controls until Prayer of Binding leaves the battlefield. You gain 2 life.
 mana={3}{W}
@@ -86058,7 +86061,7 @@ type=Sorcery
 [/card]
 [card]
 name=Primal Vigor
-auto=@tokencreated(*|myBattlefield):name(Double the token) all(trigger) clone options(notrigger)
+abilities=tokenizer
 auto=@tokencreated(*|opponentBattlefield):name(Double the token) all(trigger) clone options(notrigger) and!( transforms((,newability[moveto(opponentBattlefield)])) forever )!
 auto=@totalcounteradded(1/1) from(creature|battlefield) duplicate(all):ability$!name(Double the counter) donothing!$ controller
 text=If one or more tokens would be put onto the battlefield, twice that many of those tokens are put onto the battlefield instead. -- If one or more +1/+1 counters would be placed on a creature, twice that many +1/+1 counters are placed on that creature instead.
@@ -86272,7 +86275,7 @@ toughness=1
 [/card]
 [card]
 name=Prison Realm
-auto=(blink)forsrc target(*[creature;planeswalker]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[creature;planeswalker]|opponentbattlefield)
 aicode=activate transforms((,newability[all(*[zpos<=1]|mylibrary) transforms((,newability[may name(Put on bottom of library) moveto(myreveal) and!( bottomoflibrary )!])) oneshot])) oneshot
 auto=_SCRY1_
 text=When Prison Realm enters, exile target creature or planeswalker an opponent controls until Prison Realm leaves the battlefield. -- When Prison Realm enters, scry 1.
@@ -86668,7 +86671,7 @@ subtype=Equipment
 [card]
 name=Protean Hulk
 aicode=activate moveTo(myBattlefield) target(creature[manacost<=6]|myLibrary)
-auto=_DIES_name(Search any number of creatures with casting cost 6 or less) reveal:plibrarycount optionone name(Choose card) target(creature[manacost<=6]|reveal) moveto(ownerlibrary) and!( becomes(tobecast) ueot )! optiononeend optiontwo name(Put them back) target(<anyamount>*|reveal) moveto(ownerlibrary) and!( all(*|reveal) moveto(ownerlibrary) and!(shuffle)! )! optiontwoend afterrevealed all(tobecast|mylibrary) moveto(ownerlibrary) and!(activate castcard(putinplay))! afterrevealedend revealend
+auto=_DIES_may name(Search creatures) target(<totalmana:6>creature|mylibrary) moveTo(myBattlefield) thenonce shuffle
 text=When Protean Hulk dies, search your library for any number of creature cards with total mana value 6 or less, put them onto the battlefield, then shuffle.
 mana={5}{G}{G}
 type=Creature
@@ -87221,8 +87224,8 @@ type=Enchantment
 name=Purging Stormbrood // Absorb Essence
 abilities=flying,asflash
 restriction=can play creature
-auto=@targeted(this) from(*|opponentzones):choice name(Pay 2 life) name(Pay 2 life) target(*|opponentzones) transforms((,newability[pay[[{L:2}]] name(Pay 2 life) donothing?fizzle])) oneshot
-auto=may removeallcounters(all) target(*|battlefield)
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(Pay 2 life) name(Pay 2 life) target(*|opponentzones) transforms((,newability[pay[[{L:2}]] name(Pay 2 life) donothing?fizzle])) oneshot
+auto=may removeallcounters(all) target(creature|battlefield)
 other={1}{W} name(Omen:Absorb Essence)
 auto=alternative target(creature) transforms((,newability[2/2],newability[lifelink],newability[hexproof])) ueot
 auto=alternative moveTo(library) && shuffle
@@ -87301,7 +87304,7 @@ type=Instant
 [/card]
 [card]
 name=Pursued Whale
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 3 more) name(This spell costs 3 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
 auto=token(Pirate Pur) opponent
 text=When Pursued Whale enters, each opponent creates a 1/1 red Pirate creature token with "This creature can't block" and "Creatures you control attack each combat if able." -- Spells your opponents cast that target Pursued Whale cost 3 more to cast.
 mana={5}{U}{U}
@@ -87894,8 +87897,8 @@ type=Sorcery
 [/card]
 [card]
 name=Quest for Pure Flame
-auto=@damagefoeof(player):may name(Put Quest counter) counter(0/0,1,Quest)
-auto={S} restriction{compare(hascntquest)~morethan~3}:name(Sacrifice and double damage) emblem transforms((,newability[@damaged(creature|myBattlefield) from(*[-Quest for Pure Flame]|myzones):damage:thatmuch all(trigger[to])],newability[@damaged(creature|opponentBattlefield) from(*[-Quest for Pure Flame]|*):damage:thatmuch all(trigger[to])],newability[@damageof(player) from(*[-Quest for Pure Flame]|myzones):damage:thatmuch controller],newability[@damagefoeof(player) from(*[-Quest for Pure Flame]|*):damage:thatmuch opponent],newability[@damaged(planeswalker|myBattlefield) from(*[-Quest for Pure Flame]|myzones):damage:thatmuch all(trigger[to])],newability[@damaged(planeswalker|opponentBattlefield) from(*[-Quest for Pure Flame]|*):damage:thatmuch all(trigger[to])])) ueot dontremove
+auto=@damagefoeof(player) from(*|myzones):may name(Put Quest counter) counter(0/0,1,Quest)
+auto={S} restriction{compare(hascntquest)~morethan~3}:name(Sacrifice and double damage) emblem transforms((,newability[@damaged(creature|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(creature|opponentBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damageof(player) from(*|myzones) doubled:damage:thatmuch controller],newability[@damagefoeof(player) from(*|myzones) doubled:damage:thatmuch opponent],newability[@damaged(planeswalker|myBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])],newability[@damaged(planeswalker|opponentBattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])])) ueot dontremove
 text=Whenever a source you control deals damage to an opponent, you may put a quest counter on Quest for Pure Flame. -- Remove four quest counters from Quest for Pure Flame and sacrifice it: If any source you control would deal damage to a creature or player this turn, it deals double that damage to that creature or player instead.
 mana={R}
 type=Enchantment
@@ -88122,8 +88125,8 @@ toughness=5
 [card]
 name=Radagast, Wizard of Wilds
 auto=_WARD1_
-auto=@targeted(bird|mybattlefield) from(*|opponentzones):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
-auto=@movedTo(*[manacost>=5]|mystack):name(Choose one) transforms((,newability[choice name(Create beast) token(Beast Rad)],newability[choice name(Create bird) token(Bird^Creature Brid^2/2^blue^flying)])) oneshot
+auto=@targeted(*[beast;bird]|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentzones) transforms((,newability[pay[[{1}]] name(pay 1 mana) donothing?fizzle])) oneshot
+auto=@movedTo(*[manacost>=5]|mystack):name(Choose one) transforms((,newability[choice name(Create beast) token(Beast Rad)],newability[choice name(Create bird) token(Bird^Creature Bird^2/2^blue^flying)])) oneshot
 text=Ward {1} -- Beasts and Birds you control have ward {1}. -- Whenever you cast a spell with mana value 5 or greater, choose one -- Create a 3/3 green Beast creature token. -- Create a 2/2 blue Bird creature token with flying.
 mana={2}{G}{U}
 type=Legendary Creature
@@ -90038,7 +90041,7 @@ type=Instant
 [card]
 name=Reality Smasher
 abilities=trample,haste
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 text=({C} represents colorless mana.) -- Trample, haste -- Whenever Reality Smasher becomes the target of a spell an opponent controls, counter that spell unless its controller discards a card.
 mana={4}{C}
 type=Creature
@@ -90774,7 +90777,7 @@ toughness=3
 [/card]
 [card]
 name=Refraction Elemental
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
 auto=@movedTo(*|mystack):name(Damage 2) damage:2 opponent
 text=Ward-Pay 2 life. -- Whenever you cast a spell, Refraction Elemental deals 2 damage to each opponent.
 color=red
@@ -92448,9 +92451,8 @@ toughness=2
 [/card]
 [card]
 name=Rhox Faithmender
-abilities=lifelink,lifefaker
-auto=@lifeof(player) from(*[-lifefaker]):life:thatmuch
-auto=@damaged(anytarget) from(Rhox Faithmender|myBattlefield):life:thatmuch
+abilities=lifelink
+auto=@lifeof(player) doubled:life:thatmuch
 text=Lifelink (Damage dealt by this creature also causes you to gain that much life.) -- If you would gain life, you gain twice that much life instead.
 mana={3}{W}
 type=Creature
@@ -96745,7 +96747,7 @@ type=Sorcery
 name=Sanguine Sacrament
 auto=life:X controller
 auto=life:X controller
-alias=135262
+alias=1352620
 text=You gain twice X life. Put Sanguine Sacrament on the bottom of its owner's library.
 mana={X}{W}{W}
 type=Instant
@@ -97139,8 +97141,8 @@ toughness=3
 [/card]
 [card]
 name=Saruman of Many Colors
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs a discard) name(This spell costs a discard) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(enchantment|myhand)~morethan~0 then choice name(Discard an enchantment) name(Discard an enchantment) target(enchantment|myhand) reject],newability[if type(*[instant;sorcery]|myhand)~morethan~0 then choice name(Discard an instant or sorcery) name(Discard an instant or sorcery) target(*[instant;sorcery]|myhand) reject])) oneshot
-auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1,type(*|opponentlibrary)~morethan~0}:name(Opponent mills 2 cards) deplete:2 opponent && ability$!name(Exile and cast copy) name(Exile and cast copy) target(*[enchantment;instant;sorcery]|opponentgraveyard) moveto(opponentexile) and!( activate castcard(copied) )!!$ controller
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a discard) name(This spell costs a discard) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(enchantment|myhand)~morethan~0 then choice name(Discard an enchantment) name(Discard an enchantment) target(enchantment|myhand) reject],newability[if type(*[instant;sorcery]|myhand)~morethan~0 then choice name(Discard an instant or sorcery) name(Discard an instant or sorcery) target(*[instant;sorcery]|myhand) reject])) oneshot
+auto=@movedto(*|mystack) restriction{thisturn(*|mystack)~equalto~1,type(*|opponentlibrary)~morethan~0}:name(Opponent mills 2 cards) all(trigger[to]) transforms((,newability[deplete:2 opponent],newability[name(Exile and cast copy) name(Exile and cast copy) target(*[enchantment;instant;sorcery;manacost<=manacost]|opponentgraveyard) moveto(opponentexile) and!( activate castcard(copied) )!])) oneshot
 text=Ward-Discard an enchantment, instant, or sorcery card. -- Whenever you cast your second spell each turn, each opponent mills two cards. When one or more cards are milled this way, exile target enchantment, instant, or sorcery card with equal or lesser mana value than that spell from an opponent's graveyard. Copy the exiled card. You may cast the copy without paying its mana cost.
 mana={3}{W}{U}{B}
 type=Legendary Creature
@@ -97190,8 +97192,8 @@ auto=@movedTo(*[-creature&manacost=16]|mystack):name(Amass orcs 16) if type(army
 auto=@movedTo(*[-creature&manacost=17]|mystack):name(Amass orcs 17) if type(army|mybattlefield)~morethan~0 then name(Put 1/1 counters) name(Put 1/1 counters) notaTarget(army|myBattlefield) transforms((Orc,newability[counter(1/1.17)])) forever else name(Create Orc Army) token(Orc Army^Creature Orc Army^0/0^black) and!( name(Put 1/1 counters) counter(1/1.17) notaTarget(army|myBattlefield) )!
 auto=@movedTo(*[-creature&manacost=18]|mystack):name(Amass orcs 18) if type(army|mybattlefield)~morethan~0 then name(Put 1/1 counters) name(Put 1/1 counters) notaTarget(army|myBattlefield) transforms((Orc,newability[counter(1/1.18)])) forever else name(Create Orc Army) token(Orc Army^Creature Orc Army^0/0^black) and!( name(Put 1/1 counters) counter(1/1.18) notaTarget(army|myBattlefield) )!
 auto=@movedTo(*[-creature&manacost=19]|mystack):name(Amass orcs 19) if type(army|mybattlefield)~morethan~0 then name(Put 1/1 counters) name(Put 1/1 counters) notaTarget(army|myBattlefield) transforms((Orc,newability[counter(1/1.19)])) forever else name(Create Orc Army) token(Orc Army^Creature Orc Army^0/0^black) and!( name(Put 1/1 counters) counter(1/1.19) notaTarget(army|myBattlefield) )!
-auto=@movedTo(*[-creature&manacost>=19]|mystack):name(Amass orcs 20) if type(army|mybattlefield)~morethan~0 then name(Put 1/1 counters) name(Put 1/1 counters) notaTarget(army|myBattlefield) transforms((Orc,newability[counter(1/1.20)])) forever else name(Create Orc Army) token(Orc Army^Creature Orc Army^0/0^black) and!( name(Put 1/1 counters) counter(1/1.20) notaTarget(army|myBattlefield) )!
-auto=@targeted(*[orc;goblin]|mybattlefield) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@movedTo(*[-creature&manacost>=20]|mystack):name(Amass orcs 20) if type(army|mybattlefield)~morethan~0 then name(Put 1/1 counters) name(Put 1/1 counters) notaTarget(army|myBattlefield) transforms((Orc,newability[counter(1/1.20)])) forever else name(Create Orc Army) token(Orc Army^Creature Orc Army^0/0^black) and!( name(Put 1/1 counters) counter(1/1.20) notaTarget(army|myBattlefield) )!
+auto=@targeted(*[orc;goblin]|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Whenever you cast a noncreature spell, amass Orcs X, where X is that spell's mana value. (Put X +1/+1 counters on an Army you control. It's also an Orc. If you don't control an Army, create a 0/0 black Orc Army creature token first.) -- Goblins and Orcs you control have ward {2}.
 mana={1}{U}{B}{R}
 type=Legendary Creature
@@ -97328,7 +97330,7 @@ toughness=9
 [/card]
 [card]
 name=Sauron, the Dark Lord
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(artifact[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary artifact) name(Sacrifice a legendary artifact) target(artifact[legendary]|mybattlefield) sacrifice],newability[if type(creature[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary creature) name(Sacrifice a legendary creature) target(creature[legendary]|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(artifact[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary artifact) name(Sacrifice a legendary artifact) target(artifact[legendary]|mybattlefield) sacrifice],newability[if type(creature[legendary]|myBattlefield)~morethan~0 then choice name(Sacrifice a legendary creature) name(Sacrifice a legendary creature) target(creature[legendary]|mybattlefield) sacrifice])) oneshot
 auto=@movedTo(*|opponentstack):name(Amass orcs 1) ability$!name(Amass orcs 1) _AMASSORC1_!$ controller
 auto=@combatdamaged(player) from(army|mybattlefield):name(The ring tempts you) ability$!name(The ring tempts you) _RINGTEMPTS_!$ controller
 auto=@ringtemptedof(player):may name(Discard and draw) discard:type:*:myhand controller && draw:4 controller
@@ -98932,7 +98934,7 @@ toughness=3
 [card]
 name=Seal Away
 abilities=flash
-auto=(blink)forsrc target(creature[tapped]|opponentbattlefield)
+auto=(blink)forsrcuntil target(creature[tapped]|opponentbattlefield)
 text=Flash -- When Seal Away enters, exile target tapped creature an opponent controls until Seal Away leaves the battlefield.
 mana={1}{W}
 type=Enchantment
@@ -98940,7 +98942,7 @@ type=Enchantment
 [card]
 name=Seal from Existence
 auto=_WARD3_
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 text=Ward {3} (Whenever this enchantment becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.) -- When Seal from Existence enters, exile target nonland permanent an opponent controls until Seal from Existence leaves the battlefield.
 mana={1}{W}{W}
 type=Enchantment
@@ -99277,7 +99279,7 @@ subtype=Aura
 [card]
 name=Sedgemoor Witch
 abilities=menace
-auto=@targeted(this) from(*|opponentstack):choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*|opponentstack) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(This spell costs 3 life more) name(This spell costs 3 life more) target(*|opponentstack) transforms((,newability[pay[[{L:3}]] name(pay 3 life) donothing?fizzle])) oneshot
 auto=@movedto(*[instant;sorcery]|mystack):name(Create Pest) token(Pest,Creature Pest,1/1,black,green) and!( transforms((,newability[_DIES_life:1 controller])) forever )!
 text=Menace -- Ward-Pay 3 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 3 life.) -- Magecraft - Whenever you cast or copy an instant or sorcery spell, create a 1/1 black and green Pest creature token with "When this creature dies, you gain 1 life."
 mana={2}{B}
@@ -100706,7 +100708,7 @@ toughness=4
 [/card]
 [card]
 name=Shallow Grave
-target=creature|mygraveyard
+target=creature[topcreature]|mygraveyard
 auto=moveTo(mybattlefield) && transforms((,newability[unearth],haste)) ueot
 text=Return the top creature card of your graveyard to the battlefield. That creature gains haste until end of turn. Exile it at the beginning of the next end step.
 mana={1}{B}
@@ -101090,8 +101092,8 @@ name=Shelob, Child of Ungoliant
 abilities=deathtouch
 auto=_WARD2_
 auto=lord(other spider|myBattlefield) deathtouch
-auto=@targeted(other spider|myBattlefield) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
-auto=@vampired(creature) from(spider|myBattlefield):may name(Copy creature damaged by spider) all(trigger[to]) clone and!( transforms((removetypes,newability[becomes(Artifact Food) forever],newability[{2}{T}{S}:name(Sacrifice and gain 3 life) life:3 controller])) forever )!
+auto=@targeted(other spider|myBattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@vampired(creature) from(spider|myBattlefield):name(Copy creature damaged by spider) all(trigger[to]) clone and!( transforms((removetypes,newability[becomes(Artifact Food) forever],newability[{2}{T}{S}:name(Sacrifice and gain 3 life) life:3 controller])) forever )!
 text=Deathtouch, ward {2} -- Other Spiders you control have deathtouch and ward {2}. -- Whenever another creature dealt damage this turn by a Spider you controlled dies, create a token that's a copy of that creature, except it's a Food artifact with "{2}, {T}, Sacrifice this artifact: You gain 3 life," and it loses all other card types.
 mana={4}{B}{G}
 type=Legendary Creature
@@ -101143,7 +101145,7 @@ subtype=Mountain Forest
 [card]
 name=Sheltered by Ghosts
 target=creature|myBattlefield
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 auto=teach(creature) 1/0
 auto=teach(creature) lifelink
 auto=teach(creature) _WARD2_
@@ -101336,7 +101338,7 @@ toughness=3
 [card]
 name=Shield of the Avatar
 auto={2}:equip
-auto=teach(creature) transforms((,newability[@targeted(this):prevent:type:creature:myBattlefield all(this)]))
+auto=teach(creature) transforms((,newability[preventpart(type:creature:mybattlefield) to(this)]))
 text=If a source would deal damage to equipped creature, prevent X of that damage, where X is the number of creatures you control. -- Equip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)
 mana={1}
 type=Artifact
@@ -101647,7 +101649,7 @@ toughness=3
 [card]
 name=Shire Shirriff
 abilities=vigilance
-auto=may name(Sacrifice a token) target(*[token]|mybattlefield) sacrifice and!( name(Exile creature) (blink)forsrc target(creature|opponentBattlefield) )!
+auto=may name(Sacrifice a token) target(*[token]|mybattlefield) sacrifice and!( name(Exile creature) (blink)forsrcuntil target(creature|opponentBattlefield) )!
 text=Vigilance -- When Shire Shirriff enters, you may sacrifice a token. When you do, exile target creature an opponent controls until Shire Shirriff leaves the battlefield.
 mana={1}{W}
 type=Creature
@@ -102603,7 +102605,7 @@ toughness=4
 name=Sigrid, God-Favored
 abilities=flash,first strike
 auto=protection from(creature[god])
-auto=may name(Exile attacking or blocking creature) target(creature[attacking;blocking]|battlefield) (blink)forsrc
+auto=may name(Exile attacking or blocking creature) target(creature[attacking;blocking]|battlefield) (blink)forsrcuntil
 text=Flash -- First strike, protection from God creatures -- When Sigrid, God-Favored enters, exile up to one target attacking or blocking creature until Sigrid leaves the battlefield.
 mana={1}{W}{W}
 type=Legendary Creature
@@ -103260,7 +103262,7 @@ type=Instant
 [card]
 name=Sire of Seven Deaths
 abilities=first strike,lifelink,menace,reach,trample,vigilance
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 7 life more) name(This spell costs 7 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 7 life more) name(This spell costs 7 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:7}]] name(pay 7 life) donothing?fizzle])) oneshot
 text=First strike, vigilance -- Menace, trample -- Reach, lifelink -- Ward-Pay 7 life.
 mana={7}
 type=Creature
@@ -104557,8 +104559,8 @@ toughness=3
 [/card]
 [card]
 name=Slaughter the Strong
-auto=sacrifice all(creature[power>=5]|mybattlefield)
-auto=ability$!name(Sacrifice) sacrifice all(creature[power>=5]|mybattlefield)!$ opponent
+auto=choice name(Keep total power 4) notatarget(<totalpower:4>creature|mybattlefield) becomes(tokeep) ueot thenonce all(creature[-tokeep]|mybattlefield) sacrifice
+auto=ability$!choice name(Keep total power 4) notatarget(<totalpower:4>creature|mybattlefield) becomes(tokeep) ueot thenonce all(creature[-tokeep]|mybattlefield) sacrifice!$ opponent
 text=Each player chooses any number of creatures they control with total power 4 or less, then sacrifices all other creatures they control.
 mana={1}{W}{W}
 type=Sorcery
@@ -105834,8 +105836,8 @@ toughness=2
 [card]
 name=Solphim, Mayhem Dominus
 auto={1}{p(R)}{p(R)}{D(*|myhand)}{D(*|myhand)}:name(Put indestructible counter) transforms((,newability[counter(0/0.1.Indestructible)],newability[this(counter{0/0.1.Indestructible}>=1) indestructible])) forever
-auto=@noncombatdamagefoeof(player) from(*[-Solphim^ Mayhem Dominus]|*):damage:thatmuch all(trigger[to])
-auto=@noncombatdamaged(*[creature;planeswalker]|opponentbattlefield) from(*[-Solphim^ Mayhem Dominus]|*):damage:thatmuch all(trigger[to])
+auto=@noncombatdamagefoeof(player) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
+auto=@noncombatdamaged(*[creature;planeswalker]|opponentbattlefield) from(*|myzones) doubled:damage:thatmuch all(trigger[to])
 text=If a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals double that damage to that player or permanent instead. -- {1}{R/P}{R/P}, Discard two cards: Put an indestructible counter on Solphim, Mayhem Dominus. ({R/P} can be paid with either {R} or 2 life.)
 mana={2}{R}{R}
 type=Legendary Creature
@@ -107158,7 +107160,7 @@ toughness=1
 [card]
 name=Spectral Snatcher
 abilities=cycling
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 autohand={2}{cycle}:name(Search swamp) target(swamp|mylibrary) moveto(hand)
 text=Ward-Discard a card. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player discards a card.) -- Swampcycling {2} ({2}, Discard this card: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.)
 mana={4}{B}{B}
@@ -107393,7 +107395,7 @@ toughness=1
 [/card]
 [card]
 name=Spellwild Ouphe
-auto=@targeted(this) from(*[instant;sorcery;enchantment;aura]|mycastingzone):altercost(colorless,-2)
+auto=@targeted(this) from(*[instant;sorcery;enchantment;aura]|mycastingzone) beforecost:altercost(colorless,-2)
 text=Spells that target Spellwild Ouphe cost {2} less to cast.
 mana={1}{G}
 type=Creature
@@ -107485,7 +107487,7 @@ toughness=3
 [card]
 name=Sphinx of New Prahv
 abilities=flying,vigilance
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Flying, vigilance -- Spells your opponents cast that target Sphinx of New Prahv cost 2 more to cast.
 mana={W}{W}{U}{U}
 type=Creature
@@ -109146,7 +109148,7 @@ type=Sorcery
 [/card]
 [card]
 name=Static Net
-auto=(blink)forsrc target(*[-land]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[-land]|opponentbattlefield)
 auto=life:2 controller
 auto=name(Create powerstone) token(Powerstone) and!( tap(noevent) )!
 text=When Static Net enters, exile target nonland permanent an opponent controls until Static Net leaves the battlefield. -- When Static Net enters, you gain 2 life and create a tapped Powerstone token. (It's an artifact with "{T}: Add {C}. This mana can't be spent to cast a nonartifact spell.")
@@ -109165,7 +109167,7 @@ type=Artifact
 [card]
 name=Static Snare
 abilities=flash,affinityattackingcreatures
-auto=(blink)forsrc target(other *[artifact;creature]|battlefield)
+auto=(blink)forsrcuntil target(*[artifact;creature]|opponentBattlefield)
 text=Flash -- This spell costs {1} less to cast for each attacking creature. -- When this enchantment enters, exile target artifact or creature an opponent controls until this enchantment leaves the battlefield.
 mana={4}{W}
 type=Enchantment
@@ -110416,7 +110418,7 @@ toughness=1
 [/card]
 [card]
 name=Stormplain Detainment
-auto=(blink)forsrc target(other *[-land]|opponentBattlefield)
+auto=(blink)forsrcuntil target(other *[-land]|opponentBattlefield)
 text=When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield.
 mana={2}{W}
 type=Enchantment
@@ -110532,7 +110534,7 @@ type=Instant
 [/card]
 [card]
 name=Storvald, Frost Giant Jarl
-auto=@targeted(creature|mybattlefield) from(*|opponentzones):choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentstack) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
+auto=@targeted(creature|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 3 more) name(This spell costs 3 more) target(*|opponentstack) transforms((,newability[pay[[{3}]] name(pay 3 mana) donothing?fizzle])) oneshot
 auto=name(Choose one or both) activate castcard(copied noevent named!:storvald effect:!)
 auto=_ATTACKING_name(Choose one or both) activate castcard(copied noevent named!:storvald effect:!)
 text=Ward {3} -- Other creatures you control have ward {3}. -- Whenever Storvald enters or attacks, Choose one or both -- Target creature has base power and toughness 7/7 until end of turn. -- Target creature has base power and toughness 1/1 until end of turn.
@@ -112216,7 +112218,7 @@ toughness=4
 name=Svyelun of Sea and Sky
 auto=aslongas(merfolk|myBattlefield) indestructible >2
 auto=_ATTACKING_draw:1 controller
-auto=@targeted(other *[merfolk]|myBattlefield) from(*|opponentstack):choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 more) donothing?fizzle])) oneshot
+auto=@targeted(other *[merfolk]|myBattlefield) from(*|opponentstack) beforecost:choice name(This spell costs 1 more) name(This spell costs 1 more) target(*|opponentstack) transforms((,newability[pay[[{1}]] name(pay 1 more) donothing?fizzle])) oneshot
 text=Svyelun of Sea and Sky has indestructible as long as you control at least two other Merfolk. -- Whenever Svyelun attacks, draw a card. -- Other Merfolk you control have ward {1}. (Whenever another Merfolk you control becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)
 mana={1}{U}{U}
 type=Legendary Creature
@@ -113010,7 +113012,7 @@ toughness=3
 name=Syr Elenora, the Discerning
 anyzone=type:*:myhand/4 cdaactive
 auto=draw:1 controller
-auto=@targeted(this) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(this) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 text=Syr Elenora, the Discerning's power is equal to the number of cards in your hand. -- When Syr Elenora enters, draw a card. -- Spells your opponents cast that target Syr Elenora cost 2 more to cast.
 mana={3}{U}{U}
 type=Legendary Creature
@@ -114637,7 +114639,7 @@ type=Sorcery
 [/card]
 [card]
 name=Temporary Lockdown
-auto=choice (blink)forsrc all(*[-land;manacost<=2])
+auto=choice (blink)forsrcuntil all(*[-land;manacost<=2])
 text=When Temporary Lockdown enters, exile each nonland permanent with mana value 2 or less until Temporary Lockdown leaves the battlefield.
 mana={1}{W}{W}
 type=Enchantment
@@ -117294,7 +117296,7 @@ toughness=4
 [card]
 name=Thran Power Suit
 auto=teach(creature) transforms((,newability[thisforeach(auras > 0) 1/1],newability[thisforeach(gear > 0) 1/1]))
-auto=@targeted(mytgt) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto={2}:equip
 text=Equipped creature gets +1/+1 for each Aura and Equipment attached to it and has ward {2}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- Equip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)
 mana={2}
@@ -118355,7 +118357,7 @@ toughness=1
 [/card]
 [card]
 name=Timothar, Baron of Bats
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=@movedto(other vampire[-token]|mygraveyard) from(mybattlefield):may name(Pay and create bat) pay({1}) name(Pay and create bat) token(Bat,Creature Bat,1/1,black,flying) and!( transforms((,newability[all(creature[zpos=findlasttypecreature]|mygraveyard) imprint],newability[this(variable{hasevict}>0) transforms((,newability[@combatdamaged(player) from(this):name(Sacrifice) sacrifice and!( name(Return exiled creature) target(creature[evictname]|exile) moveto(myBattlefield) and!( tap(noevent) )! )!]))])) forever )!
 auto=@movedto(other vampire[-token]|opponentgraveyard) from(mybattlefield):may name(Pay and create bat) pay({1}) name(Pay and create bat) token(Bat,Creature Bat,1/1,black,flying) and!( transforms((,newability[all(creature[zpos=oppofindlasttypecreature]|opponentgraveyard) imprint],newability[this(variable{hasevict}>0) transforms((,newability[@combatdamaged(player) from(this):name(Sacrifice) sacrifice and!( name(Return exiled creature) target(creature[evictname]|exile) moveto(myBattlefield) and!( tap(noevent) )! )!]))])) forever )!
 text=Ward-Discard a card. -- Whenever another nontoken Vampire you control dies, you may pay {1} and exile it. If you do, create a 1/1 black Bat creature token with flying. It gains "When this creature deals combat damage to a player, sacrifice it and return the exiled card to the battlefield tapped."
@@ -119469,7 +119471,7 @@ type=Instant
 [/card]
 [card]
 name=Touch the Spirit Realm
-auto=may name(Exile a creature or artifact) target(*[artifact;creature]|battlefield) (blink)forsrc
+auto=may name(Exile a creature or artifact) target(*[artifact;creature]|battlefield) (blink)forsrcuntil
 autohand={1}{W}{discard}:name(Discard and exile) target(*[artifact;creature]|battlefield) moveto(exile) and!( transforms((,newability[phaseaction[end once checkex] moveto(ownerbattlefield)])) ueot )!
 text=When Touch the Spirit Realm enters, exile up to one target artifact or creature until Touch the Spirit Realm leaves the battlefield. -- Channel - {1}{W}, Discard Touch the Spirit Realm: Exile target artifact or creature. Return it to the battlefield under its owner's control at the beginning of the next end step.
 mana={2}{W}
@@ -120014,7 +120016,7 @@ toughness=3
 [/card]
 [card]
 name=Trapjaw Tyrant
-auto=_ENRAGE_if type(this|myBattlefield)~morethan~0 then name(Exile a creature) name(Exile a creature) (blink)forsrc target(creature|opponentbattlefield)
+auto=_ENRAGE_if type(this|myBattlefield)~morethan~0 then name(Exile a creature) name(Exile a creature) (blink)forsrcuntil target(creature|opponentbattlefield)
 text=Enrage - Whenever Trapjaw Tyrant is dealt damage, exile target creature an opponent controls until Trapjaw Tyrant leaves the battlefield.
 mana={3}{W}{W}
 type=Creature
@@ -120025,7 +120027,7 @@ toughness=5
 [card]
 name=Trapped in the Screen
 auto=_WARD2_
-auto=(blink)forsrc target(*[artifact;creature;enchantment]|opponentbattlefield)
+auto=(blink)forsrcuntil target(*[artifact;creature;enchantment]|opponentbattlefield)
 text=Ward {2} (Whenever this enchantment becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.) -- When Trapped in the Screen enters, exile target artifact, creature, or enchantment an opponent controls until Trapped in the Screen leaves the battlefield.
 mana={2}{W}
 type=Enchantment
@@ -121703,7 +121705,7 @@ toughness=5
 [card]
 name=Ulamog's Dreadsire
 abilities=vigilance
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*[manacost>=1]|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*[manacost>=1]|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(*[manacost>=1]|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) target(*[manacost>=1]|mybattlefield) sacrifice])) oneshot
 auto={T}:create(eldrazi:creature eldrazi:10/10)
 text=Vigilance -- Ward-Sacrifice a permanent with mana value 1 or greater. -- {T}: Create a 10/10 colorless Eldrazi creature token.
 mana={10}
@@ -124292,7 +124294,7 @@ toughness=2
 [card]
 name=Vein Ripper
 abilities=flying
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(creature|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(creature|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(creature|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(creature|mybattlefield) sacrifice])) oneshot
 auto=@movedTo(creature|graveyard) from(battlefield):life:2 controller
 auto=@movedTo(creature|graveyard) from(battlefield):target(opponent) life:-2 targetedplayer
 text=Flying -- Ward-Sacrifice a creature. -- Whenever a creature dies, target opponent loses 2 life and you gain 2 life.
@@ -127282,6 +127284,7 @@ type=Enchantment
 [card]
 name=War Historian
 abilities=reach
+auto=this(variable{attackedbattle}>0) indestructible
 text=Reach -- War Historian has indestructible as long as it attacked a battle this turn.
 mana={2}{G}
 type=Creature
@@ -127350,6 +127353,7 @@ subtype=Saga
 [card]
 name=War-Trained Slasher
 abilities=menace
+auto=@combat(attacking) source(this) restriction{compare(attackingbattle)~morethan~0}:p/0 ueot
 text=Menace (This creature can't be blocked except by two or more creatures.) -- Whenever War-Trained Slasher attacks a battle, double its power until end of turn.
 mana={3}{R}
 type=Creature
@@ -128397,7 +128401,7 @@ type=Artifact
 [card]
 name=Werefox Bodyguard
 abilities=flash
-auto=may (blink)forsrc target(creature[-fox])
+auto=may (blink)forsrcuntil target(creature[-fox])
 auto={1}{W}{S}:life:2
 text=Flash -- When Werefox Bodyguard enters, exile up to one other target non-Fox creature until Werefox Bodyguard leaves the battlefield. -- {1}{W}, Sacrifice Werefox Bodyguard: You gain 2 life.
 mana={1}{W}{W}
@@ -128430,7 +128434,7 @@ toughness=1
 [card]
 name=Westgate Regent
 abilities=flying
-auto=@targeted(this) from(*|opponentstack):choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
+auto=@targeted(this) from(*|opponentstack) beforecost:choice name(Discard or counter) name(Discard or counter) target(*|opponentstack) transforms((,newability[if type(*|myhand)~equalto~0 then all(this|mystack) fizzle else name(Discard a card) pay[[{0}]] name(Discard a card) target(*|myhand) reject?fizzle])) oneshot
 auto=@combatdamaged(player) from(this):name(Put 1/1 counters) counter(1/1,thatmuch)
 text=Flying -- Ward-Discard a card. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player discards a card.) -- Whenever Westgate Regent deals combat damage to a player, put that many +1/+1 counters on it.
 mana={3}{B}{B}
@@ -129349,7 +129353,7 @@ toughness=2
 name=Winged Boots
 auto={1}:equip
 auto=teach(creature) flying
-auto=@targeted(mytgt) from(*|opponentstack):choice name(This spell costs 4 more) name(This spell costs 4 more) target(*|opponentstack) transforms((,newability[pay[[{4}]] name(pay 4 mana) donothing?fizzle])) oneshot
+auto=@targeted(mytgt) from(*|opponentstack) beforecost:choice name(This spell costs 4 more) name(This spell costs 4 more) target(*|opponentstack) transforms((,newability[pay[[{4}]] name(pay 4 mana) donothing?fizzle])) oneshot
 text=Equipped creature has flying and ward {4}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {4}.) -- Equip {1}
 mana={1}{U}
 type=Artifact
@@ -130112,7 +130116,7 @@ toughness=4
 [/card]
 [card]
 name=Wondrous Crucible
-auto=@targeted(*|mybattlefield) from(*|opponentzones):choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
+auto=@targeted(*|mybattlefield) from(*|opponentzones) beforecost:choice name(This spell costs 2 more) name(This spell costs 2 more) target(*|opponentzones) transforms((,newability[pay[[{2}]] name(pay 2 mana) donothing?fizzle])) oneshot
 auto=@each my end:name(Mill and exile) deplete:2 controller && ability$!name(Exile a random card) name(Exile a random card) target(*[-land]|opponentgraveyard) moveto(opponentexile) and!( transforms((,newability[if cantargetcard(*[-instant;-sorcery]|*) then choice name(Cast the copy) name(Cast the copy) clone],newability[if cantargetcard(*[instant;sorcery]|*) then choice name(Cast the copy) name(Cast the copy) activate castcard(copied)],newability[choice name(Don't cast copy) donothing])) oneshot )!!$ opponent
 text=Permanents you control have ward {2}. -- At the beginning of your end step, mill two cards, then exile a nonland card at random from your graveyard. Copy it. You may cast the copy without paying its mana cost. (A copy of a permanent spell becomes a token.)
 mana={7}
@@ -130814,27 +130818,27 @@ name=Yannik, Scavenging Sentinel
 abilities=vigilance,partner
 partner=Nikara, Lair Scavenger
 auto=_PARTNER_
-auto=if type(creature[power=0]|myBattlefield)~morethan~0 then choice name(Exile creature with power 0) name(Exile creature with power 0) (blink)forsrc target(other creature[power=0]|mybattlefield)
-auto=if type(creature[power=1]|myBattlefield)~morethan~0 then choice name(Exile creature with power 1) name(Exile creature with power 1) (blink)forsrc target(other creature[power=1]|mybattlefield) && ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=2]|myBattlefield)~morethan~0 then choice name(Exile creature with power 2) name(Exile creature with power 2) (blink)forsrc target(other creature[power=2]|mybattlefield) && thisforeach(variable{2}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=3]|myBattlefield)~morethan~0 then choice name(Exile creature with power 3) name(Exile creature with power 3) (blink)forsrc target(other creature[power=3]|mybattlefield) && thisforeach(variable{3}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=4]|myBattlefield)~morethan~0 then choice name(Exile creature with power 4) name(Exile creature with power 4) (blink)forsrc target(other creature[power=4]|mybattlefield) && thisforeach(variable{4}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=5]|myBattlefield)~morethan~0 then choice name(Exile creature with power 5) name(Exile creature with power 5) (blink)forsrc target(other creature[power=5]|mybattlefield) && thisforeach(variable{5}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=6]|myBattlefield)~morethan~0 then choice name(Exile creature with power 6) name(Exile creature with power 6) (blink)forsrc target(other creature[power=6]|mybattlefield) && thisforeach(variable{6}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=7]|myBattlefield)~morethan~0 then choice name(Exile creature with power 7) name(Exile creature with power 7) (blink)forsrc target(other creature[power=7]|mybattlefield) && thisforeach(variable{7}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=8]|myBattlefield)~morethan~0 then choice name(Exile creature with power 8) name(Exile creature with power 8) (blink)forsrc target(other creature[power=8]|mybattlefield) && thisforeach(variable{8}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=9]|myBattlefield)~morethan~0 then choice name(Exile creature with power 9) name(Exile creature with power 9) (blink)forsrc target(other creature[power=9]|mybattlefield) && thisforeach(variable{9}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=10]|myBattlefield)~morethan~0 then choice name(Exile creature with power 10) name(Exile creature with power 10) (blink)forsrc target(other creature[power=10]|mybattlefield) && thisforeach(variable{10}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=11]|myBattlefield)~morethan~0 then choice name(Exile creature with power 11) name(Exile creature with power 11) (blink)forsrc target(other creature[power=11]|mybattlefield) && thisforeach(variable{11}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=12]|myBattlefield)~morethan~0 then choice name(Exile creature with power 12) name(Exile creature with power 12) (blink)forsrc target(other creature[power=12]|mybattlefield) && thisforeach(variable{12}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=13]|myBattlefield)~morethan~0 then choice name(Exile creature with power 13) name(Exile creature with power 13) (blink)forsrc target(other creature[power=13]|mybattlefield) && thisforeach(variable{13}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=14]|myBattlefield)~morethan~0 then choice name(Exile creature with power 14) name(Exile creature with power 14) (blink)forsrc target(other creature[power=14]|mybattlefield) && thisforeach(variable{14}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=15]|myBattlefield)~morethan~0 then choice name(Exile creature with power 15) name(Exile creature with power 15) (blink)forsrc target(other creature[power=15]|mybattlefield) && thisforeach(variable{15}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=16]|myBattlefield)~morethan~0 then choice name(Exile creature with power 16) name(Exile creature with power 16) (blink)forsrc target(other creature[power=16]|mybattlefield) && thisforeach(variable{16}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=17]|myBattlefield)~morethan~0 then choice name(Exile creature with power 17) name(Exile creature with power 17) (blink)forsrc target(other creature[power=17]|mybattlefield) && thisforeach(variable{17}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=18]|myBattlefield)~morethan~0 then choice name(Exile creature with power 18) name(Exile creature with power 18) (blink)forsrc target(other creature[power=18]|mybattlefield) && thisforeach(variable{18}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power=19]|myBattlefield)~morethan~0 then choice name(Exile creature with power 19) name(Exile creature with power 19) (blink)forsrc target(other creature[power=19]|mybattlefield) && thisforeach(variable{19}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
-auto=if type(creature[power>=20]|myBattlefield)~morethan~0 then choice name(Exile creature with power 20) name(Exile creature with power 20) (blink)forsrc target(other creature[power>=20]|mybattlefield) && thisforeach(variable{20}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=0]|myBattlefield)~morethan~0 then choice name(Exile creature with power 0) name(Exile creature with power 0) (blink)forsrcuntil target(other creature[power=0]|mybattlefield)
+auto=if type(creature[power=1]|myBattlefield)~morethan~0 then choice name(Exile creature with power 1) name(Exile creature with power 1) (blink)forsrcuntil target(other creature[power=1]|mybattlefield) && ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=2]|myBattlefield)~morethan~0 then choice name(Exile creature with power 2) name(Exile creature with power 2) (blink)forsrcuntil target(other creature[power=2]|mybattlefield) && thisforeach(variable{2}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=3]|myBattlefield)~morethan~0 then choice name(Exile creature with power 3) name(Exile creature with power 3) (blink)forsrcuntil target(other creature[power=3]|mybattlefield) && thisforeach(variable{3}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=4]|myBattlefield)~morethan~0 then choice name(Exile creature with power 4) name(Exile creature with power 4) (blink)forsrcuntil target(other creature[power=4]|mybattlefield) && thisforeach(variable{4}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=5]|myBattlefield)~morethan~0 then choice name(Exile creature with power 5) name(Exile creature with power 5) (blink)forsrcuntil target(other creature[power=5]|mybattlefield) && thisforeach(variable{5}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=6]|myBattlefield)~morethan~0 then choice name(Exile creature with power 6) name(Exile creature with power 6) (blink)forsrcuntil target(other creature[power=6]|mybattlefield) && thisforeach(variable{6}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=7]|myBattlefield)~morethan~0 then choice name(Exile creature with power 7) name(Exile creature with power 7) (blink)forsrcuntil target(other creature[power=7]|mybattlefield) && thisforeach(variable{7}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=8]|myBattlefield)~morethan~0 then choice name(Exile creature with power 8) name(Exile creature with power 8) (blink)forsrcuntil target(other creature[power=8]|mybattlefield) && thisforeach(variable{8}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=9]|myBattlefield)~morethan~0 then choice name(Exile creature with power 9) name(Exile creature with power 9) (blink)forsrcuntil target(other creature[power=9]|mybattlefield) && thisforeach(variable{9}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=10]|myBattlefield)~morethan~0 then choice name(Exile creature with power 10) name(Exile creature with power 10) (blink)forsrcuntil target(other creature[power=10]|mybattlefield) && thisforeach(variable{10}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=11]|myBattlefield)~morethan~0 then choice name(Exile creature with power 11) name(Exile creature with power 11) (blink)forsrcuntil target(other creature[power=11]|mybattlefield) && thisforeach(variable{11}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=12]|myBattlefield)~morethan~0 then choice name(Exile creature with power 12) name(Exile creature with power 12) (blink)forsrcuntil target(other creature[power=12]|mybattlefield) && thisforeach(variable{12}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=13]|myBattlefield)~morethan~0 then choice name(Exile creature with power 13) name(Exile creature with power 13) (blink)forsrcuntil target(other creature[power=13]|mybattlefield) && thisforeach(variable{13}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=14]|myBattlefield)~morethan~0 then choice name(Exile creature with power 14) name(Exile creature with power 14) (blink)forsrcuntil target(other creature[power=14]|mybattlefield) && thisforeach(variable{14}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=15]|myBattlefield)~morethan~0 then choice name(Exile creature with power 15) name(Exile creature with power 15) (blink)forsrcuntil target(other creature[power=15]|mybattlefield) && thisforeach(variable{15}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=16]|myBattlefield)~morethan~0 then choice name(Exile creature with power 16) name(Exile creature with power 16) (blink)forsrcuntil target(other creature[power=16]|mybattlefield) && thisforeach(variable{16}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=17]|myBattlefield)~morethan~0 then choice name(Exile creature with power 17) name(Exile creature with power 17) (blink)forsrcuntil target(other creature[power=17]|mybattlefield) && thisforeach(variable{17}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=18]|myBattlefield)~morethan~0 then choice name(Exile creature with power 18) name(Exile creature with power 18) (blink)forsrcuntil target(other creature[power=18]|mybattlefield) && thisforeach(variable{18}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power=19]|myBattlefield)~morethan~0 then choice name(Exile creature with power 19) name(Exile creature with power 19) (blink)forsrcuntil target(other creature[power=19]|mybattlefield) && thisforeach(variable{19}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
+auto=if type(creature[power>=20]|myBattlefield)~morethan~0 then choice name(Exile creature with power 20) name(Exile creature with power 20) (blink)forsrcuntil target(other creature[power>=20]|mybattlefield) && thisforeach(variable{20}) ability$!name(Assign 1/1 counter) name(Assign 1/1 counter) target(creature) counter(1/1)!$ controller
 text=Partner with Nikara, Lair Scavenger -- Vigilance -- When Yannik, Scavenging Sentinel enters, exile another creature you control until Yannik leaves the battlefield. When you do, distribute X +1/+1 counters among any number of target creatures, where X is the exiled creature's power.
 mana={2}{G}{W}
 type=Legendary Creature
@@ -131003,7 +131007,7 @@ toughness=5
 [/card]
 [card]
 name=Ygra, Eater of All
-auto=@targeted(this) from(*|opponentzones):choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(Food|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(Food|mybattlefield) sacrifice])) oneshot
+auto=@targeted(this) from(*|opponentzones) beforecost:choice name(This spell costs a sacrifice) name(This spell costs a sacrifice) target(*|opponentzones) transforms((,newability[choice name(Counter spell) target(*|mystack) fizzle],newability[if type(Food|myBattlefield)~morethan~0 then choice name(Sacrifice a permanent) name(Sacrifice a permanent) notaTarget(Food|mybattlefield) sacrifice])) oneshot
 auto=lord(other creature) transforms((Food artifact,newability[{2}{T}{S}:life:3]))
 auto=@movedto(graveyard) from(Food|battlefield):counter(1/1,2)
 text=Ward-Sacrifice a Food. -- Other creatures are Food artifacts in addition to their other types and have "{2}, {T}, Sacrifice this permanent: You gain 3 life." -- Whenever a Food is put into a graveyard from the battlefield, put two +1/+1 counters on Ygra, Eater of All.
@@ -131970,7 +131974,7 @@ toughness=3
 [/card]
 [card]
 name=Zul Ashur, Lich Lord
-auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones):choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
+auto=@targeted(this|myBattlefield) from(*[instant;sorcery]|opponentzones) beforecost:choice name(This spell costs 2 life more) name(This spell costs 2 life more) target(*[instant;sorcery]|opponentzones) transforms((,newability[pay[[{L:2}]] name(pay 2 life) donothing?fizzle])) oneshot
 auto={T}:target(creature[zombie]|mygraveyard) transforms((,newability[canPlayFromGraveyard])) ueot
 text=Ward-Pay 2 life. (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays 2 life.) -- {T}: You may cast target Zombie creature card from your graveyard this turn.
 mana={1}{B}

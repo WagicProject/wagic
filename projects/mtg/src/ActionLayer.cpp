@@ -132,6 +132,30 @@ void ActionLayer::cleanGarbage(bool all)
     garbage = waiting;
 }
 
+void ActionLayer::refreshAbilityCosts()
+{
+    vector<AAbilityCost *> changers;
+    for (size_t i = 1; i < mObjects.size(); ++i)
+        if (static_cast<MTGAbility *>(mObjects[i])->aType == MTGAbility::ABILITY_COST)
+            if (AAbilityCost * changer = dynamic_cast<AAbilityCost *>(mObjects[i]))
+                changers.push_back(changer);
+    if (changers.empty() && !costsChanged)
+        return;
+    costsChanged = false;
+    for (size_t i = 1; i < mObjects.size(); ++i)
+    {
+        ActivatedAbility * ability = dynamic_cast<ActivatedAbility *>(mObjects[i]);
+        if (!ability || !ability->getCost())
+            continue;
+        int change = 0;
+        for (size_t j = 0; j < changers.size(); ++j)
+            change += changers[j]->changeFor(ability);
+        ability->changeCost(change);
+        if (ability->costChange)
+            costsChanged = true;
+    }
+}
+
 int ActionLayer::reactToClick(ActionElement * ability, MTGCardInstance * card)
 {
     int result = ability?ability->reactToClick(card):0;
@@ -226,6 +250,8 @@ void ActionLayer::Update(float dt)
         }
     }
     GamePhase newPhase = observer->getCurrentGamePhase();
+    ActionStack * stack = observer->mLayers->stackLayer();
+    const size_t waiting = stack->mObjects.size();
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         if (mObjects[i] != NULL)
@@ -236,6 +262,7 @@ void ActionLayer::Update(float dt)
             currentAction->currentPhase = newPhase;
         }
     }
+    stack->activePlayerFirst(waiting);
 
     if (cantCancel)
     {
@@ -334,6 +361,19 @@ int ActionLayer::stillInUse(MTGCardInstance * card)
     return 0;
 }
 
+int ActionLayer::multiplier(WEvent * event)
+{
+    int result = 1;
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        GenericTriggeredAbility * ability = dynamic_cast<GenericTriggeredAbility *>(mObjects[i]);
+        Trigger * instead = ability ? dynamic_cast<Trigger *>(ability->t) : NULL;
+        if (instead && instead->multiplies > 1 && !instead->source->isPhased && instead->triggerOnEventImpl(event) && instead->mayTrigger())
+            result *= instead->multiplies;
+    }
+    return result;
+}
+
 int ActionLayer::receiveEventPlus(WEvent * event)
 {
     int result = 0;
@@ -341,6 +381,8 @@ int ActionLayer::receiveEventPlus(WEvent * event)
     //a copy with the same trigger made a copy of its own, which did the same, and so on for ever (Tomb of Horrors Adventurer)
     WEventZoneChange * moves = dynamic_cast<WEventZoneChange*>(event);
     const size_t before = mObjects.size();
+    ActionStack * stack = observer->mLayers ? observer->mLayers->stackLayer() : NULL;
+    const size_t waiting = stack ? stack->mObjects.size() : 0;
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
@@ -352,6 +394,8 @@ int ActionLayer::receiveEventPlus(WEvent * event)
         }
         result += currentAction->receiveEvent(event);
     }
+    if (stack)
+        stack->activePlayerFirst(waiting);
     return result;
 }
 
@@ -626,6 +670,7 @@ void ActionLayer::ButtonPressedOnMultipleChoice(int choice)
 ActionLayer::ActionLayer(GameObserver *observer)
     : GuiLayer(observer)
 {
+    costsChanged = false;
     menuObject = NULL;
     abilitiesMenu = NULL;
     abilitiesTriggered = NULL;

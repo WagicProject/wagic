@@ -1,0 +1,21 @@
+#Flanking: the first blocker has flanking, the second (2/1) not: it gets -1/-1 and dies before damage (702.25a); the Cavalry survives
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Benalish Cavalry
+[PLAYER2]
+inplay:Mtenda Herder,Goblin Piker
+[DO]
+Benalish Cavalry
+next
+Mtenda Herder
+Goblin Piker
+next
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Benalish Cavalry
+[PLAYER2]
+graveyard:Mtenda Herder,Goblin Piker
+[END]

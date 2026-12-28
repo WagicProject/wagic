@@ -1,0 +1,32 @@
+#117.4/500.2: the opponent answered, so the active player gets priority again in the same phase
+[INIT]
+firstmain
+[PLAYER1]
+hand:Hill Giant
+inplay:Mountain,Swamp,Plains,Island
+[PLAYER2]
+hand:Shock
+manapool:{R}
+[DO]
+next
+yes
+Shock
+p1
+endinterruption
+no
+no
+Mountain
+Swamp
+Plains
+Island
+Hill Giant
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Mountain,Swamp,Plains,Island,Hill Giant
+life:18
+[PLAYER2]
+graveyard:Shock
+[END]

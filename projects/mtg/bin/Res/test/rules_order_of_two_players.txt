@@ -1,0 +1,35 @@
+#603.3b: player 2 is active, so their trigger goes on the stack first and the life of Essence Warden comes before the damage: player 1 lives with 1
+[INIT]
+untap
+[PLAYER1]
+inplay:Essence Warden
+life:1
+library:Forest,Swamp
+[PLAYER2]
+inplay:Impact Tremors,Snow-Covered Forest,Mountain
+hand:Grizzly Bears
+library:Plains,Island
+[DO]
+goto cleanup
+goto firstmain
+Snow-Covered Forest
+Mountain
+Grizzly Bears
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Essence Warden
+library:Forest
+hand:Swamp
+life:1
+[PLAYER2]
+inplay:Impact Tremors,Snow-Covered Forest,Mountain,Grizzly Bears
+hand:Island
+library:Plains
+[END]

@@ -1,0 +1,24 @@
+#NAME: Stoke the Flames with {2} and two red creatures: they pay {R}{R}
+[INIT]
+firstmain
+[PLAYER1]
+hand:Stoke the Flames
+inplay:Raging Goblin,Goblin Piker
+manapool:{2}
+[PLAYER2]
+[DO]
+Stoke the Flames
+Raging Goblin
+Goblin Piker
+Stoke the Flames
+p2
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Stoke the Flames
+inplay:Raging Goblin,Goblin Piker
+[PLAYER2]
+life:16
+[END]

@@ -1,0 +1,31 @@
+#P13_flashback_countered
+# CR 702.34a, ruling Think Twice
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Think Twice
+manapool:{2}{U}
+[PLAYER2]
+hand:Counterspell
+manapool:{U}{U}
+[DO]
+Think Twice
+no
+yes
+Counterspell
+Think Twice
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Think Twice
+[PLAYER2]
+graveyard:Counterspell
+[END]

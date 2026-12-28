@@ -1,0 +1,21 @@
+#Fluctuator: cycling {2} is free, the card itself is not cheaper
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Fluctuator
+hand:Disciple of Law
+library:Forest
+[PLAYER2]
+
+[DO]
+Disciple of Law
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Fluctuator
+hand:Forest
+graveyard:Disciple of Law
+[PLAYER2]
+
+[END]

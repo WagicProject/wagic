@@ -1,0 +1,28 @@
+#NAME: copy of a kicked Burst Lightning is kicked
+[INIT]
+firstmain
+[PLAYER1]
+hand:Burst Lightning
+manapool:{4}{R}
+[PLAYER2]
+hand:Twincast
+manapool:{U}{U}
+[DO]
+Burst Lightning
+p2
+no
+yes
+Twincast
+Burst Lightning
+no
+no
+p1
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Burst Lightning
+life:16
+[PLAYER2]
+graveyard:Twincast
+life:16
+[END]

@@ -1,0 +1,27 @@
+#Second combat, the player declares no attack: the Wurm stays home (508.1a). Now it hits again by itself; it is also the control of d76: not blocked in the first combat = 6 more
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+hand:Relentless Assault
+[PLAYER2]
+inplay:Wall of Swords
+[DO]
+Craw Wurm
+goto secondmain
+129649
+129650
+129651
+129652
+Relentless Assault
+goto attackers
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+graveyard:Relentless Assault
+[PLAYER2]
+inplay:Wall of Swords
+life:14
+[END]

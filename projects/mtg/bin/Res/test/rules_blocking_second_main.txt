@@ -1,0 +1,27 @@
+#Righteousness (target blocking creature) after combat: no legal target
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+inplay:Wall of Stone,129680
+hand:Righteousness
+[DO]
+Craw Wurm
+next
+Wall of Stone
+goto secondmain
+next
+yes
+129680
+Righteousness
+Wall of Stone
+endinterruption
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+inplay:Wall of Stone,129680
+hand:Righteousness
+[END]

@@ -1,0 +1,18 @@
+#Embalmer's Tools: an ability of a creature card in the graveyard costs {1} less
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Embalmer's Tools
+graveyard:Reassembling Skeleton
+manapool:{B}
+[PLAYER2]
+
+[DO]
+Reassembling Skeleton
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Embalmer's Tools,Reassembling Skeleton
+[PLAYER2]
+
+[END]

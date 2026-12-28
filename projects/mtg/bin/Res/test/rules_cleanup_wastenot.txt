@@ -1,0 +1,28 @@
+#P09_cleanup_wastenot
+# CR 514.1, 701.9: Forest is discarded: BB for the owner of Waste Not, no Zombie
+[INIT]
+endofturn
+[PLAYER1]
+hand:Hill Giant,Shock,Negate,Lava Axe,Rampant Growth,Naturalize,Murder,Forest
+[PLAYER2]
+inplay:Waste Not
+[DO]
+next
+Forest
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:Hill Giant,Shock,Negate,Lava Axe,Rampant Growth,Naturalize,Murder
+graveyard:Forest
+[PLAYER2]
+inplay:Waste Not
+manapool:{B}{B}
+[END]

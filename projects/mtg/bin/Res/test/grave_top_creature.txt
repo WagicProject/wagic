@@ -1,0 +1,21 @@
+#Shallow Grave takes the top creature card, not the one below, past a land on top
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Shallow Grave
+graveyard:Grizzly Bears,Raging Goblin,Forest
+manapool:{1}{B}
+[PLAYER2]
+
+[DO]
+Shallow Grave
+Grizzly Bears
+Raging Goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Raging Goblin
+graveyard:Grizzly Bears,Forest,Shallow Grave
+[PLAYER2]
+
+[END]

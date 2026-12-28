@@ -1,0 +1,27 @@
+#Ironscale Hydra: combat damage is prevented for a counter, other damage is not
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Ironscale Hydra,Mountain
+hand:Lightning Bolt
+[PLAYER2]
+inplay:Craw Wurm
+[DO]
+next
+next
+Ironscale Hydra
+next
+Craw Wurm
+next
+next
+Mountain
+Lightning Bolt
+Ironscale Hydra
+[ASSERT]
+COMBATEND
+[PLAYER1]
+inplay:Ironscale Hydra,Mountain
+graveyard:Lightning Bolt
+[PLAYER2]
+graveyard:Craw Wurm
+[END]

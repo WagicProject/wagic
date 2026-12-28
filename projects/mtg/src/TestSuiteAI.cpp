@@ -72,7 +72,7 @@ Interruptible * TestSuiteGame::getActionByMTGId(int mtgid)
     Interruptible * action = NULL;
     while ((action = as->getNext(action, 0, 0, 1)))
     {
-        if (action->source && action->source->getMTGId() == mtgid)
+        if (action->state == NOT_RESOLVED && action->source && action->source->getMTGId() == mtgid)
         {
             return action;
         }
@@ -210,6 +210,22 @@ int TestSuiteAI::Act(float)
         int choice = atoi(action.substr(action.find("choice ") + 7).c_str());
         observer->mLayers->actionLayer()->doReactTo(choice);
     }
+    else if (action.compare("done") == 0)
+    {
+        //no more targets, as the button of the player
+        TargetChooser * tc = observer->getCurrentTargetChooser();
+        if (!tc)
+            tc = observer->mLayers->actionLayer()->getCurrentTargetChooser();
+        if (game->reveal->nb_cards)
+            observer->mLayers->actionLayer()->CheckUserInput(JGE_BTN_NEXT);
+        else if (tc)
+        {
+            tc->done = true;
+            tc->forceTargetListReadyByPlayer = 1;
+            if (tc->source)
+                observer->cardClick(tc->source, 0, false);
+        }
+    }
     else if (action.compare("mulligan") == 0)
     {
         observer->Mulligan();
@@ -246,7 +262,16 @@ int TestSuiteAI::Act(float)
             return 1;
         }
 
-        MTGCardInstance * card = getCard(action);
+        MTGCardInstance * card = NULL;
+        for (int i = 0; i < 2 && !card; ++i) //cards that are shown come first
+        {
+            MTGGameZone * shown = observer->players[i]->game->reveal;
+            for (int k = 0; k < shown->nb_cards && !card; ++k)
+                if (shown->cards[k]->getMTGId() == mtgid)
+                    card = shown->cards[k];
+        }
+        if (!card)
+            card = getCard(action);
         if (card)
         {
             DebugTrace("TESTSUITE Clicking ON: " << card->name);

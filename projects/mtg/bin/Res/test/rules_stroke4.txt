@@ -1,0 +1,25 @@
+#NAME: Disdainful Stroke on Mind Spring with X=3 (mana value 5)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mind Spring
+library:Plains,Plains,Plains,Plains
+manapool:{3}{U}{U}
+[PLAYER2]
+hand:Disdainful Stroke
+manapool:{1}{U}
+[DO]
+Mind Spring
+choice 3
+yes
+Disdainful Stroke
+Mind Spring
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Mind Spring
+library:Plains,Plains,Plains,Plains
+[PLAYER2]
+graveyard:Disdainful Stroke
+[END]

@@ -1,0 +1,24 @@
+#NAME: A face-down Exalted Angel has mana value 0: Smother can destroy it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Exalted Angel,Smother
+manapool:{3}{1}{B}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Exalted Angel
+choice 1
+no
+no
+Smother
+Exalted Angel
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Exalted Angel,Smother
+[PLAYER2]
+inplay:Grizzly Bears
+[END]

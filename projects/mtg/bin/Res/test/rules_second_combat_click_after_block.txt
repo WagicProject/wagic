@@ -1,0 +1,30 @@
+#as d76, but the player clicks the Wurm to attack again (needed when the engine asks again)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+hand:Relentless Assault
+[PLAYER2]
+inplay:Wall of Swords
+[DO]
+Craw Wurm
+next
+Wall of Swords
+goto secondmain
+129649
+129650
+129651
+129652
+Relentless Assault
+goto attackers
+Craw Wurm
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+graveyard:Relentless Assault
+[PLAYER2]
+graveyard:Wall of Swords
+life:14
+[END]

@@ -1,0 +1,22 @@
+#Kinsbaile Cavalier (gives double strike) dies in the first strike step: the other knight has dealt its damage and deals none again (510.4)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Kinsbaile Cavalier,Knight of the Skyward Eye
+[PLAYER2]
+inplay:White Knight
+[DO]
+Kinsbaile Cavalier
+Knight of the Skyward Eye
+next
+White Knight
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Knight of the Skyward Eye
+graveyard:Kinsbaile Cavalier
+[PLAYER2]
+graveyard:White Knight
+life:18
+[END]

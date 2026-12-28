@@ -1,0 +1,23 @@
+#Hostile Negotiations: one pile to the hand, the other to the graveyard
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Hostile Negotiations
+library:Forest,Craw Wurm,Grizzly Bears,Raging Goblin,Island,Swamp,Plains
+manapool:{3}{B}
+life:20
+[PLAYER2]
+
+[DO]
+Hostile Negotiations
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:Plains,Swamp,Island
+graveyard:Raging Goblin,Grizzly Bears,Craw Wurm,Hostile Negotiations
+library:Forest
+life:17
+[PLAYER2]
+
+[END]

@@ -50,6 +50,8 @@ grizzly bears
 #player 1 gains control grizzly bears, so previous battlefield will be player 2
 # if grizzly bear is returned in player 2 then its a bug but when it return to player 1 its ok
 endinterruption
+#the opponent acted, so the main phase goes on
+next
 next
 next
 [ASSERT]

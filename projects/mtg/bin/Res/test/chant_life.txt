@@ -1,0 +1,26 @@
+#Chant of Vitu-Ghazi: life for the damage that was prevented
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Chant of Vitu-Ghazi
+inplay:Grizzly Bears
+manapool:{6}{W}{W}
+[PLAYER2]
+
+[DO]
+Chant of Vitu-Ghazi
+choice 0
+next
+next
+Grizzly Bears
+next
+next
+[ASSERT]
+COMBATDAMAGE
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Chant of Vitu-Ghazi
+life:22
+[PLAYER2]
+life:20
+[END]

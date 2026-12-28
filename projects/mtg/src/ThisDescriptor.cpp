@@ -346,6 +346,8 @@ ThisDescriptor * ThisDescriptorFactory::createThisDescriptor(GameObserver* obser
 
     // X
     found = s.find("x");
+    if (s.find("cantargetcard(") != string::npos || (s.find("variable{") != string::npos && s.find("variable{castx}") == string::npos))
+        found = string::npos; //the x of "phyrexian" or "myexile" is no X
     if (found != string::npos)
     {
         ThisX * td = NEW ThisX(criterion);

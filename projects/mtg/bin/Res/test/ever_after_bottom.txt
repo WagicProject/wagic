@@ -1,0 +1,25 @@
+#Ever After goes on the bottom of the library
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Ever After,Reach Through Mists
+graveyard:Grizzly Bears,Raging Goblin
+library:Forest
+manapool:{4}{B}{B}{U}
+[PLAYER2]
+
+[DO]
+Ever After
+Grizzly Bears
+Raging Goblin
+Reach Through Mists
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Raging Goblin
+hand:Forest
+library:Ever After
+graveyard:Reach Through Mists
+[PLAYER2]
+
+[END]

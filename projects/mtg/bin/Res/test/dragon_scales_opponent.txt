@@ -1,0 +1,30 @@
+#Dragon Scales comes back on a creature of the opponent and stays mine
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Dragon Scales
+hand:Unsummon
+[PLAYER2]
+hand:Craw Wurm
+library:Island
+inplay:Forest,Snow-Covered Forest,Snow-Covered Island,Swamp,Mountain,Plains
+[DO]
+eot
+goto firstmain
+Forest
+Snow-Covered Forest
+Snow-Covered Island
+Swamp
+Mountain
+Plains
+Craw Wurm
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Dragon Scales
+hand:Unsummon
+[PLAYER2]
+hand:Island
+inplay:Craw Wurm,Forest,Snow-Covered Forest,Snow-Covered Island,Swamp,Mountain,Plains
+[END]

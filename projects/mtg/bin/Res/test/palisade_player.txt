@@ -1,0 +1,21 @@
+#Palisade Giant takes the damage for its controller
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Lava Spike,Shock
+manapool:{R}{R}
+[PLAYER2]
+inplay:Palisade Giant,Grizzly Bears
+[DO]
+Lava Spike
+p2
+Shock
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Lava Spike,Shock
+[PLAYER2]
+inplay:Palisade Giant,Grizzly Bears
+life:20
+[END]

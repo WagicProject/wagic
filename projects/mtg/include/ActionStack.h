@@ -95,6 +95,7 @@ protected:
 class NextGamePhase: public Interruptible
 {
 public:
+    bool answered; //a spell or an ability came before the phase could end
     int resolve();
     bool extraDamagePhase();
     void Render();
@@ -135,6 +136,9 @@ class StackAbility: public Interruptible
 {
 public:
     MTGAbility * ability;
+    int amount; //"that much" of a trigger: two lifelinkers hit together, and each trigger has its own
+    int dealing; //the combat damage (GameObserver::dealing) it triggered on
+    vector<Targetable *> targets; //each use has its own: the ability itself knows only the last ones (Goblin Bombardment, twice)
     int resolve();
     void Render();
     virtual ostream& toString(ostream& out) const;
@@ -253,6 +257,9 @@ public:
     int resolve();
     int has(Interruptible * action);
     int has(MTGAbility * ability);
+    void addToAmount(MTGCardInstance * source, int more); //"is dealt damage" by several at once triggers once, with the sum
+    void activePlayerFirst(size_t from); //what came on the stack at the same time: the active player's first, so that it is done last
+    bool onlyPlayersActions(); //only spells, abilities and the end of a phase wait: no damage that is just being dealt
     int receiveEventPlus(WEvent * event);
 #if defined (WIN32) || defined (LINUX) || defined (IOS)
     void Dump();

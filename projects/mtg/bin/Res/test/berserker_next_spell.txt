@@ -1,0 +1,27 @@
+#Hardened Berserker attacks: only the next spell costs {1} less
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Grizzly Bears,Sol Ring
+inplay:Hardened Berserker,Forest
+[PLAYER2]
+
+[DO]
+next
+next
+Hardened Berserker
+next
+next
+next
+next
+Forest
+Grizzly Bears
+Sol Ring
+[ASSERT]
+SECONDMAIN
+[PLAYER1]
+inplay:Hardened Berserker,Grizzly Bears,Forest
+hand:Sol Ring
+[PLAYER2]
+life:17
+[END]

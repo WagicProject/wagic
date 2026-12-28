@@ -1,0 +1,23 @@
+#513.2/603.7: activated in the end step, the card comes in the NEXT own end step
+[INIT]
+endofturn
+[PLAYER1]
+inplay:Necropotence
+library:Forest,Swamp,Island
+[PLAYER2]
+library:Plains,Mountain
+[DO]
+Necropotence
+no
+no
+goto cleanup
+[ASSERT]
+cleanup
+[PLAYER1]
+inplay:Necropotence
+exile:Island
+library:Forest,Swamp
+life:19
+[PLAYER2]
+library:Plains,Mountain
+[END]

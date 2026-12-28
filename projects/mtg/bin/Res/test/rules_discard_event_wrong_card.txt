@@ -1,0 +1,21 @@
+#NAME: Hand size at the end of the turn: triggers see another card than the discarded one
+#DESC: 514.1: P1 discards the Forest. Waste Not of P2 has to give {B}{B}, not a Zombie. The event names the first card of the hand.
+[INIT]
+cleanup
+[PLAYER1]
+hand:Grizzly Bears,Forest,Plains,Island,Swamp,Mountain,Shock,Giant Growth
+[PLAYER2]
+inplay:Waste Not
+[DO]
+Forest
+no
+no
+[ASSERT]
+cleanup
+[PLAYER1]
+hand:Grizzly Bears,Plains,Island,Swamp,Mountain,Shock,Giant Growth
+graveyard:Forest
+[PLAYER2]
+inplay:Waste Not
+manapool:{B}{B}
+[END]

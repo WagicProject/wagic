@@ -1,0 +1,30 @@
+#P1 takes the blocker with Ray of Command: removed from combat, attacker stays blocked, nobody gets damage (506.4)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm,129606,129607,129608,129609
+hand:Ray of Command
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Craw Wurm
+next
+Hill Giant
+next
+yes
+129606
+129607
+129608
+129609
+Ray of Command
+Hill Giant
+endinterruption
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Craw Wurm,Hill Giant,129606,129607,129608,129609
+graveyard:Ray of Command
+[PLAYER2]
+life:20
+[END]

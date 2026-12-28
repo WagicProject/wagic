@@ -1,0 +1,17 @@
+#Gloom: the abilities of white enchantments cost {3} more
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Gloom
+manapool:{W}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+next
+[ASSERT]
+COMBATBEGIN
+[PLAYER1]
+inplay:Gloom
+[PLAYER2]
+inplay:Grizzly Bears
+[END]

@@ -1,0 +1,28 @@
+#second combat: clicking the Wurm to attack again takes it OUT of the attack
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+hand:Relentless Assault
+[PLAYER2]
+inplay:Wall of Swords
+[DO]
+Craw Wurm
+goto secondmain
+129649
+129650
+129651
+129652
+Relentless Assault
+goto attackers
+Craw Wurm
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Craw Wurm,129649,129650,129651,129652
+graveyard:Relentless Assault
+[PLAYER2]
+inplay:Wall of Swords
+life:8
+[END]

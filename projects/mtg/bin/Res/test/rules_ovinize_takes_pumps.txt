@@ -1,0 +1,33 @@
+#NAME: proof_06_ovinize_takes_pumps
+#DESC: CR 611.2a, 613.4c: +1/+0 that has resolved stays: 0/1 +2/+0 = 2 damage.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Ovinize
+inplay:Shivan Dragon
+manapool:{R}{R}{1}{U}
+[PLAYER2]
+life:20
+[DO]
+Shivan Dragon
+no
+no
+Shivan Dragon
+no
+no
+Ovinize
+Shivan Dragon
+no
+no
+goto combatattackers
+Shivan Dragon
+next
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Shivan Dragon
+graveyard:Ovinize
+[PLAYER2]
+life:18
+[END]

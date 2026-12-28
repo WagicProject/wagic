@@ -1,0 +1,42 @@
+#NAME: flashback countered: the card can be cast from the graveyard once more in the next turn
+[INIT]
+firstmain
+[PLAYER1]
+graveyard:Think Twice
+manapool:{2}{U}
+inplay:Island,Mountain,Swamp
+library:Plains,Forest,Shock
+[PLAYER2]
+hand:Counterspell
+manapool:{U}{U}
+library:Opt,Murder,Divination
+[DO]
+Think Twice
+no
+yes
+Counterspell
+Think Twice
+no
+no
+eot
+eot
+goto firstmain
+Island
+Mountain
+Swamp
+Think Twice
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+exile:Think Twice
+inplay:Island,Mountain,Swamp
+library:Plains,Forest
+hand:Shock
+manapool:{U}{B}{R}
+[PLAYER2]
+graveyard:Counterspell
+hand:Divination
+library:Opt,Murder
+[END]

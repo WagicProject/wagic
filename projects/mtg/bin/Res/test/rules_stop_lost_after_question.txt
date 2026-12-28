@@ -1,0 +1,41 @@
+#NAME: A paid question at the end of the upkeep takes away the rest of that stop
+#DESC: 117.3b: after the trigger of Mind's Eye has resolved, the players get priority again. P2 wants to shoot then.
+[INIT]
+upkeep
+[PLAYER1]
+library:Hill Giant,Healing Salve,Lava Spike,Cancel,Unsummon
+[PLAYER2]
+library:Hill Giant,Healing Salve,Lava Spike,Cancel,Unsummon
+inplay:Mind's Eye,1392
+hand:Vision Skeins,Shock
+manapool:{1}{U}{R}
+[DO]
+next
+yes
+Vision Skeins
+no
+no
+no
+no
+choice 1
+no
+no
+choice 1
+no
+yes
+Shock
+p1
+no
+no
+[ASSERT]
+draw
+[PLAYER1]
+library:*,*
+hand:*,*,*
+life:18
+[PLAYER2]
+library:*,*,*
+hand:*,*
+graveyard:Vision Skeins,Shock
+inplay:Mind's Eye,1392
+[END]

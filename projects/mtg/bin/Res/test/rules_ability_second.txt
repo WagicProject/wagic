@@ -1,0 +1,29 @@
+#NAME: Surgical Skullbomb's only target is sacrificed or gone in answer: no card is drawn
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Surgical Skullbomb
+manapool:{2}{U}
+library:Island,Forest
+[PLAYER2]
+hand:Unsummon
+inplay:Hill Giant
+manapool:{U}
+[DO]
+Surgical Skullbomb
+choice 1
+Hill Giant
+no
+yes
+Unsummon
+Hill Giant
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Surgical Skullbomb
+library:Island,Forest
+[PLAYER2]
+graveyard:Unsummon
+hand:Hill Giant
+[END]

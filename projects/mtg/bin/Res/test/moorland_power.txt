@@ -1,0 +1,27 @@
+#Moorland Rescuer dies: creatures with total power 4 (2+2) come back, not a third one
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Moorland Rescuer
+hand:Murder
+graveyard:Grizzly Bears,Runeclaw Bear,Craw Wurm
+manapool:{1}{B}{B}
+[PLAYER2]
+
+[DO]
+Murder
+Moorland Rescuer
+choice 0
+Craw Wurm
+Grizzly Bears
+Runeclaw Bear
+done
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Runeclaw Bear
+graveyard:Murder,Craw Wurm
+exile:Moorland Rescuer
+[PLAYER2]
+
+[END]

@@ -1,0 +1,32 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Holy Strength
+inplay:Grizzly Bears,Eidolon of Blossoms
+library:Plains,Swamp
+manapool:{W}
+[PLAYER2]
+hand:Shock
+manapool:{R}
+[DO]
+Holy Strength
+Grizzly Bears
+no
+yes
+Shock
+Grizzly Bears
+no
+endinterruption
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Holy Strength,Grizzly Bears
+inplay:Eidolon of Blossoms
+library:Plains
+hand:Swamp
+[PLAYER2]
+graveyard:Shock
+[END]

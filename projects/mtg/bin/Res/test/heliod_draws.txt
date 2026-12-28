@@ -1,0 +1,23 @@
+#Heliod: {1} less for each card the opponent drew this turn (3 cards: a {1}{G} spell costs {G})
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:607030,Forest
+hand:Grizzly Bears,Ancestral Recall
+manapool:{U}
+[PLAYER2]
+library:Swamp,Island,Mountain,Plains
+[DO]
+Ancestral Recall
+p2
+Forest
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:607030,Forest,Grizzly Bears
+graveyard:Ancestral Recall
+[PLAYER2]
+library:Swamp
+hand:Island,Mountain,Plains
+[END]

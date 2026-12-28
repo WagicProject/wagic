@@ -1,0 +1,21 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Naturalize
+inplay:Mirror Gallery,386302,598913
+manapool:{G}{1}
+[PLAYER2]
+[DO]
+Naturalize
+Mirror Gallery
+no
+no
+choice 0
+598913
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:386302
+graveyard:Naturalize,Mirror Gallery,598913
+[PLAYER2]
+[END]

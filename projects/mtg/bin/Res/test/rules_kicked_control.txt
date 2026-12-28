@@ -1,0 +1,25 @@
+#NAME: Reverberate own Burst Lightning kicked: copy deals 4 too
+[INIT]
+firstmain
+[PLAYER1]
+hand:Burst Lightning,Reverberate
+manapool:{4}{R}{R}{R}
+[PLAYER2]
+[DO]
+Burst Lightning
+p2
+yes
+Reverberate
+Burst Lightning
+no
+no
+p2
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Burst Lightning,Reverberate
+[PLAYER2]
+life:12
+[END]

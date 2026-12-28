@@ -1,0 +1,21 @@
+#Boros Reckoner gets first strike after the first strike damage: still deals its normal damage (702.7c)
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:White Knight,Boros Reckoner,129680
+[PLAYER2]
+life:20
+[DO]
+White Knight
+Boros Reckoner
+goto combatdamage
+129680
+Boros Reckoner
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:White Knight,Boros Reckoner,129680
+[PLAYER2]
+life:15
+[END]

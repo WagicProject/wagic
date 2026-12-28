@@ -1,0 +1,39 @@
+#P05_two_life_doublers
+# CR 616.1: 3 -> 6 -> 12
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lightning Helix
+manapool:{W}{R}
+inplay:Boon Reflection,Rhox Faithmender
+[PLAYER2]
+[DO]
+Lightning Helix
+p2
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Lightning Helix
+inplay:Boon Reflection,Rhox Faithmender
+life:32
+[PLAYER2]
+life:17
+[END]

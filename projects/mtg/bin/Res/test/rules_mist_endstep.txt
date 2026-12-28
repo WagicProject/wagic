@@ -1,0 +1,42 @@
+#P06b_mist_endstep
+# CR 513.2: stays exiled till the next turn's end step
+[INIT]
+endofturn
+[PLAYER1]
+hand:Turn to Mist
+manapool:{1}{W}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Turn to Mist
+Hill Giant
+no
+no
+no
+no
+next
+no
+no
+no
+no
+next
+no
+no
+no
+no
+next
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+upkeep
+[PLAYER1]
+graveyard:Turn to Mist
+[PLAYER2]
+exile:Hill Giant
+[END]

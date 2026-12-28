@@ -1,0 +1,38 @@
+#P10_charger_minus
+# CR 608.2h: last known power is 0 (4/4 with -4/-4)
+[INIT]
+firstmain
+[PLAYER1]
+hand:Giant Growth,Grasp of Darkness
+manapool:{B}{G}{B}
+inplay:Fireblade Charger
+[PLAYER2]
+[DO]
+Giant Growth
+Fireblade Charger
+no
+no
+no
+no
+Grasp of Darkness
+Fireblade Charger
+no
+no
+no
+no
+choice 0
+p2
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Giant Growth,Grasp of Darkness,Fireblade Charger
+[PLAYER2]
+[END]

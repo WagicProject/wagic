@@ -1,0 +1,25 @@
+#NAME: proof_05_stolen_creature_attacks
+#DESC: CR 302.6: not controlled since the turn began, no haste: no attack.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Control Magic
+manapool:{2}{U}{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Control Magic
+Hill Giant
+no
+no
+goto combatattackers
+Hill Giant
+next
+goto combatend
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Control Magic,Hill Giant
+[PLAYER2]
+life:20
+[END]

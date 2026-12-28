@@ -1239,7 +1239,7 @@ TargetChooser * AbilityFactory::parseSimpleTC(const std::string& s, const std::s
 // evaluate trigger ability
 // ie auto=@attacking(mytgt):destroy target(*)
 // eval only the text between the @ and the first :
-TriggeredAbility * AbilityFactory::parseTrigger(string s, string, int id, Spell *, MTGCardInstance *card,
+TriggeredAbility * AbilityFactory::parseTrigger(string s, string wholeLine, int id, Spell *, MTGCardInstance *card,
                                                 Targetable * target)
 {
     size_t found = string::npos;
@@ -1570,6 +1570,10 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string, int id, Spell 
     if (TargetChooser * tc = parseSimpleTC(s, "drawof", card))
         return NEW TrcardDrawn(observer, id, card, tc, once, true, false, limitOnceATurn);
 
+    //the card's controller had to draw from an empty library
+    if (s.find("drewnothing") != string::npos)
+        return NEW TrDrewNothing(observer, id, card, once);
+
     //drawn player - opponent of card controller - dynamic version drawfoeof(player) -> returns current opponent even with exchange of card controller
     if (TargetChooser * tc = parseSimpleTC(s, "drawfoeof", card))
         return NEW TrcardDrawn(observer, id, card, tc, once, false, true, limitOnceATurn);
@@ -1763,7 +1767,9 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string, int id, Spell 
     if (TargetChooser * tc = parseSimpleTC(s, "damaged", card))
     {
         TargetChooser *fromTc = parseSimpleTC(s, "from", card);
-        return NEW TrDamaged(observer, id, card, tc, fromTc, 0, sourceUntapped, limitOnceATurn, once);
+        TrDamaged * damaged = NEW TrDamaged(observer, id, card, tc, fromTc, 0, sourceUntapped, limitOnceATurn, once);
+        damaged->together = !fromTc && (s.find("damaged(this)") != string::npos || s.find("damaged(mytgt)") != string::npos);
+        return damaged;
     }
 
     //Lifed current controller
@@ -1843,7 +1849,9 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string, int id, Spell 
     if (TargetChooser * tc = parseSimpleTC(s, "targeted", card))
     {
         TargetChooser *fromTc = parseSimpleTC(s, "from", card);
-        return NEW TrTargeted(observer, id, card, tc, fromTc, 0, once, limitOnceATurn);
+        TrTargeted * targeted = NEW TrTargeted(observer, id, card, tc, fromTc, 0, once, limitOnceATurn);
+        targeted->beforeCost = s.find(" beforecost") != string::npos;
+        return targeted;
     }
 
     if (s.find("totalcounteradded(") != string::npos)
@@ -1981,7 +1989,9 @@ TriggeredAbility * AbilityFactory::parseTrigger(string s, string, int id, Spell 
             found = s.find(Constants::MTGPhaseCodeNames[i]);
             if (found != string::npos)
             {
-                return NEW TriggerNextPhase(observer, id, card, target, i, who, sourceUntapped, once);
+                TriggerNextPhase * nextTime = NEW TriggerNextPhase(observer, id, card, target, i, who, sourceUntapped, once);
+                nextTime->returns = wholeLine.find("previousbattlefield") != string::npos || wholeLine.find("ownerbattlefield") != string::npos;
+                return nextTime;
             }
         }
     }
@@ -2061,6 +2071,62 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     //pay and castcard?
     if(s.find("castcard(restricted") != string::npos && (s.find("pay(") != string::npos || s.find("pay[[") != string::npos))
         asAlternate = true;
+    //abilitycost(kind,amount,cards)
+    if (StartsWith(s, "abilitycost("))
+    {
+        const size_t end = s.rfind(")");
+        vector<string> parts = split(s.substr(12, end - 12), ',');
+        if (end == string::npos || parts.size() < 3)
+            return NULL;
+        string cards = parts[2]; //the cards may have commas of their own
+        for (size_t i = 3; i < parts.size(); ++i)
+            cards += "," + parts[i];
+        return NEW AAbilityCost(observer, id, card, parts[0], atoi(parts[1].c_str()), cards);
+    }
+    if (StartsWith(s, "redirectdamagetothis"))
+        return NEW ARedirectDamage(observer, id, card);
+    if (StartsWith(s, "counterability(") && s.find("&&") == string::npos)
+    {
+        MTGAbility * a = NEW AACounterAbilities(observer, id, card, s.find("(all)") != string::npos);
+        a->oneShot = 1;
+        return a;
+    }
+    //X thenonce Y: Y happens one time after X, however many targets X had. X whenprevented Y: Y for each damage that X prevents
+    const string lastParts[] = { " thenonce ", " whenprevented " };
+    for (int part = 0; part < 2; ++part)
+    {
+        const size_t cut = s.rfind(lastParts[part]);
+        if (cut == string::npos || s[0] == '@')
+            continue; //the part after the trigger comes here again
+        const string tail = s.substr(cut);
+        if (tail.find("!$") != string::npos || tail.find("))") != string::npos || tail.find(")!") != string::npos)
+            continue; //it belongs to an ability inside this one
+        MTGAbility * main = parseMagicLine(s.substr(0, cut), id, spell, card, activated, forceUEOT, dest);
+        MTGAbility * then = main ? parseMagicLine(s.substr(cut + lastParts[part].size()), id, spell, card, true) : NULL;
+        MTGAbility * holder = main;
+        if (MayAbility * may = dynamic_cast<MayAbility *>(main))
+            holder = may->ability;
+        GenericTargetAbility * withTargets = part ? NULL : dynamic_cast<GenericTargetAbility *>(holder);
+        APreventDamageTypes * prevents = part ? dynamic_cast<APreventDamageTypes *>(holder) : NULL;
+        if (part)
+            if (APreventDamageTypesUEOT * thisTurn = dynamic_cast<APreventDamageTypesUEOT *>(holder))
+                prevents = thisTurn->ability;
+        if (withTargets && then)
+        {
+            withTargets->after = then;
+            if (dynamic_cast<InstantAbility *>(withTargets->ability))
+                withTargets->ability->oneShot = true; //at once: added to the game it would come after "then"
+        }
+        else if (prevents && then)
+            prevents->whenPrevented = then;
+        else
+        {
+            DebugTrace("ABILITYFACTORY Error parsing: " << s);
+            SAFE_DELETE(then);
+            SAFE_DELETE(main);
+        }
+        return main;
+    }
     //MTG Specific rules
     //adds the bonus credit system
     found = s.find("bonusrule");
@@ -2499,6 +2565,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (splitTrigger.size())
     {
         TriggeredAbility * trigger = parseTrigger(splitTrigger[1], s, id, spell, card, target);
+        if (Trigger * instead = dynamic_cast<Trigger *>(trigger))
+            instead->multiplies = splitTrigger[1].find(" doubled") != string::npos ? 2 : splitTrigger[1].find(" tripled") != string::npos ? 3 : 1;
         if (splitTrigger[1].find("restriction{") != string::npos)//using other/cast restrictions for abilities.
         {
             vector<string> splitRest = parseBetween(s,"restriction{","}");
@@ -3441,7 +3509,8 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         {
             stored = parseMagicLine(sAbility, id, spell, card);
         }
-        MTGAbility * a = NEW ABlinkGeneric(observer, id, card, target,ueoteffect,forsource,blinkhand,stored);
+        ABlinkGeneric * a = NEW ABlinkGeneric(observer, id, card, target,ueoteffect,forsource,blinkhand,stored);
+        a->ability->untilItLeaves = s.find("(blink)forsrcuntil") != string::npos;
         a->oneShot = 1;
         return a;
     }
@@ -4224,9 +4293,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     if (found != string::npos)
         untilYourNextEndTurn = true;
     //Prevent Damage
-    const string preventDamageKeywords[] = { "preventallcombatdamage", "preventallnoncombatdamage", "preventalldamage", "fog" };
-    const int preventDamageTypes[] = {0, 2, 1, 0}; //TODO enum ?
-    const bool preventDamageForceOneShot[] = { false, false, false, true };
+    const string preventDamageKeywords[] = { "preventallcombatdamage", "preventallnoncombatdamage", "preventalldamage", "preventpart(", "fog" };
+    const int preventDamageTypes[] = {0, 2, 1, 1, 0}; //TODO enum ?
+    const bool preventDamageForceOneShot[] = { false, false, false, false, true };
 
     for (size_t i = 0; i < sizeof(preventDamageTypes)/sizeof(preventDamageTypes[0]); ++i)
     {
@@ -4248,7 +4317,13 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             if (forceUEOT || preventDamageForceOneShot[i])
                 ab = NEW APreventDamageTypesUEOT(observer, id, card, to, from, preventDamageTypes[i]);
             else
-                ab = NEW APreventDamageTypes(observer, id, card, to, from, preventDamageTypes[i]);
+            {
+                APreventDamageTypes * prevents = NEW APreventDamageTypes(observer, id, card, to, from, preventDamageTypes[i]);
+                vector<string> each = parseBetween(s, "preventpart(", ")");
+                if (each.size())
+                    prevents->ofEach = each[1];
+                ab = prevents;
+            }
 
             if (preventDamageForceOneShot[i])
                 ab->oneShot = 1;
@@ -5833,6 +5908,8 @@ MTGAbility * AbilityFactory::parseUpkeepAbility(string s,MTGCardInstance * card,
         Cumulative = true;
     size_t start = s.find("[");
     size_t end = s.find("]", start);
+    for (size_t inner = s.find("[", start + 1); inner < end && end != string::npos; inner = s.find("[", inner + 1))
+        end = s.find("]", end + 1); //the cards of the cost may have a [...] of their own
     string s1 = s.substr(start + 1, end - start - 1);
     size_t seperator = s1.find(";");
     int phase = MTG_PHASE_UPKEEP;
@@ -6488,13 +6565,25 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
 {
     MTGCardInstance * card = spell->source;
 
-    if (spell->getNbTargets() == 1)
+    bool noneLeft = false;
+    if (spell->tc && spell->tc->targetter && spell->getNbTargets() > 1) //those that are no legal targets any more are left alone
+    {
+        const vector<Targetable *> aims = spell->tc->getTargetsFrom();
+        for (size_t i = 0; i < aims.size(); ++i)
+        {
+            MTGCardInstance * aim = dynamic_cast<MTGCardInstance *>(aims[i]);
+            if (aim && (aim->isPhased || !spell->tc->canTarget(aim)))
+                spell->tc->removeTarget(aim);
+        }
+        noneLeft = !spell->tc->getNbTargets();
+    }
+    if (noneLeft || spell->getNbTargets() == 1)
     {
         card->target = spell->getNextCardTarget();
-        if (card->target && (!spell->tc->canTarget(card->target) || card->target->isPhased))
+        if (noneLeft || (card->target && (!spell->tc->canTarget(card->target) || card->target->isPhased)))
         {
             MTGPlayerCards * zones = card->controller()->game;
-            zones->putInZone(card, spell->from, card->owner->game->graveyard);
+            zones->putInZone(card, spell->from, card->alternateCostPaid[ManaCost::MANA_PAID_WITH_FLASHBACK] > 0 ? static_cast<MTGGameZone *>(card->owner->game->exile) : card->owner->game->graveyard);
             return; //fizzle
         }
         card->playerTarget = spell->getNextPlayerTarget();
@@ -6932,6 +7021,18 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
         zones->library->shuffle();
         break;
     }
+    case 1352620:// no card: goes on the bottom of its owner's library, which is not shuffled
+    {
+        MTGLibrary * library = card->owner->game->library;
+        MTGCardInstance * moved = zones->putInZone(card, spell->from, library);
+        vector<MTGCardInstance *>::iterator it = std::find(library->cards.begin(), library->cards.end(), moved);
+        if (it != library->cards.end())
+        {
+            library->cards.erase(it);
+            library->cards.insert(library->cards.begin(), moved);
+        }
+        break;
+    }
     case 129750: //Sudden Impact
     {
         Damageable * target = spell->getNextDamageableTarget();
@@ -7098,7 +7199,10 @@ MTGAbility * AbilityFactory::getManaReduxAbility(string s, int id, Spell *, MTGC
         amount = value->getValue();
         SAFE_DELETE(value);
     }
-    return NEW AAlterCost(observer, id, card, target, amount, color);
+    AAlterCost * change = NEW AAlterCost(observer, id, card, target, amount, color);
+    if (s.find("odrewcount") != string::npos)
+        change->changing = manaCost;
+    return change;
 }
 
 vector<void*> MTGAbility::deletedpointers;
@@ -7336,9 +7440,31 @@ ActivatedAbility::ActivatedAbility(GameObserver* observer, int id, MTGCardInstan
     MTGAbility(observer, id, card), restrictions(restrictions), needsTapping(0),limit(limit),sideEffect(sideEffect),usesBeforeSideEffects(usesBeforeSideEffects),castRestriction(castRestriction)
 {
     counters = limitPerTurn = uses = 0;
+    costChange = 0;
     setCost(_cost);
     abilityCost = 0;
     sa = NULL;
+}
+
+void ActivatedAbility::changeCost(int wanted)
+{
+    ManaCost * cost = getCost();
+    if (!cost)
+        return;
+    const int own = cost->getCost(Constants::MTG_COLOR_ARTIFACT) - costChange;
+    if (own + wanted < 0)
+        wanted = -own; //never less than nothing
+    if (wanted == costChange)
+        return;
+    if (cost->hasX() && game->mLayers->stackLayer()->count(0, NOT_RESOLVED))
+        return; //X is worked out from the cost when the ability resolves
+    if (game->mExtraPayment && game->mExtraPayment == cost->extraCosts)
+        return; //being paid now
+    if (wanted > costChange)
+        cost->add(Constants::MTG_COLOR_ARTIFACT, wanted - costChange);
+    else
+        cost->remove(Constants::MTG_COLOR_ARTIFACT, costChange - wanted);
+    costChange = wanted;
 }
 
 int ActivatedAbility::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
@@ -7435,6 +7561,8 @@ int ActivatedAbility::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
                 return 0;
             if (player != game->currentPlayer && !card->has(Constants::CANLOYALTYASINST))
                 return 0;
+            if (!turnSide && !card->has(Constants::CANLOYALTYASINST) && game->mLayers->stackLayer()->count(0, NOT_RESOLVED))
+                return 0; //only when a sorcery could be cast
             if (!turnSide && !card->has(Constants::CANLOYALTYASINST) && (cPhase != MTG_PHASE_FIRSTMAIN && cPhase != MTG_PHASE_SECONDMAIN))
                 return 0;
         }
@@ -7626,7 +7754,7 @@ void ActivatedAbility::activateSideEffect()
 ActivatedAbility::ActivatedAbility(const ActivatedAbility& a) :
     MTGAbility(a), abilityCost(a.abilityCost ? NEW ManaCost(a.abilityCost) : NULL), restrictions(a.restrictions), limitPerTurn(a.limitPerTurn),
     counters(a.counters), needsTapping(a.needsTapping), limit(a.limit), sideEffect(a.sideEffect ? a.sideEffect->clone() : NULL), sa(NULL),
-    usesBeforeSideEffects(a.usesBeforeSideEffects), uses(a.uses), castRestriction(a.castRestriction)
+    usesBeforeSideEffects(a.usesBeforeSideEffects), uses(a.uses), castRestriction(a.castRestriction), costChange(a.costChange)
 {
 }
 
@@ -7887,13 +8015,13 @@ ostream& TriggeredAbility::toString(ostream& out) const
 
 // Trigger
 Trigger::Trigger(GameObserver* observer, int id, MTGCardInstance * source, bool once, TargetChooser * _tc)
-    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true)
+    : TriggeredAbility(observer, id, source), mOnce(once), mActiveTrigger(true), multiplies(1)
 {
     tc = _tc;
 }
 
 int  Trigger::triggerOnEvent(WEvent * event) {
-    if(!mActiveTrigger) 
+    if(!mActiveTrigger || multiplies > 1)
         return 0;
 
     //Abilities don't work if the card is phased
@@ -7905,17 +8033,19 @@ int  Trigger::triggerOnEvent(WEvent * event) {
     if(mOnce && mActiveTrigger)
         mActiveTrigger = false;
 
+    return mayTrigger();
+}
+
+bool Trigger::mayTrigger()
+{
     if(castRestriction.size())
     {
         if(!source)
-            return 1;//can't check these restrictions without a source aka:in a rule.txt
+            return true;//can't check these restrictions without a source aka:in a rule.txt
         AbilityFactory af(game);
-        int checkCond = af.parseCastRestrictions(source,source->controller(),castRestriction);
-
-        if(!checkCond)
-            return 0;
+        return af.parseCastRestrictions(source,source->controller(),castRestriction) != 0;
     }
-    return 1;
+    return true;
 }
 
 //
@@ -8218,10 +8348,37 @@ TriggerNextPhase::TriggerNextPhase(GameObserver* observer, int id, MTGCardInstan
 {
     destroyActivated = 0;
     activeTrigger = true;
+    madeOnTurn = -1;
+    madeInPhase = returns = false;
+}
+
+void TriggerNextPhase::begin()
+{
+    if (madeOnTurn >= 0)
+        return;
+    madeOnTurn = game->turn;
+    madeInPhase = game->getCurrentGamePhase() == phaseId;
+}
+
+int TriggerNextPhase::trigger()
+{
+    begin();
+    if (madeInPhase && madeOnTurn == game->turn)
+    {
+        if (!returns || newPhase != MTG_PHASE_CLEANUP || currentPhase == newPhase)
+            return 0;
+        madeInPhase = false;
+        destroyActivated = 2;
+        return 1;
+    }
+    return TriggerAtPhase::trigger();
 }
 
 int TriggerNextPhase::testDestroy()
 {
+    begin();
+    if (madeInPhase && madeOnTurn == game->turn)
+        return 0;
     //dirty hack because of http://code.google.com/p/wagic/issues/detail?id=426
     if (newPhase <= phaseId && !destroyActivated)
         destroyActivated = 1;
@@ -8357,6 +8514,14 @@ int GenericTriggeredAbility::resolve()
     {
         setTriggerTargets(targets.front(), ability);
         targets.pop();
+    }
+    //"At the beginning of your upkeep, if you control ...": the if has to be true now too
+    TriggerAtPhase * phaseTrigger = dynamic_cast<TriggerAtPhase *>(t);
+    if (phaseTrigger && phaseTrigger->castRestriction.find("type(") != string::npos)
+    {
+        AbilityFactory af(game);
+        if (!af.parseCastRestrictions(source, source->controller(), phaseTrigger->castRestriction))
+            return 0;
     }
     if (ability->oneShot)
         return ability->resolve();

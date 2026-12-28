@@ -1,0 +1,35 @@
+[INIT]
+firstmain
+[PLAYER1]
+hand:Setessan Training
+inplay:Grizzly Bears
+library:Plains,Swamp
+manapool:{G}{1}
+[PLAYER2]
+hand:Ray of Command
+manapool:{U}{3}
+[DO]
+Setessan Training
+Grizzly Bears
+no
+no
+no
+no
+next
+yes
+Ray of Command
+Grizzly Bears
+endinterruption
+no
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Setessan Training
+library:Plains
+hand:Swamp
+[PLAYER2]
+inplay:Grizzly Bears
+graveyard:Ray of Command
+[END]

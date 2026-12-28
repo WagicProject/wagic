@@ -26,6 +26,7 @@ CardDescriptor::CardDescriptor()
     numofColors = -1;
     zposComparisonMode = COMPARISON_NONE;
     zposition = -1;
+    topCreature = 0;
     hasKickerCost = 0;
     hasConvokeCost = 0;
     hasFlashbackCost = 0;
@@ -45,6 +46,7 @@ CardDescriptor::CardDescriptor()
     CDdiscarded = 0;
     CDattached = 0;
     CDblocked = 0;
+    hasAttacked = false;
     CDcanProduceC = 0;
     CDcanProduceG = 0;
     CDcanProduceU = 0;
@@ -58,6 +60,7 @@ int CardDescriptor::init()
 {
     int result = MTGCardInstance::init();
     attacker = 0;
+    hasAttacked = false;
     defenser = NULL;
     banding = NULL;
     anyCounter = 0;
@@ -230,7 +233,7 @@ MTGCardInstance * CardDescriptor::match_or(MTGCardInstance * card)
         if(!valueInRange(numofColorsComparisonMode, totalcolor, numofColors))
             return NULL;
     }
-    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->myconvertedcost, convertedManacost))
+    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->manaValue(), convertedManacost))
         return NULL;
     if (zposComparisonMode && !valueInRange(zposComparisonMode, card->zpos, zposition))
         return NULL;
@@ -297,7 +300,7 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
         if(!valueInRange(numofColorsComparisonMode, totalcolor, numofColors))
             return NULL;
     }
-    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->myconvertedcost, convertedManacost))
+    if (manacostComparisonMode && !valueInRange(manacostComparisonMode, card->manaValue(), convertedManacost))
         match = NULL;
     if (zposComparisonMode && !valueInRange(zposComparisonMode, card->zpos, zposition))
         match = NULL;
@@ -310,6 +313,15 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
 MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
 {
     MTGCardInstance * match = card;
+    if (topCreature)
+    {
+        if (!card->currentZone || !card->hasType(Subtypes::TYPE_CREATURE))
+            return NULL;
+        const vector<MTGCardInstance *>& all = card->currentZone->cards;
+        for (size_t i = all.size(); i-- > 0 && all[i] != card;)
+            if (all[i]->hasType(Subtypes::TYPE_CREATURE))
+                return NULL;
+    }
     if (mode == CD_AND)
     {
         match = match_and(card);
@@ -565,6 +577,9 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
     {
         match = NULL;
     }
+
+    if (hasAttacked && card->attackedOnTurn != card->getObserver()->turn)
+        match = NULL;
 
     if (attacker == 1)
     {

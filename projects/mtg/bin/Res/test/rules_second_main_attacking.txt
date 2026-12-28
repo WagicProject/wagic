@@ -1,0 +1,29 @@
+#after combat nothing is attacking any more (511.3): Divine Verdict has no target
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+hand:Divine Verdict
+inplay:129680,129681,129682,129683
+[DO]
+Craw Wurm
+goto secondmain
+next
+yes
+129680
+129681
+129682
+129683
+Divine Verdict
+Craw Wurm
+endinterruption
+[ASSERT]
+endofturn
+[PLAYER1]
+inplay:Craw Wurm
+[PLAYER2]
+hand:Divine Verdict
+inplay:129680,129681,129682,129683
+life:14
+[END]

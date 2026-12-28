@@ -1,0 +1,24 @@
+#Captain Eberhart: a card that was in the hand before costs the same as ever
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Captain Eberhart,Forest
+hand:Grizzly Bears
+library:Island
+[PLAYER2]
+library:Swamp
+[DO]
+eot
+eot
+goto firstmain
+Forest
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Captain Eberhart,Forest
+hand:Grizzly Bears,Island
+manapool:{G}
+[PLAYER2]
+hand:Swamp
+[END]

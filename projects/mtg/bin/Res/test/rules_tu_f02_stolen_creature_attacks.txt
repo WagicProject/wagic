@@ -1,0 +1,23 @@
+#302.6: a creature taken with Mind Control cannot attack this turn
+[INIT]
+firstmain
+[PLAYER1]
+hand:Mind Control
+manapool:{3}{U}{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Mind Control
+Hill Giant
+no
+no
+goto attackers
+Hill Giant
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Mind Control,Hill Giant
+[PLAYER2]
+life:20
+[END]

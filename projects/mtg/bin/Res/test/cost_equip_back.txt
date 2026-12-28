@@ -1,0 +1,23 @@
+#The cost comes back when Auriok Steelshaper leaves: {1} does not pay for {2}
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Auriok Steelshaper,Vulshok Morningstar,Grizzly Bears
+hand:Shock
+manapool:{R}{1}
+[PLAYER2]
+
+[DO]
+Shock
+Auriok Steelshaper
+Vulshok Morningstar
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Vulshok Morningstar,Grizzly Bears
+graveyard:Shock,Auriok Steelshaper
+manapool:{1}
+[PLAYER2]
+
+[END]

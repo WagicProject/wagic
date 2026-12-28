@@ -1,0 +1,30 @@
+#P2 takes one attacker in the declare attackers step and blocks the other with it
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Craw Wurm,Grizzly Bears
+[PLAYER2]
+inplay:129606,129607,129608,129609
+hand:Ray of Command
+[DO]
+Craw Wurm
+Grizzly Bears
+goto blockers
+129606
+129607
+129608
+129609
+Ray of Command
+Craw Wurm
+endinterruption
+Craw Wurm
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Grizzly Bears
+[PLAYER2]
+inplay:Craw Wurm,129606,129607,129608,129609
+graveyard:Ray of Command
+life:20
+[END]

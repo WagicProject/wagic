@@ -1,0 +1,21 @@
+#Plated Pegasus: one less damage from each spell
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Shock,Lava Spike
+manapool:{R}{R}
+[PLAYER2]
+inplay:Plated Pegasus,Grizzly Bears
+[DO]
+Shock
+Grizzly Bears
+Lava Spike
+p2
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Shock,Lava Spike
+[PLAYER2]
+inplay:Plated Pegasus,Grizzly Bears
+life:18
+[END]

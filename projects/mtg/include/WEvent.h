@@ -134,7 +134,9 @@ struct WEventVampire : public WEventCardUpdate {
 struct WEventTarget : public WEventCardUpdate {
   MTGCardInstance * card;
   MTGCardInstance * source;
-  WEventTarget(MTGCardInstance * card,MTGCardInstance * source);
+  enum { BY_ABILITY, CHOSEN, CAST }; //chosen: the spell is not cast yet, and may never be. Only what changes the cost listens to that
+  int stage;
+  WEventTarget(MTGCardInstance * card,MTGCardInstance * source, int stage = BY_ABILITY);
   virtual Targetable * getTarget(int target);
 };
 
@@ -267,6 +269,11 @@ struct WEventcardDraw : public WEvent {
     virtual Targetable * getTarget(Player * player);
 };
 //event for a card draw ability resolving
+//a player had to draw a card and the library was empty
+struct WEventDrawNothing : public WEvent {
+    WEventDrawNothing(Player * player);
+    Player * player;
+};
 struct WEventDraw : public WEvent {
     WEventDraw(Player * player,int nb_cards,MTGAbility * drawer);
     Player * player;

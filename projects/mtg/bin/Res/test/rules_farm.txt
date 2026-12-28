@@ -1,0 +1,35 @@
+#NAME: Fabled Hero chosen, unchosen, chosen again: still one counter, so Lightning Bolt kills it
+[INIT]
+firstmain
+[PLAYER1]
+hand:Coordinated Assault,Shock
+inplay:Fabled Hero
+manapool:{R}{R}
+[PLAYER2]
+hand:Lightning Bolt
+manapool:{R}
+[DO]
+Coordinated Assault
+Fabled Hero
+Fabled Hero
+Fabled Hero
+Fabled Hero
+Fabled Hero
+done
+no
+no
+Shock
+p2
+no
+yes
+Lightning Bolt
+Fabled Hero
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Coordinated Assault,Shock,Fabled Hero
+[PLAYER2]
+graveyard:Lightning Bolt
+life:18
+[END]

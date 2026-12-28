@@ -1,0 +1,25 @@
+#514.2: control until end of turn, cast in the end step, ends in the cleanup step
+[INIT]
+endofturn
+[PLAYER1]
+hand:Blind with Anger
+manapool:{R}{R}{R}{R}
+library:Forest,Swamp
+[PLAYER2]
+inplay:Hill Giant
+library:Plains,Mountain
+[DO]
+Blind with Anger
+Hill Giant
+no
+no
+goto upkeep
+[ASSERT]
+upkeep
+[PLAYER1]
+graveyard:Blind with Anger
+library:Forest,Swamp
+[PLAYER2]
+inplay:Hill Giant
+library:Plains,Mountain
+[END]

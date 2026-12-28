@@ -1,0 +1,39 @@
+#P04b_furnace_lifelink
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Furnace of Rath,Child of Night
+[PLAYER2]
+[DO]
+next
+Child of Night
+next
+next
+next
+next
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Furnace of Rath,Child of Night
+life:24
+[PLAYER2]
+life:16
+[END]

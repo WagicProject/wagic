@@ -1,0 +1,24 @@
+#Boros Reckoner dealt 1 by Typhoid Rats dies but still deals 1 damage to a target
+[INIT]
+combatattackers
+[PLAYER1]
+inplay:Boros Reckoner
+[PLAYER2]
+inplay:Typhoid Rats
+[DO]
+Boros Reckoner
+next
+Typhoid Rats
+next
+next
+choice 0
+p2
+goto secondmain
+[ASSERT]
+secondmain
+[PLAYER1]
+graveyard:Boros Reckoner
+[PLAYER2]
+graveyard:Typhoid Rats
+life:19
+[END]

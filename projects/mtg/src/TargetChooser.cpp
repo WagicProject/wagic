@@ -12,6 +12,21 @@
 
 TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInstance * card, MTGAbility * ability)
 {
+    //<totalmana:n> and <totalpower:n>: any number of cards that together have at most n
+    const size_t total = s.find("<total");
+    const size_t colon = s.find(":", total), close = s.find(">", total);
+    if (total != string::npos && colon != string::npos && close != string::npos && colon < close)
+    {
+        const bool power = s.compare(total, 12, "<totalpower:") == 0;
+        const string limit = s.substr(colon + 1, close - colon - 1);
+        TargetChooser * tc = createTargetChooser(s.substr(0, total) + "<anyamount>" + s.substr(close + 1), card, ability);
+        if (tc)
+        {
+            tc->totalLimit = limit;
+            tc->totalIsPower = power;
+        }
+        return tc;
+    }
     if (!s.size()) return NULL;
 
     int zones[10];
@@ -637,7 +652,9 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 }
 
                 //Attacker
-                if (attribute.find("attacking") != string::npos)
+                if (attribute.find("hasattacked") != string::npos)
+                    cd->hasAttacked = true;
+                else if (attribute.find("attacking") != string::npos)
                 {
                     if (minus)
                     {
@@ -689,6 +706,11 @@ TargetChooser * TargetChooserFactory::createTargetChooser(string s, MTGCardInsta
                 {
                     cd->foretellTurn = comparisonCriterion;
                     cd->foretoldComparisonMode = comparisonMode;
+                }
+                //the creature card nearest the top of its zone
+                else if (attribute == "topcreature")
+                {
+                    cd->topCreature = 1;
                 }
                 //Has been kicked
                 else if (attribute.find("kicked") != string::npos)
@@ -1489,6 +1511,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
     done = false;
     autoChoice = false;
     attemptsToFill = 0;
+    totalIsPower = false;
     if(source)
         Owner = source->controller();
     else
@@ -1542,9 +1565,22 @@ bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
     return false;
 }
 
+bool TargetChooser::fitsTotal(Targetable * target)
+{
+    MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target);
+    if (totalLimit.empty() || !card || alreadyHasTarget(target))
+        return true;
+    int total = totalIsPower ? card->power : card->getManaCost()->getConvertedCost();
+    for (size_t i = 0; i < targets.size(); ++i)
+        if (MTGCardInstance * chosen = dynamic_cast<MTGCardInstance *>(targets[i]))
+            total += totalIsPower ? chosen->power : chosen->getManaCost()->getConvertedCost();
+    WParsedInt limit(totalLimit, NULL, source);
+    return total <= limit.getValue();
+}
+
 int TargetChooser::addTarget(Targetable * target)
 {
-    if (canTarget(target))
+    if (canTarget(target) && fitsTotal(target))
     {
         TargetsList::addTarget(target);
 #if defined (ANDROID) //auto close... we need to close gui like swipe left...
@@ -1565,6 +1601,23 @@ int TargetChooser::ForceTargetListReady()
         forceTargetListReady = 1;
     }
     return forceTargetListReady;
+}
+
+bool TargetChooser::moreToChoose()
+{
+    if (!targetMin || !isOnlyAChoice() || maxtargets <= 1 || maxtargets >= 1000 || int(targets.size()) >= maxtargets)
+        return false;
+    for (int i = 0; i < 2; ++i)
+    {
+        MTGPlayerCards * cards = observer->players[i]->game;
+        MTGGameZone * zones[] = { cards->inPlay, cards->graveyard, cards->hand, cards->library, cards->exile, cards->reveal };
+        for (int k = 0; k < 6; ++k)
+            if (targetsZone(zones[k]))
+                for (int j = 0; j < zones[k]->nb_cards; ++j)
+                    if (!alreadyHasTarget(zones[k]->cards[j]) && canTarget(zones[k]->cards[j]))
+                        return true;
+    }
+    return false;
 }
 
 int TargetChooser::targetsReadyCheck()
@@ -1936,6 +1989,18 @@ TargetZoneChooser::TargetZoneChooser(GameObserver *observer, int * _zones, int _
     TargetChooser(observer, card, _maxtargets, other,targetMin)
 {
     init(_zones, _nbzones);
+}
+
+bool TargetZoneChooser::isOnlyAChoice() const
+{
+    if (!targetter)
+        return true;
+    for (int i = 0; i < nbzones; ++i)
+        if (!(zones[i] >= MTGGameZone::MY_HAND && zones[i] <= MTGGameZone::TARGETED_PLAYER_HAND)
+            && !(zones[i] >= MTGGameZone::MY_LIBRARY && zones[i] <= MTGGameZone::TARGETED_PLAYER_LIBRARY)
+            && !(zones[i] >= MTGGameZone::MY_REVEAL && zones[i] <= MTGGameZone::TARGETED_PLAYER_REVEAL))
+            return false;
+    return nbzones > 0;
 }
 
 int TargetZoneChooser::init(int * _zones, int _nbzones)

@@ -1,0 +1,41 @@
+#P12_toxic_lifeloss
+# CR 120.3a: damage from a toxic creature is life loss too
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Exquisite Blood,Pestilent Syphoner
+[PLAYER2]
+[DO]
+next
+Pestilent Syphoner
+next
+next
+next
+next
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+secondmain
+[PLAYER1]
+inplay:Exquisite Blood,Pestilent Syphoner
+life:21
+[PLAYER2]
+life:19
+poisoncount:1
+[END]

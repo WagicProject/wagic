@@ -1,0 +1,42 @@
+#P03_bond_two_lifelink
+# rulings Sanguine Bond: each lifelink creature its own event and amount: 30-5-2-3
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Sanguine Bond,Child of Night,Rhox War Monk
+[PLAYER2]
+life:30
+[DO]
+next
+Child of Night
+Rhox War Monk
+next
+next
+next
+next
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+no
+[ASSERT]
+secondmain
+[PLAYER1]
+life:25
+inplay:Sanguine Bond,Child of Night,Rhox War Monk
+[PLAYER2]
+life:20
+[END]
