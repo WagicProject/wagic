@@ -19,7 +19,7 @@ class ManaCost;
 class UntapBlockers;
 class CardDescriptor;
 class Counters;
-struct Pos;
+#include "Pos.h"
 
 #include <list>
 using namespace std;
@@ -52,10 +52,12 @@ public:
     int setAttacker(int value);
     int setDefenser(MTGCardInstance * c);
     MTGGameZone * currentZone;
-    Pos* view;
+    ViewPtr view;
     int X;
     int castX;
     int setX;
+    int costBeforeX; //colorless part of the mana cost before X was added to it
+    void forgetX();
     int alternateCostPaid[ManaCost::MANA_PAID_WITH_BESTOW + 1]; 
     int paymenttype;
     int castMethod; /* Tells if the card reached its current zone by being cast or not (brought into the zone by an effect). non 0 == cast, 0 == not cast */
@@ -75,6 +77,8 @@ public:
     MTGCardInstance * ProvokeTarget;
     MTGCardInstance * Provoker;
     bool mPropertiesChangedSinceLastUpdate;
+    unsigned int mBirth; //counts up with each card made: an order that does not depend on addresses, so a duel can be repeated
+    static bool isOlder(const MTGCardInstance * a, const MTGCardInstance * b) { return a->mBirth < b->mBirth; }
     int reduxamount;
     int flanked;
     int regenerateTokens;
@@ -136,6 +140,7 @@ public:
     int zpos;
     bool isDualWielding;
     bool stillNeeded;
+    bool pinned; //something still points at this old copy: see CardRefs
     Player * discarderOwner;
     Player * lastController;
     Player * previousController;
@@ -165,6 +170,7 @@ public:
     Player * owner;
     Counters * counters;
     const string getDisplayName() const;
+    MTGCardInstance * asCard() { return this; }
     MTGCardInstance * target;
     Player * playerTarget;
     vector<Targetable *> backupTargets;

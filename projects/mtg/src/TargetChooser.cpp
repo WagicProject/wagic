@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "TargetChooser.h"
+#include "CardRefs.h"
 #include "CardDescriptor.h"
 #include "MTGGameZones.h"
 #include "GameObserver.h"
@@ -1499,7 +1500,7 @@ TargetChooser::TargetChooser(GameObserver *observer, MTGCardInstance * card, int
 bool TargetChooser::canTarget(Targetable * target, bool withoutProtections)
 {
     if (!target) return false;
-    if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+    if (MTGCardInstance * card = target->asCard())
     {
         if (other)
         {
@@ -1778,7 +1779,7 @@ void TypeTargetChooser::addType(int type)
 bool TypeTargetChooser::canTarget(Targetable * target,bool withoutProtections)
 {
     if (!TargetZoneChooser::canTarget(target,withoutProtections)) return false;
-    if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+    if (MTGCardInstance * card = target->asCard())
     {
         for (int i = 0; i < nbtypes; i++)
         {
@@ -1793,9 +1794,9 @@ bool TypeTargetChooser::canTarget(Targetable * target,bool withoutProtections)
             }
             if(card->getLCName().size())
             {
-            if (MTGAllCards::findType(card->getLCName()) == types[i]) 
+            if (MTGAllCards::isTypeNamed(types[i], card->getLCName())) 
                 return true;
-            if (MTGAllCards::findType(card->getName()) == types[i]) 
+            if (MTGAllCards::isTypeNamed(types[i], card->getName())) 
                 return true;
             }
         }
@@ -1811,7 +1812,7 @@ bool TypeTargetChooser::canTarget(Targetable * target,bool withoutProtections)
             for (int i = 0; i < nbtypes; i++)
             {
                 if (card->hasSubtype(types[i])) return true;
-                if (MTGAllCards::findType(card->name) == types[i]) return true;
+                if (MTGAllCards::isTypeNamed(types[i], card->name)) return true;
             }
             return false;
         }
@@ -1883,7 +1884,7 @@ DescriptorTargetChooser::DescriptorTargetChooser(GameObserver *observer, CardDes
 bool DescriptorTargetChooser::canTarget(Targetable * target,bool withoutProtections)
 {
     if (!TargetZoneChooser::canTarget(target,withoutProtections)) return false;
-    if (MTGCardInstance * _target = dynamic_cast<MTGCardInstance *>(target))
+    if (MTGCardInstance * _target = target->asCard())
     {
         if (cd->match(_target)) 
         return true;
@@ -1958,7 +1959,7 @@ int TargetZoneChooser::setAllZones()
 bool TargetZoneChooser::canTarget(Targetable * target,bool withoutProtections)
 {
     if (!TargetChooser::canTarget(target,withoutProtections)) return false;
-    if (MTGCardInstance * card = dynamic_cast<MTGCardInstance *>(target))
+    if (MTGCardInstance * card = target->asCard())
     {
         for (int i = 0; i < nbzones; i++)
         {
@@ -2544,6 +2545,7 @@ bool ParentChildChooser::canTarget(Targetable * target,bool withoutProtections)
 ParentChildChooser* ParentChildChooser::clone() const
 {
     ParentChildChooser * a = NEW ParentChildChooser(*this);
+    a->deeperTargeting = deeperTargeting ? deeperTargeting->clone() : NULL;
     return a;
 }
 
@@ -2677,4 +2679,30 @@ bool EqpChooser::equals(TargetChooser * tc)
 
 EqpChooser::~EqpChooser()
 {
+}
+
+void TargetChooser::reach(CardRefs & refs)
+{
+    refs.add(source);
+    refs.add(targetter);
+    for (size_t i = 0; i < targets.size(); ++i)
+        refs.add(targets[i]);
+}
+
+void CardTargetChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(validTarget);
+}
+
+void TriggerTargetChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(target);
+}
+
+void ParentChildChooser::reach(CardRefs & refs)
+{
+    TargetChooser::reach(refs);
+    refs.add(deeperTargeting);
 }

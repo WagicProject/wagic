@@ -102,7 +102,7 @@ public:
     float noLuck(int n, int a, int x);
 
     vector<string> aiDeckNames;
-    vector<DeckStat*> aiDeckStats;
+    vector<DeckStat> aiDeckStats; //copies: DeckStats throws its own away when a deck is deleted
 };
 
 #endif

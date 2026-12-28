@@ -488,7 +488,7 @@ namespace boost
 
     public:
 
-        thread()
+        thread() : mpThread(NULL)
         {
         }
 
@@ -506,7 +506,10 @@ namespace boost
 
         void join()
         {
-          mpThread->terminate();
+          //stopping a thread half way (terminate) is what "terminate called without an active exception" was, now and then, at
+          //the end of the program. Only one that does not come back, waiting for the network, is still stopped that way
+          if (mpThread && !mpThread->wait(5000))
+              mpThread->terminate();
         }
 
     private:
@@ -612,5 +615,25 @@ namespace boost
 }
 
 #endif
+
+namespace boost
+{
+#if defined(PSP)
+    /**
+    ** For data that only the main thread touches on the PSP (the cards, the pictures: nothing is loaded in the background there).
+    ** The mutex above is a kernel semaphore: two calls into the kernel each time, thousands of times in one frame of a duel.
+    */
+    class main_thread_mutex
+    {
+    public:
+        struct scoped_lock
+        {
+            scoped_lock(main_thread_mutex&) {}
+        };
+    };
+#else
+    typedef mutex main_thread_mutex;
+#endif
+}
 
 #endif // THREADING_H

@@ -161,6 +161,14 @@ bool CardDescriptor::valueInRange(int comparisonMode, int value, int criterion)
 }
 
 
+//Is this type (never negative) the name of the card?
+static bool isNameOf(MTGCardInstance * card, int type)
+{
+    if (!type)
+        return MTGAllCards::findType(card->getLCName(), false) == type;
+    return MTGAllCards::isTypeNamed(type, card->getLCName());
+}
+
 MTGCardInstance * CardDescriptor::match_or(MTGCardInstance * card)
 {
     int found = 1;
@@ -170,7 +178,7 @@ MTGCardInstance * CardDescriptor::match_or(MTGCardInstance * card)
         if (types[i] >= 0)
         {
 
-            if (card->hasSubtype(types[i]) || (MTGAllCards::findType(card->getLCName(), false) == types[i]))
+            if (card->hasSubtype(types[i]) || isNameOf(card, types[i]))
             {
                 found = 1;
                 break;
@@ -178,7 +186,7 @@ MTGCardInstance * CardDescriptor::match_or(MTGCardInstance * card)
         }
         else
         {
-            if (!card->hasSubtype(-types[i]) && (MTGAllCards::findType(card->getLCName(), false) != -types[i]))
+            if (!card->hasSubtype(-types[i]) && !isNameOf(card, -types[i]))
             {
                 found = 1;
                 break;
@@ -247,14 +255,14 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
     {
         if (types[i] >= 0)
         {
-            if (!card->hasSubtype(types[i]) && !(MTGAllCards::findType(card->getLCName(), false) == types[i]))
+            if (!card->hasSubtype(types[i]) && !isNameOf(card, types[i]))
             {
                 match = NULL;
             }
         }
         else
         {
-            if (card->hasSubtype(-types[i]) || (MTGAllCards::findType(card->getLCName(), false) == -types[i]))
+            if (card->hasSubtype(-types[i]) || isNameOf(card, -types[i]))
             {
                 match = NULL;
             }
@@ -262,6 +270,8 @@ MTGCardInstance * CardDescriptor::match_and(MTGCardInstance * card)
     }
     if ((colors & card->colors) != colors)
         match = NULL;
+    if (!match)
+        return NULL;
 
     if (mColorExclusions)
     {
@@ -334,6 +344,8 @@ MTGCardInstance * CardDescriptor::match(MTGCardInstance * card)
         else
             match = NULL;
     }
+    if (!match)
+        return NULL; //most cards already fail on their type or colour, and nothing below makes a match of them again
 
     //Abilities
     BasicAbilitiesSet set = basicAbilities & card->basicAbilities;

@@ -20,6 +20,7 @@ class Damageable;
 class Targetable;
 class CardDescriptor;
 
+class CardRefs;
 class TargetChooser: public TargetsList
 {
 protected:
@@ -94,6 +95,7 @@ public:
     }
     ;
     int targetListSet();
+    virtual void reach(CardRefs & refs); //names the cards that this points at
     virtual TargetChooser* clone() const = 0;
 };
 
@@ -131,6 +133,7 @@ public:
     bool withoutProtections;
     CardTargetChooser(GameObserver *observer, MTGCardInstance * card, MTGCardInstance * source, int * zones = NULL, int nbzones = 0);
     virtual bool canTarget(Targetable * target,bool withoutProtections = false);
+    virtual void reach(CardRefs & refs);
     virtual CardTargetChooser * clone() const;
     virtual bool equals(TargetChooser * tc);
 };
@@ -238,6 +241,7 @@ public:
     TriggerTargetChooser(GameObserver *observer, int _triggerTarget);
     virtual bool targetsZone(MTGGameZone * z);
     virtual bool canTarget(Targetable * _target, bool withoutProtections = false);
+    virtual void reach(CardRefs & refs);
     virtual TriggerTargetChooser * clone() const;
     virtual bool equals(TargetChooser * tc);
 };
@@ -354,6 +358,7 @@ public:
     }
     ;
     virtual bool canTarget(Targetable * target, bool withoutProtections = false);
+    virtual void reach(CardRefs & refs);
     virtual ParentChildChooser * clone() const;
     virtual bool equals(TargetChooser * tc);
     ~ParentChildChooser();

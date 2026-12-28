@@ -1,0 +1,32 @@
+#Testing Heroes' Bane doubling its counters ten times: 4 become 4096. Very many counters are added in one go
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:heroes' bane
+manapool:{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}{G}
+[PLAYER2]
+life:5000
+[DO]
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+heroes' bane
+next
+next
+heroes' bane
+next
+next
+next
+[ASSERT]
+COMBATEND
+[PLAYER1]
+inplay:heroes' bane
+[PLAYER2]
+life:904
+[END]

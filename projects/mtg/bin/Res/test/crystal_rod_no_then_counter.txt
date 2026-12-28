@@ -1,0 +1,30 @@
+#NAME: Crystal Rod refused, then a counterspell
+#DESC: Not paying for Crystal Rod is no answer to
+#DESC: the spell itself either.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Air Elemental
+manapool:{3}{U}{U}
+[PLAYER2]
+hand:Remove Soul
+inplay:Crystal Rod,1392,1393
+[DO]
+Air Elemental
+choice 1
+no
+yes
+1392
+1393
+Remove Soul
+Air Elemental
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Air Elemental
+[PLAYER2]
+graveyard:Remove Soul
+inplay:Crystal Rod,1392,1393
+life:20
+[END]

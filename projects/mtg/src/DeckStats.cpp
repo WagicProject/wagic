@@ -144,6 +144,9 @@ void DeckStats::load(const std::string& filename)
             DebugTrace("DeckStats.cpp:CONSISTENCY ERROR: DeckStats are set, but no deck meta data");
             return;
         }
+        //the first look at a deck makes its StatsWrapper, which has called this for the same file and keeps pointers to what it read
+        if (masterDeckStats.find(filename) != masterDeckStats.end())
+            return;
         // check if this player deck has already been profiled for manacolors
         char next = stream.peek();
         string manaColorIndex = "";
@@ -354,7 +357,7 @@ void StatsWrapper::initStatistics(string deckstats)
             if ((deckStat != NULL) && (deckStat->nbgames > 0))
             {
                 aiDeckNames.push_back(deckFilename);
-                aiDeckStats.push_back(deckStat);
+                aiDeckStats.push_back(*deckStat);
             }
 
         }

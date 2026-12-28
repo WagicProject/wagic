@@ -230,13 +230,13 @@ void GuiGameZone::Render()
         quad->SetColor(ARGB((int)(actA),255,240,255));
     }
     
-    //overlay
-    JQuadPtr iconcard = WResourceManager::Instance()->RetrieveTempQuad("iconcard.png");
-    JQuadPtr iconhand = WResourceManager::Instance()->RetrieveTempQuad("iconhand.png");
-    JQuadPtr iconlibrary = WResourceManager::Instance()->RetrieveTempQuad("iconlibrary.png");
-    JQuadPtr iconexile = WResourceManager::Instance()->RetrieveTempQuad("iconexile.png");
-    JQuadPtr iconcommandzone = WResourceManager::Instance()->RetrieveTempQuad("iconcommandzone.png");
-    JQuadPtr iconsideboard = WResourceManager::Instance()->RetrieveTempQuad("iconsideboard.png");
+    //the picture of this zone only: this is done for each zone in every frame
+    JQuadPtr iconcard = type == GUI_GRAVEYARD ? WResourceManager::Instance()->RetrieveTempQuad("iconcard.png") : JQuadPtr();
+    JQuadPtr iconhand = type == GUI_OPPONENTHAND ? WResourceManager::Instance()->RetrieveTempQuad("iconhand.png") : JQuadPtr();
+    JQuadPtr iconlibrary = type == GUI_LIBRARY ? WResourceManager::Instance()->RetrieveTempQuad("iconlibrary.png") : JQuadPtr();
+    JQuadPtr iconexile = type == GUI_EXILE ? WResourceManager::Instance()->RetrieveTempQuad("iconexile.png") : JQuadPtr();
+    JQuadPtr iconcommandzone = type == GUI_COMMANDZONE ? WResourceManager::Instance()->RetrieveTempQuad("iconcommandzone.png") : JQuadPtr();
+    JQuadPtr iconsideboard = type == GUI_SIDEBOARD ? WResourceManager::Instance()->RetrieveTempQuad("iconsideboard.png") : JQuadPtr();
 
     if(iconlibrary && type == GUI_LIBRARY)
     {

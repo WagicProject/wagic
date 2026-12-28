@@ -605,7 +605,7 @@ int MillCost::canPay()
 int MillCost::doPay()
 {
     MTGCardInstance * _target = (MTGCardInstance *) target;
-    if (target)
+    if (target && target->controller()->game->library->nb_cards)
     {
         source->storedCard = (MTGCardInstance*)_target->controller()->game->library->cards[_target->controller()->game->library->nb_cards - 1]->createSnapShot();
         _target->controller()->game->putInZone(
@@ -630,9 +630,9 @@ MillExileCost::MillExileCost(TargetChooser *_tc)
 int MillExileCost::doPay()
 {
     MTGCardInstance * _target = (MTGCardInstance *) target;
-    source->storedCard = (MTGCardInstance*)_target->controller()->game->library->cards[_target->controller()->game->library->nb_cards - 1]->createSnapShot();
-    if (target)
+    if (target && target->controller()->game->library->nb_cards)
     {
+        source->storedCard = (MTGCardInstance*)_target->controller()->game->library->cards[_target->controller()->game->library->nb_cards - 1]->createSnapShot();
         _target->controller()->game->putInZone(
             _target->controller()->game->library->cards[_target->controller()->game->library->nb_cards - 1],
             _target->controller()->game->library, _target->controller()->game->exile);
@@ -825,14 +825,14 @@ int TapTargetCost::isPaymentSet()
 {
     if (target && target->isTapped())
     {
-        tc->removeTarget(target);
+        if (tc) tc->removeTarget(target);
         target->isExtraCostTarget = false;
         target = NULL;
         return 0;
     }
     if (crew && target && target->has(Constants::CANTCREW))
     {
-        tc->removeTarget(target);
+        if (tc) tc->removeTarget(target);
         target->isExtraCostTarget = false;
         target = NULL;
         return 0;
@@ -893,7 +893,7 @@ int UnTapTargetCost::isPaymentSet()
 {
     if (target && !target->isTapped())
     {
-        tc->removeTarget(target);
+        if (tc) tc->removeTarget(target);
         target->isExtraCostTarget = false;
         target = NULL;
         return 0;
@@ -1004,7 +1004,7 @@ int Ninja::isPaymentSet()
                    target->isAttacker() < 1 ||
                    target->getObserver()->getCurrentGamePhase() != MTG_PHASE_COMBATBLOCKERS))
     {
-        tc->removeTarget(target);
+        if (tc) tc->removeTarget(target);
         target = NULL;
         return 0;
     }
@@ -1051,7 +1051,7 @@ int Convoke::isPaymentSet()
 {
     if (target && target->isTapped())
     {
-        tc->removeTarget(target);
+        if (tc) tc->removeTarget(target);
         target->isExtraCostTarget = false;
         target = NULL;
         return 0;
@@ -1315,7 +1315,7 @@ int Offering::canPay()
 
             if (target && (!source->controller()->getManaPool()->canAfford(reduced,source->has(Constants::ANYTYPEOFMANAABILITY))))
             {
-                tc->removeTarget(target);
+                if (tc) tc->removeTarget(target);
                 target = NULL;
                 SAFE_DELETE(reduced);
                 return 0;
@@ -1336,7 +1336,7 @@ int Offering::canPay()
             if (target && (!source->controller()->getManaPool()->canAfford(source->getManaCost()->Diff(target->getManaCost()),source->has(Constants::ANYTYPEOFMANAABILITY))))
             {
                 SAFE_DELETE(diff);
-                tc->removeTarget(target);
+                if (tc) tc->removeTarget(target);
                 target = NULL;
                 return 0;
             }
@@ -1362,7 +1362,7 @@ int Offering::isPaymentSet()
 
             if (target && (!source->controller()->getManaPool()->canAfford(reduced,source->has(Constants::ANYTYPEOFMANAABILITY))))
             {
-                tc->removeTarget(target);
+                if (tc) tc->removeTarget(target);
                 target = NULL;
                 SAFE_DELETE(reduced);
                 return 0;
@@ -1383,7 +1383,7 @@ int Offering::isPaymentSet()
             if (target && (!source->controller()->getManaPool()->canAfford(diff,source->has(Constants::ANYTYPEOFMANAABILITY))))
             {
                 SAFE_DELETE(diff);
-                tc->removeTarget(target);
+                if (tc) tc->removeTarget(target);
                 target = NULL;
                 return 0;
             }
@@ -1711,8 +1711,29 @@ int ExtraCosts::tryToSetPayment(MTGCardInstance * card)
     return 0;
 }
 
+//A card that was chosen to pay with, and went somewhere else before it was used, does not pay any more
+void ExtraCosts::dropGone()
+{
+    for (size_t i = 0; i < costs.size(); ++i)
+    {
+        if (!costs[i]->tc)
+            continue;
+        const vector<Targetable*> chosen = costs[i]->tc->getTargetsFrom();
+        for (size_t t = 0; t < chosen.size(); ++t)
+        {
+            MTGCardInstance * card = dynamic_cast<MTGCardInstance*>(chosen[t]);
+            if (!card || !card->next)
+                continue;
+            costs[i]->tc->removeTarget(card);
+            if (costs[i]->target == card)
+                costs[i]->target = NULL;
+        }
+    }
+}
+
 int ExtraCosts::isPaymentSet()
 {
+    dropGone();
     for (size_t i = 0; i < costs.size(); i++)
     {
         if (!costs[i]->isPaymentSet())
@@ -1723,6 +1744,21 @@ int ExtraCosts::isPaymentSet()
 
 int ExtraCosts::canPay()
 {
+    //ten cards from the library are ten costs of one card (Arc-Slogger): each alone can be paid with a single card left
+    int fromLibrary = 0;
+    MTGGameZone * library = NULL;
+    for (size_t i = 0; i < costs.size(); i++)
+    {
+        if (!dynamic_cast<MillCost*>(costs[i]))
+            continue;
+        MTGCardInstance * who = costs[i]->target ? costs[i]->target : costs[i]->source;
+        if (!who)
+            continue;
+        library = who->controller()->game->library;
+        ++fromLibrary;
+    }
+    if (library && library->nb_cards < fromLibrary)
+        return 0;
     for (size_t i = 0; i < costs.size(); i++)
     {
         if (!costs[i]->canPay())

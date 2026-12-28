@@ -3,6 +3,7 @@
 #include "PlayRestrictions.h"
 #include "TargetChooser.h"
 #include "MTGCardInstance.h"
+#include "CardRefs.h"
 
 
 PlayRestriction::PlayRestriction(TargetChooser * tc): tc(tc)
@@ -88,6 +89,12 @@ int  PlayRestrictions::canPutIntoZone(MTGCardInstance * card, MTGGameZone * dest
     }
 
     return PlayRestriction::CAN_PLAY;
+}
+
+void PlayRestrictions::reach(CardRefs & refs)
+{
+    for (size_t i = 0; i < restrictions.size(); ++i)
+        refs.add(restrictions[i]->tc);
 }
 
 PlayRestrictions::~PlayRestrictions()

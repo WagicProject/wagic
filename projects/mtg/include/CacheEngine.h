@@ -24,7 +24,8 @@ struct CacheRequest
     int cacheID;
 };
 
-const boost::posix_time::milliseconds kIdleTime(100);
+//how long the loader sleeps when it has nothing to load; a picture asked for waits that long at worst before its turn
+const boost::posix_time::milliseconds kIdleTime(20);
 
 
 class CardRetrieverBase

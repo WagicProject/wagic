@@ -1,0 +1,21 @@
+#Auras that come into play without being cast (all enchantments back from the graveyard) have no target: the game crashed
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Replenish
+graveyard:Control Magic,Animate Dead,Power Leak,Glorious Anthem
+inplay:Grizzly Bears
+manapool:{3}{W}
+[PLAYER2]
+inplay:Hill Giant
+
+[DO]
+Replenish
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Replenish,Control Magic,Animate Dead,Power Leak
+inplay:Grizzly Bears,Glorious Anthem
+[PLAYER2]
+inplay:Hill Giant
+[END]

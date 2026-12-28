@@ -1,0 +1,37 @@
+#Infest, then Deep Freeze on a survivor, turns later Deep Freeze is destroyed: it gave back an ability of Infest that was deleted
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Swamp,Swamp,Swamp,Plains
+hand:Infest,Deep Freeze,Demystify
+library:Island,Island,Island
+manapool:{1}{B}{B}{2}{U}
+[PLAYER2]
+inplay:Craw Wurm
+library:Island,Island,Island
+[DO]
+Infest
+Deep Freeze
+Craw Wurm
+eot
+eot
+next
+next
+next
+#main1
+Plains
+Demystify
+Deep Freeze
+next
+[ASSERT]
+COMBATBEGIN
+[PLAYER1]
+inplay:Swamp,Swamp,Swamp,Plains
+hand:*
+graveyard:Infest,Deep Freeze,Demystify
+library:*,*
+[PLAYER2]
+inplay:Craw Wurm
+hand:*
+library:*,*
+[END]

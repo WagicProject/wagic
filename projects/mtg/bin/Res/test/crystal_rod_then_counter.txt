@@ -1,0 +1,31 @@
+#NAME: Crystal Rod, then a counterspell
+#DESC: Paying for Crystal Rod is no answer to the
+#DESC: spell itself: the player can still counter it.
+[INIT]
+firstmain
+[PLAYER1]
+hand:Air Elemental
+manapool:{3}{U}{U}
+[PLAYER2]
+hand:Remove Soul
+inplay:Crystal Rod,1392,1393,1394
+[DO]
+Air Elemental
+choice 0
+1392
+no
+yes
+1393
+1394
+Remove Soul
+Air Elemental
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Air Elemental
+[PLAYER2]
+graveyard:Remove Soul
+inplay:Crystal Rod,1392,1393,1394
+life:21
+[END]

@@ -604,6 +604,16 @@ int GuiCombat::receiveEventPlus(WEvent* e)
     }
     return 0;
 }
+//A creature leaves the combat: it is deleted soon, and the cursor must not stay on it. The player goes on from the OK button
+void GuiCombat::leave(DamagerDamaged* creature)
+{
+    if (creature != active && creature != activeAtk)
+        return;
+    active = activeAtk = NULL;
+    if (NONE != cursor_pos)
+        cursor_pos = OK;
+}
+
 int GuiCombat::receiveEventMinus(WEvent* e)
 {
     if (WEventZoneChange* event = dynamic_cast<WEventZoneChange*>(e))
@@ -613,8 +623,7 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                 if ((*it)->card == event->card->previous || (*it)->card == event->card)
                 {
                     AttackerDamaged* d = *it;
-                    if (activeAtk == *it)
-                        activeAtk = NULL;
+                    leave(d);
                     attackers.erase(it);
                     observer->mTrash->trash(d);
                     return 1;
@@ -624,6 +633,7 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                         if ((*q)->card == event->card->previous || (*q)->card == event->card)
                         {
                             DefenserDamaged* d = *q;
+                            leave(d);
                             (*it)->blockers.erase(q);
                             observer->mTrash->trash(d);
                             return 1;
@@ -638,6 +648,7 @@ int GuiCombat::receiveEventMinus(WEvent* e)
             if ((*it)->card == event->card)
             {
                 AttackerDamaged* d = *it;
+                leave(d);
                 attackers.erase(it);
                 observer->mTrash->trash(d);
                 return 1;
@@ -652,6 +663,7 @@ int GuiCombat::receiveEventMinus(WEvent* e)
                     if ((*q)->card == event->card)
                     {
                         DefenserDamaged* d = *q;
+                        leave(d);
                         (*it)->blockers.erase(q);
                         observer->mTrash->trash(d);
                         return 1;

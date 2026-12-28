@@ -168,7 +168,7 @@ void WLBFont::FormatText(string &s, vector<string>& output, int customLen)
 }
 
 WFBFont::WFBFont(int inFontID, const char *fontname, int lineheight, bool) :
-WFont(inFontID), mTexture(0)
+WFont(inFontID), mIndex(NULL), mStdFont(NULL), mExtraFont(NULL), mFontSize(0), mScale(1.0f), mCacheSize(0), mTexture(NULL)
 {
     mRenderer = JRenderer::GetInstance();
 
@@ -398,6 +398,8 @@ void WFBFont::DrawString(const char *s, float x, float y, int align, float leftO
         mFont->DrawString(s, x, y, align, leftOffset, width);
         return;
     }
+
+    if (!mTexture) return; //the file of the font could not be read
 
     // (0, 0) refers to the center of the word, so fix it to the upper-left corner
     x += (mFontSize * mScale) / 2;
@@ -788,7 +790,7 @@ int WGBKFont::PreCacheChar(const u8 *ch)
 void WGBKFont::DrawString(const char *s, float x, float y, int align, float leftOffset, float width)
 {
     unsigned char c = (unsigned char) *s;
-    if (hasWideLetter(s) || (c && s[1] == ':' && s[2] == ' '))
+    if (ISGBK(c) || (s[1] == ':' && s[2] == ' '))
     {
     }
     else
@@ -803,6 +805,8 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
     }
 
     const u8 * str = (const u8 *) s;
+
+    if (!mTexture) return; //the file of the font could not be read
 
     // (0, 0) refers to the center of the word, so fix it to the upper-left corner
     x += (mFontSize * mScale) / 2;
@@ -986,7 +990,9 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
 
 float WGBKFont::GetStringWidth(const char *s) const
 {
-    if (hasWideLetter(s))
+    unsigned char c = (unsigned char) *s;
+
+    if (ISGBK(c))
     {
         const u8 * src = (const u8 *) s;
         float xx = 0;

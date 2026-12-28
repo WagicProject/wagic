@@ -42,11 +42,14 @@ protected:
     map<string, int> values;
     vector<string> valuesById;
     vector<unsigned int> subtypesToType;
+    vector<char> inCreatureList; //by id: its name is already in subtypesCreature
 public:
     vector<string> subtypesCreature;
     Subtypes();
     int find(string subtype, bool forceAdd = true);
     string find(unsigned int id);
+    // The same as find(name, false) == id for an id from 1 on, without a copy of the name and a search through all the types
+    bool isNamed(int id, const string& name) const;
     bool isSubtypeOfType(unsigned int subtype, unsigned int type);
     bool isSuperType(unsigned int type);
     bool isType(unsigned int type);

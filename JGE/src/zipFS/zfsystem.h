@@ -227,9 +227,9 @@ protected:
 // zip_file_system::izfile Inline Functions
 //////////////////////////////////////////////////////////////////////
 
-inline izfstream::izfstream(filesystem * pFS) : m_pFS(pFS) { }
+inline izfstream::izfstream(filesystem * pFS) : m_pFS(pFS), m_Zipped(false), m_UncompSize(0), m_Offset(0), m_CompSize(0), m_Used(false) { }
 
-inline izfstream::izfstream(const char * FilePath, filesystem * pFS) : m_pFS(pFS) {
+inline izfstream::izfstream(const char * FilePath, filesystem * pFS) : m_pFS(pFS), m_Zipped(false), m_UncompSize(0), m_Offset(0), m_CompSize(0), m_Used(false) {
 	open(FilePath);
 }
 
@@ -274,7 +274,10 @@ inline void izfstream::close() {
 }
 
 inline bool izfstream::is_open() const {
-	return static_cast<zbuffer *>(rdbuf())->is_open();
+	//a file that is not in a zip has an ordinary filebuf, see filesystem::Open
+	if (!rdbuf())
+		return false;
+	return m_Zipped ? static_cast<zbuffer *>(rdbuf())->is_open() : static_cast<std::filebuf *>(rdbuf())->is_open();
 }
 
 inline bool izfstream::Zipped() const {

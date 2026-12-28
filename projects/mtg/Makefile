@@ -1,6 +1,6 @@
 OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/ActionLayer.o objs/ActionStack.o objs/AIHints.o objs/AIMomirPlayer.o\
-	objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/AllAbilities.o\
+	objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/CardRefs.o objs/AllAbilities.o\
 	objs/CardGui.o objs/CardDescriptor.o objs/CardDisplay.o\
 	objs/CardPrimitive.o objs/CardSelector.o objs/CardSelectorSingleton.o\
 	objs/Counters.o objs/Credits.o objs/Damage.o objs/DamagerDamaged.o\
@@ -73,7 +73,9 @@ PSP_EBOOT_UNKPNG = pic0.png
 PSP_EBOOT_PIC1 = pic1.png
 INCDIR = ../../JGE/include ../../JGE/src/zipFS ../../JGE/include/psp ../../JGE/include/psp/freetype2 ../../JGE/src ../../projects/mtg/include ../../Boost
 LIBDIR = ../../JGE/lib/psp
-CFLAGS = -O2 -G0 -DPSPFW3XX -DDEVHOOK -DUSE_PRECOMPILED_HEADERS=1 -DPSP -DTIXML_USE_STL
+# -Os: the program takes 750 KB less of the PSP's memory. The files where a duel spends its time are made with -O2, see below
+# (-Wno-uninitialized: with -Os this old compiler warns where nothing is wrong)
+CFLAGS = -Os -Wno-uninitialized -G0 -DPSPFW3XX -DDEVHOOK -DUSE_PRECOMPILED_HEADERS=1 -DPSP -DTIXML_USE_STL
 
 else
 
@@ -116,6 +118,8 @@ log: CXXFLAGS += -DDOLOG
 
 ifeq ($(TARGET_ARCHITECTURE),psp)
 include $(PSPSDK)/lib/build.mak
+
+$(addprefix objs/,$(addsuffix .o,TargetChooser CardDescriptor CardPrimitive MTGGameZones MTGCardInstance Subtypes ActionLayer)): CXXFLAGS += -O2
 
 EXTRA_CLEAN += PrecompiledHeader.h.gch ../../projects/mtg/include/PrecompiledHeader.h.gch
 

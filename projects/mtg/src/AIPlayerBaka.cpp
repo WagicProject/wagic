@@ -84,8 +84,11 @@ int OrderedAIAction::getEfficiency()
         {
             AbilityFactory af(g);
             transAbility = af.parseMagicLine(atia->newAbilitiesList[atia->newAbilitiesList.size()-1], 0, NULL, atia->source);
-            transAbility->target = ability->target;
-            a = transAbility;
+            if (transAbility) //NULL: a line that is no ability of its own
+            {
+                transAbility->target = ability->target;
+                a = transAbility;
+            }
         }
     }
     if (!a)
@@ -2064,6 +2067,53 @@ int AIPlayerBaka::selectHintAbility()
     return 0;
 }
 
+//The mana abilities that pay for this one, when that has to be worked out: all the mana together does not say so
+vector<MTGAbility*> AIPlayerBaka::exactPayment(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana)
+{
+    if (!a->getCost() || a->isReactingToClick(card, totalPotentialMana))
+        return vector<MTGAbility*>();
+    return canPayMana(card, a->getCost(), card->has(Constants::ANYTYPEOFMANAABILITY));
+}
+
+//Adds the ways this card can use an ability now
+static const int ENOUGH_IN_PLAY = 80; //from here on the computer makes no more tokens with abilities
+
+//Does this ability put new permanents (tokens, copies) on the table?
+static bool makesMore(MTGAbility * a)
+{
+    if (!a->source)
+        return false; //the rules of the game are abilities too
+    AbilityFactory af(a->source->getObserver());
+    MTGAbility * core = af.getCoreAbility(a);
+    return core && (dynamic_cast<ATokenCreator*> (core) || dynamic_cast<AACloner*> (core));
+}
+
+void AIPlayerBaka::rankAbility(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana, RankingContainer& ranking)
+{
+    const vector<MTGAbility*> payment = exactPayment(a, card, totalPotentialMana);
+    if (payment.empty() && !a->isReactingToClick(card, totalPotentialMana))
+        return; //This test is to avoid the huge call to getPotentialManaCost after that
+    //don't even bother to play an ability with {x} if you can't even afford x=1.
+    if (a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost() + 1)
+        return;
+    ManaCost * mana;
+    if (payment.size())
+    {
+        mana = NEW ManaCost();
+        for (size_t i = 0; i < payment.size(); ++i)
+            if (AManaProducer * producer = dynamic_cast<AManaProducer*> (payment[i]))
+                mana->add(producer->output);
+    }
+    else
+    {
+        mana = getPotentialMana(card);
+        mana->add(this->getManaPool());
+    }
+    if (a->isReactingToClick(card, mana))
+        createAbilityTargets(a, card, ranking);
+    delete mana;
+}
+
 int AIPlayerBaka::selectAbility()
 {
     if(observer->mExtraPayment && observer->mExtraPayment->source && observer->mExtraPayment->source->controller() == this)
@@ -2098,8 +2148,6 @@ int AIPlayerBaka::selectAbility()
 
     RankingContainer ranking;
     list<int>::iterator it;
-    vector<MTGAbility*>abilityPayment = vector<MTGAbility*>();
-    //This loop is extrmely inefficient. TODO: optimize!
     ManaCost * totalPotentialMana = getPotentialMana();
     totalPotentialMana->add(this->getManaPool());
     for (size_t i = 1; i < observer->mLayers->actionLayer()->mObjects.size(); i++)
@@ -2108,198 +2156,20 @@ int AIPlayerBaka::selectAbility()
         //Skip mana abilities for performance
         if (dynamic_cast<AManaProducer*> (a))
             continue;
-        //Make sure we can use the ability with card in play
-        for (int j = 0; j < game->inPlay->nb_cards; j++)
-        {
-            MTGCardInstance * card = game->inPlay->cards[j];
-            if(a->getCost() && !a->isReactingToClick(card, totalPotentialMana))//for performance reason only look for specific mana if the payment couldnt be made with potential.
+        //Rhys the Redeemed doubles all tokens each turn: 113, 231, 851, 3344 cards on the table, and no memory left
+        if (game->inPlay->nb_cards >= ENOUGH_IN_PLAY && a->source && a->source->controller() == this && makesMore(a))
+            continue;
+        MTGGameZone * zones[] = { game->inPlay, game->commandzone, game->hand, game->graveyard, game->exile };
+        //an activated ability is used by its own card: asking for all the others took most of the time of a long duel
+        const bool ownCard = dynamic_cast<ActivatedAbility*> (a) != NULL;
+        for (int z = 0; z < 5; ++z)
+            for (int j = 0; j < zones[z]->nb_cards; j++)
             {
-                abilityPayment = canPayMana(card,a->getCost(),card->has(Constants::ANYTYPEOFMANAABILITY));
+                MTGCardInstance * card = zones[z]->cards[j];
+                if (!ownCard || a->source == card)
+                    rankAbility(a, card, totalPotentialMana, ranking);
             }
-            if (a->isReactingToClick(card, totalPotentialMana) || abilityPayment.size())
-            { //This test is to avoid the huge call to getPotentialManaCost after that
-                if(a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost()+1)
-                    continue;
-                //don't even bother to play an ability with {x} if you can't even afford x=1.
-                if (abilityPayment.size())
-                {
-                    ManaCost *fullPayment = NEW ManaCost();
-                    for(int ch = 0; ch < int(abilityPayment.size());ch++)
-                    {
-                        AManaProducer * ampp = dynamic_cast<AManaProducer*> (abilityPayment[ch]);
-                        if(ampp)
-                            fullPayment->add(ampp->output);
-                    }
-                    if (fullPayment && a->isReactingToClick(card, fullPayment))
-                        createAbilityTargets(a, card, ranking);
-                    delete fullPayment;
-                }
-                else
-                {
-                    ManaCost * pMana = getPotentialMana(card);
-                    pMana->add(this->getManaPool());
-                    if (a->isReactingToClick(card, pMana))
-                    {
-                        createAbilityTargets(a, card, ranking);
-                    }
-                    delete (pMana);
-                }     
-            }
-        }
-        //Make sure we can use the ability with card in commandzone
-        for (int j = 0; j < game->commandzone->nb_cards; j++)
-        {
-            MTGCardInstance * card = game->commandzone->cards[j];
-            if(a->getCost() && !a->isReactingToClick(card, totalPotentialMana))//for performance reason only look for specific mana if the payment couldnt be made with potential.
-            {
-                abilityPayment = canPayMana(card,a->getCost(),card->has(Constants::ANYTYPEOFMANAABILITY));
-            }
-            if (a->isReactingToClick(card, totalPotentialMana) || abilityPayment.size())
-            { //This test is to avoid the huge call to getPotentialManaCost after that
-                if(a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost()+1)
-                    continue;
-                //don't even bother to play an ability with {x} if you can't even afford x=1.
-                if (abilityPayment.size())
-                {
-                    ManaCost *fullPayment = NEW ManaCost();
-                    for(int ch = 0; ch < int(abilityPayment.size());ch++)
-                    {
-                        AManaProducer * ampp = dynamic_cast<AManaProducer*> (abilityPayment[ch]);
-                        if(ampp)
-                            fullPayment->add(ampp->output);
-                    }
-                    if (fullPayment && a->isReactingToClick(card, fullPayment))
-                        createAbilityTargets(a, card, ranking);
-                    delete fullPayment;
-                }
-                else
-                {
-                    ManaCost * pMana = getPotentialMana(card);
-                    pMana->add(this->getManaPool());
-                    if (a->isReactingToClick(card, pMana))
-                    {
-                        createAbilityTargets(a, card, ranking);
-                    }
-                    delete (pMana);
-                }     
-            }
-        }
-        //Make sure we can use the ability with card in hand
-        for (int j = 0; j < game->hand->nb_cards; j++)
-        {
-            MTGCardInstance * card = game->hand->cards[j];
-            if(a->getCost() && !a->isReactingToClick(card, totalPotentialMana))//for performance reason only look for specific mana if the payment couldnt be made with potential.
-            {
-                abilityPayment = canPayMana(card,a->getCost(),card->has(Constants::ANYTYPEOFMANAABILITY));
-            }
-            if (a->isReactingToClick(card, totalPotentialMana) || abilityPayment.size())
-            { //This test is to avoid the huge call to getPotentialManaCost after that
-                if(a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost()+1)
-                    continue;
-                //don't even bother to play an ability with {x} if you can't even afford x=1.
-                if (abilityPayment.size())
-                {
-                    ManaCost *fullPayment = NEW ManaCost();
-                    for(int ch = 0; ch < int(abilityPayment.size());ch++)
-                    {
-                        AManaProducer * ampp = dynamic_cast<AManaProducer*> (abilityPayment[ch]);
-                        if(ampp)
-                            fullPayment->add(ampp->output);
-                    }
-                    if (fullPayment && a->isReactingToClick(card, fullPayment))
-                        createAbilityTargets(a, card, ranking);
-                    delete fullPayment;
-                }
-                else
-                {
-                    ManaCost * pMana = getPotentialMana(card);
-                    pMana->add(this->getManaPool());
-                    if (a->isReactingToClick(card, pMana))
-                    {
-                        createAbilityTargets(a, card, ranking);
-                    }
-                    delete (pMana);
-                }     
-            }
-        }
-        //Make sure we can use the ability with card in graveyard
-        for (int j = 0; j < game->graveyard->nb_cards; j++)
-        {
-            MTGCardInstance * card = game->graveyard->cards[j];
-            if(a->getCost() && !a->isReactingToClick(card, totalPotentialMana))//for performance reason only look for specific mana if the payment couldnt be made with potential.
-            {
-                abilityPayment = canPayMana(card,a->getCost(),card->has(Constants::ANYTYPEOFMANAABILITY));
-            }
-            if (a->isReactingToClick(card, totalPotentialMana) || abilityPayment.size())
-            { //This test is to avoid the huge call to getPotentialManaCost after that
-                if(a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost()+1)
-                    continue;
-                //don't even bother to play an ability with {x} if you can't even afford x=1.
-                if (abilityPayment.size())
-                {
-                    ManaCost *fullPayment = NEW ManaCost();
-                    for(int ch = 0; ch < int(abilityPayment.size());ch++)
-                    {
-                        AManaProducer * ampp = dynamic_cast<AManaProducer*> (abilityPayment[ch]);
-                        if(ampp)
-                            fullPayment->add(ampp->output);
-                    }
-                    if (fullPayment && a->isReactingToClick(card, fullPayment))
-                        createAbilityTargets(a, card, ranking);
-                    delete fullPayment;
-                }
-                else
-                {
-                    ManaCost * pMana = getPotentialMana(card);
-                    pMana->add(this->getManaPool());
-                    if (a->isReactingToClick(card, pMana))
-                    {
-                        createAbilityTargets(a, card, ranking);
-                    }
-                    delete (pMana);
-                }     
-            }
-        }
-        //Make sure we can use the ability with card in exile
-        for (int j = 0; j < game->exile->nb_cards; j++)
-        {
-            MTGCardInstance * card = game->exile->cards[j];
-            if(a->getCost() && !a->isReactingToClick(card, totalPotentialMana))//for performance reason only look for specific mana if the payment couldnt be made with potential.
-            {
-                abilityPayment = canPayMana(card,a->getCost(),card->has(Constants::ANYTYPEOFMANAABILITY));
-            }
-            if (a->isReactingToClick(card, totalPotentialMana) || abilityPayment.size())
-            { //This test is to avoid the huge call to getPotentialManaCost after that
-                if(a->getCost() && a->getCost()->hasX() && totalPotentialMana->getConvertedCost() < a->getCost()->getConvertedCost()+1)
-                    continue;
-                //don't even bother to play an ability with {x} if you can't even afford x=1.
-                if (abilityPayment.size())
-                {
-                    ManaCost *fullPayment = NEW ManaCost();
-                    for(int ch = 0; ch < int(abilityPayment.size());ch++)
-                    {
-                        AManaProducer * ampp = dynamic_cast<AManaProducer*> (abilityPayment[ch]);
-                        if(ampp)
-                            fullPayment->add(ampp->output);
-                    }
-                    if (fullPayment && a->isReactingToClick(card, fullPayment))
-                        createAbilityTargets(a, card, ranking);
-                    delete fullPayment;
-                }
-                else
-                {
-                    ManaCost * pMana = getPotentialMana(card);
-                    pMana->add(this->getManaPool());
-                    if (a->isReactingToClick(card, pMana))
-                    {
-                        createAbilityTargets(a, card, ranking);
-                    }
-                    delete (pMana);
-                }     
-            }
-        }
     }
-    delete totalPotentialMana;
     if (ranking.size())
     {
         OrderedAIAction action = ranking.begin()->first;
@@ -2313,10 +2183,7 @@ int AIPlayerBaka::selectAbility()
         {
             if (!clickstream.size())
             {
-                if (abilityPayment.size())
-                {
-                    DebugTrace(" Ai knows exactly what mana to use for this ability.");
-                }
+                vector<MTGAbility*> abilityPayment = exactPayment(action.ability, action.click, totalPotentialMana);
                 DebugTrace("AIPlayer:Using Activated ability");
                 if (payTheManaCost(action.ability->getCost(),action.click->has(Constants::ANYTYPEOFMANAABILITY),action.click,abilityPayment))
                     clickstream.push(NEW AIAction(action));
@@ -2324,7 +2191,7 @@ int AIPlayerBaka::selectAbility()
         }
     }
 
-    abilityPayment.clear();
+    delete totalPotentialMana;
     return 1;
 }
 
@@ -4447,6 +4314,8 @@ AIPlayer(observer, file, fileSmall, deck)
 
     nextCardToPlay = NULL;
     stats = NULL;
+    mActsTurn = mActsPhase = -1;
+    mActs = 0;
 
     //Initialize "AIHints" system
     hints = NULL;
@@ -4522,8 +4391,36 @@ int AIPlayerBaka::Act(float dt)
         DebugTrace("Cannot interrupt");
         return 0;
     }
-    if (clickstream.empty())
+    //Nobody does this many things in one step of a turn: the player is going round in circles (the same ability
+    //again and again), and from here on it only lets the game go on.
+    if (observer->turn != mActsTurn || currentGamePhase != mActsPhase)
+    {
+        mActsTurn = observer->turn;
+        mActsPhase = currentGamePhase;
+        mActs = 0;
+    }
+    //a menu is always answered: nothing else goes on while it is open
+    if (clickstream.empty() && (mActs <= kMostActsInAStep || observer->mLayers->actionLayer()->menuObject))
         computeActions();
+    const bool pending = observer->mExtraPayment || observer->getCurrentTargetChooser();
+    if (clickstream.size() || pending)
+        ++mActs;
+    if (clickstream.empty() && pending && mActs > kMostActsInAStep)
+    {
+        //It lets the game go on, but the game does not: a target or a cost is still asked for, and the duel stood still for ever.
+        if (observer->mExtraPayment)
+        {
+            if (observer->mExtraPayment->action)
+                observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+            observer->mExtraPayment = NULL;
+        }
+        if (!observer->cancelCurrentAction())
+            if (ActionElement * asking = observer->mLayers->actionLayer()->isWaitingForAnswer())
+            {
+                asking->waitingForAnswer = 0; //one that "must" have a target it can not get
+                observer->mLayers->actionLayer()->setCurrentWaitingAction(NULL);
+            }
+    }
     if (clickstream.empty())
     {
         if (observer->isInterrupting == this)
@@ -4544,6 +4441,13 @@ int AIPlayerBaka::Act(float dt)
                         observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
                         observer->mExtraPayment = NULL;
                     }
+                }
+                else
+                {
+                    //a cost that is not mana (discard a card...) and that nobody paid: give it up.
+                    //Left alone, the player came back here for ever and the duel stood still.
+                    observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+                    observer->mExtraPayment = NULL;
                 }
                 return 0;
             }

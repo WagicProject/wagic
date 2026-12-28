@@ -1,0 +1,20 @@
+#A token that goes to the bottom of the library is gone: it stayed in the library and in the garbage and was deleted twice
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:174936,Terminus
+inplay:Hill Giant
+manapool:{5}{R}{W}{W}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+174936
+Terminus
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:174936,Terminus
+library:Hill Giant
+[PLAYER2]
+library:Grizzly Bears
+[END]

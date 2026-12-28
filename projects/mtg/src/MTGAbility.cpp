@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "MTGAbility.h"
+#include "CardRefs.h"
 #include "ManaCost.h"
 #include "MTGGameZones.h"
 #include "AllAbilities.h"
@@ -2402,7 +2403,9 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
     }
 
     vector<string> splitScryx = parseBetween(s, "scry:", " scryend", false);
-    if (splitScryx.size() && storedAbilityString.empty())
+    //what is paid for is read later, as a whole (Eyes of the Watcher: its scry was empty, and the window could never be closed)
+    const bool scryIsPaid = splitScryx.size() && splitScryx[0].find("pay[[") != string::npos;
+    if (splitScryx.size() && storedAbilityString.empty() && !scryIsPaid)
     {
         storedAbilityString = splitScryx[1];
         size_t pos1 = s.find("transforms(("); // Try to handle scry ability inside ability$! or transforms keywords.
@@ -5214,7 +5217,7 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
             transformsParamsString.erase(stypesStartIndex, real_end - stypesStartIndex);
         }
         vector<string> effectParameters = split( transformsParamsString, ',');
-        string stypes = effectParameters[0];
+        string stypes = effectParameters.size() ? effectParameters[0] : "";
 
         string sabilities = transformsParamsString.substr(stypes.length());
         bool newpowerfound = false;
@@ -6166,8 +6169,8 @@ int AbilityFactory::abilityEfficiency(MTGAbility * a, Player * p, int mode, Targ
     if (dynamic_cast<AADamager *> (a))
         return BAKA_EFFECT_BAD;
 
-    if (PTInstant * abi = dynamic_cast<PTInstant *>(a))
-        return (abi->wppt->power.getValue() >= 0 && abi->wppt->toughness.getValue() >= 0) ? BAKA_EFFECT_GOOD : BAKA_EFFECT_BAD;
+    if (PTInstant * abi = dynamic_cast<PTInstant *>(a)) //its own wppt is not kept: the ability inside replaces it as soon as its text is shown
+        return (abi->ability->wppt->power.getValue() >= 0 && abi->ability->wppt->toughness.getValue() >= 0) ? BAKA_EFFECT_GOOD : BAKA_EFFECT_BAD;
     if (APowerToughnessModifier * abi = dynamic_cast<APowerToughnessModifier *>(a))
         return (abi->wppt->power.getValue() >= 0 && abi->wppt->toughness.getValue() >= 0) ? BAKA_EFFECT_GOOD : BAKA_EFFECT_BAD;
     if (PTInstant * abi = dynamic_cast<PTInstant *>(a))
@@ -6503,6 +6506,24 @@ void AbilityFactory::addAbilities(int _id, Spell * spell)
     MTGPlayerCards * zones = card->controller()->game;
 
     int id = card->alias;
+    switch (id)
+    {
+    //what these do, they do to their target: a copy, or a card that was put into play without being cast, may have none
+    case 1143: case 1176: case 1194: case 1215: case 1288: case 129767:
+        if (!card->target)
+            id = 0;
+        break;
+    case 1152: case 1191: case 1227: case 1257: case 1282: case 1312: case 1358:
+        if (!card->target && !spell->getNextSpellTarget())
+            id = 0;
+        break;
+    case 1156: case 129750: case 130369:
+        if (!spell->getNextDamageableTarget())
+            id = 0;
+        break;
+    default:
+        break;
+    }
     switch (id)
     {
     case 1092: //Aladdin's lamp
@@ -7126,6 +7147,10 @@ MTGAbility::MTGAbility(GameObserver* observer, int id, MTGCardInstance * card) :
     source = card;
     target = card;
     aType = MTGAbility::UNKNOWN;
+    naType = MTGAbility::UNKNOWN;
+    abilitygranted = 0;
+    alternative = BuyBack = FlashBack = Retrace = Bestow = morph = suspend = NULL;
+    menuText[0] = 0;
     mCost = NULL;
     forceDestroy = 0;
     forcedAlive = 0;
@@ -7140,6 +7165,10 @@ MTGAbility::MTGAbility(GameObserver* observer, int id, MTGCardInstance * _source
     source = _source;
     target = _target;
     aType = MTGAbility::UNKNOWN;
+    naType = MTGAbility::UNKNOWN;
+    abilitygranted = 0;
+    alternative = BuyBack = FlashBack = Retrace = Bestow = morph = suspend = NULL;
+    menuText[0] = 0;
     mCost = NULL;
     forceDestroy = 0;
     forcedAlive = 0;
@@ -7155,6 +7184,51 @@ void MTGAbility::setCost(ManaCost * cost, bool forceDelete)
             delete(mCost);
     }
     mCost = cost;
+}
+
+void MTGAbility::reach(CardRefs & refs)
+{
+    ActionElement::reach(refs);
+    refs.add(source);
+    refs.add(target);
+    refs.add(mCost);
+    if (NestedAbility * nested = dynamic_cast<NestedAbility *>(this))
+        refs.add(nested->ability);
+}
+
+void MTGAbility::forget(const std::set<ActionElement *> & gone)
+{
+    if (NestedAbility * nested = dynamic_cast<NestedAbility *>(this))
+    {
+        if (gone.count(nested->ability))
+            nested->ability = NULL;
+        else if (nested->ability)
+            nested->ability->forget(gone);
+    }
+}
+
+void ActivatedAbility::reach(CardRefs & refs)
+{
+    MTGAbility::reach(refs);
+    refs.add(sideEffect);
+}
+
+void ListMaintainerAbility::reach(CardRefs & refs)
+{
+    MTGAbility::reach(refs);
+    for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
+        refs.add(it->first);
+    for (map<MTGCardInstance *, bool>::iterator it = checkCards.begin(); it != checkCards.end(); ++it)
+        refs.add(it->first);
+}
+
+void GenericTriggeredAbility::reach(CardRefs & refs)
+{
+    TriggeredAbility::reach(refs);
+    refs.add(t);
+    refs.add(destroyCondition);
+    for (queue<Targetable *> waiting = targets; !waiting.empty(); waiting.pop())
+        refs.add(waiting.front());
 }
 
 int MTGAbility::stillInUse(MTGCardInstance * card)
@@ -7261,7 +7335,7 @@ NestedAbility::NestedAbility(MTGAbility * _ability)
 ActivatedAbility::ActivatedAbility(GameObserver* observer, int id, MTGCardInstance * card, ManaCost * _cost, int restrictions,string limit,MTGAbility * sideEffect,string usesBeforeSideEffects,string castRestriction) :
     MTGAbility(observer, id, card), restrictions(restrictions), needsTapping(0),limit(limit),sideEffect(sideEffect),usesBeforeSideEffects(usesBeforeSideEffects),castRestriction(castRestriction)
 {
-    counters = 0;
+    counters = limitPerTurn = uses = 0;
     setCost(_cost);
     abilityCost = 0;
     sa = NULL;
@@ -7541,10 +7615,19 @@ void ActivatedAbility::activateSideEffect()
         else
         {
             GenericInstantAbility * wrapper = NEW GenericInstantAbility(game, 1, source, (Damageable *) (this->target), sa);
+            sa = NULL; //the wrapper deletes it
             wrapper->addToGame();
         }
     }
     return;
+}
+
+//Each copy has its own of what the destructor deletes: they were shared, and deleted once for each copy
+ActivatedAbility::ActivatedAbility(const ActivatedAbility& a) :
+    MTGAbility(a), abilityCost(a.abilityCost ? NEW ManaCost(a.abilityCost) : NULL), restrictions(a.restrictions), limitPerTurn(a.limitPerTurn),
+    counters(a.counters), needsTapping(a.needsTapping), limit(a.limit), sideEffect(a.sideEffect ? a.sideEffect->clone() : NULL), sa(NULL),
+    usesBeforeSideEffects(a.usesBeforeSideEffects), uses(a.uses), castRestriction(a.castRestriction)
+{
 }
 
 ActivatedAbility::~ActivatedAbility()
@@ -7603,6 +7686,8 @@ int TargetAbility::reactToClick(MTGCardInstance * card)
                 return 0;
             }
             if (!tc) return 0; // Fix crash on mutating cards
+            if (game->mLayers->actionLayer()->isWaitingForAnswer())
+                return 0; //another ability is still waiting for its target
             waitingForAnswer = 1;
             game->mLayers->actionLayer()->setCurrentWaitingAction(this);
             tc->initTargets();
@@ -7727,6 +7812,8 @@ TriggeredAbility::TriggeredAbility(GameObserver* observer, int id, MTGCardInstan
 
 int TriggeredAbility::receiveEvent(WEvent * e)
 {
+    if (game->mLayers->stackLayer()->abilitiesInPhase >= ActionStack::MOST_IN_PHASE)
+        return 0;
     if (triggerOnEvent(e))
     {
     if(dynamic_cast<WEventTarget*>(e))
@@ -7884,19 +7971,23 @@ bool ListMaintainerAbility::canTarget(MTGGameZone * zone)
 void ListMaintainerAbility::updateTargets()
 {
     //remove invalid ones
-    map<MTGCardInstance *, bool> temp;
+    vector<MTGCardInstance *> temp; //not in the order of their addresses, which is different on each machine
     for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
     {
         MTGCardInstance * card = (*it).first;
-        if (!canBeInList(card) || card->mPropertiesChangedSinceLastUpdate)
+        if (!canBeInList(card) || (card->mPropertiesChangedSinceLastUpdate && isRenewed()))
         {
-            temp[card] = true;
+            temp.push_back(card);
         }
     }
 
-    for (map<MTGCardInstance *, bool>::iterator it = temp.begin(); it != temp.end(); ++it)
+    std::sort(temp.begin(), temp.end(), MTGCardInstance::isOlder);
+    std::set<MTGCardInstance *> stays;
+    for (size_t t = 0; t < temp.size(); ++t)
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = temp[t];
+        if (canBeInList(card))
+            stays.insert(card);
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
@@ -7919,7 +8010,7 @@ void ListMaintainerAbility::updateTargets()
                     {
                         if (cards.find(card) == cards.end())
                         {
-                            temp[card] = true;
+                            temp.push_back(card);
                         }
                     }
                 }
@@ -7927,11 +8018,15 @@ void ListMaintainerAbility::updateTargets()
         }
     }
 
-    for (map<MTGCardInstance *, bool>::iterator it = temp.begin(); it != temp.end(); ++it)
+    for (size_t t = 0; t < temp.size(); ++t)
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = temp[t];
+        if (cards.find(card) != cards.end())
+            continue;
         cards[card] = true;
+        renewing = stays.count(card) != 0;
         added(card);
+        renewing = false;
     }
 
     temp.clear();
@@ -8013,15 +8108,15 @@ void ListMaintainerAbility::Update(float)
 //Destroy the spell -> remove all targets
 int ListMaintainerAbility::destroy()
 {
-    map<MTGCardInstance *, bool>::iterator it = cards.begin();
-
-    while (it != cards.end())
+    while (cards.size())
     {
-        MTGCardInstance * card = (*it).first;
+        MTGCardInstance * card = cards.begin()->first;
+        for (map<MTGCardInstance *, bool>::iterator it = cards.begin(); it != cards.end(); ++it)
+            if (MTGCardInstance::isOlder(it->first, card))
+                card = it->first;
         cards.erase(card);
         if(!card->mutation) // Fix crash on mutating card...
             removed(card);
-        it = cards.begin();
     }
     return 1;
 }
@@ -8296,7 +8391,7 @@ GenericTriggeredAbility* GenericTriggeredAbility::clone() const
     GenericTriggeredAbility * a =  NEW GenericTriggeredAbility(*this);
     a->t = t->clone();
     a->ability = ability->clone();
-    a->destroyCondition = destroyCondition->clone();
+    a->destroyCondition = destroyCondition ? destroyCondition->clone() : NULL;
     return a;
 }
 
@@ -8368,7 +8463,7 @@ int AManaProducer::resolve()
         source->getProducedMana()->copy(output);
         WEventCardManaProduced * ev = NEW WEventCardManaProduced(source);
         if(ev)
-            source->getObserver()->receiveEvent(ev);
+            (source->getObserver() ? source->getObserver() : game)->receiveEvent(ev); //a card that knows no game: the ability does
     }
 
     if(andAbility)

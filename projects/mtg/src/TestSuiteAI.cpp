@@ -624,7 +624,11 @@ void TestSuite::ThreadProc(void* inParam)
 
                 while(!theGame.observer->didWin())
                     theGame.observer->Update(counter++);
+                if (theGame.currentAction <= theGame.actions.nbitems)
+                    cout << "NO RESULT: " << filename << " (the duel was over before the test was)" << endl;
             }
+            else
+                cout << "NO RESULT: " << filename << " (no such file)" << endl;
         }
     }
     LOG("Leaving TestSuite::ThreadProc");

@@ -32,6 +32,7 @@ protected:
     void shiftRight( DamagerDamaged* oldActive );
     bool didClickOnButton( Pos buttonPosition, int& x, int& y);
     int resolve();
+    void leave(DamagerDamaged* creature);
 
 public:
 

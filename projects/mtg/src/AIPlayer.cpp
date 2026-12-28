@@ -17,7 +17,7 @@
 int AIPlayer::totalAIDecks = -1;
 
 AIAction::AIAction(AIPlayer * owner, MTGCardInstance * c, MTGCardInstance * t)
-    : owner(owner), ability(NULL), player(NULL), click(c), target(t)
+    : owner(owner), ability(NULL), nability(NULL), player(NULL), id(0), click(c), target(t), playerAbilityTarget(NULL)
 {
     bool prefetch = options[Options::CARDPREFETCHING].number?true:false;
     if (prefetch && WResourceManager::Instance()->IsThreaded())
@@ -54,6 +54,10 @@ int AIAction::Act()
     }
     if (ability)
     {
+        //planned before another ability asked for its target (a "may" that came up): that one goes first, and this target is not meant for it
+        ActionElement * asking = g->mLayers->actionLayer()->isWaitingForAnswer();
+        if (asking && asking != ability)
+            return 0;
         g->cardClick(click, ability);
         if (target && !mAbilityTargets.size())
         {

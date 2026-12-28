@@ -1,0 +1,17 @@
+#Isochron Scepter without a card under it: the game looked for the card it has to copy in every frame, for ever
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Isochron Scepter
+manapool:{2}
+[PLAYER2]
+
+[DO]
+Isochron Scepter
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Isochron Scepter
+[PLAYER2]
+
+[END]

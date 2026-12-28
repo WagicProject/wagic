@@ -60,6 +60,7 @@ SOURCES += \
         src/AIPlayer.cpp\
         src/AIPlayerBaka.cpp\
         src/AIStats.cpp\
+        src/CardRefs.cpp\
         src/AllAbilities.cpp\
         src/CardDescriptor.cpp\
         src/CardDisplay.cpp\
@@ -164,6 +165,7 @@ SOURCES += \
         src/TestSuiteAI.cpp
 
 HEADERS  += \
+        include/SavedFiles.h\
         include/CarouselDeckView.h\
         include/DeckView.h\
         include/Easing.h\
@@ -208,6 +210,7 @@ HEADERS  += \
         include/MTGDeck.h\
         include/TargetChooser.h\
         include/AIStats.h\
+        include/CardRefs.h\
         include/GameState.h\
         include/MTGDefinitions.h\
         include/TargetsList.h\

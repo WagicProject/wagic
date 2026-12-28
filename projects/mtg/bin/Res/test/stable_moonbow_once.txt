@@ -1,0 +1,32 @@
+#Moonbow Illusionist: what it did this turn is not offered again for nothing, so a click on it when attacking just attacks
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Moonbow Illusionist,Forest,Island
+manapool:{2}
+[PLAYER2]
+[DO]
+Moonbow Illusionist
+choice 0
+Forest
+Island
+next
+#combat begins
+next
+#attackers
+Moonbow Illusionist
+next
+#blockers
+next
+#damage
+next
+#combat ends
+[ASSERT]
+COMBATEND
+[PLAYER1]
+hand:Forest
+inplay:Moonbow Illusionist,Island
+manapool:{0}
+[PLAYER2]
+life:18
+[END]

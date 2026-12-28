@@ -44,6 +44,87 @@ static inline int getGrade(int v)
     return 0;
 }
 
+bool CardFileReader::open(const string& path)
+{
+    close();
+    mFile.clear();
+    if (!JFileSystem::GetInstance()->openForRead(mFile, path))
+        return false;
+    if (mBuffer.empty())
+        mBuffer.resize(PIECE + 8192); //room for the line that two pieces share
+    mPos = mEnd = 0;
+    lines = 0;
+    mLast = false;
+    mOpen = true;
+    return true;
+}
+
+void CardFileReader::close()
+{
+    if (mOpen)
+        mFile.close();
+    mOpen = false;
+}
+
+char * CardFileReader::next(size_t& length)
+{
+    while (true)
+    {
+        char * start = &mBuffer[0] + mPos;
+        char * found = (char *) memchr(start, '\n', mEnd - mPos);
+        if (!found && !mLast)
+        {
+            // The rest of this piece goes to the front, and the next piece behind it.
+            const size_t rest = mEnd - mPos;
+            if (rest)
+                memmove(&mBuffer[0], start, rest);
+            if (mBuffer.size() < rest + PIECE + 1)
+                mBuffer.resize(rest + PIECE + 1);
+            mFile.read(&mBuffer[0] + rest, PIECE);
+            const size_t got = (size_t) mFile.gcount();
+            mPos = 0;
+            mEnd = rest + got;
+            mLast = got < (size_t) PIECE;
+            continue;
+        }
+        if (!found && mPos == mEnd)
+            return NULL;
+        length = (found ? found : &mBuffer[0] + mEnd) - start;
+        mPos += length + (found ? 1 : 0);
+        ++lines;
+        if (length && start[length - 1] == '\r')
+            --length; //Handle DOS files
+        start[length] = 0;
+        return start;
+    }
+}
+
+// The three lines that every card of a set has. False for any other line.
+bool MTGAllCards::processPrintingLine(const char * s, size_t length)
+{
+    if (length > 3 && !memcmp(s, "id=", 3))
+    {
+        if (!tempCard) tempCard = NEW MTGCard();
+        tempCard->setMTGId(atoi(s + 3));
+        return true;
+    }
+    if (length > 7 && !memcmp(s, "rarity=", 7))
+    {
+        if (!tempCard) tempCard = NEW MTGCard();
+        tempCard->setRarity(s[7]);
+        return true;
+    }
+    if (length > 10 && !memcmp(s, "primitive=", 10))
+    {
+        if (!tempCard) tempCard = NEW MTGCard();
+        mName.assign(s + 10, length - 10);
+        map<string, CardPrimitive*>::iterator it = primitives.find(mName);
+        if (it != primitives.end()) tempCard->setPrimitive(it->second);
+        return true;
+    }
+    return false;
+}
+
 //MTGAllCards
 int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primitive)
 {
@@ -84,19 +165,22 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
             if (!primitive) primitive = NEW CardPrimitive();
             string value = val;
             //Specific Abilities
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             vector<string> values = split(value, ',');
             for (size_t values_i = 0; values_i < values.size(); ++values_i)
             {
 
-                for (int j = Constants::NB_BASIC_ABILITIES - 1; j >= 0; --j)
+                // The same few words come back all the time: look for each one only once
+                map<string, int>::iterator known = mAbilityByWord.find(values[values_i]);
+                if (known == mAbilityByWord.end())
                 {
-                    if (values[values_i].find(Constants::MTGBasicAbilities[j]) != string::npos)
-                    {
-                        primitive->basicAbilities[j] = 1;
-                        break;
-                    }
+                    int j = Constants::NB_BASIC_ABILITIES - 1;
+                    while (j >= 0 && values[values_i].find(Constants::MTGBasicAbilities[j]) == string::npos)
+                        --j;
+                    known = mAbilityByWord.insert(make_pair(values[values_i], j)).first;
                 }
+                if (known->second >= 0)
+                    primitive->basicAbilities[known->second] = 1;
             }
         }
         if (key == "anyzone")
@@ -122,7 +206,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
             if (ManaCost * cost = primitive->getManaCost())
             {
                 string value = val;
-                std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                toLower(value);
                 cost->setBestow(ManaCost::parseManaCost(value));
             }
         }
@@ -136,7 +220,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         if (ManaCost * cost = primitive->getManaCost())
         {
             string value = val;
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             cost->setBuyback(ManaCost::parseManaCost(value));
         }
         break;
@@ -153,7 +237,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         else if (!primitive) primitive = NEW CardPrimitive();
         {//color
             string value = val;
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             vector<string> values = split(value, ',');
             int removeAllOthers = 1;
             for (size_t values_i = 0; values_i < values.size(); ++values_i)
@@ -175,7 +259,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         else if (!primitive) primitive = NEW CardPrimitive();
         {
             string value = val;
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             vector<string> values = parseBetween(value,"dredge(",")");
             if(values.size())
                 primitive->dredgeAmount = atoi(values[1].c_str());
@@ -190,13 +274,13 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
                 if( s.find("facedown") != string::npos)//morph
                 {
                     string value = val;
-                    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                    toLower(value);
                     cost->setMorph(ManaCost::parseManaCost(value));
                 }
                 else
                 {
                     string value = val;
-                    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                    toLower(value);
                     cost->setFlashback(ManaCost::parseManaCost(value));
                     size_t name = value.find("name(");
                     string theName = "";
@@ -227,7 +311,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         if (ManaCost * cost = primitive->getManaCost())
         {
             string value = val;
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             size_t multikick = value.find("multi");
             bool isMultikicker = false;
             if(multikick != string::npos)
@@ -261,7 +345,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
             else
             {
                 string value = val;
-                std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                toLower(value);
                 primitive->setManaCost(value);
             }
         }
@@ -284,7 +368,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
             if (ManaCost * cost = primitive->getManaCost())
             {
                 string value = val;
-                std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                toLower(value);
                 size_t name = value.find("name(");
                 string theName = "";
                     if(name != string::npos)
@@ -340,7 +424,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
             if (ManaCost * cost = primitive->getManaCost())
             {
                 string value = val;
-                std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                toLower(value);
                 cost->setRetrace(ManaCost::parseManaCost(value));
                 size_t name = value.find("name(");
                 string theName = "";
@@ -372,7 +456,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
                 if (ManaCost * cost = primitive->getManaCost())
                 {
                     string value = val;
-                    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+                    toLower(value);
                     cost->setSuspend(ManaCost::parseManaCost(value));
                     primitive->suspendedTime = suspendTime;
                 }
@@ -393,7 +477,7 @@ int MTGAllCards::processConfLine(string &s, MTGCard *card, CardPrimitive * primi
         if (key == "target")
         {
             string value = val;
-            std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+            toLower(value);
             primitive->spellTargetType = value;
         }
         else if (key == "text")
@@ -508,28 +592,27 @@ int MTGAllCards::load(const string& config_file, const string &set_name)
 int MTGAllCards::load(const string &config_file, int set_id)
 {
     conf_read_mode = 0;
-    MTGSetInfo *si = setlist.getInfo(set_id);
-
-    int lineNumber = 0;
-    std::string contents;
-    izfstream file;
-    if (!JFileSystem::GetInstance()->openForRead(file, config_file))
+    CardFileReader file;
+    if (!file.open(config_file))
     {
         DebugTrace("MTGAllCards::load: error loading: " << config_file);
         return total_cards;
     }
+    MTGSetInfo *si = setlist.getInfo(set_id);
 
     string s;
 
-    while (getline(file,s))
+    while (true)
     {
-        lineNumber++;
-        if (!s.size()) continue;
-        if (s[s.size() - 1] == '\r')
-            s.erase(s.size() - 1); //Handle DOS files
-        if (!s.size()) continue;
+        size_t length;
+        const char * text = file.next(length);
+        if (!text) break;
+        if (!length) continue;
+        if (conf_read_mode == MTGAllCards::READ_CARD && set_id != MTGSets::INTERNAL_SET && processPrintingLine(text, length))
+            continue;
+        s.assign(text, length);
 
-        if (s.find("#AUTO_DEFINE ") == 0)
+        if (s[0] == '#' && s.compare(0, 13, "#AUTO_DEFINE ") == 0)
         {
             string toAdd = s.substr(13);
             AutoLineMacro::AddMacro(toAdd);
@@ -592,7 +675,7 @@ int MTGAllCards::load(const string &config_file, int set_id)
             else
             {
                 if (!processConfLine(s, tempCard, tempPrimitive))
-                    DebugTrace("MTGDECK: BAD Line: \n[" << lineNumber << "]: " << s );
+                    DebugTrace("MTGDECK: BAD Line: \n[" << file.lines << "]: " << s );
             }
             continue;
         }
@@ -706,7 +789,11 @@ bool MTGAllCards::addCardToCollection(MTGCard * card, int setId)
 {
     card->setId = setId;
     int newId = card->getId();
-    if (collection.find(newId) != collection.end())
+    //Don't add cards that don't have a primitive
+    pair<map<int, MTGCard *>::iterator, bool> place;
+    if (card->data)
+        place = collection.insert(make_pair(newId, card)); //Push card into collection.
+    if (card->data && !place.second)
     {
 #if defined (_DEBUG)
         string cardName = card->data ? card->data->name : card->getImageName();
@@ -717,7 +804,6 @@ bool MTGAllCards::addCardToCollection(MTGCard * card, int setId)
         return false;
     }
 
-    //Don't add cards that don't have a primitive
     if (!card->data)
     {
         SAFE_DELETE(card);
@@ -725,7 +811,6 @@ bool MTGAllCards::addCardToCollection(MTGCard * card, int setId)
     }
     ids.push_back(newId);
 
-    collection[newId] = card; //Push card into collection.
     MTGSetInfo * si = setlist.getInfo(setId);
     if (si) si->count(card); //Count card in set info
     ++total_cards;
@@ -819,9 +904,20 @@ void MTGAllCards::prefetchCardNameCache()
 }
 #endif
 
+//the same name, whatever its capitals. The second one is in small letters. (No copies: this runs once for every card of every set)
+static bool isName(const string& name, const string& lower)
+{
+    if (name.size() != lower.size())
+        return false;
+    for (size_t i = 0; i < name.size(); ++i)
+        if (::tolower(name[i]) != lower[i])
+            return false;
+    return true;
+}
+
 MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
 {
-    boost::mutex::scoped_lock lock(instance->mMutex);
+    boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
     if (!nameDescriptor.size()) return NULL;
     if (nameDescriptor[0] == '#') return NULL;
 
@@ -834,6 +930,18 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
         MTGCard* card = cached->second;
         if(forcedSetId < 0 || (card && forcedSetId == card->setId))
             return card;
+    }
+
+    //the card of a set, or that the set does not have it: remembered too, looking through all the cards takes long
+    string inSet;
+    if (forcedSetId != -1)
+    {
+        std::ostringstream key;
+        key << nameDescriptor << '\n' << forcedSetId;
+        inSet = key.str();
+        cached = mtgCardByNameCache.find(inSet);
+        if (cached != mtgCardByNameCache.end())
+            return cached->second;
     }
 
     int cardnb = atoi(nameDescriptor.c_str());
@@ -850,10 +958,8 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
         {
             MTGCard * c = it->second;
             if (forcedSetId != c->setId) continue;
-            string cardName = c->data->name;
-            std::transform(cardName.begin(), cardName.end(), cardName.begin(), ::tolower);
-            if (cardName.compare(nameDescriptor) == 0) {
-                mtgCardByNameCache[nameDescriptor] = c;
+            if (isName(c->data->name, nameDescriptor)) {
+                mtgCardByNameCache[inSet] = c;
                 return c;
             }
         }
@@ -879,14 +985,16 @@ MTGCard * MTGAllCards::getCardByName(string nameDescriptor, int forcedSetId)
     {
         MTGCard * c = it->second;
         if (setId != -1 && setId != c->setId) continue;
-        string cardName = c->data->name;
-        std::transform(cardName.begin(), cardName.end(), cardName.begin(), ::tolower);
-        if (cardName.compare(name) == 0) {
+        if (isName(c->data->name, name)) {
             mtgCardByNameCache[nameDescriptor] = c;
+            if (inSet.size())
+                mtgCardByNameCache[inSet] = c;
             return c;
         }
     }
 
+    if (inSet.size())
+        mtgCardByNameCache[inSet] = NULL;
     mtgCardByNameCache[nameDescriptor] = NULL;
     return NULL;
 }
@@ -921,9 +1029,10 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
     database = _allcards;
     filename = config_file;
     size_t slash = filename.find_last_of("/");
+    const bool isCollection = filename.substr(slash + 1) == PLAYER_COLLECTION;
     size_t dot = filename.find(".");
     meta_name = filename.substr(slash + 1, dot - slash - 1);
-    meta_id = atoi(meta_name.substr(4).c_str());
+    meta_id = meta_name.size() > 4 ? atoi(meta_name.substr(4).c_str()) : 0; //deck12
     std::string contents;
     if (JFileSystem::GetInstance()->readIntoString(config_file, contents))
     {
@@ -978,7 +1087,7 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
                         int numberOfCopies = 1;
                         size_t found = s.find(" *");
                         if (found != string::npos){
-                            numberOfCopies = atoi(s.substr(found + 2).c_str());
+                            numberOfCopies = MIN(atoi(s.substr(found + 2).c_str()), 250); //more is a damaged file
                             s = s.substr(0, found);
                         }
                         MTGCard * card = database->getCardByName(s);
@@ -1006,6 +1115,7 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
                     while (it != s.end() && std::isdigit(*it)) ++it;
                     if(!s.empty() && it == s.end()){
                         MTGCard * newcard = database->getCardById(atoi(s.c_str()));
+                        if (!newcard) continue; //a card of a set that is not on this device
                         if(!CommandZone.size() && newcard->data->hasType("Legendary") && (newcard->data->hasType("Creature") || newcard->data->basicAbilities[Constants::CANBECOMMANDER] || newcard->data->hasType("Background"))) // If no commander has been added you can add one.
                             CommandZone.push_back(s);
                         else if(CommandZone.size() == 1 && newcard->data->hasType("Legendary") && (newcard->data->hasType("Creature") || newcard->data->basicAbilities[Constants::CANBECOMMANDER])){ // If a commander has been added you can add a new one just if both have partner ability of if one can choose a Background.
@@ -1094,7 +1204,8 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
             size_t found = s.find(" *");
             if (found != string::npos)
             {
-                numberOfCopies = atoi(s.substr(found + 2).c_str());
+                //More is a damaged file: the memory, or the player's patience, ends before the cards do
+                numberOfCopies = MIN(atoi(s.substr(found + 2).c_str()), isCollection ? 99999 : 250);
                 s = s.substr(0, found);
             }
             size_t diff = s.find("toggledifficulty:");
@@ -1442,9 +1553,11 @@ int MTGDeck::save(const string& destFileName, bool useExpandedDescriptions, cons
         }
 
         file.close();
-        JFileSystem::GetInstance()->Rename(tmp, destFileName);
+        if (!file.fail()) //a full memory card: what is there already is better than half of the new one
+            return JFileSystem::GetInstance()->Rename(tmp, destFileName) ? 1 : 0;
+        JFileSystem::GetInstance()->Remove(tmp);
     }
-    return 1;
+    return 0;
 }
 
 /***
@@ -1625,6 +1738,9 @@ int MTGSets::Add(const string& name)
     MTGSetInfo* s = NEW MTGSetInfo(name);
     setinfo.push_back(s);
     setid = (int) setinfo.size();
+    string key = s->id;
+    std::transform(key.begin(), key.end(), key.begin(), ::tolower);
+    mIndex.insert(make_pair(key, setid - 1));
 
     return setid - 1;
 }
@@ -1633,14 +1749,10 @@ int MTGSets::findSet(string name)
 {
     std::transform(name.begin(), name.end(), name.begin(), ::tolower);
 
-    for (int i = 0; i < (int) setinfo.size(); i++)
-    {
-        MTGSetInfo* s = setinfo[i];
-        if (!s) continue;
-        string set = s->id;
-        std::transform(set.begin(), set.end(), set.begin(), ::tolower);
-        if (set.compare(name) == 0) return i;
-    }
+    //(It went through all the sets, making a copy of each name: 0.25 s to open the trophies)
+    map<string, int>::const_iterator found = mIndex.find(name);
+    if (found != mIndex.end())
+        return found->second;
     return -1;
 }
 
@@ -1713,7 +1825,8 @@ MTGSetInfo::MTGSetInfo(const string& _id)
     // so it usually doesn't exist. stat() first: on PSP a failed open costs ~10ms, for each of ~350 sets.
     mPack = NULL;
     struct stat boosterStat;
-    if (stat(myFilename, &boosterStat) == 0)
+    static const bool hereAreSets = stat("sets", &boosterStat) == 0; //asked once, not for each of the 350 sets
+    if (hereAreSets && stat(myFilename, &boosterStat) == 0)
     {
         mPack = NEW MTGPack(myFilename);
         if (!mPack->isValid())

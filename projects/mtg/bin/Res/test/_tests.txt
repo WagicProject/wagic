@@ -110,6 +110,7 @@ aether_flash.txt
 afflict.txt
 ageless_entity.txt
 akron_legionnaire.txt
+menace_blocker_tapped.txt
 alabaster_dragon.txt
 alabaster_leech.txt
 alabaster_leech2.txt
@@ -335,6 +336,8 @@ feral_hydra.txt
 fieldmist_borderpost.txt
 fire_tempest.txt
 fireball_i583.txt
+x_spell_confirm_once.txt
+x_spell_pays_x_once.txt
 firebreathing.txt
 fists_of_ironwood.txt
 fizzleto_exile.txt
@@ -744,3 +747,22 @@ momir/overcost.txt
 #AI Tests
 ########################
 ai/proliferate_simple.txt
+links_infest_deep_freeze.txt
+links_melira_deep_freeze.txt
+crystal_rod_no_then_counter.txt
+crystal_rod_then_counter.txt
+stable_aura_without_target.txt
+stable_blink_token_late.txt
+stable_two_krasis.txt
+stable_copy_with_same_trigger.txt
+stable_nothing_imprinted.txt
+stable_blood_moon_land.txt
+stable_token_to_library.txt
+stable_lattice_artifacts.txt
+stable_stench_of_evil.txt
+stable_thought_reflections.txt
+stable_dune_diviner.txt
+stable_cascade_same_card.txt
+stable_moonbow_once.txt
+stable_lignify_humility.txt
+stable_heroes_bane.txt

@@ -69,6 +69,18 @@ int Counter::added()
     return 1;
 }
 
+void Counter::addMany(int n)
+{
+    if (power != 0 || toughness != 0)
+    {
+        const bool switched = target->isSwitchedPT != 0;
+        if (switched) target->switchPT(false);
+        target->addcounter(power * n, toughness * n);
+        if (switched) target->switchPT(true);
+    }
+    nb += n;
+}
+
 int Counter::removed()
 {
     if (power != 0 || toughness != 0)

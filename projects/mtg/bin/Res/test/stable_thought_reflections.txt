@@ -1,0 +1,23 @@
+#Two Thought Reflections and a spell that draws two cards: each card asks which one to use, and none of the choices is used twice
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Divination
+inplay:Thought Reflection,Thought Reflection
+library:Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears
+manapool:{2}{U}
+[PLAYER2]
+[DO]
+Divination
+choice 0
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:*,*,*,*
+inplay:Thought Reflection,Thought Reflection
+graveyard:Divination
+library:Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears,Grizzly Bears
+manapool:{0}
+[PLAYER2]
+[END]

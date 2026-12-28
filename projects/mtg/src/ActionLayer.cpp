@@ -1,11 +1,15 @@
 #include "PrecompiledHeader.h"
 
 #include "ActionLayer.h"
+#include "ActionStack.h"
+#include "ExtraCost.h"
 #include "GameObserver.h"
 #include "Targetable.h"
 #include "WEvent.h"
 #include "AllAbilities.h"
 #include "MTGRules.h"
+
+#include <algorithm>
 
 MTGAbility* ActionLayer::getAbility(int type)
 {
@@ -35,22 +39,11 @@ int ActionLayer::removeFromGame(ActionElement * e)
     i = getIndexOf(e); //the destroy event might have changed the contents of mObjects, so we get the index again
     if (i == -1)
         return 0; //Should not happen, it means we deleted thesame object twice?
-    AbilityFactory af(observer);
-
-    MTGAbility * a = dynamic_cast<MTGAbility*>(e);
-    if (a != NULL)
-    {
-        MTGAbility * toCheck = af.getCoreAbility(a);
-        AManaProducer * manaObject = dynamic_cast<AManaProducer*>(toCheck);
-        if(manaObject)
-        {
-            for (size_t i = 0; i < manaObjects.size(); i++)
-                if (manaObjects[i] == e)
-                {
-                    manaObjects.erase(manaObjects.begin() + i);
-                }
-        }
-    }
+    //always, not only when it still is an ability for mana: destroy() may have taken away the part that made it one, and then
+    //the list of mana abilities kept it after it was deleted
+    for (size_t m = manaObjects.size(); m-- > 0;)
+        if (manaObjects[m] == e)
+            manaObjects.erase(manaObjects.begin() + m);
     mObjects.erase(mObjects.begin() + i);
     return 1;
 }
@@ -62,17 +55,81 @@ bool ActionLayer::moveToGarbage(ActionElement * e)
         garbage.push_back(e);
         return true;
     }
+    //it may be put away in an ability that took everything from its card. There it would come back when nobody knows it any more:
+    //Blood Moon on a card with Song of the Dryads gave it one more each time, until the game stood still
+    for (size_t i = 1; i < mObjects.size() + takers.size(); ++i)
+    {
+        ALoseAbilities * taker = i < mObjects.size() ? dynamic_cast<ALoseAbilities *>(static_cast<MTGAbility *>(mObjects[i])) : takers[i - mObjects.size()];
+        if (!taker)
+            continue;
+        vector<MTGAbility *>& stored = taker->storedAbilities;
+        vector<MTGAbility *>::iterator it = std::find(stored.begin(), stored.end(), e);
+        if (it == stored.end())
+            continue;
+        stored.erase(it);
+        garbage.push_back(e);
+        return true;
+    }
     return false;
 
 }
 
-void ActionLayer::cleanGarbage()
+void ActionLayer::cleanGarbage(bool all)
 {
+    //what waits on the stack is still needed, also when the card that gave it has lost it in the meantime
+    vector<ActionElement *> waiting;
+    if (!all)
+    {
+        ActionStack * stack = observer->mLayers->stackLayer();
+        for (size_t i = 0; i < stack->mObjects.size(); ++i)
+        {
+            Interruptible * action = static_cast<Interruptible *>(stack->mObjects[i]);
+            if (action->type != ACTION_ABILITY || action->state != NOT_RESOLVED)
+                continue;
+            ActionElement * ability = static_cast<StackAbility *>(action)->ability;
+            vector<ActionElement *>::iterator end = std::remove(garbage.begin(), garbage.end(), ability);
+            if (end == garbage.end())
+                continue;
+            garbage.erase(end, garbage.end());
+            if (std::find(waiting.begin(), waiting.end(), ability) == waiting.end())
+                waiting.push_back(ability);
+        }
+    }
+    if (garbage.size())
+    {
+        //an ability that gave out others keeps a list of them, and used to touch it again after they were gone
+        const std::set<ActionElement *> gone(garbage.begin(), garbage.end());
+        for (size_t i = 0; i < mObjects.size(); ++i)
+            if (mObjects[i])
+                static_cast<ActionElement *>(mObjects[i])->forget(gone);
+        for (size_t i = 0; i < waiting.size(); ++i) //these are in neither list
+            waiting[i]->forget(gone);
+        for (size_t p = 0; p < observer->players.size(); ++p)
+        {
+            MTGPlayerCards * cards = observer->players[p]->game;
+            MTGGameZone * zones[] = { cards->inPlay, cards->graveyard, cards->hand, cards->library, cards->stack, cards->exile, cards->commandzone,
+                cards->sideboard, cards->reveal, cards->temp, cards->garbage };
+            for (int z = 0; z < 11; ++z)
+                for (size_t i = 0; i < zones[z]->cards.size(); ++i)
+                {
+                    vector<MTGAbility *>& own = zones[z]->cards[i]->cardsAbilities;
+                    for (size_t j = own.size(); j-- > 0;)
+                        if (gone.count(own[j]))
+                            own.erase(own.begin() + j);
+                }
+        }
+    }
+    //an ability can be here twice (thrown away, given back by an ability that loses its hold on it, thrown away again): delete it once
+    std::set<ActionElement *> left(garbage.begin(), garbage.end());
+    for (size_t i = mObjects.size(); i-- > 0;)
+        if (mObjects[i] && left.count(static_cast<ActionElement *>(mObjects[i])))
+            mObjects.erase(mObjects.begin() + i);
     for (size_t i = 0; i < garbage.size(); ++i)
     {
-        SAFE_DELETE(garbage[i]);
+        if (left.erase(garbage[i]))
+            SAFE_DELETE(garbage[i]);
     }
-    garbage.clear();
+    garbage = waiting;
 }
 
 int ActionLayer::reactToClick(ActionElement * ability, MTGCardInstance * card)
@@ -91,26 +148,39 @@ int ActionLayer::reactToTargetClick(ActionElement* ability, Targetable * card)
     return result;
 }
 
+//The player does not want to pay an extra cost after all
+void ActionLayer::cancelPayment()
+{
+    if (!observer->mExtraPayment)
+        return;
+    const ExtraCosts * cancelled = observer->mExtraPayment;
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        if (observer->mExtraPayment != cancelled)
+            return; //what happens instead has ended it, or asks for something itself
+        if (mObjects[i] != NULL)
+        {
+            ActionElement * currentAction = (ActionElement *) mObjects[i];
+            currentAction->CheckUserInput(JGE_BTN_SEC);
+            //check first with a mock up to see if any abilities will care about the extra payment
+            //being cancelled. currently only menuability and paidability will care.
+        }
+    }
+    if (observer->mExtraPayment != cancelled)
+        return;
+    if (observer->mExtraPayment->costs.size() && observer->mExtraPayment->costs[0]->tc)
+    {
+        //if we cancel, clear the targets list so that when you try again you dont already have targets from before.
+        observer->mExtraPayment->costs[0]->tc->initTargets();
+    }
+    observer->mExtraPayment = NULL;
+}
+
 bool ActionLayer::CheckUserInput(JButton key)
 {
     if (observer->mExtraPayment && key == JGE_BTN_SEC)
     {
-        for (size_t i = 0; i < mObjects.size(); i++)
-        {
-            if (mObjects[i] != NULL)
-            {
-                ActionElement * currentAction = (ActionElement *) mObjects[i];
-                currentAction->CheckUserInput(key);
-                //check first with a mock up to see if any abilities will care about the extra payment
-                //being cancelled. currently only menuability and paidability will care.
-            }
-        }
-        if (observer->mExtraPayment->costs.size() && observer->mExtraPayment->costs[0]->tc)
-        {
-            //if we cancel, clear the targets list so that when you try again you dont already have targets from before.
-            observer->mExtraPayment->costs[0]->tc->initTargets();
-        }
-        observer->mExtraPayment = NULL;
+        cancelPayment();
         return 1;
     }
     if (menuObject)
@@ -221,7 +291,7 @@ void ActionLayer::Render()
 
 void ActionLayer::setCurrentWaitingAction(ActionElement * ae)
 {
-    assert(!ae || !currentWaitingAction);//this assert causes crashes when may abilities overlap each other on ai. this conidiation is preexsiting.
+    assert(!ae || !isWaitingForAnswer()); //one choice at a time: see TargetAbility::reactToClick and AIAction::Act
     currentWaitingAction = ae;
     if (!ae)
         cantCancel = 0;
@@ -267,9 +337,19 @@ int ActionLayer::stillInUse(MTGCardInstance * card)
 int ActionLayer::receiveEventPlus(WEvent * event)
 {
     int result = 0;
+    //What comes to be in answer to a card that moves does not hear of it, except what that card itself can do now (Rancor in the graveyard):
+    //a copy with the same trigger made a copy of its own, which did the same, and so on for ever (Tomb of Horrors Adventurer)
+    WEventZoneChange * moves = dynamic_cast<WEventZoneChange*>(event);
+    const size_t before = mObjects.size();
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
+        if (moves && i >= before)
+        {
+            MTGAbility * added = dynamic_cast<MTGAbility*>(currentAction);
+            if (added && added->source != moves->card)
+                continue;
+        }
         result += currentAction->receiveEvent(event);
     }
     return result;
@@ -338,6 +418,7 @@ int ActionLayer::isReactingToClick(MTGCardInstance * card)
     if (isWaitingForAnswer())
         return -1;
 
+    mReactions.clear(); //what is left of a click that opened a menu
     for (size_t i = 0; i < mObjects.size(); i++)
     {
         ActionElement * currentAction = (ActionElement *) mObjects[i];
@@ -463,7 +544,7 @@ void ActionLayer::setCustomMenuObject(Targetable * object, bool must,vector<MTGA
 void ActionLayer::doReactTo(int menuIndex)
 {
 
-    if (menuObject)
+    if (menuObject && abilitiesMenu && menuIndex >= 0 && menuIndex < (int) abilitiesMenu->mObjects.size())
     {
         int controlid = abilitiesMenu->mObjects[menuIndex]->GetId();
         DebugTrace("ActionLayer::doReactTo " << controlid);
@@ -558,5 +639,5 @@ ActionLayer::~ActionLayer()
     while(mObjects.size())
         moveToGarbage((ActionElement *) mObjects[mObjects.size() - 1]);
     SAFE_DELETE(abilitiesMenu);
-    cleanGarbage();
+    cleanGarbage(true);
 }

@@ -1,0 +1,24 @@
+#Apex Devastator cascades four times, and each time finds the only card of the library: it is cast once, not once for each time
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Apex Devastator
+library:Flame Rift
+manapool:{8}{G}{G}
+[PLAYER2]
+[DO]
+Apex Devastator
+choice 0
+choice 0
+choice 0
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Apex Devastator
+graveyard:Flame Rift
+manapool:{0}
+life:16
+[PLAYER2]
+life:16
+[END]

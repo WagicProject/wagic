@@ -463,8 +463,10 @@ int MTGPutInPlayRule::reactToClick(MTGCardInstance * card)
     //////the announced value.While an activated ability is on the stack, any X in   //////
     //////its activation cost equals the announced value.                            //////
     ///////////////////////////////////////////////////////////////////////////////////////
-    if (card->setX > -1)
+    //Choosing targets or paying extra costs brings us here several times, but X has to be added to the cost only once.
+    if (card->setX > -1 && (cost->hasX() || cost->hasSpecificX()))
     {
+        card->costBeforeX = cost->getCost(Constants::MTG_COLOR_ARTIFACT);
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(cost);
         Xcost->add(Constants::MTG_COLOR_ARTIFACT, card->setX);
@@ -976,7 +978,8 @@ int MTGAlternativeCostRule::reactToClick(MTGCardInstance * card, ManaCost *alter
     //////the announced value.While an activated ability is on the stack, any X in   //////
     //////its activation cost equals the announced value.                            //////
     ///////////////////////////////////////////////////////////////////////////////////////
-    if (card->setX > -1)
+    //X has to be added to the cost only once, see MTGPutInPlayRule::reactToClick
+    if (card->setX > -1 && (alternateCost->hasX() || alternateCost->hasSpecificX()))
     {
         ManaCost * Xcost = NEW ManaCost();
         Xcost->copy(alternateCost);
@@ -1873,7 +1876,7 @@ ostream& MTGAttackCostRule::toString(ostream& out) const
 
 const string MTGAttackCostRule::getMenuText()
 {
-    sprintf(menuText, "%s", scost.c_str());
+    snprintf(menuText, sizeof(menuText), "%s", scost.c_str());
     return menuText;
 }
 
@@ -1952,7 +1955,7 @@ ostream& MTGBlockCostRule::toString(ostream& out) const
 
 const string MTGBlockCostRule::getMenuText()
 {
-    sprintf(menuText, "%s", scost.c_str());
+    snprintf(menuText, sizeof(menuText), "%s", scost.c_str());
     return menuText;
 }
 
@@ -2393,6 +2396,21 @@ PermanentAbility(observer, _id)
     blockAbility = NULL;
 }
 
+//Every blocker goes, also one that could not block any more by now (tapped, or gone): asking it with toggleDefenser never ended
+static void sendBlockersBack(MTGCardInstance * attacker)
+{
+    while (attacker->blockers.size())
+    {
+        MTGCardInstance * blockingCard = attacker->blockers.front();
+        if (blockingCard->defenser == attacker)
+        {
+            blockingCard->setDefenser(NULL);
+            blockingCard->didblocked = 0;
+        }
+        attacker->blockers.remove(blockingCard); //nothing left to do, unless it was not really blocking this one
+    }
+}
+
 int MTGBlockRule::receiveEvent(WEvent *e)
 {
 
@@ -2475,12 +2493,7 @@ int MTGBlockRule::receiveEvent(WEvent *e)
             MTGCardInstance * card = z->cards[i];
             if (card->isAttacker() && card->has(Constants::MENACE) && card->blockers.size() < 2)
             {
-                while (card->blockers.size())
-                {
-                    MTGCardInstance * blockingCard = card->blockers.front();
-                    if(blockingCard->getNextOpponent() == card)
-                        blockingCard->toggleDefenser(NULL);
-                }
+                sendBlockersBack(card);
             }
          }
     }
@@ -2493,12 +2506,7 @@ int MTGBlockRule::receiveEvent(WEvent *e)
             MTGCardInstance * card = z->cards[i];
             if (card->isAttacker() && card->has(Constants::THREEBLOCKERS) && card->blockers.size() < 3)
             {
-                while (card->blockers.size())
-                {
-                    MTGCardInstance * blockingCard = card->blockers.front();
-                    if(blockingCard->getNextOpponent() == card)
-                        blockingCard->toggleDefenser(NULL);
-                }
+                sendBlockersBack(card);
             }
          }
     }
@@ -2957,7 +2965,8 @@ void HUDDisplay::Update(float dt)
 int HUDDisplay::addEvent(string s)
 {
     events.push_back(NEW HUDString(s, timestamp));
-    float width = f->GetStringWidth(s.c_str());
+    WFont * f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT); //not kept: the fonts can be loaded again
+    float width = f ? f->GetStringWidth(s.c_str()) : 0;
     if (width > maxWidth)
         maxWidth = width;
     return 1;
@@ -3001,6 +3010,9 @@ void HUDDisplay::Render()
     if (!events.size())
         return;
 
+    WFont * f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+    if (!f)
+        return;
     f->SetColor(ARGB(255,255,255,255));
 
     list<HUDString *>::reverse_iterator it;
@@ -3024,7 +3036,6 @@ PermanentAbility(observer, _id)
 {
     timestamp = 0;
     popdelay = 2;
-    f = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
     maxWidth = 0;
 }
 
@@ -3055,10 +3066,20 @@ PermanentAbility(observer, _id)
 }
 ;
 
+void MTGSoulbondRule::reach(CardRefs & refs)
+{
+    PermanentAbility::reach(refs);
+    for (size_t i = 0; i < soulbonders.size(); ++i)
+        refs.add(soulbonders[i]);
+}
+
 int MTGSoulbondRule::receiveEvent(WEvent * event)
 {
     if (event->type == WEvent::CHANGE_ZONE)
     {
+        for (size_t i = soulbonders.size(); i-- > 0;)
+            if (!game->isInPlay(soulbonders[i])) //it left; reach() kept it until now
+                soulbonders.erase(soulbonders.begin() + i);
         WEventZoneChange * e = (WEventZoneChange *) event;
         MTGCardInstance * card = e->card;
         if (!card || !card->isCreature()) return 0;
@@ -3371,8 +3392,11 @@ int MTGVampireRule::receiveEvent(WEvent * event)
             return 0;
 
         //sort and remove duplicates, we only want one event of a vampire damaging a card stored per victem.
-        std::sort(victims[card].begin(), victims[card].end());
-        victims[card].erase(std::unique(victims[card].begin(), victims[card].end()), victims[card].end());
+        vector<MTGCardInstance*> once;
+        for (size_t w = 0; w < victims[card].size(); ++w)
+            if (std::find(once.begin(), once.end(), victims[card][w]) == once.end())
+                once.push_back(victims[card][w]);
+        victims[card] = once;
 
         for(unsigned int w = 0;w < victims[card].size();w++)
         {
@@ -3832,6 +3856,7 @@ int MTGLegendRule::added(MTGCardInstance * card)
     }
     if(destroy)
     {
+        std::sort(oldCards.begin(), oldCards.end(), MTGCardInstance::isOlder);
         vector<MTGAbility*>selection;
         MultiAbility * multi = NEW MultiAbility(game, game->mLayers->actionLayer()->getMaxId(), card, card, NULL);
         for(unsigned int i = 0;i < oldCards.size();i++)
@@ -3911,6 +3936,7 @@ int MTGPlaneWalkerRule::added(MTGCardInstance * card)
     }
     if(destroy)
     {
+        std::sort(oldCards.begin(), oldCards.end(), MTGCardInstance::isOlder);
         vector<MTGAbility*>selection;
         MultiAbility * multi = NEW MultiAbility(game, game->mLayers->actionLayer()->getMaxId(), card, card, NULL);
         for(unsigned int i = 0;i < oldCards.size();i++)

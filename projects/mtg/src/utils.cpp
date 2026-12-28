@@ -249,13 +249,35 @@ string& rtrim(string& str)
     return str;
 }
 
+void toLower(std::string& s)
+{
+    // Most texts have no capital letters: those are left alone, still shared with the string they came from.
+    const std::string& read = s;
+    const size_t size = read.size();
+    size_t i = 0;
+    while (i < size && !(read[i] >= 'A' && read[i] <= 'Z'))
+        ++i;
+    if (i == size)
+        return;
+    for (char * c = &s[0]; i < size; ++i)
+        if (c[i] >= 'A' && c[i] <= 'Z')
+            c[i] += 'a' - 'A';
+}
+
 std::vector<std::string>& split(const std::string& s, char delim, std::vector<std::string>& elems)
 {
-    std::stringstream ss(s);
-    std::string item;
-    while (std::getline(ss, item, delim))
+    // (Through a stream it took many times longer. As there, nothing comes after a delimiter at the end.)
+    size_t start = 0;
+    while (start < s.size())
     {
-        elems.push_back(item);
+        const size_t end = s.find(delim, start);
+        if (end == std::string::npos)
+        {
+            elems.push_back(s.substr(start));
+            break;
+        }
+        elems.push_back(s.substr(start, end - start));
+        start = end + 1;
     }
     return elems;
 }

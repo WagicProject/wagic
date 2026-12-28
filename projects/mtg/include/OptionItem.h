@@ -203,6 +203,7 @@ protected:
     OptionThemeStyle * ts; ///< The current theme style.
     string author;  ///< The theme author
     bool bChecked;  ///< Whether or not the theme has been checked for metadata
+    string mLoaded; ///< The theme whose pictures are the ones in memory
 };
 
 /**

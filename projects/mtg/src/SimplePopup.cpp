@@ -201,6 +201,7 @@ void SimplePopup::Close()
 
 SimplePopup::~SimplePopup(void)
 {
+    mCount = 0; //there is no such object: see the constructor
     mTextFont = NULL;
     mDeckInformation = NULL;
 }

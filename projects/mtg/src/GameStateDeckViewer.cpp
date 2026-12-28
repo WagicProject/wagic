@@ -1558,9 +1558,9 @@ void GameStateDeckViewer::renderOnScreenMenu()
             {
                 sprintf(buffer, _("%.14s").c_str(), mStatsWrapper->aiDeckNames.at(i).c_str());
                 font->DrawString(buffer, posX + (i < 2 * AIsPerColumn ? leftTransition : rightTransition), posY);
-                sprintf(buffer, _("%i/%i").c_str(), mStatsWrapper->aiDeckStats.at(i)->victories, mStatsWrapper->aiDeckStats.at(i)->nbgames);
+                sprintf(buffer, _("%i/%i").c_str(), mStatsWrapper->aiDeckStats.at(i).victories, mStatsWrapper->aiDeckStats.at(i).nbgames);
                 font->DrawString(buffer, posX + (i < AIsPerColumn ? leftTransition : rightTransition) + 80, posY);
-                sprintf(buffer, _("%i%%").c_str(), mStatsWrapper->aiDeckStats.at(i)->percentVictories());
+                sprintf(buffer, _("%i%%").c_str(), mStatsWrapper->aiDeckStats.at(i).percentVictories());
                 font->DrawString(buffer, posX + (i < AIsPerColumn ? leftTransition : rightTransition) + 110, posY);
                 posY += 10;
                 if (((i + 1) % AIsPerColumn) == 0)

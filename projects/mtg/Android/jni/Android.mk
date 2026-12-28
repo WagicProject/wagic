@@ -42,6 +42,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/CardDisplay.cpp \
         $(MTG_PATH)/src/CardGui.cpp \
         $(MTG_PATH)/src/CardPrimitive.cpp \
+        $(MTG_PATH)/src/CardRefs.cpp \
         $(MTG_PATH)/src/CardSelector.cpp \
         $(MTG_PATH)/src/CardSelectorSingleton.cpp \
         $(MTG_PATH)/src/Counters.cpp \

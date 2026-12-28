@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "GameObserver.h"
+#include "CardRefs.h"
 #include "CardGui.h"
 #include "Damage.h"
 #include "Rules.h"
@@ -92,6 +93,10 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
 
 {
     ExtraRules = new MTGCardInstance[2]();
+    //the stand-in cards that carry the rules of a duel belong to this game: an ability of theirs that asks its card
+    //for the game (mana added by a rule of a story duel did) used to get nothing, and crashed
+    ExtraRules[0].setObserver(this);
+    ExtraRules[1].setObserver(this);
 
     mGameType = GAME_TYPE_CLASSIC;
     currentPlayer = NULL;
@@ -201,6 +206,7 @@ void GameObserver::nextGamePhase()
 
     Phase * cPhase = phaseRing->getCurrentPhase();
     mCurrentGamePhase = cPhase->id;
+    mLayers->stackLayer()->abilitiesInPhase = 0;
 
     if (MTG_PHASE_COMBATDAMAGE == mCurrentGamePhase)
         nextCombatStep();
@@ -231,6 +237,7 @@ void GameObserver::nextGamePhase()
         mLayers->actionLayer()->Update(0);
         currentPlayer->game->library->miracle = false;
         currentPlayer->opponent()->game->library->miracle = false;
+        CardRefs::pin(this);
         for (int i = 0; i < 2; i++)
         {
             //Cleanup of each player's gamezones
@@ -283,6 +290,8 @@ void GameObserver::nextGamePhase()
 
 int GameObserver::cancelCurrentAction()
 {
+    if (targetChooser && targetChooser->source && targetChooser->source == cardWaitingForTargets)
+        cardWaitingForTargets->forgetX(); //the player will choose X again
     SAFE_DELETE(targetChooser);
     return mLayers->actionLayer()->cancelCurrentAction();
 }
@@ -658,10 +667,11 @@ void GameObserver::gameStateBasedEffects()
             players[d]->snowManaW = 0;
 
         MTGGameZone * dzones[] = { players[d]->game->inPlay, players[d]->game->graveyard, players[d]->game->hand, players[d]->game->library, players[d]->game->exile, players[d]->game->stack, players[d]->game->commandzone, players[d]->game->sideboard, players[d]->game->reveal };
+        const bool nothingWaits = mLayers->stackLayer()->count(0, NOT_RESOLVED) == 0;
         for (int k = 0; k < 9; k++)
         {
             MTGGameZone * zone = dzones[k];
-            if (mLayers->stackLayer()->count(0, NOT_RESOLVED) == 0)
+            if (nothingWaits)
             {
                 for (int c = zone->nb_cards - 1; c >= 0; c--)
                 {
@@ -674,15 +684,17 @@ void GameObserver::gameStateBasedEffects()
             for (int w = 0; w < zone->nb_cards; w++)
             {
                 MTGCardInstance * card = zone->cards[w];
-                for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
+                if (card->has(Constants::DEVOID))
                 {
-                    if (card->has(Constants::DEVOID))
+                    for (int i = Constants::MTG_COLOR_GREEN; i <= Constants::MTG_COLOR_WHITE; ++i)
                     {
                         card->removeColor(i);
                     }
                 }
+                const bool inExile = isInExile(card) != 0;
+                const bool inGraveHandOrExile = inExile || isInGrave(card) || isInHand(card);
                 //clear prey
-                if(card && isInExile(card) && card->hauntedCard)
+                if(inExile && card->hauntedCard)
                 {
                     if(!isInPlay(card->hauntedCard)) 
                     {
@@ -690,13 +702,13 @@ void GameObserver::gameStateBasedEffects()
                     }
                 }
                 //reset alternate paid
-                if(card && (isInGrave(card)||isInHand(card)||isInExile(card)))
+                if(inGraveHandOrExile)
                 {
                     for (int i = 0; i < ManaCost::MANA_PAID_WITH_BESTOW +1; i++)
                         card->alternateCostPaid[i] = 0;
                 }
                 //test zone position
-                if(card && (isInGrave(card)||isInHand(card)||isInExile(card)))
+                if(inGraveHandOrExile)
                 {
                     card->zpos = w+1;
                 }
@@ -1272,6 +1284,8 @@ void GameObserver::Affinity()
                     }
                 }
                 ///////////////////////
+                if (!AffinityNeedsUpdate) //all that follows is only used when costs have to be worked out again: not the second time in a frame
+                    continue;
                 bool NewAffinityFound = false;
                 for (unsigned int na = 0; na < card->cardsAbilities.size(); na++)
                 {
@@ -1595,7 +1609,16 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
             toReturn = 1;
             break;
         }
-        if (targetChooser)
+        //an ability asks for its target while a card still waits for its own (the legend rule, when an Aura comes back at the same
+        //time): the click is for the ability, the one that is shown. It went to the card, and neither of them ever got its target
+        if (targetChooser && !mExtraPayment && mLayers->actionLayer()->getCurrentTargetChooser())
+        {
+            toReturn = card ? mLayers->actionLayer()->reactToClick(card) : mLayers->actionLayer()->reactToTargetClick(object);
+            break;
+        }
+        //the targets are chosen and a cost is asked for: this click pays. (It went to the targets again, and nothing could be paid)
+        const bool pays = targetChooser && mExtraPayment && card && card != cardWaitingForTargets && targetChooser->targetsReadyCheck() == TARGET_OK_FULL;
+        if (targetChooser && !pays)
         {
             int result;
             if (card)
@@ -1829,6 +1852,7 @@ int GameObserver::isInStack(MTGCardInstance * card)
 }
 void GameObserver::cleanupPhase()
 {
+    CardRefs::pin(this);
     currentPlayer->cleanupPhase();
     opponent()->cleanupPhase();
 }

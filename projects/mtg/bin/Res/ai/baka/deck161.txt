@@ -81,7 +81,7 @@ Thought Vessel (*) * 1
 Torment of Hailfire (*) * 1
 Tragic Slip (*) * 1
 Twilight Prophet (*) * 1
-Unlicenced Disintergration (*) * 1
+Unlicensed Disintegration (*) * 1
 Vicious Shadows (*) * 1
 Volcanic Vision (*) * 1
 Waste Not (*) * 1

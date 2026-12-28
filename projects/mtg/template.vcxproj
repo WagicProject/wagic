@@ -322,6 +322,7 @@
     <ClCompile Include="src\CardDisplay.cpp" />
     <ClCompile Include="src\CardGui.cpp" />
     <ClCompile Include="src\CardPrimitive.cpp" />
+    <ClCompile Include="src\CardRefs.cpp" />
     <ClCompile Include="src\CardSelector.cpp" />
     <ClCompile Include="src\CardSelectorSingleton.cpp" />
     <ClCompile Include="src\CarouselDeckView.cpp">
@@ -482,6 +483,7 @@
     <ClInclude Include="include\CardDisplay.h" />
     <ClInclude Include="include\CardGui.h" />
     <ClInclude Include="include\CardPrimitive.h" />
+    <ClInclude Include="include\CardRefs.h" />
     <ClInclude Include="include\CardSelector.h" />
     <ClInclude Include="include\CardSelectorSingleton.h" />
     <ClInclude Include="include\CarouselDeckView.h" />

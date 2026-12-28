@@ -175,6 +175,8 @@ WEventCreatureBlockerRank::WEventCreatureBlockerRank(MTGCardInstance * card, MTG
 WEventEngageManaExtra::WEventEngageManaExtra(int color, MTGCardInstance* card, ManaPool * destination) :
     WEvent(), color(color), card(card), destination(destination)
 {//controller snow
+    if (!card)
+        return; //mana that no card made
     if(color == 1 && card->controller()->getManaPool() == destination && card->hasType("snow"))
         card->controller()->snowManaG += 1;
     if(color == 2 && card->controller()->getManaPool() == destination && card->hasType("snow"))
@@ -204,6 +206,8 @@ WEventEngageManaExtra::WEventEngageManaExtra(int color, MTGCardInstance* card, M
 WEventEngageMana::WEventEngageMana(int color, MTGCardInstance* card, ManaPool * destination) :
     WEvent(), color(color), card(card), destination(destination)
 {//controller snow
+    if (!card)
+        return; //mana that no card made
     if(color == 1 && card->controller()->getManaPool() == destination && card->hasType("snow"))
         card->controller()->snowManaG += 1;
     if(color == 2 && card->controller()->getManaPool() == destination && card->hasType("snow"))

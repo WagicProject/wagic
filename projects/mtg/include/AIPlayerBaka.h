@@ -74,6 +74,8 @@ class AIPlayerBaka: public AIPlayer{
     virtual int interruptIfICan();
     virtual int chooseAttackers();
     virtual int chooseBlockers();
+    enum { kMostActsInAStep = 60 };
+    int mActsTurn, mActsPhase, mActs; //how many things were done in this step of this turn
     virtual int canFirstStrikeKill(MTGCardInstance * card, MTGCardInstance *ennemy);
     virtual int effectBadOrGood(MTGCardInstance * card, int mode = MODE_PUTINTOPLAY, TargetChooser * tc = NULL);
     virtual bool shouldAIForceAttack(MTGCardInstance* card, bool globalAttack);
@@ -110,6 +112,8 @@ class AIPlayerBaka: public AIPlayer{
     virtual bool payTheManaCost(ManaCost * cost, int anytypeofmana, MTGCardInstance * card = NULL,vector<MTGAbility*> gotPayment = vector<MTGAbility*>());
     virtual int getCreaturesInfo(Player * player, int neededInfo = INFO_NBCREATURES , int untapMode = 0, int canAttack = 0);
     virtual ManaCost * getPotentialMana(MTGCardInstance * card = NULL);
+    vector<MTGAbility*> exactPayment(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana);
+    void rankAbility(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana, RankingContainer& ranking);
     virtual int selectAbility();
     virtual int doAbility(MTGAbility * Specific = NULL, MTGCardInstance * withCard = NULL);
 

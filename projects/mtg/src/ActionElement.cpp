@@ -1,6 +1,8 @@
 #include "PrecompiledHeader.h"
 
 #include "ActionElement.h"
+#include "CardRefs.h"
+#include "TargetChooser.h"
 #include "MTGCardInstance.h"
 #include "Targetable.h"
 #include "TargetChooser.h"
@@ -43,4 +45,9 @@ int ActionElement::reactToTargetClick(Targetable * object)
     if (MTGCardInstance * cObject = dynamic_cast<MTGCardInstance *>(object))
         return reactToClick(cObject);
     return 0;
+}
+
+void ActionElement::reach(CardRefs & refs)
+{
+    refs.add(tc);
 }

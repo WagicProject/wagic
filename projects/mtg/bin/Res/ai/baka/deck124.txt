@@ -1,81 +1,84 @@
 #NAME:Belbe Commander
+#DESC:A mechnically augmented elf,
+#DESC:Belbe became the unwitting
+#DESC:puppet of Phyrexia
+#DESC:
 #DESC:Deck by apparently (tappedout.net)
 #DESC:Refined for Wagic by Bob
 #HINT:castpriority(commander,*)
-Ancient Stone Idol
-Apex Devastator
-Archetype of Endurance
-Artisan of Kozilek
-Bane of Bala Ged
-Beacon of Unrest
-Bellowing Tanglewurm
-Cabal Conditioning
-Caller of the Pack
-Colossus of Akros
-Command Tower
-Conduit of Ruin
-Copper Myr
-Court of Ambition
-Cultivate
-Dread Defiler
-Eldrazi Conscription
-Exsanguinate
-Farseek
-Fierce Empath
-Forest (4ED) *4
-Forest (NEO) *4
-Forest (ONE) *4
-Forest (SNC) *4
-Garruk's Uprising
-Gilanra, Caller of Wirewood
-God-Pharaoh's Statue
-Grave Betrayal
-Helm of the Host
-Hooded Blightfang
-Horizon Stone
-In Garruk's Wake
-Josu Vess, Lich Knight
-Kodama's Reach (CMD)
-Leaden Myr
-Leechridden Swamp
-Lim-Dul's Hex
-Loxodon Warhammer (10E)
-Loyal Subordinate
-Mardu Shadowspear
-Mirror Shield
-Night Market Lookout
-Oblivion Sower
-Pathrazer of Ulamog
-Phyrexian Juggernaut
-Phyrexian Triniform
-Plague Spitter
-Planar Bridge
-Platinum Emperion
-Polyraptor
-Pulse Tracker
-Rampant Growth
-Return of the Wildspeaker
-Sanctum of Stone Fangs
-Sandstone Oracle
-Sandwurm Convergence
-Skull Storm
-Skyclave Relic
-Sol Ring
-Staff of Nin
-Swamp (ONE) *4
-Swamp (NEO) *4
-Swamp (SNC) *4
-Swamp (4ED) *3
-The Immortal Sun
-Thornbow Archer
-Thought Vessel
-Three Visits
-Thunderfoot Baloth
-Torment of Hailfire
-Ulamog's Crusher
-Undergrowth Stadium
-Urborg, Tomb of Yawgmoth
-Vicious Conquistador
-Yavimaya, Cradle of Growth
-Zendikar Resurgent
+Ancient Stone Idol (PZ2) * 1
+Apex Devastator (CMR) * 1
+Archetype of Endurance (BNG) * 1
+Artisan of Kozilek (PRM) * 1
+Bane of Bala Ged (BFZ) * 1
+Beacon of Unrest (5DN) * 1
+Bellowing Tanglewurm (SOM) * 1
+Cabal Conditioning (SCG) * 1
+Caller of the Pack (PZ1) * 1
+Colossus of Akros (THS) * 1
+Command Tower (PRM) * 1
+Conduit of Ruin (BFZ) * 1
+Copper Myr (MRD) * 1
+Court of Ambition (CMR) * 1
+Cultivate (PRM) * 1
+Dread Defiler (PRM) * 1
+Eldrazi Conscription (ROF) * 1
+Exsanguinate (SOM) * 1
+Farseek (PRM) * 1
+Fierce Empath (SCG) * 1
+Forest (4ED) * 4
+Forest (NEO) * 4
+Forest (ONE) * 4
+Forest (SNC) * 4
+Garruk's Uprising (M21) * 1
+Gilanra, Caller of Wirewood (CMR) * 1
+God-Pharaoh's Statue (WAR) * 1
+Grave Betrayal (RTR) * 1
+Helm of the Host (DOM) * 1
+Hooded Blightfang (M21) * 1
+Horizon Stone (CMR) * 1
+In Garruk's Wake (PRM) * 1
+Josu Vess, Lich Knight (DOM) * 1
+Kodama's Reach (CMD) * 1
+Leaden Myr (MRD) * 1
+Leechridden Swamp (SHM) * 1
+Loxodon Warhammer (10E) * 1
+Loyal Subordinate (PZ2) * 1
+Mardu Shadowspear (PRM) * 1
+Mirror Shield (THB) * 1
+Night Market Lookout (KLR) * 1
+Oblivion Sower (PRM) * 1
+Pathrazer of Ulamog (PRM) * 1
+Phyrexian Juggernaut (TD2) * 1
+Phyrexian Triniform (CMR) * 1
+Plague Spitter (INV) * 1
+Planar Bridge (KLR) * 1
+Platinum Emperion (SOM) * 1
+Polyraptor (RIX) * 1
+Pulse Tracker (WWK) * 1
+Rampant Growth (MIR) * 1
+Return of the Wildspeaker (FLD) * 1
+Sanctum of Stone Fangs (M21) * 1
+Sandstone Oracle (PZ1) * 1
+Sandwurm Convergence (AKH) * 1
+Skull Storm (PZ2) * 1
+Skyclave Relic (ZNR) * 1
+Sol Ring (LEA) * 1
+Staff of Nin (PRM) * 1
+Swamp (ONE) * 4
+Swamp (NEO) * 4
+Swamp (SNC) * 4
+Swamp (4ED) * 4
+The Immortal Sun (RIX) * 1
+Thornbow Archer (MB1) * 1
+Thought Vessel (PZ1) * 1
+Three Visits (PTK) * 1
+Thunderfoot Baloth (C14) * 1
+Torment of Hailfire (MB1) * 1
+Ulamog's Crusher (ROE) * 1
+Undergrowth Stadium (CMR) * 1
+Urborg, Tomb of Yawgmoth (PLC) * 1
+Vicious Conquistador (XLN) * 1
+Yavimaya, Cradle of Growth (MH2) * 1
+Zendikar Resurgent (PLIST) * 1
 #CMD:Belbe, Corrupted Observer (*) *1
