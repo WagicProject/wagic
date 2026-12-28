@@ -136,6 +136,8 @@ void GameStateOptions::Start()
     WDecoEnum * oKickerPay = NEW WDecoEnum(NEW OptionInteger(Options::KICKERPAYMENT, "Kicker Cost", Constants::KICKER_CHOICE, 1,
         Constants::KICKER_ALWAYS, "", Constants::KICKER_ALWAYS));
     optionsList->Add(oKickerPay);
+
+    optionsList->Add(NEW OptionInteger(Options::DISABLEAUTOMANA, "Tap Lands By Hand"));
 #ifndef IOS
     optionsList = NEW WGuiKeyBinder("Key Bindings", this);
     optionsTabs->Add(optionsList);

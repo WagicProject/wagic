@@ -1,0 +1,22 @@
+#Automatic mana: the elves are free to attack
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:grizzly bears
+inplay:llanowar elves,forest,snow-covered forest
+[PLAYER2]
+[DO]
+automana
+grizzly bears
+goto attackers
+llanowar elves
+choice 0
+eot
+[ASSERT]
+UNTAP
+[PLAYER1]
+inplay:llanowar elves,forest,snow-covered forest,grizzly bears
+manapool:{0}
+[PLAYER2]
+life:19
+[END]

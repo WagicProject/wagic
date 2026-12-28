@@ -36,6 +36,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/AIMomirPlayer.cpp \
         $(MTG_PATH)/src/AIPlayer.cpp \
         $(MTG_PATH)/src/AIPlayerBaka.cpp \
+        $(MTG_PATH)/src/AIPlayerBakaB.cpp \
         $(MTG_PATH)/src/AIStats.cpp \
         $(MTG_PATH)/src/AllAbilities.cpp \
         $(MTG_PATH)/src/CardDescriptor.cpp \
@@ -120,6 +121,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/TargetChooser.cpp \
         $(MTG_PATH)/src/TargetsList.cpp \
         $(MTG_PATH)/src/Tasks.cpp \
+        $(MTG_PATH)/src/Closest.cpp \
         $(MTG_PATH)/src/TestSuiteAI.cpp \
         $(MTG_PATH)/src/TextScroller.cpp \
         $(MTG_PATH)/src/ThisDescriptor.cpp \
@@ -137,6 +139,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/WParsedInt.cpp \
         $(MTG_PATH)/src/WResourceManager.cpp \
         $(MTG_PATH)/src/DeckView.cpp \
+        $(MTG_PATH)/src/AutoMana.cpp \
         $(MTG_PATH)/src/CarouselDeckView.cpp \
         $(MTG_PATH)/src/GridDeckView.cpp \
         $(JGE_PATH)/src/SDLmain.cpp \

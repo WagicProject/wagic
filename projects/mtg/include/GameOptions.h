@@ -63,6 +63,7 @@ public:
         KICKERPAYMENT,
         ECON_DIFFICULTY,
         TRANSITIONS,
+        DISABLEAUTOMANA,
         GUI_STYLE,
         INTERRUPT_SECONDS,
         KEY_BINDINGS,

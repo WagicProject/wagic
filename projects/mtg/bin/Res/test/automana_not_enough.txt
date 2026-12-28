@@ -1,0 +1,19 @@
+#Automatic mana: nothing happens if the spell can not be paid, the goblin can still use the mountain
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:grizzly bears,raging goblin
+inplay:mountain,snow-covered mountain
+[PLAYER2]
+[DO]
+automana
+grizzly bears
+raging goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:grizzly bears
+inplay:mountain,snow-covered mountain,raging goblin
+manapool:{0}
+[PLAYER2]
+[END]

@@ -1,0 +1,26 @@
+#Automatic mana: pays 3 for Mana Leak
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:grizzly bears
+inplay:forest,snow-covered forest,mountain,snow-covered mountain,badlands
+[PLAYER2]
+hand:mana leak
+manapool:{U}{U}
+[DO]
+automana
+grizzly bears
+no
+yes
+mana leak
+grizzly bears
+endinterruption
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:forest,snow-covered forest,mountain,snow-covered mountain,badlands,grizzly bears
+manapool:{0}
+[PLAYER2]
+graveyard:mana leak
+[END]

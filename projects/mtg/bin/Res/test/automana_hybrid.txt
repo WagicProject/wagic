@@ -1,0 +1,17 @@
+#Automatic mana: hybrid symbols
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:boggart ram-gang
+inplay:mountain,forest,snow-covered forest
+[PLAYER2]
+[DO]
+automana
+boggart ram-gang
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:mountain,forest,snow-covered forest,boggart ram-gang
+manapool:{0}
+[PLAYER2]
+[END]

@@ -1,0 +1,21 @@
+#Automatic mana: pays for the abilities of creatures, but a click in the attack phase only attacks
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:shivan dragon,mountain,snow-covered mountain,badlands
+[PLAYER2]
+[DO]
+automana
+shivan dragon
+shivan dragon
+goto attackers
+shivan dragon
+eot
+[ASSERT]
+UNTAP
+[PLAYER1]
+inplay:shivan dragon,mountain,snow-covered mountain,badlands
+manapool:{0}
+[PLAYER2]
+life:13
+[END]

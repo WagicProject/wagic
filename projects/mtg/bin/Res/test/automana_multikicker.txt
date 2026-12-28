@@ -1,0 +1,22 @@
+#Automatic mana: a kicker that can be repeated is paid as many times as possible
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:apex hawks
+inplay:fervor,plains,snow-covered plains,savannah,scrubland,tundra,forest,plateau
+[PLAYER2]
+[DO]
+automana
+apex hawks
+choice 1
+goto attackers
+apex hawks
+eot
+[ASSERT]
+UNTAP
+[PLAYER1]
+inplay:fervor,plains,snow-covered plains,savannah,scrubland,tundra,forest,plateau,apex hawks
+manapool:{0}
+[PLAYER2]
+life:16
+[END]

@@ -61,6 +61,7 @@ public:
     int cycledCount;
     int handmodifier;
     int mulliganCount; // London mulligan: mulligans taken so far this game
+    bool testAutoMana; // the test suite pays by hand, unless a test asks for it
     int mulliganCardsToBottom; // cards still to put on the bottom of the library after the last mulligan
     int snowManaG;
     int snowManaR;

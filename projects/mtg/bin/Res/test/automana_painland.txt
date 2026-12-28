@@ -1,0 +1,18 @@
+#Automatic mana: Shivan Reef is the only one that can give blue mana
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:merfolk of the pearl trident
+inplay:mountain,shivan reef
+[PLAYER2]
+[DO]
+automana
+merfolk of the pearl trident
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:mountain,shivan reef,merfolk of the pearl trident
+manapool:{0}
+life:19
+[PLAYER2]
+[END]

@@ -1,0 +1,18 @@
+#Automatic mana: sources with more mana are used when none of it is wasted
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:hill giant,raging goblin
+inplay:mountain,snow-covered mountain,badlands,sol ring
+[PLAYER2]
+[DO]
+automana
+hill giant
+raging goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:mountain,snow-covered mountain,badlands,sol ring,hill giant,raging goblin
+manapool:{0}
+[PLAYER2]
+[END]

@@ -1,0 +1,20 @@
+#Automatic mana: what the player already tapped is used first
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:grizzly bears,raging goblin
+inplay:mountain,snow-covered mountain,forest
+manapool:{G}
+[PLAYER2]
+[DO]
+automana
+mountain
+grizzly bears
+raging goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:mountain,snow-covered mountain,forest,grizzly bears,raging goblin
+manapool:{0}
+[PLAYER2]
+[END]
