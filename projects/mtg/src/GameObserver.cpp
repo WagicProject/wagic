@@ -92,6 +92,10 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
 
 {
     ExtraRules = new MTGCardInstance[2]();
+    //the stand-in cards that carry the rules of a duel belong to this game: an ability of theirs that asks its card
+    //for the game (mana added by a rule of a story duel did) used to get nothing, and crashed
+    ExtraRules[0].setObserver(this);
+    ExtraRules[1].setObserver(this);
 
     mGameType = GAME_TYPE_CLASSIC;
     currentPlayer = NULL;

@@ -165,6 +165,7 @@ void filesystem::unuse(izfstream & File)
         zbuffer * buffer = static_cast<zbuffer *>(File.rdbuf());
         if (buffer)
             buffer->unuse();
+        File.rdbuf(NULL); //the pool may delete the buffer any time from now
     }
 }
 

@@ -925,9 +925,10 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
     database = _allcards;
     filename = config_file;
     size_t slash = filename.find_last_of("/");
+    const bool isCollection = filename.substr(slash + 1) == PLAYER_COLLECTION;
     size_t dot = filename.find(".");
     meta_name = filename.substr(slash + 1, dot - slash - 1);
-    meta_id = atoi(meta_name.substr(4).c_str());
+    meta_id = meta_name.size() > 4 ? atoi(meta_name.substr(4).c_str()) : 0; //deck12
     std::string contents;
     if (JFileSystem::GetInstance()->readIntoString(config_file, contents))
     {
@@ -982,7 +983,7 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
                         int numberOfCopies = 1;
                         size_t found = s.find(" *");
                         if (found != string::npos){
-                            numberOfCopies = atoi(s.substr(found + 2).c_str());
+                            numberOfCopies = MIN(atoi(s.substr(found + 2).c_str()), 250); //more is a damaged file
                             s = s.substr(0, found);
                         }
                         MTGCard * card = database->getCardByName(s);
@@ -1010,6 +1011,7 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
                     while (it != s.end() && std::isdigit(*it)) ++it;
                     if(!s.empty() && it == s.end()){
                         MTGCard * newcard = database->getCardById(atoi(s.c_str()));
+                        if (!newcard) continue; //a card of a set that is not on this device
                         if(!CommandZone.size() && newcard->data->hasType("Legendary") && (newcard->data->hasType("Creature") || newcard->data->basicAbilities[Constants::CANBECOMMANDER] || newcard->data->hasType("Background"))) // If no commander has been added you can add one.
                             CommandZone.push_back(s);
                         else if(CommandZone.size() == 1 && newcard->data->hasType("Legendary") && (newcard->data->hasType("Creature") || newcard->data->basicAbilities[Constants::CANBECOMMANDER])){ // If a commander has been added you can add a new one just if both have partner ability of if one can choose a Background.
@@ -1098,7 +1100,8 @@ MTGDeck::MTGDeck(const string& config_file, MTGAllCards * _allcards, int meta_on
             size_t found = s.find(" *");
             if (found != string::npos)
             {
-                numberOfCopies = atoi(s.substr(found + 2).c_str());
+                //More is a damaged file: the memory, or the player's patience, ends before the cards do
+                numberOfCopies = MIN(atoi(s.substr(found + 2).c_str()), isCollection ? 99999 : 250);
                 s = s.substr(0, found);
             }
             size_t diff = s.find("toggledifficulty:");

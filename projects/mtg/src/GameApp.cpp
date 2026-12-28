@@ -405,6 +405,14 @@ void GameApp::Update()
     }
     if (mNextState != NULL)
     {
+        if (mCurrentState != NULL && mCurrentState == mGameStates[GAME_STATE_TRANSITION])
+        {
+            //the screen under the fade left at once: the fade goes too, or no other could ever begin
+            TransitionBase * fade = (TransitionBase *) mCurrentState;
+            SetCurrentState(fade->from);
+            fade->from = NULL; //ended below
+            SAFE_DELETE(mGameStates[GAME_STATE_TRANSITION]);
+        }
         if (mCurrentState != NULL)
             mCurrentState->End();
 
@@ -517,7 +525,17 @@ void GameApp::DoTransition(int trans, int tostate, float dur, bool animonly)
     {
         tb = (TransitionBase*) mGameStates[GAME_STATE_TRANSITION];
         if (toState)
+        {
             tb->to = toState; //Additional calls to transition merely update the destination.
+            if (tb->bAnimationOnly)
+            {
+                //A screen that is still fading in was left already. That fade goes nowhere: the way out was forgotten, and the
+                //screen, which believed itself on its way, took no button any more. Now it turns round into a fade out
+                tb->bAnimationOnly = false;
+                tb->mElapsed = MAX(0.0f, tb->mDuration - tb->mElapsed);
+                ((TransitionFade*) tb)->mReversed = false;
+            }
+        }
         return;
     }
 
@@ -560,8 +578,10 @@ void GameApp::playMusic(string filename, bool loop)
         return;
 
 #if !defined (PSP)
-    if(!WResourceManager::Instance()->ssLoadMusic(filename.c_str()))
+    JMusic * found = WResourceManager::Instance()->ssLoadMusic(filename.c_str());
+    if(!found)
         return; // Added to avoid opening not existing file.
+    delete found; //it is loaded again below
 #endif
 
     if (music)
