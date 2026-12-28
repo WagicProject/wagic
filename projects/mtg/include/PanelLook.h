@@ -15,6 +15,7 @@
 /** How the new screens look: dark panels with gold writing on the game's background */
 namespace PanelLook
 {
+    const float kCenter = SCREEN_WIDTH_F / 2;
     const float kHintY = 254;
 
     inline PIXEL_TYPE gold(int alpha = 255)
@@ -77,6 +78,11 @@ namespace PanelLook
         }
         if (shade > 0)
             r->FillRect(0, 0, SCREEN_WIDTH_F, SCREEN_HEIGHT_F, SCREEN_COLOR(shade, 0, 0, 0));
+    }
+
+    inline void renderBackground(int shade)
+    {
+        renderParchment(shade);
     }
 
     //A text on as many lines as it needs, not lower than maxY. Returns the y after it

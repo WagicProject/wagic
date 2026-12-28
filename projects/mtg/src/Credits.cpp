@@ -1,7 +1,10 @@
 #include "PrecompiledHeader.h"
 
+#include "Challenges.h"
 #include "Credits.h"
+#include "PanelLook.h"
 #include "GameApp.h"
+#include "WonDeck.h"
 #include "PlayerData.h"
 #include "DeckStats.h"
 #include "Translate.h"
@@ -9,6 +12,7 @@
 #include "GameObserver.h"
 #include "GameStateShop.h"
 #include "AIPlayer.h"
+#include "AIPlayerUrza.h"
 #include "TrophyPage.h"
 #include "ThisDescriptor.h"
 
@@ -19,6 +23,17 @@ namespace
     {
         GameOptionAward * award = dynamic_cast<GameOptionAward*> (&options[option]);
         return award && award->won();
+    }
+
+    //A deck with too few cards ends the duel before anything happens. Urza can also win on the very first turn
+    bool wasPlayed(GameObserver * game)
+    {
+        if (game->turn)
+            return true;
+        for (size_t i = 0; i < game->players.size(); ++i)
+            if (game->players[i]->game->battlefield->nb_cards || game->players[i]->game->graveyard->nb_cards)
+                return true;
+        return false;
     }
 
     bool isOpen(const string& option)
@@ -162,16 +177,26 @@ void Unlockable::Destroy()
     unlockables.clear();
 }
 
-CreditBonus::CreditBonus(int _value, string _text)
+CreditBonus::CreditBonus(int _value, string _text, bool challenge)
+    : completedChallenge(challenge)
 {
     value = _value;
     text = _text;
 }
 
-void CreditBonus::Render(float x, float y, WFont * font)
+void CreditBonus::Render(float x, float y, WFont * font, float part)
 {
     char buffer[512];
-    sprintf(buffer, "%s: %i", text.c_str(), value);
+    const int earned = (int)(value * part + 0.5f);
+    if (completedChallenge)
+    {
+        snprintf(buffer, sizeof(buffer), "+$%i", earned);
+        PanelLook::write(PanelLook::with(_("Challenge completed  |  %s"), text), x, y, 1.f,
+                         PanelLook::gold(), JGETEXT_LEFT, 354);
+        PanelLook::write(buffer, SCREEN_WIDTH_F-12, y, 1.f, PanelLook::gold(), JGETEXT_RIGHT);
+        return;
+    }
+    snprintf(buffer, sizeof(buffer), "%s: %i", text.c_str(), earned);
     font->DrawString(buffer, x, y);
 }
 
@@ -180,6 +205,15 @@ static std::string kBgFile = "";
 Credits::Credits()
 {
     unlocked = -1;
+    value = 0;
+    gameLength = 0;
+    showMsg = 0;
+#ifdef PSP
+    mSymbol = -1;
+    mFirstLine = 0;
+    mRevealAge = 0;
+    mCheckedRewards = mChoiceDue = false;
+#endif
     p1 = NULL;
     p2 = NULL;
     observer = NULL;
@@ -190,6 +224,100 @@ Credits::Credits()
      mGamesPlayed=0;
      mMatchesWon=0;
      mMatchesPlayed=0;
+    mCountTime = 0;
+    mCoinsHeard = 0;
+    mCounted = false;
+}
+
+//The winnings are counted out: one line after the other, each number running up while its coins fall. The more a line
+//is worth, the more coins it takes; a large sum ends in a rain of coins.
+namespace
+{
+    const float kCoinEvery = 0.12f; //three sounds at most are mixed on the PSP: the coins are short, and this far apart
+    const float kBetweenLines = 0.2f;
+    const float kCountDelay = 0.5f;
+    const int kRainFrom = 1000;
+    const char * const kCoinSounds[] = { "coin.wav", "coin_2.wav", "coin_3.wav", "coin_4.wav", "coin_5.wav" };
+
+    int coinsFor(int value)
+    {
+        return std::max(2, std::min(10, 2 + value / 110));
+    }
+}
+
+int Credits::countedLines() const
+{
+    return bonus.size() ? (int) bonus.size() : 1;
+}
+
+//How much of a line has been counted, from 0 (not begun: the line is not shown yet) to 1
+float Credits::countedPart(int line, float * start, int * coins) const
+{
+    float begin = kCountDelay;
+    int nb = 0;
+    for (int i = 0; i <= line; ++i)
+    {
+        if (i) begin += nb * kCoinEvery + kBetweenLines;
+        nb = coinsFor(bonus.size() ? bonus[i]->value : value);
+    }
+    if (start) *start = begin;
+    if (coins) *coins = nb;
+    if (mCounted) return 1;
+    if (mCountTime < begin) return 0;
+    return std::min(1.0f, (mCountTime - begin + kCoinEvery * 0.5f) / (nb * kCoinEvery));
+}
+
+bool Credits::counting() const
+{
+    return !mCounted && value > 0 && p1 && observer && wasPlayed(observer) && !p1->isAI();
+}
+
+void Credits::finishCounting()
+{
+    mCounted = true;
+}
+
+void Credits::Update(float dt)
+{
+#ifdef PSP
+    if (!mCheckedRewards)
+    {
+        mCheckedRewards = true;
+        mChoiceDue = UnlockProgress::setChoiceDue();
+        if (progress.unlockedSet >= 0) revealSet(progress.unlockedSet);
+    }
+    if (!counting())
+    {
+        if (mRevealAge == 0 && progress.unlockedDeck && options[Options::SFXVOLUME].number > 0)
+            WResourceManager::Instance()->PlaySample("bonus.wav");
+        mRevealAge += std::min(dt, 0.05f);
+    }
+#endif
+    if (!counting()) return;
+    const float before = mCountTime;
+    mCountTime += std::min(dt, 0.05f);
+    const bool sound = options[Options::SFXVOLUME].number > 0;
+    float start = 0;
+    int coins = 0;
+    for (int line = 0; line < countedLines(); ++line)
+    {
+        countedPart(line, &start, &coins);
+        for (int i = 0; i < coins; ++i)
+        {
+            const float at = start + i * kCoinEvery;
+            if (at >= before && at < mCountTime)
+            {
+                //each coin of a line a little higher than the one before
+                if (sound) WResourceManager::Instance()->PlaySample(kCoinSounds[mCoinsHeard % 5]);
+                ++mCoinsHeard;
+            }
+        }
+    }
+    if (mCountTime >= start + coins * kCoinEvery + 0.25f)
+    {
+        mCounted = true;
+        if (sound && value >= kRainFrom) WResourceManager::Instance()->PlaySample("coins.wav");
+    }
 }
 
 Credits::~Credits()
@@ -201,9 +329,9 @@ Credits::~Credits()
     kBgFile = ""; //Reset the chosen background.
 }
 
-void Credits::compute(GameObserver* g, GameApp * _app)
+void Credits::compute(GameObserver* g, GameApp * _app, ChallengeList * challenges)
 {
-    if (!g->turn)
+    if (!wasPlayed(g))
         return;
     p1 = g->players[0];
     p2 = g->players[1];
@@ -215,7 +343,25 @@ void Credits::compute(GameObserver* g, GameApp * _app)
     if (p1->isAI())
         return;
 
+    progress = UnlockProgress::duelEnded(g->didWin(p1) != 0, p2, _app->gameType);
+
     PlayerData * playerdata = NEW PlayerData(MTGCollection());
+    if (progress.unlockedDeck)
+        progress.copiedCards = giveCopyOf(p2->deckFile, playerdata);
+    vector<Challenge> finished;
+    if (challenges && p2->isAI())
+    {
+        const int shown = challenges->shown(g);
+        if (shown >= 0)
+            challengeNote = challenges->all[shown].counts() ? challenges->all[shown].progress(g) : _("Challenge: ") + challenges->all[shown].result(g, g->didWin(p1) != 0);
+        finished = challenges->finish(g, g->didWin(p1) != 0);
+        if (finished.size())
+        {
+            challengeNote = "";
+            challenges->fill(CardFacts(playerdata->collection));
+        }
+        challenges->save();
+    }
     if (p2->isAI() && g->didWin(p1))
     {
         gameLength = time(0) - g->startedAt;
@@ -231,7 +377,7 @@ void Credits::compute(GameObserver* g, GameApp * _app)
 
         if (p1->life == 1)
         {
-            CreditBonus * b = NEW CreditBonus(111, _("'Live dangerously and you live right' Bonus"));
+            CreditBonus * b = NEW CreditBonus(111, _("Last life point"));
             bonus.push_back(b);
         }
 
@@ -242,31 +388,31 @@ void Credits::compute(GameObserver* g, GameApp * _app)
             diff = 10000;
         if (diff)
         {
-            CreditBonus * b = NEW CreditBonus(diff, _("Life Delta Bonus"));
+            CreditBonus * b = NEW CreditBonus(diff, _("Life bonus"));
             bonus.push_back(b);
         }
 
         if (p1->game->hand->nb_cards == 0)
         {
-            CreditBonus * b = NEW CreditBonus(100, _("'Limited Resources' Bonus"));
+            CreditBonus * b = NEW CreditBonus(100, _("Limited Resources"));
             bonus.push_back(b);
         }
         
         if (p1->game->hand->nb_cards > 7)
         {
-            CreditBonus * b = NEW CreditBonus(150, _("'Arcane Encyclopedia' Bonus"));
+            CreditBonus * b = NEW CreditBonus(150, _("Arcane Encyclopedia"));
             bonus.push_back(b);
         }
 
         if (p1->game->hand->nb_cards == 7)
         {
-            CreditBonus * b = NEW CreditBonus(77, _("'Library of Alexandria' Bonus"));
+            CreditBonus * b = NEW CreditBonus(77, _("Library of Alexandria"));
             bonus.push_back(b);
         }
 
         if (p1->game->library->nb_cards == 0)
         {
-            CreditBonus * b = NEW CreditBonus(391, _("'Decree of Theophilus' Bonus"));
+            CreditBonus * b = NEW CreditBonus(391, _("Decree of Theophilus"));
             bonus.push_back(b);
         }
 
@@ -278,27 +424,36 @@ void Credits::compute(GameObserver* g, GameApp * _app)
 
         if (g->turn < 15)
         {
-            CreditBonus * b = NEW CreditBonus((20 - g->turn) * 17, _("'Fast and Furious' Bonus"));
+            CreditBonus * b = NEW CreditBonus((20 - g->turn) * 17, _("Fast and Furious"));
             bonus.push_back(b);
         }
 
         GameOptionAward * goa = NULL;
-        // <Tasks handling>
-        vector<Task*> finishedTasks;
-        playerdata->taskList->getDoneTasks(g, _app, &finishedTasks);
+        for (size_t i = 0; i < finished.size(); ++i)
+            bonus.insert(bonus.begin() + i, NEW CreditBonus(finished[i].reward(), finished[i].text(), true));
 
-        char buffer[512];
-
-        for (vector<Task*>::iterator it = finishedTasks.begin(); it != finishedTasks.end(); it++)
+        //New sets and opponents are not a matter of luck any more: see UnlockProgress
+        if (unlocked == -1 && progress.unlockedDeck)
         {
-            sprintf(buffer, _("Task: %s").c_str(), (*it)->getShortDesc().c_str());
-            CreditBonus * b = NEW CreditBonus((*it)->getReward(), buffer);
-            bonus.push_back(b);
-            playerdata->taskList->removeTask(*it);
+            unlocked = 1;
+            unlockedTextureName = "ai_unlocked.png";
+            unlockedString = progress.unlockedDeckName;
+            if (progress.unlockedSetName.size())
+                unlockedString += _("  and the set  ") + progress.unlockedSetName;
+#ifndef PSP
+            if (options[Options::SFXVOLUME].number > 0)
+                WResourceManager::Instance()->PlaySample("bonus.wav");
+#endif
         }
-        // </Tasks handling>
-
         const string trophy = giveTrophies();
+        if (unlocked == -1 && trophy.size() && trophy == TrophyPage::nameOf("aw_urza"))
+        {
+            //nothing else is worth telling now
+            unlocked = 1;
+            unlockedString = mTrophy = trophy;
+            if (options[Options::SFXVOLUME].number > 0)
+                WResourceManager::Instance()->PlaySample("bonus.wav");
+        }
         if (unlocked == -1)
         {
             DeckStats * stats = DeckStats::GetInstance();
@@ -317,6 +472,7 @@ void Credits::compute(GameObserver* g, GameApp * _app)
                     const bool wasOpen = isOpen(award->getValue("id"));
                     if (award->tryToUnlock(g))
                     {
+                        noteTrophy(award->getValue("id"), wasOpen);
                         unlocked = 1;
                         unlockedString = wasOpen ? TrophyPage::nameOf(award->getValue("id")) : award->getValue("unlock_text");
                         unlockedTextureName = wasOpen ? "" : award->getValue("unlock_img");
@@ -345,26 +501,13 @@ void Credits::compute(GameObserver* g, GameApp * _app)
                     goa = (GameOptionAward*) &options[Options::RANDOMDECK_MODE_UNLOCKED];
                     goa->giveAward();
                 }
-                else if ((unlocked = unlockRandomSet()))
-                {
-                    unlockedTextureName = "set_unlocked.png";
-                    MTGSetInfo * si = setlist.getInfo(unlocked - 1);
-                    if (si)
-                        unlockedString = si->getName(); //Show the set's pretty name for unlocks.
-                }
-                else if ((unlocked = IsMoreAIDecksUnlocked(stats)))
-                {
-                    options[Options::AIDECKS_UNLOCKED].number += 10;
-                    options.save();
-                    unlockedTextureName = "ai_unlocked.png";
-                }
             }
 
             if (!unlocked && trophy.size())
             {
                 unlocked = 1;
                 unlockedTextureName = "";
-                unlockedString = trophy;
+                unlockedString = mTrophy = trophy;
             }
 
             if (unlocked && options[Options::SFXVOLUME].number > 0)
@@ -386,18 +529,17 @@ void Credits::compute(GameObserver* g, GameApp * _app)
         playerdata->credits += value;
         GameApp::mycredits = playerdata->credits;
         PriceList::updateKey();
-        playerdata->taskList->passOneDay();
-        if (playerdata->taskList->getTaskCount() < 6)
-        {
-            playerdata->taskList->addRandomTask();
-            playerdata->taskList->addRandomTask();
-        }
 
     }
     else
     {
         unlocked = 0;
-        playerdata->taskList->passOneDay();
+        for (size_t i = 0; i < finished.size(); ++i)
+        {
+            playerdata->credits += finished[i].reward();
+            challengeNote = _("Challenge won: ") + finished[i].text();
+        }
+        GameApp::mycredits = playerdata->credits;
     }
 
     playerdata->save();
@@ -415,7 +557,7 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
      mMatchesWon=matchesWon;
      mMatchesPlayed=matchesPlayed;
 
-    if (!g->turn)
+    if (!wasPlayed(g))
         return;
     p1 = g->players[0];
     p2 = g->players[1];
@@ -427,7 +569,11 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
     if (p1->isAI())
         return;
 
+    progress = UnlockProgress::duelEnded(mPlayerWin, p2, _app->gameType);
+
     PlayerData * playerdata = NEW PlayerData(MTGCollection());
+    if (progress.unlockedDeck)
+        progress.copiedCards = giveCopyOf(p2->deckFile, playerdata);
     if (p2->isAI() && mPlayerWin)
     {
         value = 500;
@@ -467,11 +613,29 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
 
 
         GameOptionAward * goa = NULL;
-        // <Tasks handling>
 
-        // </Tasks handling>
-
+        //New sets and opponents are not a matter of luck any more: see UnlockProgress
+        if (unlocked == -1 && progress.unlockedDeck)
+        {
+            unlocked = 1;
+            unlockedTextureName = "ai_unlocked.png";
+            unlockedString = progress.unlockedDeckName;
+            if (progress.unlockedSetName.size())
+                unlockedString += _("  and the set  ") + progress.unlockedSetName;
+#ifndef PSP
+            if (options[Options::SFXVOLUME].number > 0)
+                WResourceManager::Instance()->PlaySample("bonus.wav");
+#endif
+        }
         const string trophy = giveTrophies();
+        if (unlocked == -1 && trophy.size() && trophy == TrophyPage::nameOf("aw_urza"))
+        {
+            //nothing else is worth telling now
+            unlocked = 1;
+            unlockedString = mTrophy = trophy;
+            if (options[Options::SFXVOLUME].number > 0)
+                WResourceManager::Instance()->PlaySample("bonus.wav");
+        }
         if (unlocked == -1)
         {
             DeckStats * stats = DeckStats::GetInstance();
@@ -490,6 +654,7 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
                     const bool wasOpen = isOpen(award->getValue("id"));
                     if (award->tryToUnlock(g))
                     {
+                        noteTrophy(award->getValue("id"), wasOpen);
                         unlocked = 1;
                         unlockedString = wasOpen ? TrophyPage::nameOf(award->getValue("id")) : award->getValue("unlock_text");
                         unlockedTextureName = wasOpen ? "" : award->getValue("unlock_img");
@@ -498,37 +663,12 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
                 }
             }
 
-            if (!unlocked)
-            {
-                //   EvilTwin and RandomDeck cannot be unlocked in tournamentmode
-                // for each won game, one change to unlock a set
-                for (int i=0;i<mGamesWon;i++){
-                    if (!unlocked)
-                        unlocked = unlockRandomSet();
-                }
-                if (unlocked)
-                {
-                    unlockedTextureName = "set_unlocked.png";
-                    MTGSetInfo * si = setlist.getInfo(unlocked - 1);
-                    if (si)
-                        unlockedString = si->getName(); //Show the set's pretty name for unlocks.
-                }
-            }
-            if (!unlocked)
-            {
-                if ((unlocked = IsMoreAIDecksUnlocked(stats)))
-                {
-                    options[Options::AIDECKS_UNLOCKED].number += 10;
-                    options.save();
-                    unlockedTextureName = "ai_unlocked.png";
-                }
-            }
 
             if (!unlocked && trophy.size())
             {
                 unlocked = 1;
                 unlockedTextureName = "";
-                unlockedString = trophy;
+                unlockedString = mTrophy = trophy;
             }
 
             if (unlocked && options[Options::SFXVOLUME].number > 0)
@@ -550,18 +690,11 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
         playerdata->credits += value;
         GameApp::mycredits = playerdata->credits;
         PriceList::updateKey();
-        playerdata->taskList->passOneDay();
-        if (playerdata->taskList->getTaskCount() < 6)
-        {
-            playerdata->taskList->addRandomTask();
-            playerdata->taskList->addRandomTask();
-        }
 
     }
     else
     {
         unlocked = 0;
-        playerdata->taskList->passOneDay();
     }
 
     playerdata->save();
@@ -585,6 +718,233 @@ JQuadPtr Credits::GetUnlockedQuad(string textureName)
     
 }
 
+#ifdef PSP
+namespace
+{
+    using namespace PanelLook;
+    const int kRows = 5;
+
+    void heading(const string& text, float y, float scale, PIXEL_TYPE ink)
+    {
+        WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MENU_FONT);
+        font->SetScale(scale);
+        float width = font->GetStringWidth(text.c_str());
+        if (width > 365) font->SetScale(scale * 365 / width);
+        font->SetColor(SCREEN_COLOR(210,0,0,0));
+        font->DrawString(text.c_str(), 241, y+2, JGETEXT_CENTER);
+        font->SetColor(ink);
+        font->DrawString(text.c_str(), 240, y, JGETEXT_CENTER);
+        font->SetScale(1);
+        font->SetColor(white());
+    }
+
+    void divider(float y)
+    {
+        JRenderer * r = JRenderer::GetInstance();
+        r->FillRect(78,y,153,1,gold(90));
+        r->FillRect(249,y,153,1,gold(90));
+        r->FillPolygon(240,y,7,4,0,gold(200));
+    }
+
+    void progressLine(float x, const string& caption, int have, int need)
+    {
+        write(caption,x,186,0.95f,white(225),JGETEXT_CENTER,165);
+        const float step = 115.0f/need;
+        for (int i=0; i<need; ++i)
+            JRenderer::GetInstance()->FillRect(x-56+i*step,208,step-4,3,gold(i<have ? 235 : 50));
+    }
+}
+
+void Credits::scrollRewards(int direction)
+{
+    mFirstLine = std::max(0,std::min(countedLines()-kRows,mFirstLine+direction));
+}
+
+// The set id is known at unlock time. Look up its binder stamp once, never per frame.
+void Credits::revealSet(int id)
+{
+    mSymbol = -1;
+    mRevealAge = 0;
+    MTGSetInfo * info = setlist.getInfo(id);
+    if (!info) return;
+    progress.unlockedSet = id;
+    progress.unlockedSetName = info->getName();
+    string codes;
+    if (!JFileSystem::GetInstance()->readIntoString(WResourceManager::Instance()->graphicsFile("binder_symbols.txt"), codes)) return;
+    istringstream lines(codes);
+    string code;
+    for (int n=0; getline(lines,code); ++n)
+    {
+        if (!code.empty() && code[code.size()-1]=='\r') code.resize(code.size()-1);
+        if (code==info->id) { mSymbol=n; break; }
+    }
+}
+
+void Credits::setChosen(int id)
+{
+    mChoiceDue = UnlockProgress::setChoiceDue();
+    progress.points = UnlockProgress::points();
+    if (id < 0) return;
+    revealSet(id);
+    // A challenger may also have granted an expansion on the same duel.
+    mRevealAge = 0.01f;
+    if (options[Options::SFXVOLUME].number > 0)
+        WResourceManager::Instance()->PlaySample("bonus.wav");
+}
+
+void Credits::renderAward()
+{
+    using namespace PanelLook;
+    JRenderer * r = JRenderer::GetInstance();
+    if (progress.unlockedSet >= 0)
+    {
+        const float age = options[Options::DISABLEIMPACT].number ? 2.f : mRevealAge;
+        const float pulse = age < 1.2f ? sinf(age * 2.618f) : 0;
+        const float x = 240, y = 162;
+        JQuadPtr lights = WResourceManager::Instance()->RetrieveTempQuad("particles.png");
+        if (lights.get())
+        {
+            JQuad glow(lights->mTex,0,0,32,32);
+            glow.SetHotSpot(16,16);
+            glow.SetColor(SCREEN_COLOR(75+(int)(64*pulse),255,167,39));
+            r->RenderQuad(&glow,x,y,0,3.4f+pulse,1.9f+pulse);
+        }
+        JQuadPtr symbols = mSymbol < 0 ? JQuadPtr() : WResourceManager::Instance()->RetrieveTempQuad("binder_symbols.png");
+        if (symbols.get())
+        {
+            JQuad stamp(symbols->mTex,(mSymbol%28)*18,(mSymbol/28)*18,18,18);
+            stamp.SetHotSpot(9,9);
+            const float size = 1.76f + 0.14f*pulse;
+            stamp.SetColor(SCREEN_COLOR(235,27,14,0));
+            r->RenderQuad(&stamp,x,y+1.5f,0,size,size);
+            // Reinforce the thin, translucent strokes of the 18px binder stamp.
+            stamp.SetColor(gold());
+            r->RenderQuad(&stamp,x,y,0,size,size);
+            stamp.SetColor(SCREEN_COLOR(230,255,235,171));
+            r->RenderQuad(&stamp,x,y,0,size,size);
+        }
+        else
+            write(setlist[progress.unlockedSet],x,y-6,1,gold(),JGETEXT_CENTER);
+        write(_("New set unlocked"),240,179,0.98f,gold(),JGETEXT_CENTER,425);
+        heading(progress.unlockedSetName,195,1.08f,white());
+        if (progress.unlockedDeck)
+            write(with(progress.copiedCards ? _("%s joins your opponents, and their deck is yours too") : _("New opponent    %s"),progress.unlockedDeckName),
+                240,217,.9f,gold(),JGETEXT_CENTER,425);
+        return;
+    }
+    if (progress.unlockedDeck)
+    {
+        write(_("New opponent unlocked"),240,177,1,gold(),JGETEXT_CENTER);
+        heading(progress.unlockedDeckName,195,1.14f,white());
+        if (progress.copiedCards)
+        {
+            char line[120];
+            snprintf(line,sizeof(line),_("A copy of their deck is yours: %i cards").c_str(),progress.copiedCards);
+            write(line,240,217,.94f,gold(),JGETEXT_CENTER,390);
+        }
+    }
+    else if (progress.challenger)
+    {
+        //a trophy of the same duel must not hide them
+        const bool two = mTrophy.size() > 0;
+        heading(_("A challenger approaches"),two ? 163 : 166,1, gold());
+        write(_("Win to unlock this opponent and get their deck"),240,two ? 183 : 191,1,white(),JGETEXT_CENTER);
+        if (two)
+            write(string(_("Trophy won")) + "    " + mTrophy,240,198,.9f,gold(),JGETEXT_CENTER,425);
+    }
+    else if (unlocked > 0)
+    {
+        JQuadPtr q = GetUnlockedQuad(unlockedTextureName);
+        if (q.get())
+        {
+            JQuad banner(q->mTex,2,2,q->mWidth,q->mHeight);
+            r->RenderQuad(&banner,125,155,0,230.f/q->mWidth,55.f/q->mHeight);
+            write(unlockedString,240,210,1,gold(),JGETEXT_CENTER,390);
+        }
+        else
+        {
+            write(_("Trophy won"),240,177,1,gold(),JGETEXT_CENTER);
+            heading(unlockedString,197,1.14f,white());
+        }
+    }
+    else if (progress.counted)
+    {
+        progressLine(154,mChoiceDue ? _("New set ready") : _("Next set"),progress.points,UnlockProgress::kPointsPerSet);
+        progressLine(326,progress.wins >= UnlockProgress::kWinsPerChallenger ? _("Challenger waiting") : _("Next challenger"),
+            progress.wins,UnlockProgress::kWinsPerChallenger);
+    }
+}
+
+void Credits::Render()
+{
+    using namespace PanelLook;
+    renderBackground(80);
+    const bool valid = observer && p1 && p2 && wasPlayed(observer);
+    const bool solo = valid && !p1->isAI() && p2->isAI();
+    const bool won = valid && (mMatch || mTournament ? mPlayerWin : observer->didWin(p1));
+    char buf[120];
+    if (!valid)
+        write(_("Check that your deck has enough cards."),240,110,1.1f,white(),JGETEXT_CENTER);
+    else if (!solo)
+        heading(won ? _("Player 1 wins") : _("Player 2 wins"),90,1.5f,gold());
+    else
+    {
+        heading(won ? _("Victory") : _("Defeat"),won ? 9 : 43,1.52f,won ? gold() : white());
+        if (won)
+        {
+            int total = 0;
+            const int count = countedLines();
+            const bool rolling = counting();
+            if (!rolling) total = value;
+            for (int i=0; rolling && i<count; ++i)
+            {
+                float part = countedPart(i);
+                int n = bonus.empty() ? value : bonus[i]->value;
+                total += (int)(n*part+0.5f);
+                if (part > 0) mFirstLine = std::max(0,i-kRows+1);
+            }
+            snprintf(buf,sizeof(buf),_("+%i credits").c_str(),total);
+            write(buf,240,39,1.38f,white(),JGETEXT_CENTER,350);
+            divider(65);
+            const float step = count >= kRows ? 15.f : 18.f;
+            const float top = 103 - (std::min(count,kRows)-1)*step/2;
+            for (int i=mFirstLine; i<count && i<mFirstLine+kRows; ++i)
+            {
+                float part = rolling ? countedPart(i) : 1;
+                const float y = top + (i-mFirstLine)*step;
+                const bool task = i && bonus[i]->completedChallenge;
+                if (task) JRenderer::GetInstance()->FillPolygon(94,y+6,6,4,0,gold());
+                const string label = i ? bonus[i]->text : _("Duel reward");
+                write(label,104,y,1,task ? gold() : white(part ? 245 : 115),JGETEXT_LEFT,211);
+                int n = bonus.empty() ? value : bonus[i]->value;
+                snprintf(buf,sizeof(buf),"%i",(int)(n*part+0.5f));
+                write(buf,376,y,1,gold(part ? 255 : 120),JGETEXT_RIGHT,56);
+            }
+            if (count>kRows)
+            {
+                if (mFirstLine) SimpleMenu::RenderButtonHint(JGE_BTN_UP,"",396,74);
+                if (mFirstLine+kRows<count) SimpleMenu::RenderButtonHint(JGE_BTN_DOWN,"",396,132);
+            }
+        }
+        else if (progress.counted)
+            write(_("You earned a point toward a new set."),240,96,1.06f,gold(),JGETEXT_CENTER,395);
+        if (mMatch || mTournament)
+        {
+            snprintf(buf,sizeof(buf),_("Games won   %i / %i").c_str(),mGamesWon,mGamesPlayed);
+            write(buf,18,14,.85f,white(),JGETEXT_LEFT,130);
+            if (mTournament)
+            {
+                snprintf(buf,sizeof(buf),_("Matches won   %i / %i").c_str(),mMatchesWon,mMatchesPlayed);
+                write(buf,462,14,.85f,white(),JGETEXT_RIGHT,130);
+            }
+        }
+        if (challengeNote.size() && !counting() && progress.unlockedSet < 0) //the symbol of a new set stands there
+            write(challengeNote,240,won ? 148 : 120,1.02f,white(),JGETEXT_CENTER,395);
+        if (!counting()) renderAward();
+    }
+    divider(235);
+}
+#else
 void Credits::Render()
 {
     if (!p1)
@@ -635,7 +995,7 @@ void Credits::Render()
     f3->SetColor(ARGB(255,255,255,255));
     char buffer[512];
 
-    if (!observer->turn)
+    if (!wasPlayed(observer))
     {
         sprintf(buffer, "%s", _("Please check your deck (not enough cards?)").c_str());
     }
@@ -645,17 +1005,35 @@ void Credits::Render()
         {
             if (observer->didWin(p1) || mPlayerWin)
             {
-                sprintf(buffer, _("Congratulations! You earn $%i").c_str(), value);
-                JQuadPtr unlockedQuad = GetUnlockedQuad(unlockedTextureName);
+                int counted = 0; //the sum grows as the lines are counted
+                if (!counting())
+                    counted = value;
+                else if (bonus.size())
+                    for (size_t i = 0; i < bonus.size(); ++i)
+                        counted += (int) (bonus[i]->value * countedPart((int) i) + 0.5f);
+                else
+                    counted = (int) (value * countedPart(0) + 0.5f);
+                sprintf(buffer, _("Congratulations! You earn $%i").c_str(), counted);
+                //a trophy of the same duel must not hide a challenger: it gets one line, without its picture
+                JQuadPtr unlockedQuad = progress.challenger ? JQuadPtr() : GetUnlockedQuad(unlockedTextureName);
                 if (unlockedQuad)
                 {
                     showMsg = 0;
                     unlockedQuad->SetHotSpot(unlockedQuad->mWidth/2,0);
                     r->RenderQuad(unlockedQuad.get(), SCREEN_WIDTH_F/2, 20, 0, 400.f / unlockedQuad->mWidth, 100.f / unlockedQuad->mHeight);
                 }
-                if (unlockedString.size())
+                if (progress.challenger && mTrophy.size())
+                    PanelLook::write(string(_("Trophy won")) + "    " + mTrophy, PanelLook::kCenter, 84, 1, PanelLook::gold(), JGETEXT_CENTER);
+                else if (unlockedString.size())
                 {
                     f2->DrawString(unlockedString.c_str(), SCREEN_WIDTH / 2, 80, JGETEXT_CENTER);
+                }
+                if (progress.challenger)
+                {
+                    showMsg = 0;
+                    PanelLook::write(_("A challenger approaches!"), PanelLook::kCenter, 34, 1.5f, PanelLook::gold(), JGETEXT_CENTER);
+                    PanelLook::write(_("Beat them and they join your opponents, and you get their deck"), PanelLook::kCenter, 62, 0.85f, PanelLook::white(220),
+                        JGETEXT_CENTER);
                 }
             }
             else
@@ -675,6 +1053,9 @@ void Credits::Render()
         }
     }
 
+    if (wasPlayed(observer) && !p1->isAI() && p2->isAI())
+        UnlockProgress::renderProgress(progress, 310, 214);
+
     float y = 130;
 
     if (showMsg == 1)
@@ -682,7 +1063,9 @@ void Credits::Render()
     vector<CreditBonus *>::iterator it;
     for (it = bonus.begin(); it < bonus.end(); ++it)
     {
-        (*it)->Render(10, y, f3);
+        //a line is written when its turn to be counted comes; its place is kept, so that nothing moves
+        float part = counting() ? countedPart((int) (it - bonus.begin())) : 1;
+        if (part > 0) (*it)->Render(10, y, f3, part);
         y += 12;
     }
     f2->DrawString(buffer, 10, y);
@@ -741,6 +1124,8 @@ void Credits::Render()
 
 }
 
+#endif
+
 int Credits::isDifficultyUnlocked(DeckStats * stats)
 {
     if (isWon(Options::DIFFICULTY_MODE_UNLOCKED))
@@ -762,10 +1147,19 @@ int Credits::isDifficultyUnlocked(DeckStats * stats)
     return 0;
 }
 
+void Credits::noteTrophy(const string& option, bool wasOpen)
+{
+    mTrophy = TrophyPage::nameOf(option);
+    const string prize = wasOpen ? "" : TrophyPage::prizeOf(option);
+    if (prize.size())
+        mTrophy += " (" + prize + ")";
+}
+
 //Before the award is given: what was open already is only a trophy now
 void Credits::announce(const string& option, const string& picture)
 {
     const bool wasOpen = isOpen(option);
+    noteTrophy(option, wasOpen);
     unlockedTextureName = wasOpen ? "" : picture;
     unlockedString = wasOpen ? TrophyPage::nameOf(option) : "";
 }
@@ -779,6 +1173,9 @@ string Credits::giveTrophies()
         name = TrophyPage::nameOf("aw_firstwin");
     if (!mMatch && !mTournament && observer->turn <= 2 * turnsOfOne && ((GameOptionAward&) options[Options::AWARD_QUICK]).giveAward())
         name = TrophyPage::nameOf("aw_quick");
+    AIPlayer * ai = dynamic_cast<AIPlayer*> (p2);
+    if (ai && ai->deckId == AIPlayerUrza::kDeck && ((GameOptionAward&) options[Options::AWARD_URZA]).giveAward())
+        name = TrophyPage::nameOf("aw_urza");
     return name;
 }
 
@@ -886,15 +1283,3 @@ int Credits::unlockRandomSet(bool force)
 }
 
 
-int Credits::IsMoreAIDecksUnlocked(DeckStats * stats) {
-    int currentlyUnlocked = options[Options::AIDECKS_UNLOCKED].number;
-
-    // Random rule: having played at least 1.2 times as much games as 
-    // the number of currently unlocked decks in order to go through.
-    if (stats->nbGames() < currentlyUnlocked * 1.2) return 0;
-
-    if (AIPlayer::getTotalAIDecks() > currentlyUnlocked)
-        return 1;
-
-    return 0;
-}

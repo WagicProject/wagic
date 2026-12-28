@@ -10,6 +10,7 @@
 #include "PhaseRing.h"
 #include "ReplacementEffects.h"
 #include "GuiStatic.h"
+#include "DuelFacts.h"
 #include <queue>
 #include <set>
 #include <time.h>
@@ -78,6 +79,7 @@ class GameObserver{
   int dealing; //counts the times damage is dealt together (combat), negative in between
   int turn;
   int shieldsDown; //the turn in which damage can't be prevented (Skullcrack), -1: none
+  DuelFacts facts; //for the challenges
   int forceShuffleLibraries();
   int targetListIsSet(MTGCardInstance * card);
   PhaseRing * phaseRing;

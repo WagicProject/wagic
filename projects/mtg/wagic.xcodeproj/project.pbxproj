@@ -91,21 +91,26 @@
 		12059DC914980B7300DAC43B /* GameStateShop.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377151291C60500B9016A /* GameStateShop.cpp */; };
 		FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
 		E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
+		4A009168A96CA60F5FD87F6A /* AIPlayerUrza.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F3B9828482BBA0FF58DD9AC /* AIPlayerUrza.cpp */; };
 		341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		8EED6343DB844D87312BA9D1 /* BinderCover.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9129978443EBA510936D4E3C /* BinderCover.cpp */; };
 		92EB51FF375DB8C337813BC2 /* Binders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 63FBC9E609BA6F0D2D85865E /* Binders.cpp */; };
 		98399A54E8FC06226F18C5BF /* BoosterOpening.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */; };
 		31C44C062050305AD9CACD85 /* CardBurn.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 376AE940D555ABD56C36D133 /* CardBurn.cpp */; };
 		E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
+		0927E3E038934413BAEE9F3F /* Challenges.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0EDA1D6C830B142932C8F2AF /* Challenges.cpp */; };
 		19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
 		12F6AFFF9FDE8E3800F5AB5B /* DeckBoxes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */; };
 		E25F59E37C5A57A68AD133FB /* DeckShare.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB708ED7C99D6B737A3C451D /* DeckShare.cpp */; };
+		3996E561E94BFD2B32C36BA5 /* DuelFacts.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */; };
 		EFBB44E944D2AFF1352353DD /* GameStateBinders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 16C8872133F1DC2D93180114 /* GameStateBinders.cpp */; };
+		514DFA94B3B9B77D95E63DB9 /* WonDeck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F2C41B73F875D115E2C878C8 /* WonDeck.cpp */; };
 		696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		3C52848CC3B8A57F51D4BF57 /* Personalize.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AECFF6A5BD45EFC3932739BF /* Personalize.cpp */; };
 		1A82005C187697BDE7655DBD /* PlayScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */; };
 		D227DF06D165062B0B2807BF /* TrophyPage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */; };
+		9C0388DE9A186565413CE305 /* UnlockProgress.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1C47D16AAF86A2AE12662809 /* UnlockProgress.cpp */; };
 		75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
 		12059DCB14980B7300DAC43B /* GameStateTransitions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377171291C60500B9016A /* GameStateTransitions.cpp */; };
@@ -152,7 +157,6 @@
 		12059DF414980B7300DAC43B /* Subtypes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377441291C60500B9016A /* Subtypes.cpp */; };
 		12059DF514980B7300DAC43B /* TargetChooser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377451291C60500B9016A /* TargetChooser.cpp */; };
 		12059DF614980B7300DAC43B /* TargetsList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377461291C60500B9016A /* TargetsList.cpp */; };
-		12059DF714980B7300DAC43B /* Tasks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377471291C60500B9016A /* Tasks.cpp */; };
 		12059DF914980B7300DAC43B /* ThisDescriptor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */; };
 		12059DFA14980B7300DAC43B /* Token.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774C1291C60500B9016A /* Token.cpp */; };
 		12059DFB14980B7300DAC43B /* Translate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774D1291C60500B9016A /* Translate.cpp */; };
@@ -342,21 +346,26 @@
 		CEA3777F1291C60500B9016A /* GameStateShop.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377151291C60500B9016A /* GameStateShop.cpp */; };
 		915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
 		46048D8D53817746F98DB78C /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
+		477131DEB06CF49311D6B465 /* AIPlayerUrza.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F3B9828482BBA0FF58DD9AC /* AIPlayerUrza.cpp */; };
 		E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		FBEEB761EFFA9A9B5A17863F /* BinderCover.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9129978443EBA510936D4E3C /* BinderCover.cpp */; };
 		048E94365D1D9EA976B1BBA0 /* Binders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 63FBC9E609BA6F0D2D85865E /* Binders.cpp */; };
 		78F4A1F649591DD09D625187 /* BoosterOpening.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */; };
 		303FE874C963D21AA63CB15C /* CardBurn.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 376AE940D555ABD56C36D133 /* CardBurn.cpp */; };
 		9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
+		4CDA974273B83E99D9073057 /* Challenges.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0EDA1D6C830B142932C8F2AF /* Challenges.cpp */; };
 		5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
 		179EC33A3856FAC7AD2B533B /* DeckBoxes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */; };
 		709C46C95BC133FF8693CD62 /* DeckShare.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB708ED7C99D6B737A3C451D /* DeckShare.cpp */; };
+		61075C5578C3BE85D2E786EA /* DuelFacts.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */; };
 		91D4A03293AF7544F66AB093 /* GameStateBinders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 16C8872133F1DC2D93180114 /* GameStateBinders.cpp */; };
+		6D3B91043CDA019D8165B38E /* WonDeck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F2C41B73F875D115E2C878C8 /* WonDeck.cpp */; };
 		6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		C75AB21D0C12B97B83E61208 /* Personalize.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AECFF6A5BD45EFC3932739BF /* Personalize.cpp */; };
 		531F0FDC7C8002660BE34F57 /* PlayScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */; };
 		9A3D0D8A493C95ABED9D9D70 /* TrophyPage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */; };
+		572B94B9A6D891095BCC70C7 /* UnlockProgress.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1C47D16AAF86A2AE12662809 /* UnlockProgress.cpp */; };
 		9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
 		CEA377811291C60500B9016A /* GameStateTransitions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377171291C60500B9016A /* GameStateTransitions.cpp */; };
@@ -403,7 +412,6 @@
 		CEA377AE1291C60500B9016A /* Subtypes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377441291C60500B9016A /* Subtypes.cpp */; };
 		CEA377AF1291C60500B9016A /* TargetChooser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377451291C60500B9016A /* TargetChooser.cpp */; };
 		CEA377B01291C60500B9016A /* TargetsList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377461291C60500B9016A /* TargetsList.cpp */; };
-		CEA377B11291C60500B9016A /* Tasks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377471291C60500B9016A /* Tasks.cpp */; };
 		CEA377B51291C60500B9016A /* ThisDescriptor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */; };
 		CEA377B61291C60500B9016A /* Token.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774C1291C60500B9016A /* Token.cpp */; };
 		CEA377B71291C60500B9016A /* Translate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774D1291C60500B9016A /* Translate.cpp */; };
@@ -664,22 +672,27 @@
 		CEA376AC1291C60500B9016A /* GameStateShop.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateShop.h; sourceTree = "<group>"; };
 		776CE68923725DE77C09D35E /* AICombat.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AICombat.h; sourceTree = "<group>"; };
 		0CBA497D1CC3520573C37EFD /* AIParams.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AIParams.h; sourceTree = "<group>"; };
+		FD84B6D988F95797327B1766 /* AIPlayerUrza.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AIPlayerUrza.h; sourceTree = "<group>"; };
 		99AE398D64AF26F796FB4367 /* AutoMana.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AutoMana.h; sourceTree = "<group>"; };
 		3EF240987F17ACF7356F0E08 /* BinderCover.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = BinderCover.h; sourceTree = "<group>"; };
 		EB7378C813096B00BC6AC149 /* Binders.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Binders.h; sourceTree = "<group>"; };
 		136889B137A04BC9C9700C05 /* BoosterOpening.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = BoosterOpening.h; sourceTree = "<group>"; };
 		CBAB1D45446121FD6A5DAF76 /* CardBurn.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardBurn.h; sourceTree = "<group>"; };
 		D7B0EE002D371BA04E9BE912 /* CardRefs.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardRefs.h; sourceTree = "<group>"; };
+		65D6765C0364F3A286EF740E /* Challenges.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Challenges.h; sourceTree = "<group>"; };
 		614CCE760FC681A22679F6A6 /* CoverArt.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CoverArt.h; sourceTree = "<group>"; };
 		FDE00519466F255E6B15B646 /* DeckBoxes.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DeckBoxes.h; sourceTree = "<group>"; };
 		F3F0C0E4E05BB1674B4A35BE /* DeckShare.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DeckShare.h; sourceTree = "<group>"; };
+		32A592A3CF4AA5D6AB39295D /* DuelFacts.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = DuelFacts.h; sourceTree = "<group>"; };
 		7BD849DC15DC2701DCF11C82 /* GameStateBinders.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateBinders.h; sourceTree = "<group>"; };
+		027C07B21CDB713C2715D552 /* WonDeck.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = WonDeck.h; sourceTree = "<group>"; };
 		35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GuiImpact.h; sourceTree = "<group>"; };
 		71E251E74EEF9E866317C740 /* MenuSound.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = MenuSound.h; sourceTree = "<group>"; };
 		8A7FC564527B4E94B5802C7C /* PanelLook.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = PanelLook.h; sourceTree = "<group>"; };
 		EE387255A16B5EE4648BA55D /* Personalize.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Personalize.h; sourceTree = "<group>"; };
 		5EEB6C46085D469A53607AE7 /* SavedFiles.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = SavedFiles.h; sourceTree = "<group>"; };
 		D9061EEB65B5B74EFBA0149C /* TrophyPage.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TrophyPage.h; sourceTree = "<group>"; };
+		05561184C77F9FCDB11F5691 /* UnlockProgress.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = UnlockProgress.h; sourceTree = "<group>"; };
 		99084429AFE9F2A9D4FACA91 /* WParsedInt.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = WParsedInt.h; sourceTree = "<group>"; };
 		CEA376AD1291C60500B9016A /* GameStateStory.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateStory.h; sourceTree = "<group>"; };
 		CEA376AE1291C60500B9016A /* GameStateTransitions.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GameStateTransitions.h; sourceTree = "<group>"; };
@@ -728,7 +741,6 @@
 		CEA376DA1291C60500B9016A /* Targetable.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Targetable.h; sourceTree = "<group>"; };
 		CEA376DB1291C60500B9016A /* TargetChooser.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TargetChooser.h; sourceTree = "<group>"; };
 		CEA376DC1291C60500B9016A /* TargetsList.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TargetsList.h; sourceTree = "<group>"; };
-		CEA376DD1291C60500B9016A /* Tasks.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Tasks.h; sourceTree = "<group>"; };
 		CEA376DE1291C60500B9016A /* TestSuiteAI.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TestSuiteAI.h; sourceTree = "<group>"; };
 		CEA376E01291C60500B9016A /* ThisDescriptor.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = ThisDescriptor.h; sourceTree = "<group>"; };
 		CEA376E11291C60500B9016A /* Token.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Token.h; sourceTree = "<group>"; };
@@ -782,21 +794,26 @@
 		CEA377151291C60500B9016A /* GameStateShop.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateShop.cpp; sourceTree = "<group>"; };
 		CB869B85995F66EEB14682C6 /* AIChoices.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AIChoices.cpp; sourceTree = "<group>"; };
 		470316F7378471B65128366E /* AICombat.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AICombat.cpp; sourceTree = "<group>"; };
+		7F3B9828482BBA0FF58DD9AC /* AIPlayerUrza.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AIPlayerUrza.cpp; sourceTree = "<group>"; };
 		25C25BE900256E4257F00B6B /* AutoMana.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AutoMana.cpp; sourceTree = "<group>"; };
 		9129978443EBA510936D4E3C /* BinderCover.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = BinderCover.cpp; sourceTree = "<group>"; };
 		63FBC9E609BA6F0D2D85865E /* Binders.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Binders.cpp; sourceTree = "<group>"; };
 		CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = BoosterOpening.cpp; sourceTree = "<group>"; };
 		376AE940D555ABD56C36D133 /* CardBurn.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardBurn.cpp; sourceTree = "<group>"; };
 		B64CC4318E31A759CF8542C7 /* CardRefs.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardRefs.cpp; sourceTree = "<group>"; };
+		0EDA1D6C830B142932C8F2AF /* Challenges.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Challenges.cpp; sourceTree = "<group>"; };
 		6FF5B241485147CF3F5E26FC /* CoverArt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CoverArt.cpp; sourceTree = "<group>"; };
 		F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DeckBoxes.cpp; sourceTree = "<group>"; };
 		AB708ED7C99D6B737A3C451D /* DeckShare.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DeckShare.cpp; sourceTree = "<group>"; };
+		ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = DuelFacts.cpp; sourceTree = "<group>"; };
 		16C8872133F1DC2D93180114 /* GameStateBinders.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateBinders.cpp; sourceTree = "<group>"; };
+		F2C41B73F875D115E2C878C8 /* WonDeck.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WonDeck.cpp; sourceTree = "<group>"; };
 		DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GuiImpact.cpp; sourceTree = "<group>"; };
 		5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = MenuSound.cpp; sourceTree = "<group>"; };
 		AECFF6A5BD45EFC3932739BF /* Personalize.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Personalize.cpp; sourceTree = "<group>"; };
 		92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = PlayScreen.cpp; sourceTree = "<group>"; };
 		1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TrophyPage.cpp; sourceTree = "<group>"; };
+		1C47D16AAF86A2AE12662809 /* UnlockProgress.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = UnlockProgress.cpp; sourceTree = "<group>"; };
 		B806BC8737B786393621675C /* WParsedInt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WParsedInt.cpp; sourceTree = "<group>"; };
 		CEA377161291C60500B9016A /* GameStateStory.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateStory.cpp; sourceTree = "<group>"; };
 		CEA377171291C60500B9016A /* GameStateTransitions.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateTransitions.cpp; sourceTree = "<group>"; };
@@ -843,7 +860,6 @@
 		CEA377441291C60500B9016A /* Subtypes.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Subtypes.cpp; sourceTree = "<group>"; };
 		CEA377451291C60500B9016A /* TargetChooser.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TargetChooser.cpp; sourceTree = "<group>"; };
 		CEA377461291C60500B9016A /* TargetsList.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TargetsList.cpp; sourceTree = "<group>"; };
-		CEA377471291C60500B9016A /* Tasks.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Tasks.cpp; sourceTree = "<group>"; };
 		CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = ThisDescriptor.cpp; sourceTree = "<group>"; };
 		CEA3774C1291C60500B9016A /* Token.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Token.cpp; sourceTree = "<group>"; };
 		CEA3774D1291C60500B9016A /* Translate.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Translate.cpp; sourceTree = "<group>"; };
@@ -1391,22 +1407,27 @@
 				CEA376AC1291C60500B9016A /* GameStateShop.h */,
 				776CE68923725DE77C09D35E /* AICombat.h */,
 				0CBA497D1CC3520573C37EFD /* AIParams.h */,
+				FD84B6D988F95797327B1766 /* AIPlayerUrza.h */,
 				99AE398D64AF26F796FB4367 /* AutoMana.h */,
 				3EF240987F17ACF7356F0E08 /* BinderCover.h */,
 				EB7378C813096B00BC6AC149 /* Binders.h */,
 				136889B137A04BC9C9700C05 /* BoosterOpening.h */,
 				CBAB1D45446121FD6A5DAF76 /* CardBurn.h */,
 				D7B0EE002D371BA04E9BE912 /* CardRefs.h */,
+				65D6765C0364F3A286EF740E /* Challenges.h */,
 				614CCE760FC681A22679F6A6 /* CoverArt.h */,
 				FDE00519466F255E6B15B646 /* DeckBoxes.h */,
 				F3F0C0E4E05BB1674B4A35BE /* DeckShare.h */,
+				32A592A3CF4AA5D6AB39295D /* DuelFacts.h */,
 				7BD849DC15DC2701DCF11C82 /* GameStateBinders.h */,
+				027C07B21CDB713C2715D552 /* WonDeck.h */,
 				35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */,
 				71E251E74EEF9E866317C740 /* MenuSound.h */,
 				8A7FC564527B4E94B5802C7C /* PanelLook.h */,
 				EE387255A16B5EE4648BA55D /* Personalize.h */,
 				5EEB6C46085D469A53607AE7 /* SavedFiles.h */,
 				D9061EEB65B5B74EFBA0149C /* TrophyPage.h */,
+				05561184C77F9FCDB11F5691 /* UnlockProgress.h */,
 				99084429AFE9F2A9D4FACA91 /* WParsedInt.h */,
 				CEA376AD1291C60500B9016A /* GameStateStory.h */,
 				CEA376AE1291C60500B9016A /* GameStateTransitions.h */,
@@ -1456,7 +1477,6 @@
 				CEA376DA1291C60500B9016A /* Targetable.h */,
 				CEA376DB1291C60500B9016A /* TargetChooser.h */,
 				CEA376DC1291C60500B9016A /* TargetsList.h */,
-				CEA376DD1291C60500B9016A /* Tasks.h */,
 				CEA376DE1291C60500B9016A /* TestSuiteAI.h */,
 				CEA376E01291C60500B9016A /* ThisDescriptor.h */,
 				CEA376E11291C60500B9016A /* Token.h */,
@@ -1531,21 +1551,26 @@
 				CEA377151291C60500B9016A /* GameStateShop.cpp */,
 				CB869B85995F66EEB14682C6 /* AIChoices.cpp */,
 				470316F7378471B65128366E /* AICombat.cpp */,
+				7F3B9828482BBA0FF58DD9AC /* AIPlayerUrza.cpp */,
 				25C25BE900256E4257F00B6B /* AutoMana.cpp */,
 				9129978443EBA510936D4E3C /* BinderCover.cpp */,
 				63FBC9E609BA6F0D2D85865E /* Binders.cpp */,
 				CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */,
 				376AE940D555ABD56C36D133 /* CardBurn.cpp */,
 				B64CC4318E31A759CF8542C7 /* CardRefs.cpp */,
+				0EDA1D6C830B142932C8F2AF /* Challenges.cpp */,
 				6FF5B241485147CF3F5E26FC /* CoverArt.cpp */,
 				F52DF42D53255472EC6A7B86 /* DeckBoxes.cpp */,
 				AB708ED7C99D6B737A3C451D /* DeckShare.cpp */,
+				ADF7FACCC2C681D77D156E14 /* DuelFacts.cpp */,
 				16C8872133F1DC2D93180114 /* GameStateBinders.cpp */,
+				F2C41B73F875D115E2C878C8 /* WonDeck.cpp */,
 				DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */,
 				5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */,
 				AECFF6A5BD45EFC3932739BF /* Personalize.cpp */,
 				92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */,
 				1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */,
+				1C47D16AAF86A2AE12662809 /* UnlockProgress.cpp */,
 				B806BC8737B786393621675C /* WParsedInt.cpp */,
 				CEA377161291C60500B9016A /* GameStateStory.cpp */,
 				CEA377171291C60500B9016A /* GameStateTransitions.cpp */,
@@ -1594,7 +1619,6 @@
 				CEA377441291C60500B9016A /* Subtypes.cpp */,
 				CEA377451291C60500B9016A /* TargetChooser.cpp */,
 				CEA377461291C60500B9016A /* TargetsList.cpp */,
-				CEA377471291C60500B9016A /* Tasks.cpp */,
 				CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */,
 				CEA3774C1291C60500B9016A /* Token.cpp */,
 				CEA3774D1291C60500B9016A /* Translate.cpp */,
@@ -1940,21 +1964,26 @@
 				12059DC914980B7300DAC43B /* GameStateShop.cpp in Sources */,
 				FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */,
 				E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */,
+				4A009168A96CA60F5FD87F6A /* AIPlayerUrza.cpp in Sources */,
 				341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */,
 				8EED6343DB844D87312BA9D1 /* BinderCover.cpp in Sources */,
 				92EB51FF375DB8C337813BC2 /* Binders.cpp in Sources */,
 				98399A54E8FC06226F18C5BF /* BoosterOpening.cpp in Sources */,
 				31C44C062050305AD9CACD85 /* CardBurn.cpp in Sources */,
 				E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */,
+				0927E3E038934413BAEE9F3F /* Challenges.cpp in Sources */,
 				19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */,
 				12F6AFFF9FDE8E3800F5AB5B /* DeckBoxes.cpp in Sources */,
 				E25F59E37C5A57A68AD133FB /* DeckShare.cpp in Sources */,
+				3996E561E94BFD2B32C36BA5 /* DuelFacts.cpp in Sources */,
 				EFBB44E944D2AFF1352353DD /* GameStateBinders.cpp in Sources */,
+				514DFA94B3B9B77D95E63DB9 /* WonDeck.cpp in Sources */,
 				696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */,
 				22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */,
 				3C52848CC3B8A57F51D4BF57 /* Personalize.cpp in Sources */,
 				1A82005C187697BDE7655DBD /* PlayScreen.cpp in Sources */,
 				D227DF06D165062B0B2807BF /* TrophyPage.cpp in Sources */,
+				9C0388DE9A186565413CE305 /* UnlockProgress.cpp in Sources */,
 				75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */,
 				12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */,
 				12059DCB14980B7300DAC43B /* GameStateTransitions.cpp in Sources */,
@@ -2001,7 +2030,6 @@
 				12059DF414980B7300DAC43B /* Subtypes.cpp in Sources */,
 				12059DF514980B7300DAC43B /* TargetChooser.cpp in Sources */,
 				12059DF614980B7300DAC43B /* TargetsList.cpp in Sources */,
-				12059DF714980B7300DAC43B /* Tasks.cpp in Sources */,
 				12059DF914980B7300DAC43B /* ThisDescriptor.cpp in Sources */,
 				12059DFA14980B7300DAC43B /* Token.cpp in Sources */,
 				12059DFB14980B7300DAC43B /* Translate.cpp in Sources */,
@@ -2134,21 +2162,26 @@
 				CEA3777F1291C60500B9016A /* GameStateShop.cpp in Sources */,
 				915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */,
 				46048D8D53817746F98DB78C /* AICombat.cpp in Sources */,
+				477131DEB06CF49311D6B465 /* AIPlayerUrza.cpp in Sources */,
 				E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */,
 				FBEEB761EFFA9A9B5A17863F /* BinderCover.cpp in Sources */,
 				048E94365D1D9EA976B1BBA0 /* Binders.cpp in Sources */,
 				78F4A1F649591DD09D625187 /* BoosterOpening.cpp in Sources */,
 				303FE874C963D21AA63CB15C /* CardBurn.cpp in Sources */,
 				9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */,
+				4CDA974273B83E99D9073057 /* Challenges.cpp in Sources */,
 				5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */,
 				179EC33A3856FAC7AD2B533B /* DeckBoxes.cpp in Sources */,
 				709C46C95BC133FF8693CD62 /* DeckShare.cpp in Sources */,
+				61075C5578C3BE85D2E786EA /* DuelFacts.cpp in Sources */,
 				91D4A03293AF7544F66AB093 /* GameStateBinders.cpp in Sources */,
+				6D3B91043CDA019D8165B38E /* WonDeck.cpp in Sources */,
 				6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */,
 				D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */,
 				C75AB21D0C12B97B83E61208 /* Personalize.cpp in Sources */,
 				531F0FDC7C8002660BE34F57 /* PlayScreen.cpp in Sources */,
 				9A3D0D8A493C95ABED9D9D70 /* TrophyPage.cpp in Sources */,
+				572B94B9A6D891095BCC70C7 /* UnlockProgress.cpp in Sources */,
 				9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */,
 				CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */,
 				CEA377811291C60500B9016A /* GameStateTransitions.cpp in Sources */,
@@ -2196,7 +2229,6 @@
 				CEA377AE1291C60500B9016A /* Subtypes.cpp in Sources */,
 				CEA377AF1291C60500B9016A /* TargetChooser.cpp in Sources */,
 				CEA377B01291C60500B9016A /* TargetsList.cpp in Sources */,
-				CEA377B11291C60500B9016A /* Tasks.cpp in Sources */,
 				CEA377B51291C60500B9016A /* ThisDescriptor.cpp in Sources */,
 				CEA377B61291C60500B9016A /* Token.cpp in Sources */,
 				188B71D11B9B9F9400D5522B /* unzip.c in Sources */,

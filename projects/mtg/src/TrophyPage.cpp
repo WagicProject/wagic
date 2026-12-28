@@ -30,7 +30,7 @@ namespace
     const Trophy kTrophies[] = {
         { "aw_firstwin", "First win", "Win a duel.", "", ONCE, { 1, 0, 0 } },
         { "", "Champion", "Win %s duels against the computer.", "", WINS, { 10, 50, 200 } },
-        { "", "Challenger", "Have %s opponents.", "", OPPONENTS, { 30, 60, 120 } },
+        { "", "Challenger", "Have %s opponents. Beat challengers to add more.", "", OPPONENTS, { 30, 60, 120 } },
         { "aw_quick", "Quick draw", "Win by your fifth turn.", "", ONCE, { 1, 0, 0 } },
         { "prx_morinfen", "Close call", "Win with 4 life or less.", "Morinfen mode", ONCE, { 1, 0, 0 } },
         { "prx_horde", "Full of life", "Win with 26 life or more.", "Horde mode", ONCE, { 1, 0, 0 } },
@@ -50,7 +50,8 @@ namespace
         { "", "Treasure", "Own cards worth $%s.", "", VALUE, { 10000, 50000, 250000 } },
         { "", "Full binder", "Complete the binders of %s sets.", "", SETS_FULL, { 1, 10, 50 } },
         { "", "Shining", "Find %s foil cards.", "", FOILS, { 10, 50, 250 } },
-        { "aw_allsets", "Every last card", "Complete the binder of every set.", "", EVERY_SET, { 0, 0, 0 } }
+        { "aw_allsets", "Every last card", "Complete the binder of every set.", "Urza and the Dream Pack", EVERY_SET, { 0, 0, 0 } },
+        { "aw_urza", "Planeswalker", "Beat Urza, who waits once every set is complete.", "", ONCE, { 1, 0, 0 } }
     };
     const int kNbTrophies = sizeof(kTrophies) / sizeof(*kTrophies);
 
@@ -116,6 +117,14 @@ namespace
 TrophyPage::TrophyPage() :
     mSelected(-1), mRest(1), mFrom(0)
 {
+}
+
+string TrophyPage::prizeOf(const string& option)
+{
+    for (int i = 0; i < kNbTrophies; ++i)
+        if (option == kTrophies[i].option && *kTrophies[i].prize)
+            return _(kTrophies[i].prize);
+    return "";
 }
 
 string TrophyPage::nameOf(const string& option)

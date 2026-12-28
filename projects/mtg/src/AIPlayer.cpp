@@ -8,6 +8,7 @@
 
 // Instances for Factory
 #include "AIPlayerBaka.h"
+#include "AIPlayerUrza.h"
 
 #ifdef AI_CHANGE_TESTING
 #include "AIPlayerBakaB.h"
@@ -249,7 +250,9 @@ AIPlayer * AIPlayerFactory::createAIPlayer(GameObserver *observer, MTGAllCards *
     }
     
     // AIPlayerBaka will delete MTGDeck when it's time
-    AIPlayerBaka * baka = NEW AIPlayerBaka(observer, deckFile, deckFileSmall, avatarFilename, NEW MTGDeck(deckFile, collection,0, deckSetting));
+    MTGDeck * deck = NEW MTGDeck(deckFile, collection,0, deckSetting);
+    AIPlayerBaka * baka = deckid == AIPlayerUrza::kDeck ? NEW AIPlayerUrza(observer, deckFile, deckFileSmall, avatarFilename, deck)
+        : NEW AIPlayerBaka(observer, deckFile, deckFileSmall, avatarFilename, deck);
     baka->deckId = deckid;
     baka->comboHint = NULL;
     if (baka->opponent() && baka->opponent()->isHuman())

@@ -59,6 +59,7 @@ SOURCES += \
         src/AIMomirPlayer.cpp\
         src/AIPlayer.cpp\
         src/AIPlayerBaka.cpp\
+        src/AIPlayerUrza.cpp\
         src/AICombat.cpp\
         src/AIChoices.cpp\
         src/AIStats.cpp\
@@ -70,10 +71,12 @@ SOURCES += \
         src/CardPrimitive.cpp\
         src/CardSelector.cpp\
         src/BoosterOpening.cpp\
+        src/WonDeck.cpp\
         src/CardBurn.cpp\
         src/Binders.cpp\
         src/GameStateBinders.cpp\
         src/PlayScreen.cpp\
+        src/UnlockProgress.cpp\
         src/DeckShare.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
@@ -156,11 +159,12 @@ SOURCES += \
         src/StyleManager.cpp\
         src/TargetChooser.cpp\
         src/TargetsList.cpp\
-        src/Tasks.cpp\
+        src/Challenges.cpp\
         src/CoverArt.cpp\
         src/BinderCover.cpp\
         src/DeckBoxes.cpp\
         src/Personalize.cpp\
+        src/DuelFacts.cpp\
         src/ThisDescriptor.cpp\
         src/Token.cpp\
         src/Translate.cpp\
@@ -180,10 +184,12 @@ SOURCES += \
 
 HEADERS  += \
         include/BoosterOpening.h\
+        include/WonDeck.h\
         include/CardBurn.h\
         include/Binders.h\
         include/GameStateBinders.h\
         include/SavedFiles.h\
+        include/UnlockProgress.h\
         include/DeckShare.h\
         include/PanelLook.h\
         include/GuiImpact.h\
@@ -201,6 +207,7 @@ HEADERS  += \
         include/ModRules.h\
         include/AIHints.h\
         include/AIPlayerBaka.h\
+        include/AIPlayerUrza.h\
         include/AICombat.h\
         include/AIParams.h\
         include/AIPlayerBakaB.h\
@@ -242,11 +249,12 @@ HEADERS  += \
         include/AllAbilities.h\
         include/GameStateMenu.h\
         include/MTGGamePhase.h\
-        include/Tasks.h\
+        include/Challenges.h\
         include/CoverArt.h\
         include/BinderCover.h\
         include/DeckBoxes.h\
         include/Personalize.h\
+        include/DuelFacts.h\
         include/CardDescriptor.h\
         include/GameStateOptions.h\
         include/MTGGameZones.h\

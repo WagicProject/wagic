@@ -7,7 +7,7 @@
 #include "SimpleMenu.h"
 #include "SimplePopup.h"
 #include "DeckMenu.h"
-#include "Tasks.h"
+class ChallengeList;
 #include "MTGDeck.h"
 #include "GameObserver.h"
 #ifdef AI_CHANGE_TESTING
@@ -81,6 +81,8 @@ private:
 
 
 
+
+class SetChooser;
 
 class Tournament{
 public:
@@ -190,7 +192,14 @@ private:
     DeckMenu * deckmenu;
     DeckMenu * opponentMenu;
     SimpleMenu * menu;
-    TaskList * taskList;
+    ChallengeList * challenges;
+    bool mChallengesOn; //only in a single duel of the classic format
+    int mShownChallenge;
+    float mMissedFor;
+    void beginChallenges();
+    void leaveChallenges();
+    void renderChallenges();
+    void renderChallengeLine();
     SimplePopup * popupScreen; // used for informational screens, modal
     static int selectedPlayerDeckId;
     static int selectedAIDeckId;
@@ -216,6 +225,14 @@ private:
         bool premade;
     };
     RematchDeck rematchDecks[2];
+    SetChooser * mSetChooser; // "Choose a new set", after a duel that filled the bar
+#ifdef PSP
+    bool canChallenge() const;
+    void updateRewards(float dt);
+    void renderRewardActions();
+#else
+    void afterEndScreen();
+#endif
     int gameOverChoice; // item picked in the end-of-game menu, acted upon once the menu is closed
     void loadPlayerDeck(int playerId, PlayerType playerType = PLAYER_TYPE_HUMAN, int decknb = 0, bool premade = false);
     void restartDuel(bool sameDecks);
@@ -287,6 +304,7 @@ public:
         MENUITEM_KEEP_HAND = -40,
         MENUITEM_PASS_TURN = -48,
         MENUITEM_DECK_ORDER = -41,
+        MENUITEM_CHALLENGER = -42,
         MENUITEM_UNDO = -16,
 #ifdef TESTSUITE
         MENUITEM_LOAD = -17,
@@ -315,6 +333,7 @@ public:
         MENUITEM_CONFIRM_SELECT_ALL = -35,
         MENUITEM_REMATCH = -36,
         MENUITEM_NEW_DUEL = -37,
+        MENUITEM_START_AGAIN = -43,
         MENUITEM_MORE_INFO = kInfoMenuID
     };
 

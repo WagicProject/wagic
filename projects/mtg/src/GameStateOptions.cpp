@@ -178,6 +178,7 @@ void GameStateOptions::Start()
     addReversed(list, Options::NODUELPOINTER, "Stick moves a pointer");
 #endif
     addReversed(list, Options::DISABLEIMPACT, "Damage effects");
+    addReversed(list, Options::NOCHALLENGELINE, "Show the challenge in a duel");
     list->Add(NEW OptionInteger(Options::OSD, "Display InGame extra information"));
     optionsTabs->Add(list);
 

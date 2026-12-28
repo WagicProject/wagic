@@ -26,6 +26,8 @@ public:
 
     //The name of the trophy an award stands for, to announce it
     static std::string nameOf(const std::string& option);
+    //What it opens, empty if that is nothing
+    static std::string prizeOf(const std::string& option);
 
 private:
     enum { kPerRow = 6, kPerPage = 2 * kPerRow };

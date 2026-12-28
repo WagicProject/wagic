@@ -77,6 +77,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/GameStateShop.cpp\
     ../src/GameStateStory.cpp\
     ../src/GameStateTransitions.cpp\
+    ../src/WonDeck.cpp\
     ../src/GridDeckView.cpp\
     ../src/GuiAvatars.cpp\
     ../src/GuiBackground.cpp\
@@ -129,7 +130,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/StyleManager.cpp\
     ../src/TargetChooser.cpp\
     ../src/TargetsList.cpp\
-    ../src/Tasks.cpp\
+    ../src/Challenges.cpp\
     ../src/CoverArt.cpp\
     ../src/BinderCover.cpp\
     ../src/Binders.cpp\
@@ -137,12 +138,14 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/CardBurn.cpp\
     ../src/DeckBoxes.cpp\
     ../src/Personalize.cpp\
+    ../src/DuelFacts.cpp\
     ../src/ThisDescriptor.cpp\
     ../src/Token.cpp\
     ../src/Translate.cpp\
     ../src/TranslateKeys.cpp\
     ../src/Trash.cpp\
     ../src/TrophyPage.cpp\
+    ../src/UnlockProgress.cpp\
     ../src/utils.cpp\
     ../src/WCachedResource.cpp\
     ../src/WDataSrc.cpp\
@@ -153,6 +156,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/WParsedInt.cpp\
     ../src/WResourceManager.cpp \
     ../src/AIPlayerBakaB.cpp \
+    ../src/AIPlayerUrza.cpp\
     ../src/TestSuiteAI.cpp\
     ../../../JGE/src/Encoding.cpp\
     ../../../JGE/src/JAnimator.cpp\

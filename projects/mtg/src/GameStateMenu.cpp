@@ -150,6 +150,8 @@ void GameStateMenu::Destroy()
 
 void GameStateMenu::Start()
 {
+    mQuiet = 0;
+    mLost.stop();
     LOG("GameStateMenu::Start");
     JRenderer::GetInstance()->EnableVSync(true);
     SAFE_DELETE(subMenuController);
@@ -618,6 +620,18 @@ void GameStateMenu::Update(float dt)
             if (mGuiController)
                 mGuiController->Update(dt);
 
+            {
+                static const JButton keys[] = { JGE_BTN_OK, JGE_BTN_SEC, JGE_BTN_PRI, JGE_BTN_CANCEL, JGE_BTN_MENU, JGE_BTN_UP, JGE_BTN_DOWN, JGE_BTN_LEFT, JGE_BTN_RIGHT, JGE_BTN_PREV, JGE_BTN_NEXT };
+                mQuiet += dt > 0.05f ? 0.05f : dt;
+                for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
+                    if (mEngine->GetButtonState(keys[i])) mQuiet = 0;
+                if (mQuiet > 35)
+                {
+                    mQuiet = -120;
+                    mLost.start(SCREEN_HEIGHT_F - 34);
+                }
+                mLost.update(dt);
+            }
 
             //Hook for Top Menu actions
             vector<ModRulesOtherMenuItem *>items = gModRules.menu.other;
@@ -820,6 +834,7 @@ void GameStateMenu::Render()
         for (size_t i = 0; i < gModRules.menu.other.size(); ++i)
             if (gModRules.menu.other[i]->mKey == JGE_BTN_PREV) creditsX = 68;
         mFont->DrawString(streamC.str(), creditsX, SCREEN_HEIGHT - 16);
+        mLost.render();
         mFont->SetColor(ARGB(255,255,255,255));
         mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
     }

@@ -317,6 +317,7 @@
     <ClCompile Include="src\AIMomirPlayer.cpp" />
     <ClCompile Include="src\AIPlayer.cpp" />
     <ClCompile Include="src\AIPlayerBaka.cpp" />
+    <ClCompile Include="src\AIPlayerUrza.cpp" />
     <ClCompile Include="src\AIPlayerBakaB.cpp" />
     <ClCompile Include="src\AIStats.cpp" />
     <ClCompile Include="src\AllAbilities.cpp" />
@@ -385,6 +386,7 @@
     <ClCompile Include="src\GameStateShop.cpp" />
     <ClCompile Include="src\GameStateStory.cpp" />
     <ClCompile Include="src\GameStateTransitions.cpp" />
+    <ClCompile Include="src\WonDeck.cpp" />
     <ClCompile Include="src\GridDeckView.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='HQ Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -451,7 +453,7 @@
     <ClCompile Include="src\Subtypes.cpp" />
     <ClCompile Include="src\TargetChooser.cpp" />
     <ClCompile Include="src\TargetsList.cpp" />
-    <ClCompile Include="src\Tasks.cpp" />
+    <ClCompile Include="src\Challenges.cpp" />
     <ClCompile Include="src\Closest.cpp" />
     <ClCompile Include="src\CoverArt.cpp" />
     <ClCompile Include="src\BinderCover.cpp" />
@@ -460,6 +462,7 @@
     <ClCompile Include="src\CardBurn.cpp" />
     <ClCompile Include="src\DeckBoxes.cpp" />
     <ClCompile Include="src\Personalize.cpp" />
+    <ClCompile Include="src\DuelFacts.cpp" />
     <ClCompile Include="src\TestSuiteAI.cpp" />
     <ClCompile Include="src\ThisDescriptor.cpp" />
     <ClCompile Include="src\Token.cpp" />
@@ -467,6 +470,7 @@
     <ClCompile Include="src\TranslateKeys.cpp" />
     <ClCompile Include="src\Trash.cpp" />
     <ClCompile Include="src\TrophyPage.cpp" />
+    <ClCompile Include="src\UnlockProgress.cpp" />
     <ClCompile Include="src\utils.cpp" />
     <ClCompile Include="src\WCachedResource.cpp" />
     <ClCompile Include="src\WDataSrc.cpp" />
@@ -492,6 +496,7 @@
     <ClInclude Include="include\AIParams.h" />
     <ClInclude Include="include\AIPlayer.h" />
     <ClInclude Include="include\AIPlayerBaka.h" />
+    <ClInclude Include="include\AIPlayerUrza.h" />
     <ClInclude Include="include\AIPlayerBakaB.h" />
     <ClInclude Include="include\AIStats.h" />
     <ClInclude Include="include\AllAbilities.h" />
@@ -535,6 +540,7 @@
     <ClInclude Include="include\GameStateShop.h" />
     <ClInclude Include="include\GameStateStory.h" />
     <ClInclude Include="include\GameStateTransitions.h" />
+    <ClInclude Include="include\WonDeck.h" />
     <ClInclude Include="include\GridDeckView.h" />
     <ClInclude Include="include\GuiAvatars.h" />
     <ClInclude Include="include\GuiBackground.h" />
@@ -592,13 +598,14 @@
     <ClInclude Include="include\Targetable.h" />
     <ClInclude Include="include\TargetChooser.h" />
     <ClInclude Include="include\TargetsList.h" />
-    <ClInclude Include="include\Tasks.h" />
+    <ClInclude Include="include\Challenges.h" />
     <ClInclude Include="include\CoverArt.h" />
     <ClInclude Include="include\BinderCover.h" />
     <ClInclude Include="include\Binders.h" />
     <ClInclude Include="include\BoosterOpening.h" />
     <ClInclude Include="include\DeckBoxes.h" />
     <ClInclude Include="include\Personalize.h" />
+    <ClInclude Include="include\DuelFacts.h" />
     <ClInclude Include="include\TestSuiteAI.h" />
     <ClInclude Include="include\ThisDescriptor.h" />
     <ClInclude Include="include\Token.h" />
@@ -606,6 +613,7 @@
     <ClInclude Include="include\TranslateKeys.h" />
     <ClInclude Include="include\Trash.h" />
     <ClInclude Include="include\TrophyPage.h" />
+    <ClInclude Include="include\UnlockProgress.h" />
     <ClInclude Include="include\utils.h" />
     <ClInclude Include="include\WCachedResource.h" />
     <ClInclude Include="include\WDataSrc.h" />

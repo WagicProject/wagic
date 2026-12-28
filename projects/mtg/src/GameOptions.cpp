@@ -52,6 +52,7 @@ const string Options::optionNames[] = {
   "classicLoading",
   "singleShelf",
   "noShelfMotion",
+  "noChallengeLine",
   "disableImpact",
   "disableAutoMana",
   "font",
@@ -97,6 +98,7 @@ const string Options::optionNames[] = {
   "aw_firstwin",
   "aw_quick",
   "aw_allsets",
+  "aw_urza",
 
 };
 

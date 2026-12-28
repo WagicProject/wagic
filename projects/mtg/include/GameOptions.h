@@ -74,6 +74,7 @@ public:
         CLASSICLOADING,
         SINGLESHELF,
         NOSHELFMOTION,
+        NOCHALLENGELINE,
         DISABLEIMPACT,
         DISABLEAUTOMANA,
         FONT,
@@ -109,7 +110,8 @@ public:
         COMMANDER_MODE_UNLOCKED,
         AWARD_FIRSTWIN,
         AWARD_QUICK,
-        AWARD_ALLSETS, //the binder of every set is complete
+        AWARD_ALLSETS, //the binder of every set is complete: Urza (AIPlayerUrza) and the Dream Pack
+        AWARD_URZA,
         LAST_NAMED, //Any option after this does not look up in optionNames.
         SET_UNLOCKS = LAST_NAMED + 1, //For sets.
         EXIT,

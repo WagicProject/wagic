@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="src\Tasks.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
     <ClCompile Include="src\ActionElement.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -136,6 +133,9 @@
     <ClCompile Include="src\GameStateTransitions.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\WonDeck.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\GuiAvatars.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -265,6 +265,9 @@
     <ClCompile Include="src\Subtypes.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\Challenges.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\Closest.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -287,6 +290,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\Personalize.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\DuelFacts.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\TestSuiteAI.cpp">
@@ -314,6 +320,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\TrophyPage.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UnlockProgress.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\WDataSrc.cpp">
@@ -364,6 +373,9 @@
     <ClCompile Include="src\AIPlayerBaka.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\AIPlayerUrza.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\AIPlayerBakaB.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -393,9 +405,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Tasks.h">
-      <Filter>inc</Filter>
-    </ClInclude>
     <ClInclude Include="include\ActionElement.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -523,6 +532,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameStateTransitions.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\WonDeck.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GuiAvatars.h">
@@ -669,6 +681,9 @@
     <ClInclude Include="include\TargetsList.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\Challenges.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\CoverArt.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -685,6 +700,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\Personalize.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\DuelFacts.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\TestSuiteAI.h">
@@ -706,6 +724,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\TrophyPage.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\UnlockProgress.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\utils.h">
@@ -775,6 +796,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\AIPlayerBaka.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\AIPlayerUrza.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\AIPlayerBakaB.h">
