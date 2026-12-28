@@ -6,6 +6,7 @@
 #include "MTGDefinitions.h"
 #include "WResourceManager.h"
 #include <dirent.h>
+#include <JFileSystem.h>
 #include <Threading.h>
 #include <Subtypes.h>
 #include <string>
@@ -90,9 +91,32 @@ public:
 protected:
     vector<string> blocks;
     vector<MTGSetInfo*> setinfo;
+    map<string, int> mIndex; //the place of each set in the list above, by its name in small letters
 };
 
 extern MTGSets setlist;
+
+// Reads a text file in big pieces and gives its lines without copying them.
+// (A stream asked the memory card for 1 KB each time: 17,600 times while loading the cards.)
+class CardFileReader
+{
+public:
+    CardFileReader() : lines(0), mPos(0), mEnd(0), mOpen(false), mLast(false) {}
+    bool open(const string& path);
+    bool isOpen() const { return mOpen; }
+    void close(); //keeps the memory for the next file
+    void release() { close(); vector<char>().swap(mBuffer); }
+    // The next line, ending in 0 and without its line end; NULL at the end of the file. Valid until the next call.
+    char * next(size_t& length);
+    int lines;
+
+private:
+    enum { PIECE = 32768 };
+    izfstream mFile;
+    vector<char> mBuffer;
+    size_t mPos, mEnd;
+    bool mOpen, mLast;
+};
 
 class MTGAllCards
 {
@@ -142,47 +166,58 @@ public:
     int randomCardId();
 
     static int findType(string subtype, bool forceAdd = true) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         int result = instance->subtypesList.find(subtype, forceAdd);
         return result;
     };
+    static bool isTypeNamed(int id, const string& name) {
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
+        return instance->subtypesList.isNamed(id, name);
+    };
+    static bool isAnyNamed(const vector<int>& types, const string& name) {
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
+        for (size_t i = 0; i < types.size(); ++i)
+            if (instance->subtypesList.isNamed(types[i], name))
+                return true;
+        return false;
+    };
     static int add(string value, unsigned int parentType) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         int result = instance->subtypesList.add(value, parentType);
         return result;
     };
     static string findType(unsigned int id) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.find(id);
     };
     static const vector<string>& getValuesById() {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.getValuesById();
     };
     static const vector<string>& getCreatureValuesById() {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.getCreatureValuesById();
     };
     static bool isSubtypeOfType(unsigned int subtype, unsigned int type) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.isSubtypeOfType(subtype, type);
     };
     static bool isSuperType(unsigned int type) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.isSuperType(type);
     };
     static bool isType(unsigned int type) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.isType(type);
     };
     static bool isSubType(unsigned int type) {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         return instance->subtypesList.isSubType(type);
     };
 
     static void sortSubtypeList()
     {
-        boost::mutex::scoped_lock lock(instance->mMutex);
+        boost::main_thread_mutex::scoped_lock lock(instance->mMutex);
         instance->subtypesList.sortSubTypes();
     }
 
@@ -194,10 +229,13 @@ public:
     static MTGAllCards* getInstance();
 
 private:
-    boost::mutex mMutex;
+    boost::main_thread_mutex mMutex;
     Subtypes subtypesList;
     map<string, MTGCard *> mtgCardByNameCache;
     int processConfLine(string &s, MTGCard* card, CardPrimitive * primitive);
+    bool processPrintingLine(const char * s, size_t length);
+    map<string, int> mAbilityByWord; //used by parser: which basic ability each text means, -1 for none
+    string mName; //used by parser
     bool addCardToCollection(MTGCard * card, int setId);
     CardPrimitive * addPrimitive(CardPrimitive * primitive, MTGCard * card = NULL);
 };

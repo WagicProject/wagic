@@ -240,6 +240,8 @@ void OptionProfile::confirmChange(bool confirmed)
         result = initialValue;
 
     options[Options::ACTIVE_PROFILE] = selections[result];
+    if (confirmed && value == initialValue)
+        return; //still the same one: nothing to load
     value = result;
 
     populate();
@@ -293,7 +295,7 @@ void OptionLanguage::setData()
     if (id == INVALID_OPTION)
         return;
 
-    if (value < selections.size())
+    if (value < selections.size() && options[id].str != actual_data[value])
     {
         options[id] = GameOption(actual_data[value]);
         Translator::EndInstance();
@@ -323,6 +325,15 @@ void OptionLanguage::confirmChange(bool confirmed)
 void OptionLanguage::Reload()
 {
 
+    //the names of the languages are inside their files: those are opened once, and remembered
+    static vector<pair<string, string> > known;
+    for (size_t i = 0; i < known.size(); ++i)
+        addSelection(known[i].first, known[i].second);
+    if (known.size())
+    {
+        initSelections();
+        return;
+    }
     vector<string> langFiles = JFileSystem::GetInstance()->scanfolder("lang/");
     for (size_t i = 0; i < langFiles.size(); ++i)
     {
@@ -358,6 +369,7 @@ void OptionLanguage::Reload()
         {
             string filen = langFiles[i];
             addSelection(filen.substr(0, filen.size() - 4), lang);
+            known.push_back(make_pair(filen.substr(0, filen.size() - 4), lang));
         }
     }
     initSelections();
@@ -374,7 +386,11 @@ void OptionLanguage::initSelections()
     //Find currently active bit in the list.
     for (size_t i = 0; i < actual_data.size(); i++)
     {
-        if (actual_data[i] == options[id].str)
+        //"EN" and "en" are the same file on the memory card. Without this the first one of the list, Chinese, was taken and saved
+        string known = actual_data[i], active = options[id].str;
+        std::transform(known.begin(), known.end(), known.begin(), ::tolower);
+        std::transform(active.begin(), active.end(), active.begin(), ::tolower);
+        if (known == active)
             value = i;
     }
 }
@@ -438,6 +454,7 @@ OptionTheme::OptionTheme(OptionThemeStyle * style) :
     mFocus = false;
     bChecked = false;
     ts = style;
+    mLoaded = options[Options::ACTIVE_THEME].str;
 }
 
 JQuadPtr OptionTheme::getImage()
@@ -529,13 +546,17 @@ void OptionTheme::confirmChange(bool confirmed)
     else
     {
         setData();
+        prior_value = value;
+        //Saving the options comes through here too, whatever was changed: all the pictures were loaded again, twice (3 s)
+        if (options[Options::ACTIVE_THEME].str == mLoaded)
+            return;
+        mLoaded = options[Options::ACTIVE_THEME].str;
         options.getStyleMan()->loadRules();
         options.getStyleMan()->determineActive(NULL, NULL);
         if (ts)
             ts->Reload();
 
         WResourceManager::Instance()->Refresh(); //Update images
-        prior_value = value;
     }
 }
 
@@ -647,7 +668,8 @@ void OptionKey::Overlay()
 
 void OptionKey::ButtonPressed(int, int controlId)
 {
-    to = btnList[controlId];
+    if (controlId >= 0 && controlId < (int) (sizeof(btnList) / sizeof(btnList[0]))) //not when the menu was left without a choice
+        to = btnList[controlId];
     SAFE_DELETE(btnMenu);
     btnMenu = NULL;
 }

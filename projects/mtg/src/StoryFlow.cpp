@@ -328,13 +328,13 @@ StoryDuel::StoryDuel(TiXmlElement* root, StoryFlow * mParent) :
 {
     game = NULL;
     rules = NULL;
-    pageId = root->Attribute("id");
+    pageId = safeAttribute(root, "id");
     for (TiXmlNode* node = root->FirstChild(); node; node = node->NextSibling())
     {
         TiXmlElement* element = node->ToElement();
         if (element)
         {
-            const char* textC = element->GetText();
+            const char* textC = element->GetText() ? element->GetText() : ""; //NULL when it is empty
             if (element->ValueStr() == "onwin")
             {
                 onWin = textC;
@@ -373,6 +373,7 @@ void StoryDuel::Update(float dt)
             mParent->gotoPage(onWin);
         else
             mParent->gotoPage(onLose);
+        mParent->saveProgress();
         SAFE_DELETE(game);
     }
 }
@@ -396,7 +397,7 @@ string StoryPage::safeAttribute(TiXmlElement* element, string attribute)
 int StoryPage::loadElement(TiXmlElement* element)
 {
     if (!element) return 0;
-    const char* textC = element->GetText();
+    const char* textC = element->GetText() ? element->GetText() : ""; //NULL when it is empty
     string text = textC;
     if (element->ValueStr() == "music")
     {
@@ -431,7 +432,7 @@ StoryDialog::StoryDialog(TiXmlElement* root, StoryFlow * mParent) :
                 y = SCREEN_HEIGHT_F * y;
             }
             string align = safeAttribute(element, "align");
-            const char* textC = element->GetText();
+            const char* textC = element->GetText() ? element->GetText() : ""; //NULL when it is empty
             string text = textC;
             string sFont = safeAttribute(element, "font");
             int font = atoi(sFont.c_str());
@@ -456,7 +457,7 @@ StoryDialog::StoryDialog(TiXmlElement* root, StoryFlow * mParent) :
             }
             else if (element->ValueStr() == "answer")
             {
-                string id = element->Attribute("goto");
+                string id = safeAttribute(element, "goto");
                 if (!align.size()) align = "center";
                 int i = mObjects.size();
                 StoryChoice * sc = NEW StoryChoice(id, text, i, x, y, align, font, (i == 0));
@@ -530,6 +531,7 @@ void StoryDialog::ButtonPressed(int, int controlid)
         return;
 
     mParent->gotoPage(((StoryChoice *) mObjects[controlid])->pageId);
+    mParent->saveProgress();
 }
 
 StoryDialog::~StoryDialog()
@@ -554,8 +556,8 @@ StoryPage * StoryFlow::loadPage(TiXmlElement* element)
     TiXmlNode* typeNode = element->FirstChild("type");
     if (!typeNode) return NULL;
     StoryPage * result = NULL;
-    const char* type = typeNode->ToElement()->GetText();
-    if (string("duel") == type)
+    const char* type = typeNode->ToElement() ? typeNode->ToElement()->GetText() : NULL;
+    if (type && string("duel") == type)
     {
         result = NEW StoryDuel(element, this);
     }
@@ -619,11 +621,13 @@ bool StoryFlow::parse(string path)
         {
             if (element->ValueStr() == "page")
             {
-                string id = element->Attribute("id");
+                string id = element->Attribute("id") ? element->Attribute("id") : "";
 
                 DebugTrace("parsing " << id << "...");
 
                 StoryPage * sp = loadPage(element);
+                if (!sp) continue; //a page without a type
+                SAFE_DELETE(pages[id]); //two pages with the same name
                 pages[id] = sp;
                 if (!currentPageId.size()) gotoPage(id);
             }
@@ -648,13 +652,17 @@ bool StoryFlow::parse(string path)
 
 void StoryFlow::Update(float dt)
 {
-    pages[currentPageId]->Update(dt);
+    map<string, StoryPage*>::iterator page = pages.find(currentPageId);
+    if (page != pages.end()) //there is none when the file of the story is damaged
+        page->second->Update(dt);
 
 }
 
 void StoryFlow::Render()
 {
-    pages[currentPageId]->Render();
+    map<string, StoryPage*>::iterator page = pages.find(currentPageId);
+    if (page != pages.end())
+        page->second->Render();
 
 }
 
@@ -666,9 +674,17 @@ StoryFlow::~StoryFlow()
     }
     pages.clear();
 
-    //autoSave progress
+    saveProgress();
+}
+
+void StoryFlow::saveProgress()
+{
+    if (currentPageId.empty()) return; //nothing could be read: what was saved before stays
     PlayerData * pd = NEW PlayerData();
-    pd->storySaves[folder] = currentPageId;
-    pd->save();
+    if (pd->storySaves[folder] != currentPageId)
+    {
+        pd->storySaves[folder] = currentPageId;
+        pd->save();
+    }
     SAFE_DELETE(pd);
 }

@@ -870,7 +870,12 @@ void Rules::initGame(GameObserver *g, bool currentPlayerSet)
             MTGGameZone * zone = playerZones[j];
             for (size_t k = 0; k < loadedPlayerZones[j]->cards.size(); k++)
             {
-                MTGCardInstance * card = getCardByMTGId(g, loadedPlayerZones[j]->cards[k]->getId());
+                //everything starts in the library of its owner: the other player may have the same card on the table already
+                MTGCardInstance * card = NULL;
+                const int id = loadedPlayerZones[j]->cards[k]->getId();
+                for (size_t c = 0; !card && c < p->game->library->cards.size(); ++c)
+                    if (p->game->library->cards[c]->getMTGId() == id)
+                        card = p->game->library->cards[c];
                 if (card && zone != p->game->library)
                 {
                     if (zone == p->game->inPlay)

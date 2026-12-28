@@ -261,7 +261,7 @@ void JFileSystem::clearZipCache()
 bool JFileSystem::AttachZipFile(const string &zipfile, char *password /* = NULL */)
 {
 #ifndef WIN32
-    if (mZipAvailable && mZipFile.is_open())
+    if (mZipAvailable && mZipFile && mZipFile.is_open()) //after a failed read: open it again
     {
         if (mZipFileName != zipfile)
             DetachZipFile();		// close the previous zip file
@@ -569,6 +569,13 @@ bool JFileSystem::Rename(string _from, string _to)
 {
     string from = mUserFSPath + _from;
     string to = mUserFSPath + _to;
+    if (rename(from.c_str(), to.c_str()) == 0)
+        return true;
+    //the PSP and Windows don't rename onto a file that is there. It only goes when there is something to take its place
+    std::ifstream source(from.c_str(), std::ios::in | std::ios::binary);
+    if (!source)
+        return false;
+    source.close();
     std::remove(to.c_str());
     return (rename(from.c_str(), to.c_str()) == 0);
 }

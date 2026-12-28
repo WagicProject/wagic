@@ -307,20 +307,28 @@ void CardDisplay::Render(bool norect)
         }
         if(norect)
         {
+            //the text starts at the middle of the screen and must end before the right and bottom edges of the box
+            const float roomX = x + nb_displayed_items * 30 + 20 - SCREEN_WIDTH_F / 2 - 6, roomY = 10 + 192 - 25 - 6;
             mFont->SetColor(ARGB(255,240,230,140));
-            mFont->SetScale(1.5f);
+            mFont->SetScale(1.0f);
+            mFont->SetScale(std::min(1.5f, roomX / (mFont->GetStringWidth(cardg->card->data->name.c_str()) + 1)));
             mFont->DrawString(cardg->card->data->name.c_str(),SCREEN_WIDTH_F/2,20);
             mFont->SetColor(ARGB(255,255,255,255));
             mFont->SetScale(1.0f);
             string details = "";
             std::vector<string> txt = cardg->card->data->getFormattedText(true);
 
+            float widest = 1;
             for (std::vector<string>::const_iterator it = txt.begin(); it != txt.end(); ++it)
             {
                 details.append("\n");
                 details.append(it->c_str());
+                widest = std::max(widest, mFont->GetStringWidth(it->c_str()));
             }
+            //long texts are written smaller rather than over the edge
+            mFont->SetScale(std::min(1.0f, std::min(roomX / widest, roomY / ((txt.size() + 1) * mFont->GetHeight()))));
             mFont->DrawString(details.c_str(),SCREEN_WIDTH_F/2,25);
+            mFont->SetScale(1.0f);
         }
         cardg->DrawCard(pos, drawMode);
     }

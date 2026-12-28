@@ -31,7 +31,9 @@ const KeyRep& translateKey(LocalKeySym key)
 #elif defined (SDL_CONFIG)
     str = (char*)SDL_GetKeyName(key);
 #elif defined (QT_CONFIG)
-    str = (char*)QKeySequence(key).toString().toUtf8().constData();
+    static QByteArray name; //the text must be there when it is copied below
+    name = QKeySequence(key).toString().toUtf8();
+    str = name.data();
 #endif
     if (!str)
     {

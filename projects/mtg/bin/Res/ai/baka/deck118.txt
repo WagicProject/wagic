@@ -1,39 +1,27 @@
 #NAME:Heartless Souls
-#DESC:Modern BGW Midrange
+#DESC:Sinister magic forces
+#DESC:them to serve against 
+#DESC:their will
 #HINT:castpriority(enchantment,creature,sorcery)
 #HINT:combo hold(Heartless Summoning|myhand)^cast(Heartless Summoning|myhand)^restriction{type(Heartless Summoning|mybattlefield)~lessthan~2}^totalmananeeded({1}{B})
-
-#28 creatures
-#4 2-drops
-Wall of Omens * 4
-#4 3-drops
-Borderland Ranger * 4
-#4 4-drops
-Solemn Simulacrum (M12) * 4
-#4 5-drops
-Thragtusk * 4
-#8 6-drops
-Harvester of Souls * 3
-Soul of the Harvest * 3
-Mikaeus, the Unhallowed * 2
-#4 7-drops
-Elesh Norn, Grand Cenobite * 2
-Sheoldred, Whispering One * 2
-
-#4 enchantments
-Heartless Summoning * 4
-
-#4 spells
-Farseek * 4
-
-#24 lands
 Bayou (ME4) * 4
-Scrubland (ME4) * 4
-Savannah (ME4) * 4
-Sunpetal Grove * 1
-Woodland Cemetery * 4
-Isolated Chapel * 1
-Urborg, Tomb of Yawgmoth * 1
+Borderland Ranger (TD0) * 4
+Elesh Norn, Grand Cenobite (PRM) * 2
+Farseek (PRM) * 4
 Forest (SOM) * 3
-Swamp (ISD) * 1
+Harvester of Souls (AVR) * 3
+Heartless Summoning (ISD) * 4
+Isolated Chapel (ISD) * 1
+Mikaeus, the Unhallowed (DKA) * 2
 Plains (MBS) * 1
+Savannah (ME4) * 4
+Scrubland (ME4) * 4
+Sheoldred, Whispering One (PRM) * 2
+Solemn Simulacrum (M12) * 4
+Soul of the Harvest (AVR) * 3
+Sunpetal Grove (M10) * 1
+Swamp (ISD) * 1
+Thragtusk (M13) * 4
+Urborg, Tomb of Yawgmoth (PLC) * 1
+Wall of Omens (PRM) * 4
+Woodland Cemetery (ISD) * 4

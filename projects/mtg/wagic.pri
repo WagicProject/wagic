@@ -165,6 +165,7 @@ SOURCES += \
         src/TestSuiteAI.cpp
 
 HEADERS  += \
+        include/SavedFiles.h\
         include/CarouselDeckView.h\
         include/DeckView.h\
         include/Easing.h\

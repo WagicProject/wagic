@@ -310,7 +310,7 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
         return formattedText;
 
     std::string::size_type found = text.find_first_of("{}");
-    if(!noremove)
+    if(!noremove && neofont) //else the cards draw them as pictures
     {
         while (found != string::npos)
         {
@@ -318,6 +318,14 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
             found = text.find_first_of("{}", found + 1);
         }
     }
+    else if (!noremove) //"{(g/w)}" as "{g/w}": a line may end after a )
+        for (; found != string::npos; found = text.find_first_of("{}", found + 1))
+            while (text[found] == '{' && found + 1 < text.size() && text[found + 1] != '}')
+            {
+                const std::string::size_type bracket = text.find_first_of("()}", found + 1);
+                if (bracket == string::npos || text[bracket] == '}') break;
+                text.erase(bracket, 1);
+            }
     int defL = noremove?44:0;
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAGIC_FONT);
     mFont->FormatText(text, formattedText, defL);
@@ -329,26 +337,29 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
 
 void CardPrimitive::addMagicText(string value)
 {
-    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
-    if (magicText.size())
-        magicText.append("\n");
+    toLower(value);
+    if (!magicText.size())
+    {
+        magicText = value;
+        return;
+    }
+    magicText.append("\n");
     magicText.append(value);
 }
 
 void CardPrimitive::addMagicText(string value, string key)
 {
-    std::transform(value.begin(), value.end(), value.begin(), ::tolower);
-    if (key == "hand" && value.find("{cycle}") != string::npos)
-        basicAbilities[Constants::CYCLING] = 1; //for "a card with cycling"
-    if (magicTexts[key].size())
-        magicTexts[key].append("\n");
-    magicTexts[key].append(value);
+    toLower(value);
+    string& text = magicTexts[key];
+    if (text.size())
+        text.append("\n");
+    text.append(value);
 }
 
 void CardPrimitive::setdoubleFaced(const string& value)
 {
     doubleFaced = value;
-    std::transform(doubleFaced.begin(), doubleFaced.end(), doubleFaced.begin(), ::tolower);
+    toLower(doubleFaced);
 }
 
 const string& CardPrimitive::getdoubleFaced() const
@@ -359,7 +370,7 @@ const string& CardPrimitive::getdoubleFaced() const
 void CardPrimitive::setAICustomCode(const string& value)
 {
     AICustomCode = value;
-    std::transform(AICustomCode.begin(), AICustomCode.end(), AICustomCode.begin(), ::tolower);
+    toLower(AICustomCode);
 }
 
 const string& CardPrimitive::getAICustomCode() const
@@ -370,7 +381,7 @@ const string& CardPrimitive::getAICustomCode() const
 void CardPrimitive::setCrewAbility(const string& value)
 {
     CrewAbility = value;
-    std::transform(CrewAbility.begin(), CrewAbility.end(), CrewAbility.begin(), ::tolower);
+    toLower(CrewAbility);
 }
 
 const string& CardPrimitive::getCrewAbility() const
@@ -381,7 +392,7 @@ const string& CardPrimitive::getCrewAbility() const
 void CardPrimitive::setPhasedOutAbility(const string& value)
 {
     PhasedOutAbility = value;
-    std::transform(PhasedOutAbility.begin(), PhasedOutAbility.end(), PhasedOutAbility.begin(), ::tolower);
+    toLower(PhasedOutAbility);
 }
 
 const string& CardPrimitive::getPhasedOutAbility() const
@@ -392,7 +403,7 @@ const string& CardPrimitive::getPhasedOutAbility() const
 void CardPrimitive::setModularValue(const string& value)
 {
     ModularValue = value;
-    std::transform(ModularValue.begin(), ModularValue.end(), ModularValue.begin(), ::tolower);
+    toLower(ModularValue);
 }
 
 const string& CardPrimitive::getModularValue() const
@@ -404,7 +415,7 @@ void CardPrimitive::setName(const string& value)
 {
     name = value;
     lcname = value;
-    std::transform(lcname.begin(), lcname.end(), lcname.begin(), ::tolower);
+    toLower(lcname);
 }
 
 const string& CardPrimitive::getName() const
@@ -438,14 +449,15 @@ bool CardPrimitive::hasSubtype(int _subtype)
 
 bool CardPrimitive::hasType(const string& _type)
 {
-    int id = MTGAllCards::findType(_type);
-    return hasType(id);
+    if (_type.empty())
+        return hasType(0);
+    if (types.size() > 400) {return false;} // Null pointer?
+    return MTGAllCards::isAnyNamed(types, _type);
 }
 
 bool CardPrimitive::hasSubtype(const string& _subtype)
 {
-    int id = MTGAllCards::findType(_subtype);
-    return hasType(id);
+    return hasType(_subtype);
 }
 
 int CardPrimitive::has(int basicAbility)

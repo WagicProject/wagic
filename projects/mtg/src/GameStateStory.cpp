@@ -104,6 +104,8 @@ void GameStateStory::End()
 
 void GameStateStory::ButtonPressed(int controllerId, int controlId)
 {
+    if (controlId == kInfoMenuID)
+        return; //Triangle: it took this for the number of a story
     menu->Close();
 
     switch (controllerId)

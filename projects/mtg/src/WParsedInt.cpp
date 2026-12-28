@@ -1867,8 +1867,13 @@ WParsedPT::WParsedPT(string s, Spell * spell, MTGCardInstance * card)
             start = 0;
         else
             start++;
-        power = WParsedInt(s.substr(start, found - start), spell, card);
-        toughness = WParsedInt(s.substr(found + 1, end - found - 1), spell, card);
+        const string p = s.substr(start, found - start), t = s.substr(found + 1, end - found - 1);
+        power = WParsedInt(p, spell, card);
+        //the same words twice ("type:creature:mybattlefield/type:creature:mybattlefield"): count once, unless luck is asked for
+        if (p == t && p.find("rand") == string::npos && p.find("scrollresult") == string::npos)
+            toughness = power;
+        else
+            toughness = WParsedInt(t, spell, card);
 
         ok = true;
     }

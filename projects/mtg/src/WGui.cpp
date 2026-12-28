@@ -507,7 +507,7 @@ void WDecoEnum::Render()
     mFont->DrawString(_(getDisplay()).c_str(), getX() + 2, getY() + 3);
 
     OptionInteger* opt = dynamic_cast<OptionInteger*> (it);
-    if (opt) mFont->DrawString(_(lookupVal(opt->value)).c_str(), getWidth() - 5, getY() + 3, JGETEXT_RIGHT);
+    if (opt) mFont->DrawString(translateAs(lookupVal(opt->value), "setting").c_str(), getWidth() - 5, getY() + 3, JGETEXT_RIGHT);
 }
 
 WDecoEnum::WDecoEnum(WGuiBase * _it, EnumDefinition *_edef) :
@@ -1795,7 +1795,7 @@ void WGuiFilters::buildList()
     list = NEW WGuiList("");
     WGuiButton * l = NEW WGuiButton(NEW WGuiItem("Add Filter"), -102, -10, this);
     WGuiButton * r = NEW WGuiButton(NEW WGuiItem("Return"), -102, -11, this);
-    WGuiButton * mid = NEW WGuiButton(NEW WGuiItem("Clear"), -102, -66, this);
+    WGuiButton * mid = NEW WGuiButton(NEW WGuiItem(translateAs("Clear", "button")), -102, -66, this);
     WGuiSplit * sub = NEW WGuiSplit(mid, r);
     sub->setHeight(25);
     sub->setWidth(240);
@@ -2084,7 +2084,7 @@ void WGuiFilterItem::updateValue()
             mParent->subMenu->Add(FILTER_ALPHA, "First Letter");
             delMenu = false;
         }
-        if (!mNew) mParent->subMenu->Add(-2, "Remove");
+        if (!mNew) mParent->subMenu->Add(-2, translateAs("Remove", "button"));
         mParent->subMenu->Add(kCancelMenuID, "Cancel");
         if (delMenu)
         {
