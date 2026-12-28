@@ -746,19 +746,21 @@ streamoff filesystem::SkipLFHdr(istream & File, streamoff LFHdrPos)
 	unsigned short NameSize;
 	unsigned short FieldSize;
 	unsigned int RawSignature;
+	char Skipped[22];
 
 	// verify it's a local header
+	// (it is read through, not jumped over: every seekg throws away what is in the buffer and asks the memory card again)
 	if (! File.seekg(LFHdrPos)) return -1;
 	if (! readvar(File, RawSignature, 4)) return -1;
 	if (RawSignature != LOCALFILE) return -1;
 
 	// Skip and go directly to comment/field size
-	if (! File.seekg(22, ios::cur)) return -1;
+	if (! File.read(Skipped, sizeof(Skipped))) return -1;
 	if (! readvar(File, NameSize, 2)) return -1;
 	if (! readvar(File, FieldSize, 2)) return -1;
 
 	// Skip comment and extra field
-	if (! File.seekg(NameSize + FieldSize, ios::cur)) return -1;
+	if (! File.ignore(NameSize + FieldSize)) return -1;
 
 	// Now we are at the compressed data position
 	return (File.tellg());

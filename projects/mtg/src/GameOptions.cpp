@@ -6,6 +6,7 @@
 #include "OptionItem.h"
 #include "StyleManager.h"
 #include "Credits.h"
+#include "GameObserver.h"
 #include "SavedFiles.h"
 
 const string Options::optionNames[] = {
@@ -40,7 +41,10 @@ const string Options::optionNames[] = {
   "KickerPay",
   "economic_difficulty",
   "transitions",
+  "noMenuSounds",
+  "classicLoading",
   "disableAutoMana",
+  "font",
   "bgStyle",
   "interruptSeconds",
 #if defined(SDL_CONFIG)
@@ -520,6 +524,11 @@ GameOption * GameOptions::get(int optionID)
         case Options::KEY_BINDINGS:
             go = NEW GameOptionKeyBindings();
             break;
+        case Options::FONT:
+            goEnum = NEW GameOptionEnum();
+            goEnum->def = OptionFont::getInstance();
+            go = goEnum;
+            break;
         case Options::ECON_DIFFICULTY:
             goEnum = NEW GameOptionEnum();
             goEnum->def = OptionEconDifficulty::getInstance();
@@ -807,7 +816,10 @@ void GameSettings::checkProfile()
         //Give the player their first deck
         createUsersFirstDeck(setId);
     }
-    getStyleMan()->determineActive(NULL, NULL);
+    //this is also called when the options are saved. In a duel the look is the one of the decks, and another one would
+    //load the fonts and the pictures again while the duel uses them
+    if (!GameObserver::sAlive)
+        getStyleMan()->determineActive(NULL, NULL);
 }
 
 void GameSettings::createUsersFirstDeck(int setId)
@@ -1045,6 +1057,15 @@ OptionDifficulty::OptionDifficulty()
     mDef.values.push_back(EnumDefinition::assoc(EVIL, "Evil"));
 }
 ;
+OptionFont OptionFont::mDef;
+OptionFont::OptionFont()
+{
+    mDef.values.push_back(EnumDefinition::assoc(THEME, "Theme"));
+    mDef.values.push_back(EnumDefinition::assoc(ORIGINAL, "Original"));
+    mDef.values.push_back(EnumDefinition::assoc(EVEN, "Even"));
+    mDef.values.push_back(EnumDefinition::assoc(CLEAR, "Clear"));
+}
+;
 OptionEconDifficulty OptionEconDifficulty::mDef;
 OptionEconDifficulty::OptionEconDifficulty()
 {
@@ -1222,7 +1243,9 @@ bool GameOptionKeyBindings::read(string input)
 
         if (':' != sep)
             return false;
-        assoc.push_back(make_pair(local, u32_to_button(button)));
+        // Older saves could contain the non-binding row from the options list.
+        if (local != LOCAL_KEY_NONE && u32_to_button(button) != JGE_BTN_NONE)
+            assoc.push_back(make_pair(local, u32_to_button(button)));
     }
 
     if (assoc.empty())

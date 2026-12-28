@@ -593,19 +593,30 @@ int MTGAllCards::load(const string& config_file, const string &set_name)
 
 int MTGAllCards::load(const string &config_file, int set_id)
 {
-    conf_read_mode = 0;
     CardFileReader file;
-    if (!file.open(config_file))
+    loadSlice(config_file, set_id, file, 0, 0);
+    return total_cards;
+}
+
+bool MTGAllCards::loadSlice(const string& path, int set_id, CardFileReader& file,
+    unsigned int start, unsigned int budget)
+{
+    if (!file.isOpen())
     {
-        DebugTrace("MTGAllCards::load: error loading: " << config_file);
-        return total_cards;
+        conf_read_mode = 0;
+        if (!file.open(path))
+        {
+            DebugTrace("MTGAllCards::load: error loading: " << path);
+            return true;
+        }
     }
     MTGSetInfo *si = setlist.getInfo(set_id);
-
     string s;
-
-    while (true)
+    do
     {
+        // Check before consuming the next line, including on the parser's continue paths.
+        if (budget && file.lines && !(file.lines & 63) && (unsigned int)JGEGetTime() - start >= budget)
+            return false;
         size_t length;
         const char * text = file.next(length);
         if (!text) break;
@@ -647,7 +658,7 @@ int MTGAllCards::load(const string &config_file, int set_id)
                     if (fileGrade > maxGrade)
                     {
                         file.close();
-                        return total_cards;
+                        return true;
                     }
                 }
             }
@@ -681,12 +692,13 @@ int MTGAllCards::load(const string &config_file, int set_id)
             }
             continue;
         }
-    }
+    } while (true);
     file.close();
-    return total_cards;
+    return true;
 }
 
 MTGAllCards* MTGAllCards::instance = NULL;
+
 
 MTGAllCards::MTGAllCards()
 {

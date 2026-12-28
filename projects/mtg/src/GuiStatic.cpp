@@ -59,7 +59,7 @@ void GuiAvatar::Render()
     currentpoisonCount = poisonCount;
     currentLife = life;
 
-    r->FillRect(actX + 2, actY + 2, Width * actZ, Height * actZ, ARGB((int)(actA / 2), 0, 0, 0));
+    r->FillRect(actX + 2, actY + 2, Width * actZ, Height * actZ, SCREEN_COLOR((int)(actA / 2), 0, 0, 0));
 
     float x0 = actX;
     float y0 = actY;
@@ -80,15 +80,15 @@ void GuiAvatar::Render()
             player->getIcon()->SetHotSpot(player->getIcon()->mWidth, player->getIcon()->mHeight);
             break;
         }
-        player->getIcon()->SetColor(ARGB((int)actA, 255, avatarRed, avatarRed));
+        player->getIcon()->SetColor(SCREEN_COLOR((int)actA, 255, avatarRed, avatarRed));
         if (tc && !tc->canTarget(player))
         {
-            player->getIcon()->SetColor(ARGB((int)actA, 50, 50, 50));
+            player->getIcon()->SetColor(SCREEN_COLOR((int)actA, 50, 50, 50));
         }
         r->RenderQuad(player->getIcon().get(), actX, actY, actT, Width/player->getIcon()->mWidth*actZ, Height/player->getIcon()->mHeight*actZ);
         if (mHasFocus)
         {
-            r->FillRect(x0, x0, Width/player->getIcon()->mWidth * actZ, Height/player->getIcon()->mHeight * actZ, ARGB(abs(128 - wave),255,255,255));
+            r->FillRect(x0, x0, Width/player->getIcon()->mWidth * actZ, Height/player->getIcon()->mHeight * actZ, SCREEN_COLOR(abs(128 - wave),255,255,255));
         }
     }
 
@@ -100,11 +100,11 @@ void GuiAvatar::Render()
     }
 
     if (player->getObserver()->currentPlayer == player)
-        r->DrawRect(x0 - 1, y0 - 1, 36 * actZ, 51 * actZ, ARGB((int)actA, 0, 255, 0));
+        r->DrawRect(x0 - 1, y0 - 1, 36 * actZ, 51 * actZ, SCREEN_COLOR((int)actA, 0, 255, 0));
     else if (player->getObserver()->currentActionPlayer == player)
-        r->DrawRect(x0, y0, 34 * actZ, 49 * actZ, ARGB((int)actA, 0, 0, 255));
+        r->DrawRect(x0, y0, 34 * actZ, 49 * actZ, SCREEN_COLOR((int)actA, 0, 0, 255));
     if (player->getObserver()->isInterrupting == player)
-        r->DrawRect(x0, y0, 34 * actZ, 49 * actZ, ARGB((int)actA, 255, 0, 0));
+        r->DrawRect(x0, y0, 34 * actZ, 49 * actZ, SCREEN_COLOR((int)actA, 255, 0, 0));
 
     //Life
     char buffer[10];
@@ -119,16 +119,16 @@ void GuiAvatar::Render()
     switch (corner)
     {
     case TOP_LEFT:
-        mFont->SetColor(ARGB((int)actA / 4, 0, 0, 0));
+        mFont->SetColor(SCREEN_COLOR((int)actA / 4, 0, 0, 0));
         mFont->DrawString(buffer, actX + 2, actY - 2);
         mFont->SetScale(1.5f);
-        mFont->SetColor(ARGB((int)actA, lx, ly, lz));
+        mFont->SetColor(SCREEN_COLOR((int)actA, lx, ly, lz));
         mFont->DrawString(buffer, actX + 1, actY - 1);
         mFont->SetScale(1);
         break;
     case BOTTOM_RIGHT:
         mFont->SetScale(1.4f);
-        mFont->SetColor(ARGB((int)actA, lx, ly, lz));
+        mFont->SetColor(SCREEN_COLOR((int)actA, lx, ly, lz));
         mFont->DrawString(buffer, actX, actY - 14, JGETEXT_RIGHT);
         mFont->SetScale(1);
         break;
@@ -141,11 +141,11 @@ void GuiAvatar::Render()
         switch (corner)
         {
         case TOP_LEFT:
-            mFont->SetColor(ARGB((int)actA / 1, 0, 255, 0));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1, 0, 255, 0));
             mFont->DrawString(poison, actX + 2, actY + 10);
             break;
         case BOTTOM_RIGHT:
-            mFont->SetColor(ARGB((int)actA / 1 ,0, 255, 0));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1 ,0, 255, 0));
             mFont->DrawString(poison, actX, actY - 20, JGETEXT_RIGHT);
             break;
         }
@@ -158,11 +158,11 @@ void GuiAvatar::Render()
         switch (corner)
         {
         case TOP_LEFT:
-            mFont->SetColor(ARGB((int)actA / 1, 255, 255, 0));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1, 255, 255, 0));
             mFont->DrawString(energy, actX + 2, actY + 17);
             break;
         case BOTTOM_RIGHT:
-            mFont->SetColor(ARGB((int)actA / 1 ,255, 255, 0));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1 ,255, 255, 0));
             mFont->DrawString(energy, actX, actY - 27, JGETEXT_RIGHT);
             break;
         }
@@ -175,11 +175,11 @@ void GuiAvatar::Render()
         switch (corner)
         {
         case TOP_LEFT:
-            mFont->SetColor(ARGB((int)actA / 1, 255, 0, 255));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1, 255, 0, 255));
             mFont->DrawString(experience, actX + 2, actY + 24);
             break;
         case BOTTOM_RIGHT:
-            mFont->SetColor(ARGB((int)actA / 1 ,255, 0, 255));
+            mFont->SetColor(SCREEN_COLOR((int)actA / 1 ,255, 0, 255));
             mFont->DrawString(experience, actX - 10, actY - 27, JGETEXT_RIGHT);
             break;
         }

@@ -342,9 +342,9 @@ Remove card=从套牌中移除
 Sell card=出售卡牌
 
 # Info layer - explanations:
-Use SQUARE to view collection,=按□键查看收藏，
-Use SQUARE to view your deck,=按□键查看套牌，
-Press L/R to cycle through=按L/R键查看
+Use {pri} to view collection,=按□键查看收藏，
+Use {pri} to view your deck,=按□键查看套牌，
+Press {prev}/{next} to cycle through=按L/R键查看
 deck statistics.=套牌数据。
 
 # Other strings:
@@ -730,7 +730,7 @@ Normal=普通
 Hard=困难
 Harder=高难
 Evil=邪恶
-Economic Difficuly=获得奖励难度
+Economic Difficulty=获得奖励难度
 Display InGame extra information=显示游戏中的额外信息
 Enable cheat mode=开启上帝模式
 Seconds to pause for an Interrupt=优先权响应时间（秒）

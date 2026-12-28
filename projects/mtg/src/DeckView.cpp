@@ -4,7 +4,6 @@
 #include "CardGui.h"
 #include "CardDescriptor.h"
 
-const float DeckView::no_user_activity_show_card_delay = 0.1f;
 
 DeckView::DeckView(int numberOfCards)
     :  dirtyFilters(true), dirtyCardPos(true), last_user_activity(0.0f), mFilter(0), mCurrentDeck(NULL)
@@ -101,55 +100,10 @@ void DeckView::renderCard(int index, int alpha, bool asThumbnail, bool griddeckv
 
     if (!cardPosition.card) return;
 
-    if (!WResourceManager::Instance()->IsThreaded())
-    {
-        JQuadPtr backQuad = WResourceManager::Instance()->GetQuad(kGenericCardID);
-        JQuadPtr quad;
-
-        int cacheError = CACHE_ERROR_NONE;
-
-        if (!options[Options::DISABLECARDS].number)
-        {
-            quad = WResourceManager::Instance()->RetrieveCard(cardPosition.card, RETRIEVE_EXISTING);
-            cacheError = WResourceManager::Instance()->RetrieveError();
-            if (!quad.get() && cacheError != CACHE_ERROR_404)
-            {
-                if (last_user_activity > (abs(2 - index) + 1) * no_user_activity_show_card_delay)
-                    quad = WResourceManager::Instance()->RetrieveCard(cardPosition.card);
-                else
-                {
-                    quad = backQuad;
-                }
-            }
-        }
-
-        if (quad.get())
-        {
-            if (quad == backQuad)
-            {
-                quad->SetColor(ARGB(255,255,255,255));
-                float _scale = cardPosition.scale * (285 / quad->mHeight);
-                JRenderer::GetInstance()->RenderQuad(quad.get(), cardPosition.x, cardPosition.y, 0.0f, _scale, _scale);
-            }
-            else
-            {
-                int mode = !options[Options::DISABLECARDS].number ? DrawMode::kNormal : DrawMode::kText;
-                Pos pos = Pos(cardPosition.x, cardPosition.y, cardPosition.scale * 285 / 250, 0.0, 255);
-                CardGui::DrawCard(cardPosition.card, pos, mode, asThumbnail, true);
-            }
-        }
-        else
-        {
-            Pos pos = Pos(cardPosition.x, cardPosition.y, cardPosition.scale * 285 / 250, 0.0, 255);
-            CardGui::DrawCard(cardPosition.card, pos, DrawMode::kText, asThumbnail, true);
-        }
-    }
-    else
-    {//NORMAL VIEW WITH IMAGES
-        int mode = !options[Options::DISABLECARDS].number ? DrawMode::kNormal : DrawMode::kText;
-        Pos pos = Pos(cardPosition.x, cardPosition.y, cardPosition.scale * 285 / 250, 0.0, 255);
-        CardGui::DrawCard(cardPosition.card, pos, mode, asThumbnail, true, griddeckview);
-    }
+    //The picture comes when it is loaded, on the PSP too: a bit of it in every frame. Until then DrawCard shows what is there
+    const int mode = !options[Options::DISABLECARDS].number ? DrawMode::kNormal : DrawMode::kText;
+    const Pos pos = Pos(cardPosition.x, cardPosition.y, cardPosition.scale * 285 / 250, 0.0, 255);
+    CardGui::DrawCard(cardPosition.card, pos, mode, asThumbnail, true, griddeckview && WResourceManager::Instance()->IsThreaded());
     int quadAlpha = alpha;
     if (!deck()->count(cardPosition.card)) quadAlpha /= 2;
     quadAlpha = 255 - quadAlpha;

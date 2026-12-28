@@ -23,7 +23,6 @@ protected:
      *
      * \note I am not entirely sure about that
      */
-    static const float no_user_activity_show_card_delay;
 
     /*! \brief Represents a card for internal use in the deck view
      *

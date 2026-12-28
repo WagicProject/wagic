@@ -11,28 +11,27 @@ A class for very simple menus structure
 #include "WResourceManager.h"
 #include "WResource_Fwd.h"
 
+class SimpleMenuItem;
+
 class SimpleMenu: public JGuiController
 {
 private:
     float mHeight, mWidth, mX, mY;
-    int fontId;
     std::string title;
-    int displaytitle;
     int maxItems, startId;
-    float selectionT, selectionY;
+    float selectionY;
     float timeOpen;
     bool mClosed;
 
     bool mCenterHorizontal;
     bool mCenterVertical;
+    int mLaidOut; //how many entries it was laid out for
+    SimpleMenuItem * mBackItem; //"Cancel": not shown, see Add
 
-    static JQuadPtr spadeR, spadeL, jewel, side;
-    static JTexture *spadeRTex, *spadeLTex, *jewelTex, *sideTex;
-    hgeParticleSystem* stars;
-
-    inline void MogrifyJewel();
-    void drawHorzPole(float x, float y, float width);
-    void drawVertPole(float x, float y, float height);
+    void layout();
+    float firstLine() const;
+    bool canGoBack() const;
+    bool goBack();
 
 public:
     bool autoTranslate;
@@ -45,17 +44,25 @@ public:
     using JGuiController::Add;
     virtual void Add(int id, const string &Text, string desc = "", bool forceFocus = false);
     int getmCurr(){return mCurr;}
+    int controllerId() const { return mId; }
     float getWidth(){return mWidth; }
     virtual void Close();
 
-    void RecenterMenu();
-
     float selectionTargetY;
+    bool isClosing() const { return timeOpen < 0; }
     virtual bool isClosed() const
     {
         return mClosed;
     }
-    static void destroy();
+
+    //The look shared by all the menus
+    static void RenderStar(float x, float y, float width, float height, float waist, PIXEL_TYPE color);
+    static void RenderPanel(float x, float y, float width, float height);
+    static void RenderHighlight(float x, float y, float width, float height);
+    static PIXEL_TYPE TextColor(bool selected);
+
+    //A button of the gamepad and what it does. Returns the x position after it, so that they can be chained.
+    static float RenderButtonHint(JButton action, const string& text, float x, float y);
 };
 
 #endif

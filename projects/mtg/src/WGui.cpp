@@ -1,10 +1,12 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include "OptionItem.h"
 #include "PlayerData.h"
 #include "Translate.h"
 #include "Subtypes.h"
 #include "TranslateKeys.h"
+#include "MenuSheet.h"
 #include <hge/hgedistort.h>
 #include "SimpleMenu.h"
 #include "Pos.h"
@@ -19,27 +21,39 @@ PIXEL_TYPE WGuiBase::getColor(int type)
 {
     switch (type)
     {
+    case WGuiColor::TEXT_HEADER:
+        return PanelLook::gold();
     case WGuiColor::TEXT_BODY:
-    case WGuiColor::SCROLLBUTTON:
-        return ARGB(255,255,255,255);
-    case WGuiColor::SCROLLBAR:
-        return ARGB(150,50,50,50);
-    case WGuiColor::BACK_HEADER:
-        return ARGB(150,80,80,80);
+        return PanelLook::white();
     default:
         if (type < WGuiColor::BACK)
-        {
-            if (hasFocus())
-                return ARGB(255,255,255,0);
-            else
-                return ARGB(255,255,255,255);
-        }
-        else if (hasFocus())
-            return ARGB(150,200,200,200);
-        else
-            return ARGB(150,50,50,50);
+            return MenuSheet::ink(hasFocus());
+        return hasFocus() ? SCREEN_COLOR(255, 92, 68, 30) : SCREEN_COLOR(200, 40, 37, 36);
     }
-    return ARGB(150,50,50,50);
+}
+
+void WGuiBase::renderLine(const string& name, const string& value)
+{
+    using namespace PanelLook;
+    const float scale = 1.15f, left = getX() + 14, y = getY() + (getHeight() - 15) / 2;
+    float right = getX() + getWidth() - 12;
+    if (value.size())
+    {
+        WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        const bool arrows = hasFocus() && hasValues();
+        const float room = 130;
+        font->SetScale(scale);
+        const float width = MIN(room, font->GetStringWidth(value.c_str()));
+        if (arrows)
+            write(">", right + 1, y, scale, gold(), JGETEXT_RIGHT);
+        right -= 9;
+        write(value, right, y, scale, hasFocus() ? gold() : grey(), JGETEXT_RIGHT, room);
+        right -= width;
+        if (arrows)
+            write("<", right - 3, y, scale, gold(), JGETEXT_RIGHT);
+        right -= 16;
+    }
+    write(name, left, y, scale, MenuSheet::ink(hasFocus()), JGETEXT_LEFT, right - left);
 }
 
 /**
@@ -89,13 +103,15 @@ void WGuiItem::Entering(JButton)
 }
 float WGuiItem::minWidth()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    return mFont->GetStringWidth(_(displayValue).c_str()) + 4;
+    WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+    font->SetScale(1.15f);
+    const float result = font->GetStringWidth(_(displayValue).c_str()) + 18;
+    font->SetScale(DEFAULT_MAIN_FONT_SCALE);
+    return result;
 }
 float WGuiItem::minHeight()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    return mFont->GetHeight();
+    return MenuSheet::kRow;
 }
 
 bool WGuiItem::Leaving(JButton)
@@ -106,21 +122,10 @@ bool WGuiItem::Leaving(JButton)
 
 void WGuiItem::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    DWORD oldcolor = mFont->GetColor();
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    float fH = (height - mFont->GetHeight()) / 2;
-    string trans = _(displayValue);
-    float fW = mFont->GetStringWidth(trans.c_str());
-    float boxW = getWidth();
-    float oldS = mFont->GetScale();
-    if (fW > boxW)
-    {
-        mFont->SetScale(boxW / fW);
-    }
-    mFont->DrawString(trans, x + (width / 2), y + fH, JGETEXT_CENTER);
-    mFont->SetScale(oldS);
-    mFont->SetColor(oldcolor);
+    if (mFlags & ALIGN_LEFT)
+        renderLine(_(displayValue));
+    else
+        PanelLook::write(_(displayValue), x + width / 2, y + (height - 15) / 2, 1.15f, getColor(WGuiColor::TEXT), JGETEXT_CENTER, width - 8);
 }
 
 WGuiItem::WGuiItem(string _display, u8 _mF)
@@ -129,7 +134,7 @@ WGuiItem::WGuiItem(string _display, u8 _mF)
     displayValue = _display;
     mFocus = false;
     width = SCREEN_WIDTH;
-    height = 20;
+    height = MenuSheet::kRow;
     x = 0;
     y = 0;
 }
@@ -143,6 +148,7 @@ bool WGuiItem::CheckUserInput(JButton key)
 {
     if (mFocus && key == JGE_BTN_OK)
     {
+        MenuSound::play(MenuSound::CHANGE);
         updateValue();
         return true;
     }
@@ -199,13 +205,7 @@ PIXEL_TYPE WDecoStyled::getColor(int type)
 //WGuiHeader
 void WGuiHeader::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    // save the current scaling factor.  We don't want the lists to change font size these lists should stay the same no matter what
-    float currentScale = mFont->GetScale();
-    mFont->SetScale(SCALE_NORMAL);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    mFont->DrawString(_(displayValue).c_str(), x + width / 2, y, JGETEXT_CENTER);
-    mFont->SetScale(currentScale);
+    PanelLook::write(_(displayValue), x + 14, y + (height - 12) / 2 + 2, 1, PanelLook::gold(), JGETEXT_LEFT, width - 28);
 }
 
 bool WGuiMenu::Leaving(JButton key)
@@ -254,12 +254,9 @@ void WGuiMenu::subBack(WGuiBase * item)
     }
     else
     {
-        renderer->FillRoundRect(item->getX(), item->getY(), item->getWidth() - 4, item->getHeight() - 2, 1, item->getColor(
-                        WGuiColor::BACK));
-        //inner border
-        renderer->DrawRoundRect(item->getX(), item->getY(), item->getWidth() - 4, item->getHeight() - 2, 1, ARGB(255,89,89,89));
-        //outer border
-        //renderer->DrawRect(item->getX()-1.5f, item->getY()-1, item->getWidth()+1, item->getHeight() +2, ARGB(80,240,240,240));
+        renderer->FillRect(item->getX() + 1, item->getY(), item->getWidth() - 4, item->getHeight() - 2, item->getColor(WGuiColor::BACK));
+        renderer->DrawRect(item->getX() + 1, item->getY(), item->getWidth() - 4, item->getHeight() - 2,
+            item->hasFocus() ? PanelLook::gold() : SCREEN_COLOR(255, 92, 84, 66));
     }
 
 }
@@ -305,121 +302,93 @@ void WGuiList::confirmChange(bool confirmed)
         items[x]->confirmChange(confirmed);
     }
 }
+void WGuiList::renderInfo(float infoX, float infoY, float infoWidth)
+{
+    if (Current())
+        Current()->renderInfo(infoX, infoY, infoWidth);
+}
+
+//A panel with the entries that fit in it. It scrolls only when the chosen one would be outside
 void WGuiList::Render()
 {
     JRenderer * renderer = JRenderer::GetInstance();
-    int listHeight = 40;
-    int listSelectable = 0;
-    int adjustedCurrent = 0;
-    int start = 0, nowPos = 0, vHeight = 0;
-    int nbitems = (int) items.size();
-    
-    //List is empty.
-    if (!items.size() && failMsg != "")
+    if (items.empty())
     {
-        WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-        // save the current scaling factor.  We don't want the lists to change font size these lists should stay the same no matter what
-        float fontScaleFactor = mFont->GetScale();
-        mFont->SetScale(SCALE_NORMAL);
-        mFont->SetColor(getColor(WGuiColor::TEXT_FAIL));
-        mFont->DrawString(_(failMsg).c_str(), x + width / 2, y, JGETEXT_RIGHT);
-        mFont->SetScale(fontScaleFactor);
+        if (failMsg != "")
+            PanelLook::write(_(failMsg), x + width / 2, y + 12, 1.15f, getColor(WGuiColor::TEXT_FAIL), JGETEXT_CENTER, width - 20);
         return;
     }
-
+    const int count = (int) items.size();
     //Force a selectable option.
-    if (currentItem == -1)
-    {
-        for (int i = 0; i < nbitems; i++)
+    for (int i = 0; currentItem == -1 && i < count; ++i)
+        if (items[i]->Selectable())
         {
-            if (items[i]->Selectable())
-            {
-                currentItem = i;
-                if (hasFocus()) items[currentItem]->Entering(JGE_BTN_NONE);
-                break;
-            }
-        }
-    }
-    //Find out how large our list is, with all items and margin.
-    for (int pos = 0; pos < nbitems; pos++)
-    {
-        listHeight += static_cast<int> (items[pos]->getHeight() + 1); //What does the +1 do exactly ?
-        if (items[pos]->Selectable())
-        {
-            listSelectable++;
-            if (pos < currentItem) adjustedCurrent++;
-        }
-    }
-
-    //Always fill screen
-    if (listHeight > SCREEN_HEIGHT)
-    {
-        for (start = currentItem; start > 0; start--)
-        {
-            if (!items[start]->Visible()) continue;
-
-            vHeight += static_cast<int> (items[start]->getHeight() + 5);
-            if (vHeight >= (SCREEN_HEIGHT - 60) / 2) break;
-        }
-        vHeight = 0;
-        if (start >= 0) for (nowPos = nbitems; nowPos > 1; nowPos--)
-        {
-            if (!items[start]->Visible()) continue;
-            vHeight += static_cast<int> (items[nowPos - 1]->getHeight() + 5);
+            currentItem = i;
+            if (hasFocus()) items[currentItem]->Entering(JGE_BTN_NONE);
         }
 
-        if (vHeight <= SCREEN_HEIGHT - 40 && nowPos < start) start = nowPos;
+    const float room = height - 12;
+    float total = 0;
+    for (int i = 0; i < count; ++i)
+        if (items[i]->Visible()) total += items[i]->getHeight();
+
+    int start = MAX(0, MIN(startWindow, count - 1));
+    if (currentItem >= 0 && currentItem < start)
+        start = currentItem;
+    while (start > 0 && !items[start - 1]->Selectable() && start == currentItem)
+        --start; //with the heading over it
+    float used = 0;
+    for (int i = start; i <= currentItem; ++i)
+        if (items[i]->Visible()) used += items[i]->getHeight();
+    for (; used > room && start < currentItem; ++start)
+        if (items[start]->Visible()) used -= items[start]->getHeight();
+    //no empty place at the bottom while there is something above
+    used = 0;
+    for (int i = start; i < count; ++i)
+        if (items[i]->Visible()) used += items[i]->getHeight();
+    while (start > 0 && used + (items[start - 1]->Visible() ? items[start - 1]->getHeight() : 0) <= room)
+    {
+        --start;
+        if (items[start]->Visible()) used += items[start]->getHeight();
     }
 
-    vHeight = 0;
-    nowPos = 0;
+    SimpleMenu::RenderPanel(x, y, width, height);
+    WGuiBase * now = Current();
+    if (now && now->Visible()) now->Underlay();
 
-    //Render items.
-    if (start >= 0)
+    float at = y + 6, above = 0;
+    for (int i = 0; i < start; ++i)
+        if (items[i]->Visible()) above += items[i]->getHeight();
+    int pos = start;
+    for (; pos < count; ++pos)
     {
-        int pos;
-        //Render current underlay.
-        if (currentItem >= 0 && currentItem < nbitems && items[currentItem]->Visible()) items[currentItem]->Underlay();
-
-        for (pos = 0; pos < nbitems; pos++)
+        WGuiBase * item = items[pos];
+        if (!item->Visible()) continue;
+        if (pos > start && at + item->getHeight() > y + 6 + room + 0.5f) break;
+        item->setX(x);
+        item->setY(at);
+        item->setWidth(width);
+        at += item->getHeight();
+        if (dynamic_cast<WGuiSplit*> (item))
         {
-            if (!items[pos]->Visible()) continue;
-
-            if (pos < start)
-            {
-                vHeight += static_cast<int> (items[pos]->getHeight() + 5);
-                continue;
-            }
-
-            items[pos]->setY(y + nowPos);
-            items[pos]->setX(x);
-            if (listHeight > SCREEN_HEIGHT && listSelectable > 1)
-                items[pos]->setWidth(width - 10);
-            else
-                items[pos]->setWidth(width);
-            nowPos += static_cast<int> (items[pos]->getHeight() + 5);
-            renderBack(items[pos]);
-            items[pos]->Render();
-            if (nowPos > SCREEN_HEIGHT) //Stop displaying things once we reach the bottom of the screen.
-            break;
+            item->setX(x + 6);
+            item->setWidth(width - 14);
+            renderBack(item);
         }
-
-        startWindow = start;
-        endWindow = pos;
-
-        //Draw scrollbar
-        if (listHeight > SCREEN_HEIGHT && listSelectable > 1)
-        {
-            float barPosition = static_cast<float> (y - 5 + ((float) adjustedCurrent / listSelectable) * (SCREEN_HEIGHT - y));
-            float barLength = static_cast<float> ((SCREEN_HEIGHT - y) / listSelectable);
-            if (barLength < 4) barLength = 4;
-            renderer->FillRect(x + width - 2, y - 1, 2, SCREEN_HEIGHT - y, getColor(WGuiColor::SCROLLBAR));
-            renderer->FillRoundRect(x + width - 5, barPosition, 5, barLength, 1, getColor(WGuiColor::SCROLLBUTTON));
-        }
-
-        //Render current overlay.
-        if (currentItem >= 0 && currentItem < nbitems && items[currentItem]->Visible()) items[currentItem]->Overlay();
+        else if (pos == currentItem && item->hasFocus() && !dynamic_cast<WGuiMenu*> (item))
+            SimpleMenu::RenderHighlight(x + 4, item->getY(), width - 8, item->getHeight() - 1);
+        item->Render();
     }
+    startWindow = start;
+    endWindow = pos;
+
+    if (total > room + 0.5f)
+    {
+        const float part = MAX(10.0f, room * room / total);
+        renderer->FillRect(x + width - 4, y + 6, 2, room, SCREEN_COLOR(255, 70, 64, 50));
+        renderer->FillRect(x + width - 4, y + 6 + (room - part) * MIN(1.0f, above / (total - room)), 2, part, SCREEN_COLOR(255, 214, 178, 96));
+    }
+    if (now && now->Visible()) now->Overlay();
 }
 
 void WGuiList::setData()
@@ -502,12 +471,8 @@ string WDecoEnum::lookupVal(int value)
 
 void WDecoEnum::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    mFont->DrawString(_(getDisplay()).c_str(), getX() + 2, getY() + 3);
-
     OptionInteger* opt = dynamic_cast<OptionInteger*> (it);
-    if (opt) mFont->DrawString(translateAs(lookupVal(opt->value), "setting").c_str(), getWidth() - 5, getY() + 3, JGETEXT_RIGHT);
+    renderLine(_(getDisplay()), opt ? translateAs(lookupVal(opt->value), "setting") : "");
 }
 
 WDecoEnum::WDecoEnum(WGuiBase * _it, EnumDefinition *_edef) :
@@ -562,6 +527,7 @@ void WDecoConfirm::Entering(JButton key)
     SAFE_DELETE(confirmMenu);
     mState = OP_CONFIRMED;
     confirmMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 444, listener, Fonts::MENU_FONT, 50, 170);
+    confirmMenu->setBackId(2);
     confirmMenu->Add(1, confirm.c_str());
     confirmMenu->Add(2, cancel.c_str());
 }
@@ -612,7 +578,7 @@ bool WDecoConfirm::CheckUserInput(JButton key)
 {
     if (hasFocus())
     {
-        if (mState == OP_CONFIRMED && key == JGE_BTN_OK) mState = OP_UNCONFIRMED;
+        if (mState == OP_CONFIRMED && (key == JGE_BTN_OK || key == JGE_BTN_LEFT || key == JGE_BTN_RIGHT)) mState = OP_UNCONFIRMED;
 
         if (mState != OP_CONFIRMING && it)
         {
@@ -679,6 +645,7 @@ bool WGuiButton::CheckUserInput(JButton key)
 {
     if (hasFocus() && key == JGE_BTN_OK)
     {
+        MenuSound::play(MenuSound::CHOOSE);
         updateValue();
         return true;
     }
@@ -807,6 +774,7 @@ bool WGuiSplit::CheckUserInput(JButton key)
             if (key == JGE_BTN_RIGHT && !isModal() && right->Selectable() && left->Leaving(JGE_BTN_RIGHT))
             {
                 bRight = !bRight;
+                MenuSound::play(MenuSound::MOVE);
                 right->Entering(JGE_BTN_RIGHT);
                 result = true;
                 goto done;
@@ -821,6 +789,7 @@ bool WGuiSplit::CheckUserInput(JButton key)
             if (key == JGE_BTN_LEFT && !isModal() && left->Selectable() && right->Leaving(JGE_BTN_LEFT))
             {
                 bRight = !bRight;
+                MenuSound::play(MenuSound::MOVE);
                 left->Entering(JGE_BTN_LEFT);
                 result = true;
                 goto done;
@@ -1020,23 +989,23 @@ bool WGuiMenu::CheckUserInput(JButton key)
         {
             held = buttonPrev;
             duration = 0;
-            if (prevItem()) return true;
+            if (prevItem()) { MenuSound::play(MenuSound::MOVE); return true; }
         }
         else if (held == buttonPrev && duration > 1)
         {
             duration = .92f;
-            if (prevItem()) return true;
+            if (prevItem()) { MenuSound::play(MenuSound::MOVE); return true; }
         }
         else if (isButtonDir(key, 1))
         {
             held = buttonNext;
             duration = 0;
-             if (nextItem()) return true;
+             if (nextItem()) { MenuSound::play(MenuSound::MOVE); return true; }
         }
         else if (held == buttonNext && duration > 1)
         {
             duration = .92f;
-            if (nextItem()) return true;
+            if (nextItem()) { MenuSound::play(MenuSound::MOVE); return true; }
         }
     }
 
@@ -1180,37 +1149,25 @@ void WGuiTabMenu::Add(WGuiBase * it)
 {
     if (it)
     {
-        it->setY(it->getY() + 35);
-        it->setHeight(it->getHeight() - 35);
+        it->setX(MenuSheet::kLeft);
+        it->setY(MenuSheet::kTop);
+        it->setWidth(kListWidth);
+        it->setHeight(MenuSheet::kHeight);
         WGuiMenu::Add(it);
     }
 }
 
 void WGuiTabMenu::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    JRenderer * renderer = JRenderer::GetInstance();
-
-    if (!items.size()) return;
-
-    float offset = x;
-    mFont->SetScale(0.8f);
-    for (vector<WGuiBase*>::iterator it = items.begin(); it != items.end(); it++)
-    {
-        float w = mFont->GetStringWidth(_((*it)->getDisplay()).c_str());
-        mFont->SetColor((*it)->getColor(WGuiColor::TEXT_TAB));
-        renderer->FillRoundRect(offset + 6.5f, 5, w + 6.5f, 25, 0, (*it)->getColor(WGuiColor::BACK_TAB));
-        //inside border
-        renderer->DrawRoundRect(offset + 6.5f, 5, w + 6.5f, 25, 0, ARGB(180,89,89,89));
-        //outside border
-        //renderer->DrawRoundRect(offset + 5.5f, 4, w + 8.5f, 27, 0, ARGB(180,240,240,240));
-        mFont->DrawString(_((*it)->getDisplay()).c_str(), offset + 10, 10);
-        offset += w + 10 + 2;
-    }
-    mFont->SetScale(1);
-
-    WGuiBase * c = Current();
-    if (c) c->Render();
+    if (items.empty()) return;
+    vector<string> names;
+    vector<const char *> pointers;
+    for (size_t i = 0; i < items.size(); ++i)
+        names.push_back(items[i]->getDisplay());
+    for (size_t i = 0; i < names.size(); ++i)
+        pointers.push_back(names[i].c_str());
+    MenuSheet::tabs(_("Options"), &pointers[0], (int) pointers.size(), currentItem);
+    if (Current()) Current()->Render();
 }
 
 bool WGuiTabMenu::CheckUserInput(JButton key)
@@ -1255,23 +1212,23 @@ bool WGuiTabMenu::CheckUserInput(JButton key)
         {
             held = buttonPrev;
             duration = 0;
-            if (prevItem()) return true;
+            if (prevItem()) { MenuSound::play(MenuSound::TAB); return true; }
         }
         else if (held == buttonPrev && duration > 1)
         {
             duration = .92f;
-            if (prevItem()) return true;
+            if (prevItem()) { MenuSound::play(MenuSound::TAB); return true; }
         }
         else if (isButtonDir(key, 1))
         {
             held = buttonNext;
             duration = 0;
-            if (nextItem()) return true;
+            if (nextItem()) { MenuSound::play(MenuSound::TAB); return true; }
         }
         else if (held == buttonNext && duration > 1)
         {
             duration = .92f;
-            if (nextItem()) return true;
+            if (nextItem()) { MenuSound::play(MenuSound::TAB); return true; }
         }
     }
 
@@ -1285,153 +1242,6 @@ void WGuiTabMenu::save()
     confirmChange(true);
     setData();
     ::options.save();
-}
-
-//WGuiAward
-void WGuiAward::Overlay()
-{
-    JRenderer * r = JRenderer::GetInstance();
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetScale(0.8f);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-
-    string s = details;
-    if (s.size())
-    {
-        float fW = mFont->GetStringWidth(s.c_str());
-        float fH = mFont->GetHeight();
-
-        if (fH < 16) fH = 18;
-        JQuadPtr button = WResourceManager::Instance()->RetrieveQuad("iconspsp.png", (float) 4 * 32, 0, 32, 32, "", RETRIEVE_NORMAL);
-
-        r->FillRoundRect(5, 10, fW + 32, fH + 2, 2, getColor(WGuiColor::BACK));
-        if (button) r->RenderQuad(button.get(), 10, 12, 0, .5, .5);
-        mFont->DrawString(::_(s), 30, 16);
-    }
-
-    mFont->SetScale(1);
-}
-void WGuiAward::Underlay()
-{
-    char buf[1024];
-    JQuadPtr trophy;
-
-#if defined (PSP)
-    string n = id ? Options::getName(id) : textId;
-    if (n.size())
-    {
-        sprintf(buf, "psptrophy_%s.png", n.c_str()); //Trophy specific to the award
-        trophy = WResourceManager::Instance()->RetrieveTempQuad(buf); //Themed version...
-    }
-
-    if (!trophy && id >= Options::SET_UNLOCKS)
-    {
-        trophy = WResourceManager::Instance()->RetrieveTempQuad("psptrophy_set.png"); //TODO FIXME: Should look in set dir too.
-    }
-
-    if (!trophy.get()) //Fallback to basic trophy image.
-        trophy = WResourceManager::Instance()->RetrieveTempQuad("psptrophy.png");
-#else
-    string n = id ? Options::getName(id) : textId;
-    if (n.size())
-    {
-        sprintf(buf, "trophy_%s.png", n.c_str()); //Trophy specific to the award
-        trophy = WResourceManager::Instance()->RetrieveTempQuad(buf); //Themed version...
-    }
-
-    if (!trophy && id >= Options::SET_UNLOCKS)
-    {
-        trophy = WResourceManager::Instance()->RetrieveTempQuad("trophy_set.png"); //TODO FIXME: Should look in set dir too.
-    }
-
-    if (!trophy.get()) //Fallback to basic trophy image.
-        trophy = WResourceManager::Instance()->RetrieveTempQuad("trophy.png");
-#endif
-
-    if (trophy.get())
-    {
-        trophy->SetHotSpot(0,trophy->mHeight);
-        if(trophy->mHeight == 268.f && trophy->mWidth == 203.f)
-        {
-            trophy->SetHotSpot(0,0);
-            JRenderer::GetInstance()->RenderQuad(trophy.get(), 0, SCREEN_HEIGHT-trophy->mHeight);
-        }
-        else if(trophy->mHeight == 1268.f && trophy->mWidth == 1203.f)
-        {
-            JRenderer::GetInstance()->RenderQuad(trophy.get(), -17, SCREEN_HEIGHT-35, 0, 240.f / trophy->mWidth, 210.f / trophy->mHeight);
-        }
-        else
-            JRenderer::GetInstance()->RenderQuad(trophy.get(), 0, SCREEN_HEIGHT, 0, 171.f / trophy->mWidth, 192.f / trophy->mHeight);
-    }
-
-}
-void WGuiAward::Render()
-{
-    GameOptionAward * goa = id ? dynamic_cast<GameOptionAward*> (&options[id]) : dynamic_cast<GameOptionAward*> (&options[textId]);
-
-    if (!goa) return;
-
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetScale(1);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-
-    float myX = x;
-    float myY = y;
-    float fH = mFont->GetHeight();
-    float fM = fH / 5; //Font Margin is 20% font height
-
-    myX += fM;
-    JRenderer::GetInstance()->FillRoundRect(x - fM / 2, y - fM, getWidth() - fM, fH - fM, fM, getColor(WGuiColor::BACK_TAB));
-    mFont->DrawString(::_(displayValue).c_str(), myX, myY, JGETEXT_LEFT);
-
-    myY += fH + 3 * fM;
-    mFont->SetScale(.75);
-    fH = mFont->GetHeight();
-    if (text.size())
-    {
-        mFont->DrawString(_(text.c_str()), myX, myY, JGETEXT_LEFT);
-        myY += fH + fM;
-    }
-    string s = goa->menuStr();
-    if (s.size())
-    {
-        mFont->DrawString(s.c_str(), myX, myY, JGETEXT_LEFT);
-        myY += fH + fM;
-    }
-    setHeight(myY - y);
-    mFont->SetScale(1);
-}
-
-WGuiAward::WGuiAward(int _id, string name, string _text, string _details) :
-    WGuiItem(name)
-{
-    id = _id;
-    text = _text;
-    height = 60;
-    details = _details;
-}
-
-WGuiAward::WGuiAward(string _id, string name, string _text, string _details) :
-    WGuiItem(name)
-{
-    id = 0;
-    textId = _id;
-    text = _text;
-    height = 60;
-    details = _details;
-}
-
-WGuiAward::~WGuiAward()
-{
-    GameOptionAward * goa = dynamic_cast<GameOptionAward*> (&options[id]);
-    if (goa) goa->setViewed(true);
-}
-bool WGuiAward::Visible()
-{
-    //WGuiAward is only visible when it's tied to an already achieved award.
-    GameOptionAward * goa = id ? dynamic_cast<GameOptionAward*> (&options[id]) : dynamic_cast<GameOptionAward*> (&options[textId]);
-    if (!goa || !goa->number) return false;
-    return true;
 }
 
 //WGuiImage
@@ -1804,14 +1614,18 @@ void WGuiFilters::buildList()
     WGuiSplit * wgs = NEW WGuiSplit(l, sub, true);
     //WGuiSplit * wgs = NEW WGuiSplit(mid, r);
     subMenu = NULL;
-    list->Add(NEW WGuiHeader(displayValue));
-    //list->Add(l);
+    list->setX(MenuSheet::kLeft);
+    list->setY(MenuSheet::kTop);
+    list->setWidth(SCREEN_WIDTH_F - 2 * MenuSheet::kLeft);
+    list->setHeight(MenuSheet::kHeight);
     list->Add(wgs);
     list->Entering(JGE_BTN_NONE);
 }
 
 WGuiFilters::WGuiFilters(string header, WSrcCards * src) : WGuiItem(header)
 {
+    searchItem = NULL;
+    searchFocus = false;
     bFinished = false;
     source = src;
     recolorTo = -1;
@@ -1853,6 +1667,28 @@ string WGuiFilters::getCode()
     return res;
 }
 
+string WGuiFilters::getNames()
+{
+    string res;
+    for (size_t row = 0; list && row < list->items.size(); ++row)
+    {
+        WGuiList * wgl = dynamic_cast<WGuiList*> (list->items[row]);
+        if (!wgl)
+            continue;
+        string names; //all of these; or all of those of another line
+        for (size_t col = 0; col < wgl->items.size(); ++col)
+        {
+            WGuiFilterItem * fi = dynamic_cast<WGuiFilterItem*> (wgl->items[col]);
+            if (fi && fi->getCode().size())
+                names += (names.size() ? ", " : "") + _(fi->displayValue);
+        }
+        if (names.empty())
+            return ""; //a line where nothing was chosen lets every card through
+        res += (res.size() ? " / " : "") + names;
+    }
+    return res;
+}
+
 void WGuiFilters::setSrc(WSrcCards * wsc)
 {
     source = wsc;
@@ -1860,6 +1696,15 @@ void WGuiFilters::setSrc(WSrcCards * wsc)
 
 void WGuiFilters::Update(float dt)
 {
+    if (searchItem && !options.keypadActive())
+    {
+        //the keypad is closed: the same list again, with only what contains the letters written
+        WGuiFilterItem * item = searchItem;
+        searchItem = NULL;
+        if (searchTyped != "\x01") searchText = searchTyped; //untouched if the keypad was cancelled
+        item->mState = WGuiFilterItem::STATE_CHOOSE_TYPE;
+        item->updateValue();
+    }
     if (subMenu && !subMenu->isClosed()) subMenu->Update(dt);
     if (list)
     {
@@ -1889,20 +1734,27 @@ void WGuiFilters::Entering(JButton key)
 void WGuiFilters::Render()
 {
     if (!list) return; //Hurrah for paranoia.
-    JRenderer * r = JRenderer::GetInstance();
-    float tX, tY;
-    tX = getX();
-    tY = getY();
-    r->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(128,0,0,0));
-    list->setX(tX);
-    list->setY(tY);
+    JRenderer::GetInstance()->FillRect(0, 0, SCREEN_WIDTH_F, SCREEN_HEIGHT_F, ARGB(150,0,0,0));
+    MenuSheet::title(_(displayValue));
     list->Render();
+    MenuSheet::Hints().add(JGE_BTN_OK, _("Choose")).back(_("Done"));
 
     if (subMenu && !subMenu->isClosed()) subMenu->Render();
 }
 
 bool WGuiFilters::CheckUserInput(JButton key)
 {
+    if (options.keypadActive()) return true; //the keys go to the keypad
+#ifdef PSP
+    if (key == JGE_BTN_SEC && (dynamic_cast<WSrcDeckViewer *>(source) || dynamic_cast<WSrcUnlockedCards *>(source)))
+    {
+        if (subMenu && !subMenu->isClosed())
+            subMenu->CheckUserInput(JGE_BTN_MENU);
+        else
+            Finish(true);
+        return true;
+    }
+#endif
     if (subMenu && !subMenu->isClosed() && subMenu->CheckUserInput(key)) return true;
     
     if (key == JGE_BTN_SEC)
@@ -1996,7 +1848,19 @@ void WGuiFilters::clearArgs()
 void WGuiFilters::addArg(string display, string code)
 {
     if (!subMenu || !isAvailableCode(code)) return;
-    subMenu->Add((int) tempArgs.size(), display.c_str());
+    bool shown = true;
+    if (searchText.size())
+    {
+        string name = display, wanted = searchText;
+        std::transform(name.begin(), name.end(), name.begin(), ::tolower);
+        std::transform(wanted.begin(), wanted.end(), wanted.begin(), ::tolower);
+        shown = name.find(wanted) != string::npos;
+    }
+    if (shown)
+    {
+        subMenu->Add((int) tempArgs.size(), display.c_str(), "", searchFocus);
+        searchFocus = false;
+    }
     tempArgs.push_back(pair<string, string> (display, code));
 }
 
@@ -2097,6 +1961,14 @@ void WGuiFilterItem::updateValue()
         mParent->clearArgs();
         mState = STATE_CHOOSE_VAL;
         mParent->subMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -1234, this, Fonts::MAIN_FONT, 20, 20, "Filter:");
+        if (filterType == FILTER_TYPE || filterType == FILTER_SUBTYPE || filterType == FILTER_SET || filterType == FILTER_BASIC)
+        {
+            //a long list: the first line opens the keypad, and what is written narrows the list
+            mParent->subMenu->Add(CHOICE_SEARCH, mParent->searchText.size() ? _("Search: ") + mParent->searchText : _("Search..."));
+            mParent->searchFocus = mParent->searchText.size() > 0; //the first find is under the finger
+        }
+        else
+            mParent->searchText = "";
         if (filterType == FILTER_TYPE)
         {
             mParent->addArg("Legendary Creature", "t:Legendary;&t:Creature;");
@@ -2123,19 +1995,20 @@ void WGuiFilterItem::updateValue()
         }
         else if (filterType == FILTER_SUBTYPE)
         {
+            //only what some card really is: the list of all types also holds pieces of card rules ("*|mygraveyard")
+            set<int> found;
+            const map<int, MTGCard *>& all = MTGCollection()->collection;
+            for (map<int, MTGCard *>::const_iterator it = all.begin(); it != all.end(); ++it)
+                if (it->second && it->second->data)
+                    for (size_t i = 0; i < it->second->data->types.size(); ++i)
+                        if (it->second->data->types[i] > Subtypes::LAST_TYPE)
+                            found.insert(it->second->data->types[i]);
             vector<string> stlist;
-            for (int i = Subtypes::LAST_TYPE + 1;; i++)
+            for (set<int>::const_iterator it = found.begin(); it != found.end(); ++it)
             {
-                string s = MTGAllCards::findType(i);
-                if (s == "") break;
-                if (s.find(" ") != string::npos) continue;
-                if (s == "Nothing")
-                {//dont add "nothing" to the search filters.
-                }
-                else
-                {
+                const string s = MTGAllCards::findType(*it);
+                if (s.size() && s != "Nothing" && s.find_first_of(" |*[]{}()") == string::npos)
                     stlist.push_back(s);
-                }
             }
             std::sort(stlist.begin(), stlist.end());
             for (size_t t = 0; t < stlist.size(); t++)
@@ -2235,8 +2108,14 @@ void WGuiFilterItem::updateValue()
         else if (filterType == FILTER_SET)
         {
             vector<pair<string, string> > orderedSet;
+            //a gift or a trade can bring cards of a set that is still locked: they must be found, too
+            vector<bool> hasCards(setlist.size(), false);
+            for (int i = 0; mParent->source && i < mParent->source->Size(true); ++i)
+                if (MTGCard * card = mParent->source->getCard(i, true))
+                    if (card->setId >= 0 && card->setId < setlist.size())
+                        hasCards[card->setId] = true;
             for(int i = 0; i < setlist.size(); i++){
-                if (options[Options::optionSet(i)].number == 0) continue;
+                if (options[Options::optionSet(i)].number == 0 && !hasCards[i]) continue;
                 if (options[Options::SORTINGSETS].number == Constants::BY_DATE) // Now sets can be sorted by sector(orderindex) or name or release date.
                     orderedSet.push_back(pair<string, string> (setlist.getInfo(i)->getDate(), setlist[i].c_str())); 
                 else if (options[Options::SORTINGSETS].number == Constants::BY_NAME)
@@ -2260,10 +2139,12 @@ void WGuiFilterItem::updateValue()
             }
             mParent->addArg("Digit", "alpha:#;");
         }
+        mParent->searchFocus = false;
         mParent->subMenu->Add(kCancelMenuID, "Cancel");
         break;
     case STATE_CHOOSE_VAL:
         mState = STATE_FINISHED;
+        mParent->searchText = "";
         if (mNew && mParent) mParent->addColumn();
         mNew = false;
         if (filterVal > -1 && filterVal < (int) mParent->tempArgs.size())
@@ -2296,8 +2177,17 @@ void WGuiFilterItem::ButtonPressed(int, int controlId)
             return;
         }
         filterType = controlId;
+        mParent->searchText = "";
         break;
     case STATE_CHOOSE_VAL:
+        if (controlId == CHOICE_SEARCH)
+        {
+            mParent->searchItem = this;
+            mParent->searchTyped = "\x01";
+            options.keypadStart(mParent->searchText, &mParent->searchTyped);
+            options.keypadTitle(_("Search"));
+            return;
+        }
         if (controlId == -1)
         {
             mParent->subMenu->Close();
@@ -2339,11 +2229,26 @@ WGuiKeyBinder::WGuiKeyBinder(string name, GameStateOptions* parent) :
     WGuiList(name), parent(parent), confirmMenu(NULL), modal(false), confirmed(CONFIRM_NEED), confirmingKey(LOCAL_KEY_NONE),
                     confirmingButton(JGE_BTN_NONE), confirmationString("")
 {
+    restoreDefaults = false;
     populateKeyBindingList();
 }
 
 void WGuiKeyBinder::Update(float dt)
 {
+    if (restoreDefaults)
+    {
+        // Rebuild after the button callback has returned. Keep all changes
+        // pending until Save, including restoring the defaults.
+        restoreDefaults = false;
+        JGE * engine = JGE::GetInstance();
+        vector<pair<LocalKeySym,JButton> > live(engine->KeyBindings_begin(),engine->KeyBindings_end());
+        engine->ResetBindings();
+        populateKeyBindingList();
+        engine->ClearBindings();
+        for (size_t i=0; i<live.size(); ++i) engine->BindKey(live[i].first,live[i].second);
+        currentItem = 0;
+        Entering(JGE_BTN_NONE);
+    }
     OptionKey* o = dynamic_cast<OptionKey*> (items[1]);
     if (!o) return;
     if (LOCAL_KEY_NONE != o->from)
@@ -2377,7 +2282,7 @@ void WGuiKeyBinder::setData()
     j->ClearBindings();
     for (vector<WGuiBase*>::iterator it = items.begin(); it != items.end(); ++it)
     {
-        OptionKey* o = static_cast<OptionKey*> (*it);
+        OptionKey* o = dynamic_cast<OptionKey*> (*it);
         if (o && LOCAL_KEY_NONE != o->from && JGE_BTN_NONE != o->to) j->BindKey(o->from, o->to);
     }
     j->ResetInput();
@@ -2388,7 +2293,6 @@ static const JButton btnToCheck[] = { JGE_BTN_MENU, JGE_BTN_CTRL, JGE_BTN_RIGHT,
                 JGE_BTN_OK, JGE_BTN_CANCEL, JGE_BTN_PRI, JGE_BTN_SEC, JGE_BTN_PREV, JGE_BTN_NEXT };
 #endif
 
-#define C(o) (static_cast<OptionKey*>(o))
 WGuiBase::CONFIRM_TYPE WGuiKeyBinder::needsConfirm()
 {
     if (CONFIRM_CANCEL == confirmed)
@@ -2404,18 +2308,18 @@ WGuiBase::CONFIRM_TYPE WGuiKeyBinder::needsConfirm()
     confirmingKey = LOCAL_KEY_NONE;
     for (vector<WGuiBase*>::iterator it = items.begin(); it != items.end(); ++it)
     {
-        if (!(*it)->Visible()) continue;
+        OptionKey * key = dynamic_cast<OptionKey*>(*it);
+        if (!key || !key->Visible() || key->from == LOCAL_KEY_NONE) continue;
 
         vector<JButton> boundFunctionsList;
         for (vector<WGuiBase*>::iterator jt = it + 1; jt != items.end(); ++jt)
         {
-            if (!(*jt)->Visible()) continue;
-            if (C(*it)->from == C(*jt)->from) if (confirmedKeys.end() == find(confirmedKeys.begin(), confirmedKeys.end(),
-                            C(*it)->from))
+            OptionKey * other = dynamic_cast<OptionKey*>(*jt);
+            if (other && other->Visible() && key->from == other->from && !confirmedKeys.count(key->from))
             {
-                confirmingKey = C(*it)->from;
-                if (boundFunctionsList.empty()) boundFunctionsList.push_back(C(*it)->to);
-                boundFunctionsList.push_back(C(*jt)->to);
+                confirmingKey = key->from;
+                if (boundFunctionsList.empty()) boundFunctionsList.push_back(key->to);
+                boundFunctionsList.push_back(other->to);
             }
         }
 
@@ -2436,6 +2340,7 @@ WGuiBase::CONFIRM_TYPE WGuiKeyBinder::needsConfirm()
             // Then create the menu.
             confirmMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 0, this, Fonts::MENU_FONT, 40, 130, "Conflict");
             confirmMenu->Add(1, _("Cancel and return to the options menu").c_str());
+            confirmMenu->setBackId(1);
             confirmMenu->Add(2, _("This is okay, validate and save").c_str());
             return CONFIRM_NEED;
         }
@@ -2449,11 +2354,14 @@ WGuiBase::CONFIRM_TYPE WGuiKeyBinder::needsConfirm()
         if (confirmedButtons.end() != find(confirmedButtons.begin(), confirmedButtons.end(), btnToCheck[i])) continue;
         bool found = false;
         for (vector<WGuiBase*>::iterator it = items.begin(); it != items.end(); ++it)
-            if (btnToCheck[i] == C(*it)->to)
+        {
+            OptionKey * key = dynamic_cast<OptionKey*>(*it);
+            if (key && key->from != LOCAL_KEY_NONE && btnToCheck[i] == key->to)
             {
                 found = true;
                 break;
             }
+        }
         if (found) continue;
 
         char s[1024];
@@ -2464,6 +2372,7 @@ WGuiBase::CONFIRM_TYPE WGuiKeyBinder::needsConfirm()
         confirmingButton = btnToCheck[i];
         confirmMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 1, this, Fonts::MENU_FONT, 40, 130, "Binding missing");
         confirmMenu->Add(1, _("Cancel and return to the options menu").c_str());
+        confirmMenu->setBackId(1);
         confirmMenu->Add(2, _("This is okay, validate and save").c_str());
         return CONFIRM_NEED;
     }
@@ -2492,14 +2401,49 @@ void WGuiKeyBinder::ButtonPressed(int controllerId, int controlId)
     else if (3 == controlId) {
         switch (controllerId)
         {
+#ifdef PSP
+        case -103:
+            // Stage the pair together. The old buttons still work until Save.
+            for (size_t i=0; i<items.size(); ++i)
+            {
+                OptionKey * key = dynamic_cast<OptionKey*>(items[i]);
+                if (!key) continue;
+                if (key->to == JGE_BTN_OK) key->to = JGE_BTN_SEC;
+                else if (key->to == JGE_BTN_SEC) key->to = JGE_BTN_OK;
+            }
+            break;
+#endif
         case -102:
-            JGE::GetInstance()->ResetBindings();
-            populateKeyBindingList();
+            restoreDefaults = true;
             break;
         }
     }
     SAFE_DELETE(confirmMenu);
     confirmMenu = NULL;
+}
+
+void WGuiKeyBinder::renderInfo(float infoX, float infoY, float)
+{
+#ifdef PSP
+    if (currentItem != 0)
+        return;
+    // Preview the edited bindings. The menus still use the live layout.
+    using namespace PanelLook;
+    JQuad * selectKey = NULL, * backKey = NULL;
+    for (size_t i=0; i<items.size(); ++i)
+    {
+        OptionKey * key = dynamic_cast<OptionKey*>(items[i]);
+        if (!key || key->from == LOCAL_KEY_NONE) continue;
+        if (key->to == JGE_BTN_OK && !selectKey) selectKey = translateKey(key->from).second;
+        if (key->to == JGE_BTN_SEC && !backKey) backKey = translateKey(key->from).second;
+    }
+    JRenderer * renderer = JRenderer::GetInstance();
+    write(_("After saving"), infoX, infoY, 1, gold());
+    if (selectKey) renderer->RenderQuad(selectKey, infoX, infoY + 17, 0, 16.f/selectKey->mWidth, .5f);
+    if (backKey) renderer->RenderQuad(backKey, infoX, infoY + 37, 0, 16.f/backKey->mWidth, .5f);
+    write(selectKey ? _("Select") : _("Unbound"), infoX + 22, infoY + 18, 1, white());
+    write(backKey ? _("Back") : _("Unbound"), infoX + 22, infoY + 38, 1, white());
+#endif
 }
 
 void WGuiKeyBinder::Render()
@@ -2508,19 +2452,16 @@ void WGuiKeyBinder::Render()
     if (confirmMenu)
     {
         JRenderer * renderer = JRenderer::GetInstance();
-        WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-        mFont->SetColor(ARGB(255, 255, 0, 0));
-        renderer->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(230, 255, 240, 240));
-
+        renderer->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_COLOR(225, 10, 9, 12));
         size_t pos = 0;
-        float y = 20;
+        float y = 10;
         do
         {
             size_t t = confirmationString.find_first_of("\n", pos);
             string s = confirmationString.substr(pos, t - pos);
             pos = (string::npos == t) ? t : t + 1;
-            mFont->DrawString(s, SCREEN_WIDTH / 2, y, JGETEXT_CENTER);
-            y += 20;
+            PanelLook::write(s, SCREEN_WIDTH_F / 2, y, 1.15f, PanelLook::white(), JGETEXT_CENTER, SCREEN_WIDTH_F - 30);
+            y += 15;
         } while (pos != string::npos);
         confirmMenu->Render();
     }
@@ -2533,12 +2474,170 @@ bool WGuiKeyBinder::yieldFocus()
 
 void WGuiKeyBinder::populateKeyBindingList()
 {
+    for (size_t i=0; i<items.size(); ++i) SAFE_DELETE(items[i]);
     items.clear();
-    Add(NEW WGuiButton(NEW WGuiItem("Load Defaults..."), -102, 3, this));
+#ifdef PSP
+    Add(NEW WGuiButton(NEW WGuiItem("Swap Select and Back", WGuiItem::ALIGN_LEFT), -103, 3, this));
+#else
+    Add(NEW WGuiButton(NEW WGuiItem("Load Defaults...", WGuiItem::ALIGN_LEFT), -102, 3, this));
+#endif
     Add(NEW OptionKey(parent, LOCAL_KEY_NONE, JGE_BTN_NONE));
 
     JGE* j = JGE::GetInstance();
     JGE::keybindings_it start = j->KeyBindings_begin(), end = j->KeyBindings_end();
     for (JGE::keybindings_it it = start; it != end; ++it)
-        Add(NEW OptionKey(parent, it->first, it->second));
+        if (it->second != JGE_BTN_NONE)
+            Add(NEW OptionKey(parent, it->first, it->second));
+#ifdef PSP
+    Add(NEW WGuiButton(NEW WGuiItem("Load Defaults...", WGuiItem::ALIGN_LEFT), -102, 3, this));
+#endif
+}
+
+void WGuiAward::Overlay()
+{
+    JRenderer * r = JRenderer::GetInstance();
+    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
+    mFont->SetScale(0.8f);
+    mFont->SetColor(getColor(WGuiColor::TEXT));
+
+    string s = details;
+    if (s.size())
+    {
+        float fW = mFont->GetStringWidth(s.c_str());
+        float fH = mFont->GetHeight();
+
+        if (fH < 16) fH = 18;
+        JQuadPtr button = WResourceManager::Instance()->RetrieveQuad("iconspsp.png", (float) 4 * 32, 0, 32, 32, "", RETRIEVE_NORMAL);
+
+        r->FillRoundRect(5, 10, fW + 32, fH + 2, 2, getColor(WGuiColor::BACK));
+        if (button) r->RenderQuad(button.get(), 10, 12, 0, .5, .5);
+        mFont->DrawString(::_(s), 30, 16);
+    }
+
+    mFont->SetScale(1);
+}
+
+void WGuiAward::Underlay()
+{
+    char buf[1024];
+    JQuadPtr trophy;
+
+#if defined (PSP)
+    string n = id ? Options::getName(id) : textId;
+    if (n.size())
+    {
+        sprintf(buf, "psptrophy_%s.png", n.c_str()); //Trophy specific to the award
+        trophy = WResourceManager::Instance()->RetrieveTempQuad(buf); //Themed version...
+    }
+
+    if (!trophy && id >= Options::SET_UNLOCKS)
+    {
+        trophy = WResourceManager::Instance()->RetrieveTempQuad("psptrophy_set.png"); //TODO FIXME: Should look in set dir too.
+    }
+
+    if (!trophy.get()) //Fallback to basic trophy image.
+        trophy = WResourceManager::Instance()->RetrieveTempQuad("psptrophy.png");
+#else
+    string n = id ? Options::getName(id) : textId;
+    if (n.size())
+    {
+        sprintf(buf, "trophy_%s.png", n.c_str()); //Trophy specific to the award
+        trophy = WResourceManager::Instance()->RetrieveTempQuad(buf); //Themed version...
+    }
+
+    if (!trophy && id >= Options::SET_UNLOCKS)
+    {
+        trophy = WResourceManager::Instance()->RetrieveTempQuad("trophy_set.png"); //TODO FIXME: Should look in set dir too.
+    }
+
+    if (!trophy.get()) //Fallback to basic trophy image.
+        trophy = WResourceManager::Instance()->RetrieveTempQuad("trophy.png");
+#endif
+
+    if (trophy.get())
+    {
+        trophy->SetHotSpot(0,trophy->mHeight);
+        if(trophy->mHeight == 268.f && trophy->mWidth == 203.f)
+        {
+            trophy->SetHotSpot(0,0);
+            JRenderer::GetInstance()->RenderQuad(trophy.get(), 0, SCREEN_HEIGHT-trophy->mHeight);
+        }
+        else if(trophy->mHeight == 1268.f && trophy->mWidth == 1203.f)
+        {
+            JRenderer::GetInstance()->RenderQuad(trophy.get(), -17, SCREEN_HEIGHT-35, 0, 240.f / trophy->mWidth, 210.f / trophy->mHeight);
+        }
+        else
+            JRenderer::GetInstance()->RenderQuad(trophy.get(), 0, SCREEN_HEIGHT, 0, 171.f / trophy->mWidth, 192.f / trophy->mHeight);
+    }
+
+}
+
+void WGuiAward::Render()
+{
+    GameOptionAward * goa = id ? dynamic_cast<GameOptionAward*> (&options[id]) : dynamic_cast<GameOptionAward*> (&options[textId]);
+
+    if (!goa) return;
+
+    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
+    mFont->SetScale(1);
+    mFont->SetColor(getColor(WGuiColor::TEXT));
+
+    float myX = x;
+    float myY = y;
+    float fH = mFont->GetHeight();
+    float fM = fH / 5; //Font Margin is 20% font height
+
+    myX += fM;
+    JRenderer::GetInstance()->FillRoundRect(x - fM / 2, y - fM, getWidth() - fM, fH - fM, fM, getColor(WGuiColor::BACK_TAB));
+    mFont->DrawString(::_(displayValue).c_str(), myX, myY, JGETEXT_LEFT);
+
+    myY += fH + 3 * fM;
+    mFont->SetScale(.75);
+    fH = mFont->GetHeight();
+    if (text.size())
+    {
+        mFont->DrawString(_(text.c_str()), myX, myY, JGETEXT_LEFT);
+        myY += fH + fM;
+    }
+    string s = goa->menuStr();
+    if (s.size())
+    {
+        mFont->DrawString(s.c_str(), myX, myY, JGETEXT_LEFT);
+        myY += fH + fM;
+    }
+    setHeight(myY - y);
+    mFont->SetScale(1);
+}
+
+WGuiAward::WGuiAward(int _id, string name, string _text, string _details) :
+    WGuiItem(name)
+{
+    id = _id;
+    text = _text;
+    height = 60;
+    details = _details;
+}
+
+WGuiAward::WGuiAward(string _id, string name, string _text, string _details) :
+    WGuiItem(name)
+{
+    id = 0;
+    textId = _id;
+    text = _text;
+    height = 60;
+    details = _details;
+}
+
+WGuiAward::~WGuiAward()
+{
+    GameOptionAward * goa = dynamic_cast<GameOptionAward*> (&options[id]);
+    if (goa) goa->setViewed(true);
+}
+
+bool WGuiAward::Visible()
+{
+    //WGuiAward is only visible when it's tied to an already achieved award.
+    GameOptionAward * goa = id ? dynamic_cast<GameOptionAward*> (&options[id]) : dynamic_cast<GameOptionAward*> (&options[textId]);
+    if (!goa || !goa->number) return false;
+    return true;
 }

@@ -1,4 +1,6 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
+#include "MenuSheet.h"
 
 #include "GameStateOptions.h"
 #include "GameStateMenu.h"
@@ -14,13 +16,15 @@ namespace GameStateOptionsConst
     const int kBackToMainMenuID = 2;
     const int kNewProfileID = 4;
     const int kReloadID = 5;
+    const int kExitID = 7;
 }
 
 static std::string kBgFile = "";
 
 GameStateOptions::GameStateOptions(GameApp* parent) :
-    GameState(parent, "options"), mReload(false), grabber(NULL), optionsMenu(NULL), optionsTabs(NULL)
+    GameState(parent, "options"), mReload(false), mAfterSave(0), grabber(NULL), optionsMenu(NULL), optionsTabs(NULL), creditsTab(NULL)
 {
+    mPreload = 0;
 }
 
 GameStateOptions::~GameStateOptions()
@@ -28,128 +32,175 @@ GameStateOptions::~GameStateOptions()
     kBgFile = ""; //Reset the chosen background.
 }
 
+namespace
+{
+    string fontsWanted()
+    {
+        std::ostringstream wanted;
+        wanted << options[Options::FONT].number << " " << options[Options::LANG].str;
+        return wanted.str();
+    }
+}
+
+void GameStateOptions::addAction(WGuiList * list, const string& name, int action)
+{
+    list->Add(NEW WGuiButton(NEW WGuiItem(name, WGuiItem::ALIGN_LEFT), -102, action, this));
+}
+
+//What is stored is that it is off
+void GameStateOptions::addReversed(WGuiList * list, int option, const string& name)
+{
+    OptionInteger * item = NEW OptionInteger(option, name);
+    item->reversed = true;
+    list->Add(item);
+}
+
+namespace
+{
+    //A few words about each option, by its name
+    const char * const kHelp[][2] = {
+        { "Music volume", "How loud the music is." },
+        { "SFX volume", "How loud the sounds are." },
+        { "Difficulty", "How strong the computer's decks are." },
+        { "Economic Difficulty", "How much you win, and what cards cost." },
+        { "Sort decks by date", "The newest decks come first in the lists." },
+        { "Sort sets by", "The order of the sets in the lists." },
+        { "Minimum Card Grade", "Which cards are loaded, by how well they work. Takes effect when the game starts again." },
+        { "Enable Prefetching", "Loads card pictures ahead of time." },
+        { "Language", "The language of the menus." },
+        { "Exit the game", "Saves the options and closes the game." },
+        { "Seconds to pause for an Interrupt", "How long the game waits for you to answer a spell." },
+        { "Interrupt my spells", "Also lets you answer your own spells." },
+        { "Interrupt opponent's end of turn", "Lets you play before your opponent's turn ends." },
+        { "Phase Skip Automation", "Passes the phases where you have nothing to do." },
+        { "Automatic mana", "Taps your lands for you when you play a card." },
+        { "Kicker Cost", "Pays the extra cost whenever you can, or asks you." },
+        { "First Turn Player", "Who starts the duel." },
+        { "Closed hand", "Shows a part of your hand when it is closed, or hides it." },
+        { "Hand direction", "Your open hand in a column or in a row." },
+        { "Mana display", "How your mana is drawn." },
+        { "Reverse left and right triggers", "Swaps \001 and \002 in duels: your hand and the next phase." },
+        { "Display InGame extra information", "Shows more details in duels." },
+        { "Theme", "The pictures of the whole game." },
+        { "Theme Style", "A variation of the theme." },
+        { "Font", "Theme: the letters of the theme. Original, or Even: with regular spaces. Clear: simpler letters. Seen after saving." },
+        { "Screen transitions", "Screens fade into each other." },
+        { "Use the original loading bar", "Instead of the three dots." },
+        { "Card images", "Without them cards show their text only." },
+        { "Show Borders", "Draws the border of the cards." },
+        { "All Black Borders", "White-bordered cards get a black border too." },
+        { "Menu sounds", "Small sounds as you move through the menus, decks and cards." },
+        { "Show Tokens in Editor", "Lists the tokens with the cards." },
+        { "Show Large Images in Grid Deck View", "Sharper cards in the deck editor. Slow on a PSP." },
+        { "Profile", "Each player has their own cards, decks and money." },
+        { "New Profile", "Starts a new collection. This one is kept." },
+        { "Swap Select and Back", "Exchanges the buttons that choose and go back." },
+        { "Load Defaults...", "All the buttons as they were at first." },
+    };
+}
+
+//The languages are read during the fade that leads here
+bool GameStateOptions::preloadStep()
+{
+    if (mPreload++ == 0)
+        OptionLanguage languages("");
+    return false;
+}
+
 void GameStateOptions::Start()
 {
+    mPreload = 0;
+    mFonts = fontsWanted();
     newProfile = "";
+    mAfterSave = 0;
     timer = 0;
     mState = SHOW_OPTIONS;
     JRenderer::GetInstance()->EnableVSync(true);
 
-    WGuiList * optionsList;
+    WGuiList * list;
+    optionsTabs = NEW WGuiTabMenu();
 
-    optionsList = NEW WGuiList("Settings");
-
-    optionsList->Add(NEW WGuiHeader("General Options"));
+    list = NEW WGuiList("General");
     if (GameApp::HasMusic)
-        optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::MUSICVOLUME, "Music volume", 100, 10, 100),
-                        OptionVolume::getInstance()));
-    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::SFXVOLUME, "SFX volume", 100, 10, 100), OptionVolume::getInstance()));
+        list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MUSICVOLUME, "Music volume", 100, 10, 100), OptionVolume::getInstance()));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::SFXVOLUME, "SFX volume", 100, 10, 100), OptionVolume::getInstance()));
+    addReversed(list, Options::NOMENUSOUNDS, "Menu sounds");
     if (options[Options::DIFFICULTY_MODE_UNLOCKED].number)
     {
-        optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::DIFFICULTY, "Difficulty", 3, 1, 0),
-                        OptionDifficulty::getInstance()));
-        optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::ECON_DIFFICULTY, "Economic Difficuly", Constants::ECON_EASY)));
+        list->Add(NEW WDecoEnum(NEW OptionInteger(Options::DIFFICULTY, "Difficulty", 3, 1, 0), OptionDifficulty::getInstance()));
+        list->Add(NEW WDecoEnum(NEW OptionInteger(Options::ECON_DIFFICULTY, "Economic Difficulty", Constants::ECON_EASY)));
     }
-    optionsList->Add(NEW OptionInteger(Options::INTERRUPT_SECONDS, "Seconds to pause for an Interrupt", 20, 1));
-    optionsList->Add(NEW OptionInteger(Options::INTERRUPTMYSPELLS, "Interrupt my spells"));
-   // optionsList->Add(NEW OptionInteger(Options::INTERRUPTMYABILITIES, "Interrupt my abilities"));
-    //this is a dev option, not meant for standard play. uncomment if you need to see abilities you own hitting the stack.
-    optionsList->Add(NEW OptionInteger(Options::INTERRUPT_SECONDMAIN, "Interrupt opponent's end of turn"));
-    optionsList->Add(NEW WGuiButton(NEW WGuiHeader("Back to Main Menu"), -102, GameStateOptionsConst::kBackToMainMenuID, this));
-    optionsList->Add(NEW WGuiButton(NEW WGuiHeader("Save And Exit"), -102, GameStateOptionsConst::kSaveAndBackToMainMenuID, this));
-    optionsTabs = NEW WGuiTabMenu();
-    optionsTabs->Add(optionsList);
+    list->Add(NEW OptionInteger(Options::SORTINGDECKS, "Sort decks by date"));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::SORTINGSETS, "Sort sets by", Constants::BY_DATE, 1,
+        Constants::BY_NAME, "", Constants::BY_SECTOR))); // Now sets can be sorted by sector(orderindex) or name or release date.
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MAX_GRADE, "Minimum Card Grade", Constants::GRADE_DANGEROUS, 1,
+        Constants::GRADE_BORDERLINE, "", Constants::GRADE_SUPPORTED)));
+    if (WResourceManager::Instance()->IsThreaded())
+        list->Add(NEW OptionInteger(Options::CARDPREFETCHING, "Enable Prefetching"));
+    WDecoConfirm * language = NEW WDecoConfirm(this, NEW OptionLanguage("Language"));
+    language->confirm = "Use this Language";
+    list->Add(language);
+    addAction(list, "Exit the game", GameStateOptionsConst::kExitID);
+    optionsTabs->Add(list);
 
-    optionsList = NEW WGuiList("Misc");
-    optionsList->Add(NEW WGuiHeader("Card Display Options"));
-    optionsList->Add(NEW OptionInteger(Options::SHOWBORDER, "Show Borders"));
-    //black border
-    optionsList->Add(NEW OptionInteger(Options::BLKBORDER, "All Black Borders"));
-    //Sort deck by date
-    optionsList->Add(NEW OptionInteger(Options::SORTINGDECKS, "Sort decks by date"));
-    //show tokens in editor
-    optionsList->Add(NEW OptionInteger(Options::SHOWTOKENS, "Show Tokens in Editor"));
-    WDecoStyled * wMisc = NEW WDecoStyled(NEW WGuiHeader("Warning!!!"));
-    wMisc->mStyle = WDecoStyled::DS_STYLE_ALERT;
-    optionsList->Add(wMisc);
-    //show large images
-    optionsList->Add(NEW OptionInteger(Options::GDVLARGEIMAGE, "Show Large Images in Grid Deck View"));
-    //prefetch
-    if(WResourceManager::Instance()->IsThreaded())
-        optionsList->Add(NEW OptionInteger(Options::CARDPREFETCHING, "Enable Prefetching"));
-    optionsTabs->Add(optionsList);
+    list = NEW WGuiList("Duel");
+    list->Add(NEW OptionInteger(Options::INTERRUPT_SECONDS, "Seconds to pause for an Interrupt", 20, 1));
+    list->Add(NEW OptionInteger(Options::INTERRUPTMYSPELLS, "Interrupt my spells"));
+    list->Add(NEW OptionInteger(Options::INTERRUPT_SECONDMAIN, "Interrupt opponent's end of turn"));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::ASPHASES, "Phase Skip Automation", Constants::ASKIP_FULL, 1,
+        Constants::ASKIP_NONE, "", Constants::ASKIP_NONE)));
+    addReversed(list, Options::DISABLEAUTOMANA, "Automatic mana");
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::KICKERPAYMENT, "Kicker Cost", Constants::KICKER_CHOICE, 1,
+        Constants::KICKER_ALWAYS, "", Constants::KICKER_ALWAYS)));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::FIRSTPLAYER, "First Turn Player", Constants::WHO_R, 1,
+        Constants::WHO_P, "", Constants::WHO_P)));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::CLOSEDHAND, "Closed hand", 1, 1, 0)));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::HANDDIRECTION, "Hand direction", 1, 1, 0)));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MANADISPLAY, "Mana display", 3, 1, 0)));
+    list->Add(NEW OptionInteger(Options::REVERSETRIGGERS, "Reverse left and right triggers"));
+    list->Add(NEW OptionInteger(Options::OSD, "Display InGame extra information"));
+    optionsTabs->Add(list);
 
-    optionsList = NEW WGuiList("Game");
-    optionsList->Add(NEW WGuiHeader("Interface Options"));
-    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::SORTINGSETS, "Sort sets by", Constants::BY_DATE, 1,
-                    Constants::BY_NAME, "", Constants::BY_SECTOR))); // Now sets can be sorted by sector(orderindex) or name or release date.
-    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::CLOSEDHAND, "Closed hand", 1, 1, 0)));
-    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::HANDDIRECTION, "Hand direction", 1, 1, 0)));
-    optionsList->Add(NEW WDecoEnum(NEW OptionInteger(Options::MANADISPLAY, "Mana display", 3, 1, 0)));
-    optionsList->Add(NEW OptionInteger(Options::REVERSETRIGGERS, "Reverse left and right triggers"));
-    optionsList->Add(NEW OptionInteger(Options::DISABLECARDS, "Disable card images"));
-    optionsList->Add(NEW OptionInteger(Options::TRANSITIONS, "Disable screen transitions"));
-    optionsList->Add(NEW OptionInteger(Options::OSD, "Display InGame extra information"));
-    optionsTabs->Add(optionsList);
+    list = NEW WGuiList("Look");
+    OptionThemeStyle * style = NEW OptionThemeStyle("Theme Style");
+    WDecoConfirm * theme = NEW WDecoConfirm(this, NEW OptionTheme(style));
+    theme->confirm = "Use this Theme";
+    list->Add(theme);
+    WDecoConfirm * themeStyle = NEW WDecoConfirm(this, style);
+    themeStyle->confirm = "Use this Style";
+    list->Add(themeStyle);
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::FONT, "Font", OptionFont::NB_FONTS - 1, 1, OptionFont::THEME)));
+    addReversed(list, Options::TRANSITIONS, "Screen transitions");
+    list->Add(NEW OptionInteger(Options::CLASSICLOADING, "Use the original loading bar"));
+    addReversed(list, Options::DISABLECARDS, "Card images");
+    list->Add(NEW OptionInteger(Options::SHOWBORDER, "Show Borders"));
+    list->Add(NEW OptionInteger(Options::BLKBORDER, "All Black Borders"));
+    list->Add(NEW OptionInteger(Options::SHOWTOKENS, "Show Tokens in Editor"));
+    list->Add(NEW OptionInteger(Options::GDVLARGEIMAGE, "Show Large Images in Grid Deck View"));
+    optionsTabs->Add(list);
 
-    optionsList = NEW WGuiList("User");
-    optionsList->Add(NEW WGuiHeader("User Options"));
-    WDecoConfirm * cPrf = NEW WDecoConfirm(this, NEW OptionProfile(mParent, this));
-    cPrf->confirm = "Use this Profile";
-    OptionThemeStyle * ots = NEW OptionThemeStyle("Theme Style");
-    OptionDirectory * od = NEW OptionTheme(ots);
-    WDecoConfirm * cThm = NEW WDecoConfirm(this, od);
-    cThm->confirm = "Use this Theme";
+    list = NEW WGuiList("Profile");
+    WDecoConfirm * profile = NEW WDecoConfirm(this, NEW OptionProfile(mParent, this));
+    profile->confirm = "Use this Profile";
+    list->Add(profile);
+    addAction(list, "New Profile", GameStateOptionsConst::kNewProfileID);
+    list->Add(NEW WDecoCheat(NEW OptionInteger(Options::CHEATMODE, "Enable Cheat Mode")));
+    list->Add(NEW WDecoCheat(NEW OptionInteger(Options::OPTIMIZE_HAND, "Optimize Starting Hand")));
+    list->Add(NEW WDecoCheat(NEW OptionInteger(Options::CHEATMODEAIDECK, "Unlock All Ai Decks")));
+    optionsTabs->Add(list);
 
-    WDecoConfirm * cStyle = NEW WDecoConfirm(this, ots);
-    cStyle->confirm = "Use this Style";
-
-    optionsList->Add(NEW WGuiSplit(cPrf, cThm));
-    optionsList->Add(cStyle);
-    optionsList->Add(NEW WGuiButton(NEW WGuiHeader("New Profile"), -102, GameStateOptionsConst::kNewProfileID, this));
-    optionsList->Add(NEW WDecoCheat(NEW OptionInteger(Options::CHEATMODE, "Enable Cheat Mode")));
-    optionsList->Add(NEW WDecoCheat(NEW OptionInteger(Options::OPTIMIZE_HAND, "Optimize Starting Hand")));
-    optionsList->Add(NEW WDecoCheat(NEW OptionInteger(Options::CHEATMODEAIDECK, "Unlock All Ai Decks")));
-
-    optionsTabs->Add(optionsList);
-
-    optionsList = NEW WGuiList("Advanced");
-    optionsList->Add(NEW WGuiHeader("Advanced Options"));
-    WDecoStyled * wAdv = NEW WDecoStyled(NEW WGuiHeader("The following options require a restart."));
-    wAdv->mStyle = WDecoStyled::DS_STYLE_ALERT;
-    optionsList->Add(wAdv);
-    WDecoConfirm * cLang = NEW WDecoConfirm(this, NEW OptionLanguage("Language"));
-    cLang->confirm = "Use this Language";
-    optionsList->Add(cLang);
-    WDecoEnum * oGra = NEW WDecoEnum(NEW OptionInteger(Options::MAX_GRADE, "Minimum Card Grade", Constants::GRADE_DANGEROUS, 1,
-                    Constants::GRADE_BORDERLINE, "", Constants::GRADE_SUPPORTED));
-    optionsList->Add(oGra);
-    WDecoEnum * oASPhases = NEW WDecoEnum(NEW OptionInteger(Options::ASPHASES, "Phase Skip Automation", Constants::ASKIP_FULL, 1,
-                    Constants::ASKIP_NONE, "", Constants::ASKIP_NONE));
-    optionsList->Add(oASPhases);
-    optionsTabs->Add(optionsList);
-
-    WDecoEnum * oFirstPlayer = NEW WDecoEnum(NEW OptionInteger(Options::FIRSTPLAYER, "First Turn Player", Constants::WHO_R, 1,
-                    Constants::WHO_P, "", Constants::WHO_P));
-    optionsList->Add(oFirstPlayer);
-    
-    WDecoEnum * oKickerPay = NEW WDecoEnum(NEW OptionInteger(Options::KICKERPAYMENT, "Kicker Cost", Constants::KICKER_CHOICE, 1,
-        Constants::KICKER_ALWAYS, "", Constants::KICKER_ALWAYS));
-    optionsList->Add(oKickerPay);
-
-    optionsList->Add(NEW OptionInteger(Options::DISABLEAUTOMANA, "Tap Lands By Hand"));
 #ifndef IOS
-    optionsList = NEW WGuiKeyBinder("Key Bindings", this);
-    optionsTabs->Add(optionsList);
+    optionsTabs->Add(NEW WGuiKeyBinder("Buttons", this));
 #endif
-    optionsList = NEW WGuiList("Credits");
-    optionsList->failMsg = "";
-    optionsTabs->Add(optionsList);
+    creditsTab = NEW WGuiList("Credits");
+    creditsTab->failMsg = "";
+    optionsTabs->Add(creditsTab);
 
-    optionsMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -102, this, Fonts::MAIN_FONT, 50, 170);
-    optionsMenu->Add(GameStateOptionsConst::kBackToMainMenuID, "Back to Main Menu");
-    optionsMenu->Add(GameStateOptionsConst::kSaveAndBackToMainMenuID, "Save And Exit");
-    optionsMenu->Add(kCancelMenuID, "Cancel");
+    //What the button that goes back does not do: it saves, and returns to the main menu
+    optionsMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), -102, this, Fonts::MAIN_FONT, 50, 170, "Options");
+    optionsMenu->Add(kCancelMenuID, "Continue");
+    optionsMenu->Add(GameStateOptionsConst::kBackToMainMenuID, "Exit Without Saving");
+    optionsMenu->Add(GameStateOptionsConst::kExitID, "Exit the game");
 
     optionsTabs->Entering(JGE_BTN_NONE);
 
@@ -168,7 +219,10 @@ void GameStateOptions::End()
 
 void GameStateOptions::Update(float dt)
 {
-    timer += dt * 10;
+    if (optionsTabs->Current() == creditsTab)
+        timer += dt * 10;
+    else
+        timer = 0;
 
     if (options.keypadActive())
     {
@@ -195,12 +249,19 @@ void GameStateOptions::Update(float dt)
             {
             case WGuiBase::CONFIRM_CANCEL:
                 mState = SHOW_OPTIONS;
+                mAfterSave = 0;
                 break;
             case WGuiBase::CONFIRM_OK:
                 optionsTabs->save();
+                if (mFonts != fontsWanted())
+                    WResourceManager::Instance()->ReloadWFonts(); //the player chose another font
                 JSoundSystem::GetInstance()->SetSfxVolume(options[Options::SFXVOLUME].number);
                 JSoundSystem::GetInstance()->SetMusicVolume(options[Options::MUSICVOLUME].number);
-                mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+                if (mAfterSave == GameStateOptionsConst::kExitID)
+                    JGE::GetInstance()->End();
+                else
+                    mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+                mAfterSave = 0;
                 mState = SHOW_OPTIONS;
                 GameStateMenu::genNbCardsStr();
                 break;
@@ -223,8 +284,14 @@ void GameStateOptions::Update(float dt)
             else
                 while ((key = JGE::GetInstance()->ReadButton()) || JGE::GetInstance()->GetLeftClickCoordinates(x,y))
                 {
-                    if (!optionsTabs->CheckUserInput(key) && key == JGE_BTN_MENU)
+                    if (optionsTabs->CheckUserInput(key))
+                        continue;
+                    if (key == JGE_BTN_SEC || key == JGE_BTN_MENU)
+                        MenuSound::play(key == JGE_BTN_SEC ? MenuSound::BACK : MenuSound::CHOOSE);
+                    if (key == JGE_BTN_MENU)
                         mState = SHOW_OPTIONS_MENU;
+                    else if (key == JGE_BTN_SEC && mState == SHOW_OPTIONS)
+                        mState = SAVE; //the button that goes back: what was changed is kept
                 }
             optionsTabs->Update(dt);
             break;
@@ -274,12 +341,7 @@ void GameStateOptions::Render()
         JRenderer::GetInstance()->RenderQuad(wpQuad.get(), 0, 0, 0, SCREEN_WIDTH_F / wpQuad->mWidth, SCREEN_HEIGHT_F / wpQuad->mHeight);
     }
 #else
-    JTexture * wpTex = WResourceManager::Instance()->RetrieveTexture("pspbgdeckeditor.jpg");
-    if (wpTex)
-    {
-        JQuadPtr wpQuad = WResourceManager::Instance()->RetrieveTempQuad("pspbgdeckeditor.jpg");
-        JRenderer::GetInstance()->RenderQuad(wpQuad.get(), 0, 0, 0, SCREEN_WIDTH_F / wpQuad->mWidth, SCREEN_HEIGHT_F / wpQuad->mHeight);
-    }
+    MenuSheet::background();
 #endif
     const char * const CreditsText[] = {
         "Wagic, The Homebrew?! by Wololo",
@@ -325,26 +387,51 @@ void GameStateOptions::Render()
         "Please support this project with donations at  Wagic Discord",
     };
 
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAGIC_FONT);
-    mFont->SetColor(ARGB(255,200,200,200));
-    mFont->SetScale(1.0);
-    float startpos = 272 - timer;
-    float pos = startpos;
-    int size = sizeof(CreditsText) / sizeof(CreditsText[0]);
-
-    for (int i = 0; i < size; i++)
+    using namespace PanelLook;
+    const bool credits = optionsTabs->Current() == creditsTab;
+    const int size = sizeof(CreditsText) / sizeof(CreditsText[0]);
+    MenuSheet::Hints hints;
+    if (credits)
     {
-        pos = startpos + 20 * i;
-        if (pos > -20 && pos < SCREEN_HEIGHT + 20)
+        const float top = MenuSheet::kTop + 4, bottom = MenuSheet::kTop + MenuSheet::kHeight - 16, step = 18;
+        SimpleMenu::RenderPanel(MenuSheet::kLeft, MenuSheet::kTop, SCREEN_WIDTH_F - 2 * MenuSheet::kLeft, MenuSheet::kHeight);
+        const float first = top + 20 - timer;
+        for (int i = 0; i < size; ++i)
         {
-            mFont->DrawString(CreditsText[i], SCREEN_WIDTH / 2, pos, JGETEXT_CENTER);
+            const float at = first + step * i;
+            if (at < top || at > bottom)
+                continue;
+            const int alpha = (int) (255 * MIN(1.0f, MIN(at - top, bottom - at) / 14)); //fades at both ends
+            write(CreditsText[i], SCREEN_WIDTH_F / 2, at, 1.1f, white(alpha), JGETEXT_CENTER, 430);
+        }
+        if (first + step * size < top)
+            timer = 0;
+    }
+    else
+    {
+        const float x = MenuSheet::kLeft + WGuiTabMenu::kListWidth + 8, width = SCREEN_WIDTH_F - MenuSheet::kLeft - x;
+        SimpleMenu::RenderPanel(x, MenuSheet::kTop, width, MenuSheet::kHeight);
+        WGuiList * list = static_cast<WGuiList*> (optionsTabs->Current());
+        WGuiBase * item = list ? list->Current() : NULL;
+        if (item)
+        {
+            string help;
+            const string name = item->getDisplay();
+            for (size_t i = 0; i < sizeof(kHelp) / sizeof(kHelp[0]); ++i)
+                if (name == kHelp[i][0])
+                    help = _(kHelp[i][1]);
+            const float y = paragraph(help, x + 12, MenuSheet::kTop + 12, width - 24);
+            list->renderInfo(x + 12, y + 10, width - 24);
+            if (item->hasValues())
+                hints.add(JGE_BTN_LEFT, "").add(JGE_BTN_RIGHT, _("Change"));
+            else
+                hints.add(JGE_BTN_OK, _("Choose"));
         }
     }
+    hints.add(JGE_BTN_MENU, _("Menu"));
+    hints.back(_("Save and go back"));
 
-    if (pos < -20)
-        timer = 0;
-
-    optionsTabs->Render();
+    optionsTabs->Render(); //last: what it asks is over everything
 
     if (mState == SHOW_OPTIONS_MENU)
         optionsMenu->Render();
@@ -365,6 +452,10 @@ void GameStateOptions::ButtonPressed(int controllerId, int controlId)
             //Set Audio volume
         case GameStateOptionsConst::kBackToMainMenuID:
             mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+            break;
+        case GameStateOptionsConst::kExitID:
+            mAfterSave = controlId; //what was changed here is kept
+            mState = SAVE;
             break;
         case kCancelMenuID:
             mState = SHOW_OPTIONS;

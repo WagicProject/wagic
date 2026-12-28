@@ -51,6 +51,10 @@ public:
     {
         id = _id;
     }
+    virtual bool hasValues()
+    {
+        return Selectable();
+    }
 
 protected:
     int id;
@@ -68,6 +72,7 @@ public:
     int maxValue; ///< Maximum value of the option.
     int minValue; ///< Minimum value of the option.
     int increment; ///< Amount to increment the option by when clicked.
+    bool reversed; ///< What is stored is "off": shown the other way round.
 
     OptionInteger(int _id, string _displayValue, int _maxValue = 1, int _increment = 1, int _defV = 0, string _sDef = "", int _minValue = 0);
 
@@ -83,6 +88,7 @@ public:
     }
 
     virtual void Render();
+    virtual bool CheckUserInput(JButton key);
     virtual void setData();
     virtual void updateValue()
     {
@@ -115,6 +121,7 @@ public:
     }
     ;
     virtual void Render();
+    virtual bool CheckUserInput(JButton key);
     virtual bool Selectable();
     virtual void Entering(JButton key);
     virtual bool Changed()
@@ -194,8 +201,7 @@ public:
     OptionTheme(OptionThemeStyle * style = NULL);
     JQuadPtr getImage();
     virtual void updateValue();
-    virtual float getHeight();
-    virtual void Render();
+    virtual void renderInfo(float x, float y, float width);
     virtual void confirmChange(bool confirmed);
     virtual bool Visible();
 
@@ -228,7 +234,7 @@ public:
     ;
     virtual void Entering(JButton key);
     virtual void Reload();
-    virtual void Render();
+    virtual void renderInfo(float x, float y, float width);
     virtual void initSelections();
     virtual void confirmChange(bool confirmed);
     virtual void updateValue();
@@ -237,7 +243,7 @@ private:
     GameApp * app;
     JGuiListener * listener;
     bool canSelect;
-    string preview;
+    string preview; //what is known about the profile. Empty: not read yet
     size_t initialValue;
 };
 

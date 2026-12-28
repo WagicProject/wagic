@@ -51,12 +51,127 @@ The content that users should not be touching.
 
 JFileSystem* JFileSystem::mInstance = NULL;
 
-JZipCache::JZipCache()
-{}
-
-JZipCache::~JZipCache()
+namespace
 {
-    dir.clear();
+    const size_t kIndexPiece = 32 * 1024;
+    const size_t kEntryHead = 46, kEndHead = 22;
+
+    unsigned int number(const char * from, int bytes)
+    {
+        unsigned int result = 0;
+        for (int i = bytes - 1; i >= 0; --i)
+            result = (result << 8) | (unsigned char) from[i];
+        return result;
+    }
+}
+
+void JZipCache::sumsOf(const char * name, size_t length, Entry& entry)
+{
+    unsigned int a = 2166136261u, b = 5381;
+    for (size_t i = 0; i < length; ++i)
+    {
+        const unsigned int c = (unsigned char) name[i];
+        a = (a ^ c) * 16777619u;
+        b = b * 33 + c;
+    }
+    entry.a = a;
+    entry.b = b;
+}
+
+bool JZipCache::start(std::istream& zip, std::streamoff begin, std::streamoff end)
+{
+    mReady = false;
+    mFiles.clear();
+    mRest.clear();
+    //The end of a zip says where its list is. Behind that there can be a comment, of 64 KB at the most
+    for (size_t look = 1024; ; look = 65536 + kEndHead)
+    {
+        const size_t size = std::min((std::streamoff) look, end - begin) > 0 ? (size_t) std::min((std::streamoff) look, end - begin) : 0;
+        if (size < kEndHead)
+            return false;
+        vector<char> tail(size);
+        if (!zip.seekg(end - (std::streamoff) size) || !zip.read(&tail[0], size))
+            return false;
+        for (size_t i = size - kEndHead + 1; i-- > 0;)
+        {
+            const char * p = &tail[i];
+            if (number(p, 4) != 0x06054b50 || number(p + 4, 2) != 0 || number(p + 6, 2) != 0 || i + kEndHead + number(p + 20, 2) != size)
+                continue;
+            mLeft = number(p + 12, 4);
+            mBase = begin;
+            mAt = begin + (std::streamoff) number(p + 16, 4);
+            if (mAt + (std::streamoff) mLeft > end)
+                return false;
+            mFiles.reserve(number(p + 10, 2));
+            return true;
+        }
+        if (look > 1024 || size < look)
+            return false;
+    }
+}
+
+bool JZipCache::step(std::istream& zip)
+{
+    if (mReady)
+        return true;
+    const size_t rest = mRest.size(), piece = std::min(mLeft, kIndexPiece);
+    mRest.resize(rest + piece);
+    if (piece == 0 || !zip.seekg(mAt) || !zip.read(&mRest[rest], piece))
+    {
+        finish();
+        return true;
+    }
+    mAt += piece;
+    mLeft -= piece;
+
+    size_t at = 0;
+    while (at + kEntryHead <= mRest.size())
+    {
+        const char * p = &mRest[at];
+        if (number(p, 4) != 0x02014b50)
+        {
+            mLeft = 0;
+            break;
+        }
+        const size_t name = number(p + 28, 2), all = kEntryHead + name + number(p + 30, 2) + number(p + 32, 2);
+        if (at + all > mRest.size())
+            break;
+        if (name && number(p + 10, 2) == 0 && number(p + 20, 4) == number(p + 24, 4))
+        {
+            Entry entry;
+            sumsOf(p + kEntryHead, name, entry);
+            entry.size = number(p + 24, 4);
+            entry.offset = (unsigned int) mBase + number(p + 42, 4);
+            mFiles.push_back(entry);
+        }
+        at += all;
+    }
+    mRest.erase(mRest.begin(), mRest.begin() + at);
+    if (mLeft == 0)
+        finish();
+    return mReady;
+}
+
+void JZipCache::finish()
+{
+    std::stable_sort(mFiles.begin(), mFiles.end());
+    vector<char>().swap(mRest);
+    mLeft = 0;
+    mReady = true;
+}
+
+bool JZipCache::find(const string& name, filesystem::limited_file_info& info) const
+{
+    Entry wanted;
+    sumsOf(name.data(), name.size(), wanted);
+    vector<Entry>::const_iterator it = std::upper_bound(mFiles.begin(), mFiles.end(), wanted); //of two with the same name the last one counts
+    if (it == mFiles.begin())
+        return false;
+    --it;
+    if (it->a != wanted.a || it->b != wanted.b)
+        return false;
+    info = filesystem::limited_file_info(it->offset, it->size);
+    return true;
 }
 
 void JFileSystem::Pause() 
@@ -67,32 +182,48 @@ void JFileSystem::Pause()
 void JFileSystem::preloadZip(const string& filename)
 {
     map<string,JZipCache *>::iterator it = mZipCache.find(filename);
-    if (it != mZipCache.end()) return;
+    if (it != mZipCache.end() && it->second->ready()) return;
 
     //random number of files stored in the cache.
     // This is based on the idea that an average filepath (in Wagic) for image is 37 characters (=bytes) + 8 bytes to store the fileinfo = 45 bytes,
     //so 4500 files represent roughly 200kB, an "ok" size for the PSP
-    if (mZipCachedElementsCount > 4500) 
+    // Now 16 bytes for each: 30000 are 480 KB.
+    // Raised from 4500 to 30000 (~2-3MB, fine on PSP-2000/3000 with PSP_LARGE_MEMORY): big image packs
+    // (e.g. MB1 with 3600 pictures) made the deck editor clear and re-read zip indexes over and over.
+    if (it == mZipCache.end() && mZipCachedElementsCount > 30000)
     {
         clearZipCache();
     }
-
-    JZipCache * cache = new JZipCache();
-    mZipCache[filename] = cache;
 
     if (!mZipAvailable || !mZipFile) {
 		AttachZipFile(filename);
 		if (!mZipAvailable || !mZipFile) return;
 	}
 
-    if ((mUserFS->PreloadZip(filename.c_str(), cache->dir) || (mSystemFS && mSystemFS->PreloadZip(filename.c_str(), cache->dir))))
+    while (!IndexZipFile()) {}
+}
+
+bool JFileSystem::IndexZipFile()
+{
+    if (!mZipAvailable || !mZipFile)
+        return true;
+    JZipCache *& cache = mZipCache[mZipFileName];
+    if (cache && cache->ready())
+        return true;
+    if (!cache)
     {
-        mZipCachedElementsCount+= cache->dir.size();
+        cache = new JZipCache();
+        if (!cache->start(mZipFile, mZipBegin, mZipEnd))
+        {
+            mZipFile.clear(); //not a zip, or a broken one: the list stays empty, so that it is not tried again for every picture
+        }
     }
-    else
-    {
-        DetachZipFile();
-    }
+    const bool done = cache->step(mZipFile);
+    if (!mZipFile)
+        mZipFile.clear();
+    if (done)
+        mZipCachedElementsCount += cache->size();
+    return done;
 }
 
 
@@ -206,6 +337,7 @@ JFileSystem::JFileSystem(const string & _userPath, const string & _systemPath)
     mPassword = NULL;
     mFileSize = 0;
     mCurrentFileInZip = NULL;
+    mZipBegin = mZipEnd = 0;
 
 };
 
@@ -281,10 +413,19 @@ bool JFileSystem::AttachZipFile(const string &zipfile, char *password /* = NULL 
     //A hack for a zip inside a zip: instead we open the zip containing it
     if (mZipFile.Zipped())
     {
+        const std::streamoff header = mZipFile.getOffset(), size = mZipFile.getCompSize();
         mZipFile.close();
         assert(filesystem::getCurrentFS());
         mZipFile.open(filesystem::getCurrentZipName().c_str(), filesystem::getCurrentFS()); 
         assert(mZipFile);
+        mZipBegin = filesystem::SkipLFHdr(mZipFile, header);
+        mZipEnd = mZipBegin + size;
+    }
+    else
+    {
+        mZipBegin = 0;
+        mZipFile.seekg(0, ios::end);
+        mZipEnd = mZipFile.tellg();
     }
     mZipAvailable = true;
     return true;
@@ -402,17 +543,15 @@ bool JFileSystem::OpenFile(const string &filename)
         //return OpenFile(filename); 
         return openForRead(mFile, filename);
     }
-    JZipCache * zc = it->second;
-    map<string,  filesystem::limited_file_info>::iterator it2 = zc->dir.find(filename);
-    if (it2 == zc->dir.end())
+    if (!it->second->find(filename, mFoundInZip))
     {
         /*DetachZipFile();
         return OpenFile(filename); */
         return openForRead(mFile, filename);
     }
 
-    mCurrentFileInZip = &(it2->second);
-    mFileSize = it2->second.m_Size;
+    mCurrentFileInZip = &mFoundInZip;
+    mFileSize = mFoundInZip.m_Size;
     return true;
 
 }
@@ -437,11 +576,14 @@ int JFileSystem::ReadFile(void *buffer, int size)
         assert(mZipFile);
         if((size_t)size > mCurrentFileInZip->m_Size) //only support "store" method for zip inside zips
             return 0;
-        std::streamoff offset = filesystem::SkipLFHdr(mZipFile, mCurrentFileInZip->m_Offset);
-        if (!mZipFile.seekg(offset))
+        //SkipLFHdr stops where the data begins, with some of it already read: another seekg would throw that away
+        if (filesystem::SkipLFHdr(mZipFile, mCurrentFileInZip->m_Offset) < 0)
             return 0;
-        mZipFile.read((char *) buffer, size);
-        //TODO what if can't read
+        if (!mZipFile.read((char *) buffer, size))
+        {
+            mZipFile.clear();
+            return 0;
+        }
         return size;
     }
 

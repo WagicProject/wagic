@@ -1673,7 +1673,7 @@ static void jpeg_mem_src(j_decompress_ptr cinfo, byte *mem, int len)
 LoadJPG
 ==============
 */
-void JRenderer::LoadJPG(TextureInfo &textureInfo, const char *filename, int mode __attribute__((unused)), int TextureFormat __attribute__((unused)))
+void JRenderer::LoadJPG(TextureInfo &textureInfo, const char *filename, int mode, int TextureFormat __attribute__((unused)))
 {
     textureInfo.mBits = NULL;
 
@@ -1767,7 +1767,18 @@ void JRenderer::LoadJPG(TextureInfo &textureInfo, const char *filename, int mode
             q[1] = p[1];
             q[2] = p[2];
             q[3] = 255;
-
+            if (mode & TEX_FLAG_ROUND_CORNERS)
+            {
+                q[3] = (BYTE) RoundCornerAlpha(i, (int)cinfo.output_scanline - 1, (int)cinfo.output_width, (int)cinfo.output_height);
+                if (q[3] < 255)
+                {
+                    //outside of the card: no trace of the color the corner was painted with
+                    const BYTE * border = scanline + 3 * RoundCornerEnd(i, (int)cinfo.output_width);
+                    q[0] = border[0];
+                    q[1] = border[1];
+                    q[2] = border[2];
+                }
+            }
             p+=3; q+=4;
         }
         currRow += tw*4;
@@ -1821,7 +1832,7 @@ JTexture* JRenderer::LoadTexture(const char* filename, int mode, int TextureForm
     textureInfo.mBits = NULL;
 
     if (strstr(filename, ".jpg")!=NULL || strstr(filename, ".JPG")!=NULL)
-        LoadJPG(textureInfo, filename);
+        LoadJPG(textureInfo, filename, mode);
 #if (!defined IOS) && (!defined QT_CONFIG) && (!defined SDL_CONFIG)
     else if(strstr(filename, ".gif")!=NULL || strstr(filename, ".GIF")!=NULL)
         LoadGIF(textureInfo,filename);
@@ -2293,7 +2304,7 @@ JTexture* JRenderer::LoadTexture(const char* filename, int mode, int TextureForm
     return tex;
 }
 #elif (defined QT_CONFIG)
-JTexture* JRenderer::LoadTexture(const char* filename, int, int)
+JTexture* JRenderer::LoadTexture(const char* filename, int mode, int)
 {
     JTexture *tex = NULL;
     int rawsize = 0;
@@ -2323,8 +2334,28 @@ JTexture* JRenderer::LoadTexture(const char* filename, int, int)
         tex = new JTexture();
         if (tex)
         {
+            const bool roundCorners = (mode & TEX_FLAG_ROUND_CORNERS) && !tmpImage.hasAlphaChannel();
             tmpImage = tmpImage.convertToFormat(QImage::Format_ARGB32_Premultiplied);
             tmpImage = tmpImage.rgbSwapped();
+            if (roundCorners)
+            {
+                const int width = tmpImage.width(), height = tmpImage.height();
+                for (int y = 0; y < height; ++y)
+                {
+                    BYTE * line = tmpImage.scanLine(y);
+                    for (int x = 0; x < width; ++x)
+                    {
+                        const int alpha = RoundCornerAlpha(x, y, width, height);
+                        if (alpha == 255) continue;
+                        //outside of the card: no trace of the color the corner was painted with
+                        const BYTE * border = line + 4 * RoundCornerEnd(x, width);
+                        BYTE * pixel = line + 4 * x;
+                        for (int c = 0; c < 3; ++c)
+                            pixel[c] = (BYTE) (border[c] * alpha / 255);
+                        pixel[3] = (BYTE) alpha;
+                    }
+                }
+            }
 
             if (mImageFilter != NULL)
                 mImageFilter->ProcessImage((PIXEL_TYPE*)tmpImage.bits(), tmpImage.width(), tmpImage.height());
@@ -2714,6 +2745,7 @@ void JRenderer::SetFOV(float fov)
 void JRenderer::FillPolygon(float* x, float* y, int count, PIXEL_TYPE color)
 {
     checkGlError();
+    glDisable(GL_CULL_FACE); //the points can go around either way, as on the PSP
     JColor col;
     col.color = color;
     int i;
@@ -2809,6 +2841,7 @@ void JRenderer::FillPolygon(float* x, float* y, int count, PIXEL_TYPE color)
 #endif //#if (defined GL_ES_VERSION_2_0) || (defined GL_VERSION_2_0)
 
     checkGlError();
+    glEnable(GL_CULL_FACE);
 }
 
 

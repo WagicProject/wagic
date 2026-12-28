@@ -63,6 +63,8 @@ std::vector<std::string>&  parseBetween(const std::string& s, string start, stri
 std::vector<std::string> parseBetween(const std::string& s, string start, string stop, bool stopRequired = true);
 
 std::string wordWrap(const std::string& s, float width, int fontId);
+/// Takes away the last letter, which has several bytes in Chinese and Japanese
+void dropLastLetter(std::string& text);
 
 //basic hash function
 unsigned long hash_djb2(const char *str);

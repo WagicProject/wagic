@@ -471,6 +471,13 @@ void WFBFont::DrawString(const char *s, float x, float y, int align, float leftO
                     xx = x;
                     yy += (mFontSize * mScale);
                 }
+                else if (const int symbol = JLBFont::symbolWidth(*src))
+                { // the picture of a button
+                    const float half = mFontSize * mScale / 2;
+                    JLBFont::sDrawSymbol(*src, xx - half, yy - half, mFontSize * mScale, mScale, mColor);
+                    mRenderer->BindTexture(mTexture);
+                    xx += symbol * mScale;
+                }
                 src += 1;
             }
             else
@@ -581,6 +588,7 @@ float WFBFont::GetStringWidth(const char *s) const
 {
     const u8 * src = (const u8 *) s;
     int width = 0;
+    float symbols = 0;
 
     if (hasWideLetter(s))
     {
@@ -588,10 +596,11 @@ float WFBFont::GetStringWidth(const char *s) const
         {
             // Add the number of single-char widths according to whether
             // this is a single or double-width char.
-            width += (doubleWidthChar(src)) ? 2 : 1;
+            if (*src < 0x20) symbols += JLBFont::symbolWidth(*src);
+            else width += (doubleWidthChar(src)) ? 2 : 1;
             src = after(src, charWidth(*src));
         }
-        return width * mFontSize * mScale / 2;
+        return (width * mFontSize / 2.0f + symbols) * mScale;
     }
     else
     {
@@ -883,6 +892,13 @@ void WGBKFont::DrawString(const char *s, float x, float y, int align, float left
                     xx = x;
                     yy += (mFontSize * mScale);
                 }
+                else if (const int symbol = JLBFont::symbolWidth(*src))
+                { // the picture of a button
+                    const float half = mFontSize * mScale / 2;
+                    JLBFont::sDrawSymbol(*src, xx - half, yy - half, mFontSize * mScale, mScale, mColor);
+                    mRenderer->BindTexture(mTexture);
+                    xx += symbol * mScale;
+                }
                 src += 1;
             }
             else
@@ -1005,6 +1021,12 @@ float WGBKFont::GetStringWidth(const char *s) const
             }
             else
             { // Latin 1
+                if (*src < 0x20)
+                {
+                    xx += JLBFont::symbolWidth(*src) * mScale;
+                    ++src;
+                    continue;
+                }
                 src += 1;
                 dualByteFont = false;
             }

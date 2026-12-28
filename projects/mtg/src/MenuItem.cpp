@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include "MenuItem.h"
 #include "Translate.h"
@@ -12,7 +13,7 @@ MenuItem::MenuItem(int id, WFont *font, string text, float x, float y, JQuad * _
     mText = _(text);
     updatedSinceLastRender = 1;
     mParticleSys = NULL;
-    hgeParticleSystemInfo * psi = WResourceManager::Instance()->RetrievePSI(particle, particleTex);
+    hgeParticleSystemInfo * psi = WResourceManager::Instance()->RetrievePSI(particle, particleTex, RETRIEVE_MANAGE); //a few numbers each: they stay
     if (psi)
     {
         mParticleSys = NEW hgeParticleSystem(psi);
@@ -96,8 +97,11 @@ void MenuItem::Entering()
     mTargetScale = 1.2f;
 }
 
-bool MenuItem::Leaving(JButton)
+bool MenuItem::Leaving(JButton key)
 {
+    //a click when the cursor goes to another icon of the main menu (not when the icon itself is chosen)
+    if (key != JGE_BTN_OK)
+        MenuSound::play(MenuSound::ICON);
     if (mParticleSys)
         mParticleSys->Stop(true);
     mHasFocus = false;

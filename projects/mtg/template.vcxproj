@@ -406,6 +406,7 @@
     <ClCompile Include="src\ManaCost.cpp" />
     <ClCompile Include="src\ManaCostHybrid.cpp" />
     <ClCompile Include="src\MenuItem.cpp" />
+    <ClCompile Include="src\MenuSound.cpp" />
     <ClCompile Include="src\ModRules.cpp" />
     <ClCompile Include="src\MTGAbility.cpp" />
     <ClCompile Include="src\MTGCard.cpp" />
@@ -539,6 +540,7 @@
     <ClInclude Include="include\Manacost.h" />
     <ClInclude Include="include\ManaCostHybrid.h" />
     <ClInclude Include="include\MenuItem.h" />
+    <ClInclude Include="include\MenuSound.h" />
     <ClInclude Include="include\ModRules.h" />
     <ClInclude Include="include\MTGAbility.h" />
     <ClInclude Include="include\MTGCard.h" />
@@ -553,6 +555,7 @@
     <ClInclude Include="include\NetworkPlayer.h" />
     <ClInclude Include="include\ObjectAnalytics.h" />
     <ClInclude Include="include\OptionItem.h" />
+    <ClInclude Include="include\PanelLook.h" />
     <ClInclude Include="include\PhaseRing.h" />
     <ClInclude Include="include\Player.h" />
     <ClInclude Include="include\PlayerData.h" />

@@ -93,6 +93,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/ManaCost.cpp\
     ../src/ManaCostHybrid.cpp\
     ../src/MenuItem.cpp\
+    ../src/MenuSound.cpp\
     ../src/ModRules.cpp\
     ../src/MTGAbility.cpp\
     ../src/MTGCard.cpp\

@@ -37,6 +37,9 @@ extern "C" {
 #include "../include/JGE.h"
 #include "../include/JRenderer.h"
 #include "../include/JFileSystem.h"
+#include "../include/JPicture.h"
+
+#include <setjmp.h>
 
 static unsigned int __attribute__((aligned(16))) list[262144];
 
@@ -90,6 +93,7 @@ void JQuad::SetHotSpot(float x, float y)
 }
 
 //////////////////////////////////////////////////////////////////////////
+
 
 JTexture::JTexture()
 {
@@ -916,6 +920,25 @@ static int getNextPower2(int width)
 }
 
 /*
+** A texture is a power of two wide and high, a picture often is not: nothing used to be written in the room left
+** over, and what the memory held before showed as lines and bars at the edges of the picture. The last pixel of a
+** row, and the last row, are repeated once (what smoothing reads just past the edge); the rest is transparent.
+*/
+template <typename Pixel> static void PadRow(Pixel* row, unsigned int width, unsigned int texWidth)
+{
+	if (width == 0 || width >= texWidth) return;
+	row[width] = row[width - 1];
+	memset(row + width + 1, 0, (texWidth - width - 1) * sizeof(Pixel));
+}
+
+template <typename Pixel> static void PadRowsBelow(Pixel* pixels, unsigned int height, unsigned int texWidth, unsigned int texHeight)
+{
+	if (height == 0 || height >= texHeight) return;
+	memcpy(pixels + height * texWidth, pixels + (height - 1) * texWidth, texWidth * sizeof(Pixel));
+	memset(pixels + (height + 1) * texWidth, 0, (texHeight - height - 1) * texWidth * sizeof(Pixel));
+}
+
+/*
 ** Alternate swizzle function that can handle any number of lines (as opposed to swizzle_fast, which is
 ** hardcoded to do 8 at a time)
 */
@@ -983,14 +1006,24 @@ static void jpg_null(j_decompress_ptr cinfo)
 {
 }
 
+//The file ends too early (all of it is in memory from the beginning): the rest of the picture stays grey, as jdatasrc.c does it.
+//It used to go on with whatever was behind it in memory
 static boolean jpg_fill_input_buffer(j_decompress_ptr cinfo)
 {
+	static const JOCTET end[2] = { (JOCTET) 0xFF, (JOCTET) JPEG_EOI };
+	cinfo->src->next_input_byte = end;
+	cinfo->src->bytes_in_buffer = 2;
 	return 1;
 }
 
 static void jpg_skip_input_data(j_decompress_ptr cinfo, long num_bytes)
 {
-
+	if (num_bytes <= 0) return;
+	if ((size_t) num_bytes >= cinfo->src->bytes_in_buffer)
+	{
+		jpg_fill_input_buffer(cinfo);
+		return;
+	}
 	cinfo->src->next_input_byte += (size_t) num_bytes;
 	cinfo->src->bytes_in_buffer -= (size_t) num_bytes;
 
@@ -1021,223 +1054,301 @@ int JRenderer::PixelSize(int textureMode){
  return PIXEL_SIZE;
 }
 
-void JRenderer::LoadJPG(TextureInfo &textureInfo, const char *filename, int mode, int textureMode)
+//------------------------------------------------------------------------------------------------
+// JPicture
+
+namespace
 {
-  JLOG("JRenderer::LoadJPG");
-	textureInfo.mBits = NULL;
+	//The colors of a JPEG are kept as brightness and two differences. These are the tables with which libjpeg makes red, green and blue of
+	//them (jdcolor.c), so that the pictures are the same to the last bit; used here, one pass over the picture is saved
+	const int kRoom = 256; //what goes below 0 or above 255 before it is cut off
+	short sRedOfCr[256], sBlueOfCb[256];
+	int sGreenOfCr[256], sGreenOfCb[256];
+	u8 sCut[256 + 2 * kRoom], sCut5[256 + 2 * kRoom]; //cut off at 0 and 255; the same in 5 bits
 
-	bool useVideoRAM = (mode == TEX_TYPE_USE_VRAM);
-
-	struct jpeg_decompress_struct	cinfo;
-	struct jpeg_error_mgr jerr;
-	u8 *rawdata, *scanline, *p;
-  u16 *rgbadata16, *q16, *bits16;
-  u32 *rgbadata32, *q32, *bits32;
-	int	rawsize, i;
-  int pixelSize = PixelSize(textureMode);
-  bits16 = NULL;
-  bits32 = NULL;
-
-        JFileSystem* fileSystem = JFileSystem::GetInstance();
-        if (!fileSystem->OpenFile(filename))
-        {
-                return;
-        }
-
-        rawsize = fileSystem->GetFileSize();
-
-        rawdata = new u8[rawsize];
-
-        if (!rawdata)
-        {
-                fileSystem->CloseFile();
-                return;
-        }
-
-        fileSystem->ReadFile(rawdata, rawsize);
-        fileSystem->CloseFile();
-
-
-        cinfo.err = jpeg_std_error(&jerr);
-        jpeg_create_decompress(&cinfo);
-
-        jpeg_mem_src(&cinfo, rawdata, rawsize);
-
-
-	jpeg_read_header(&cinfo, true);
-
-	jpeg_start_decompress(&cinfo);
-
-	if(cinfo.output_components != 3 && cinfo.output_components != 4)
+	void makeColorTables()
 	{
-		jpeg_destroy_decompress(&cinfo);
-		return;
+		if (sCut[kRoom + 255]) return;
+		for (int i = 0; i < 256; ++i)
+		{
+			const int x = i - 128;
+			sRedOfCr[i] = (short) ((91881 * x + 32768) >> 16);
+			sBlueOfCb[i] = (short) ((116130 * x + 32768) >> 16);
+			sGreenOfCr[i] = -46802 * x;
+			sGreenOfCb[i] = -22554 * x + 32768;
+		}
+		for (int i = -kRoom; i < 256 + kRoom; ++i)
+		{
+			const int c = i < 0 ? 0 : i > 255 ? 255 : i;
+			sCut[kRoom + i] = (u8) c;
+			sCut5[kRoom + i] = (u8) (c >> 3);
+		}
 	}
 
-	int tw = getNextPower2(cinfo.output_width);
-	int th = getNextPower2(cinfo.output_height);
+	inline u32 packColor(int r, int g, int b, int a, int format)
+	{
+		switch (format)
+		{
+		case GU_PSM_5650: return (r >> 3) | ((g >> 2) << 5) | ((b >> 3) << 11);
+		case GU_PSM_5551: return (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10) | ((a >> 7) << 15);
+		case GU_PSM_4444: return (r >> 4) | ((g >> 4) << 4) | ((b >> 4) << 8) | ((a >> 4) << 12);
+		default: return r | (g << 8) | (b << 16) | (a << 24);
+		}
+	}
+}
 
+struct JPicture::State
+{
+	struct jpeg_decompress_struct cinfo; //the first member: libjpeg hands it to jpgFailed
+	struct jpeg_error_mgr error;
+	jmp_buf jump;
+	bool created, finished, good, swizzle, vram, cardColors;
+	int mode, format, pixelSize, fileSize, width, height, texWidth, texHeight, row;
+	size_t pitch; //bytes of a row of the texture
+	u8 *file, *bits, *line, *block; //the file; the texture; a row as it comes from libjpeg; eight rows waiting to be swizzled
 
-	bool videoRAMUsed = false;
+	State() : created(false), finished(false), good(false), vram(false), row(0), file(NULL), bits(NULL), line(NULL), block(NULL)
+	{
+		swizzle = true;
+	}
 
-	int size = tw * th * pixelSize;
+	~State()
+	{
+		freeWork();
+		freeBits();
+	}
 
-    if (useVideoRAM)
-    {
+	void freeWork()
+	{
+		if (created) jpeg_destroy_decompress(&cinfo);
+		created = false;
+		free(file);
+		free(line);
+		free(block);
+		file = line = block = NULL;
+	}
 
-        if (pixelSize == 2)
-        {
-            bits16 = (u16*)valloc(size);
-        }
-        else
-        {
-            bits32 = (u32*)valloc(size);
-        }
-        videoRAMUsed = true;
-    }
+	void freeBits()
+	{
+		if (vram) vfree(bits);
+		else free(bits);
+		bits = NULL;
+	}
 
-	//else
-    if (bits16 == NULL && bits32 == NULL)
-    {
-        videoRAMUsed = false;
-        if (pixelSize == 2)
-        {
-            bits16 = (u16*)memalign(16, size);
-        }
-        else
-        {
-            bits32 = (u32*)memalign(16, size);
-        }
-    }
+	bool begin();
+	void color(int x, int& r, int& g, int& b) const;
+	template <typename Pixel> void convert(Pixel* to);
+	u8* rowOf(int y) { return swizzle ? block + (y & 7) * pitch : bits + y * pitch; }
+	void rowDone(int y);
+	void fillBelow();
+};
 
+//libjpeg calls exit() when a file is broken or there is no memory: the game was gone
+static void jpgFailed(j_common_ptr cinfo)
+{
+	longjmp(((JPicture::State*) cinfo)->jump, 1);
+}
 
-    rgbadata16 = bits16;
-    rgbadata32 = bits32;
-    if (mSwizzle)
-    {
-        if (rgbadata16) rgbadata16 = (u16*) memalign(16, size);
-        if (rgbadata32) rgbadata32 = (u32*) memalign(16, size);
-        if(!rgbadata16 && !rgbadata32)
-        {
-            jpeg_destroy_decompress(&cinfo);
-            if (videoRAMUsed)
-            {
-                if (bits16) vfree(bits16);
-                if (bits32) vfree(bits32);
-            }
-            else
-            {
-                if (bits16) free(bits16);
-                if (bits32) free(bits32);
-            }
-            return;
-        }
-    }
+static void jpgSilent(j_common_ptr cinfo)
+{
+}
 
-    scanline = (u8 *)malloc(cinfo.output_width * 3);
-    if(!scanline)
-    {
-        jpeg_destroy_decompress(&cinfo);
+bool JPicture::State::begin()
+{
+	cinfo.err = jpeg_std_error(&error);
+	error.error_exit = jpgFailed;
+	error.output_message = jpgSilent;
+	jpeg_create_decompress(&cinfo);
+	created = true;
+	jpeg_mem_src(&cinfo, file, fileSize);
+	jpeg_read_header(&cinfo, true);
 
-        if (videoRAMUsed)
-        {
-            if (bits16) vfree(bits16);
-            if (bits32) vfree(bits32);
-        }
-        else
-        {
-            if (bits16) free(bits16);
-            if (bits32) free(bits32);
-        }
-        if (mSwizzle)
-        {
-            if (rgbadata16)
-                free(rgbadata16);
-            if (rgbadata32)
-                free(rgbadata32);
-        }
-        return;
-    }
+	//The size stands in the file, and a broken file says anything: 65000 x 65000 came to 0 bytes, and the game wrote over the memory
+	if (cinfo.image_width < 1 || cinfo.image_height < 1 || cinfo.image_width > 1024 || cinfo.image_height > 1024) return false;
 
-    u16 * currRow16 = rgbadata16;
-    u32 * currRow32 = rgbadata32;
-    u16 color16;
-    u32 color32;
-    while(cinfo.output_scanline < cinfo.output_height)
-    {
-        p = scanline;
-        jpeg_read_scanlines(&cinfo, &scanline, 1);
+	cardColors = cinfo.jpeg_color_space == JCS_YCbCr && cinfo.num_components == 3;
+	if (cinfo.num_components > 3) return false; //made for a printing press
+	cinfo.out_color_space = cardColors ? JCS_YCbCr : JCS_RGB;
+	jpeg_start_decompress(&cinfo);
+	if (cinfo.output_components != 3) return false;
 
-        q16 = currRow16;
-        q32 = currRow32;
-        for (i=0; i<(int)cinfo.output_width; ++i)
-        {
-            int a = 255;
-            int r = p[0];
-            int g = p[1];
-            int b = p[2];
-            switch (textureMode)
-            {
-            case GU_PSM_5650:
-                color16 = (r >> 3) | ((g >> 2) << 5) | ((b >> 3) << 11);
-                *(q16) = color16;
-                break;
-            case GU_PSM_5551:
-                color16 = (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10) | ((a >> 7) << 15);
-                *(q16) = color16;
-                break;
-            case GU_PSM_4444:
-                color16 = (r >> 4) | ((g >> 4) << 4) | ((b >> 4) << 8) | ((a >> 4) << 12);
-                *(q16) = color16;
-                break;
-            case GU_PSM_8888:
-                color32 = r | (g << 8) | (b << 16) | (a << 24);
-                *(q32) = color32;
-                break;
-            }
+	width = cinfo.output_width;
+	height = cinfo.output_height;
+	texWidth = getNextPower2(width);
+	texHeight = getNextPower2(height);
+	pitch = texWidth * pixelSize;
+	const size_t size = pitch * (texHeight < 8 ? 8 : texHeight);
+	if ((mode & TEX_TYPE_MASK) == TEX_TYPE_USE_VRAM)
+	{
+		bits = (u8*) valloc(size);
+		vram = bits != NULL;
+	}
+	if (!bits) bits = (u8*) memalign(16, size);
+	line = (u8*) malloc(width * 3);
+	if (swizzle) block = (u8*) memalign(16, pitch * 8);
+	makeColorTables();
+	return bits && line && (block || !swizzle);
+}
 
-            p+=3; 
-            if (q16) q16+=1;
-            if (q32) q32+=1;
-        }
-        if (currRow32)  currRow32+= tw;
-        if (currRow16)  currRow16+= tw;
-    }
+inline void JPicture::State::color(int x, int& r, int& g, int& b) const
+{
+	const u8* p = line + 3 * x;
+	if (!cardColors)
+	{
+		r = p[0];
+		g = p[1];
+		b = p[2];
+		return;
+	}
+	const u8* cut = sCut + kRoom + p[0];
+	r = cut[sRedOfCr[p[2]]];
+	g = cut[(sGreenOfCb[p[1]] + sGreenOfCr[p[2]]) >> 16];
+	b = cut[sBlueOfCb[p[1]]];
+}
 
-	free(scanline);
+template <typename Pixel> void JPicture::State::convert(Pixel* to)
+{
+	int r, g, b;
+	if (cardColors && format == GU_PSM_5551) //nearly all pictures of cards
+	{
+		const u8* p = line;
+		for (int x = 0; x < width; ++x, p += 3)
+		{
+			const u8* cut = sCut5 + kRoom + p[0];
+			const int cb = p[1], cr = p[2];
+			to[x] = (Pixel) (cut[sRedOfCr[cr]] | (cut[(sGreenOfCb[cb] + sGreenOfCr[cr]) >> 16] << 5) | (cut[sBlueOfCb[cb]] << 10) | 0x8000);
+		}
+	}
+	else
+		for (int x = 0; x < width; ++x)
+		{
+			color(x, r, g, b);
+			to[x] = (Pixel) packColor(r, g, b, 255, format);
+		}
 
-    try
-    {
-        jpeg_finish_decompress(&cinfo);
-    }
-    catch(...)
-    {}
+	//The scans of the cards have their round corners painted in. Outside of the card: no trace of the color the corner was painted with
+	const int radius = JRenderer::RoundCornerEnd(0, width);
+	if ((mode & TEX_FLAG_ROUND_CORNERS) && (row < radius || row >= height - radius))
+		for (int x = 0; x < width; ++x)
+		{
+			if (x == radius && width - radius > x) x = width - radius;
+			const int a = JRenderer::RoundCornerAlpha(x, row, width, height);
+			if (a == 255) continue;
+			color(JRenderer::RoundCornerEnd(x, width), r, g, b);
+			to[x] = (Pixel) packColor(r, g, b, a, format);
+		}
+	PadRow(to, width, texWidth);
+}
 
-    if (mSwizzle)
-    {
-        if (rgbadata16){
-            swizzle_fast((u8*)bits16, (const u8*)rgbadata16, tw*pixelSize, th/*cinfo.output_height*/);
-            free (rgbadata16);
-        }
-        if (rgbadata32){
-            swizzle_fast((u8*)bits32, (const u8*)rgbadata32, tw*pixelSize, th/*cinfo.output_height*/);
-            free (rgbadata32);
-        }
-    }
+void JPicture::State::rowDone(int y)
+{
+	if (swizzle && (y & 7) == 7)
+		swizzle_fast(bits + (y - 7) * pitch, block, pitch, 8);
+}
 
+//What PadRowsBelow does, for rows that wait in the block
+void JPicture::State::fillBelow()
+{
+	int y = height;
+	if (y < texHeight)
+	{
+		memcpy(rowOf(y), rowOf(y - 1), pitch);
+		rowDone(y);
+		++y;
+	}
+	for (; (y & 7) != 0; ++y) //(there is room for eight rows even in a smaller texture)
+	{
+		memset(rowOf(y), 0, pitch);
+		rowDone(y);
+	}
+	if (y < texHeight) memset(bits + y * pitch, 0, (texHeight - y) * pitch);
+}
 
+JPicture::JPicture() : mState(NULL)
+{
+}
 
-    if (bits16) textureInfo.mBits = (u8 *)bits16;
-    else textureInfo.mBits = (u8 *)bits32;
-    textureInfo.mWidth = cinfo.output_width;
-    textureInfo.mHeight = cinfo.output_height;
-    textureInfo.mTexWidth = tw;
-    textureInfo.mTexHeight = th;
-    textureInfo.mVRAM =videoRAMUsed;
+JPicture::~JPicture()
+{
+	Close();
+}
 
-    jpeg_destroy_decompress(&cinfo);
-    delete [] rawdata;
-    JLOG("-- OK  -- JRenderer::LoadJPG");
+void JPicture::Close()
+{
+	delete mState;
+	mState = NULL;
+}
+
+bool JPicture::Open(const char* filename, int mode, int textureFormat)
+{
+	delete mState;
+	mState = new State();
+	State& s = *mState;
+	s.mode = mode;
+	s.format = textureFormat;
+	s.pixelSize = JRenderer::GetInstance()->PixelSize(textureFormat);
+	s.swizzle = JRenderer::GetInstance()->mSwizzle != 0;
+	s.finished = true; //until there is something to do
+
+	JFileSystem* fileSystem = JFileSystem::GetInstance();
+	if (!fileSystem->OpenFile(filename)) return false;
+	s.fileSize = fileSystem->GetFileSize();
+	s.file = s.fileSize > 0 ? (u8*) malloc(s.fileSize) : NULL;
+	//(at the end of a file that is not in a zip ReadFile returns 0 although all was read)
+	if (s.file) fileSystem->ReadFile(s.file, s.fileSize);
+	fileSystem->CloseFile();
+	s.finished = s.file == NULL;
+	return !s.finished;
+}
+
+bool JPicture::Step(const unsigned int* until)
+{
+	if (!mState || mState->finished) return true;
+	State& s = *mState;
+	if (setjmp(s.jump))
+	{
+		s.finished = true;
+		s.freeWork();
+		s.freeBits();
+		return true;
+	}
+
+	if (!s.bits)
+	{
+		if (!s.begin()) longjmp(s.jump, 1);
+	}
+	while (s.row < s.height)
+	{
+		if (until && (int) (sceKernelGetSystemTimeLow() - *until) >= 0) return false;
+		if (jpeg_read_scanlines(&s.cinfo, &s.line, 1) != 1) longjmp(s.jump, 1);
+		if (s.pixelSize == 2) s.convert((u16*) s.rowOf(s.row));
+		else s.convert((u32*) s.rowOf(s.row));
+		s.rowDone(s.row);
+		++s.row;
+	}
+	s.fillBelow();
+	s.freeWork();
+	s.good = s.finished = true;
+	sceKernelDcacheWritebackAll(); //the graphics chip reads the memory, not what is still in the cache
+	return true;
+}
+
+JTexture* JPicture::Take()
+{
+	if (!mState || !mState->good) return NULL;
+	State& s = *mState;
+	JTexture* tex = new JTexture();
+	tex->mTexId = JRenderer::GetInstance()->mTexCounter++;
+	tex->mTextureFormat = s.format;
+	tex->mWidth = s.width;
+	tex->mHeight = s.height;
+	tex->mTexWidth = s.texWidth;
+	tex->mTexHeight = s.texHeight;
+	tex->mInVideoRAM = s.vram;
+	tex->mBits = (PIXEL_TYPE*) s.bits;
+	s.bits = NULL;
+	s.good = false;
+	return tex;
 }
 
 
@@ -1251,7 +1362,18 @@ JTexture* JRenderer::LoadTexture(const char* filename, int mode, int textureMode
     int ret = 0;
 
     if (strstr(filename, ".jpg")!=NULL || strstr(filename, ".JPG")!=NULL)
-        LoadJPG(textureInfo, filename, mode, textureMode);
+    {
+        JPicture picture;
+        JTexture* tex = NULL;
+        if (picture.Open(filename, mode, textureMode))
+        {
+            picture.Step();
+            tex = picture.Take();
+        }
+        if (tex && mImageFilter != NULL)
+            mImageFilter->ProcessImage(tex->mBits, tex->mWidth, tex->mHeight);
+        return tex;
+    }
     else if(strstr(filename, ".gif")!=NULL || strstr(filename, ".GIF")!=NULL)
     {
         textureMode = TEXTURE_FORMAT; //textureMode not supported in Gif yet
@@ -1350,7 +1472,7 @@ int JRenderer::LoadPNG(TextureInfo &textureInfo, const char* filename, int mode,
   //JLOG(filename);
   textureInfo.mBits = NULL;
 
-  bool useVideoRAM = (mode == TEX_TYPE_USE_VRAM);
+  bool useVideoRAM = ((mode & TEX_TYPE_MASK) == TEX_TYPE_USE_VRAM);
   int pixelformat = PIXEL_FORMAT;
 
   u32* p32;
@@ -1451,6 +1573,7 @@ int JRenderer::LoadPNG(TextureInfo &textureInfo, const char* filename, int mode,
         for (unsigned int y = 0; y < kVerticalBlockSize; ++y)
         {
           ReadPngLine(png_ptr, line, width, pixelformat, p16, p32);
+          PadRow(p32, width, texWidth);
 
           p32 += texWidth;
           p16 += texWidth;
@@ -1469,27 +1592,52 @@ int JRenderer::LoadPNG(TextureInfo &textureInfo, const char* filename, int mode,
 				}
       }
 
-      //now the last remaining lines (ie if the height wasn't evenly divisible by 8)
+      //now the last remaining lines (ie if the height wasn't evenly divisible by 8), and the room under the picture
       {
+        const unsigned int remainingLines = height % kVerticalBlockSize;
         if (mSwizzle)
         {
-          //clear the conversion buffer so that leftover scan lines are transparent
-          memset(buffer, 255, texWidth * kVerticalBlockSize * sizeof(PIXEL_TYPE));
-        }
-        unsigned int remainingLines = height % kVerticalBlockSize;
-        for (unsigned int y = 0; y < remainingLines; ++y)
-        {
-          ReadPngLine(png_ptr, line, width, pixelformat, p16, p32);
+          const unsigned int rowsDone = height - remainingLines;
+          const size_t rowSize = texWidth * sizeof(PIXEL_TYPE);
+          //the row above the first remaining one is still at the end of the buffer
+          if (remainingLines == 0 && height > 0)
+            memmove(buffer, buffer + (kVerticalBlockSize - 1) * texWidth, rowSize);
+          for (unsigned int y = 0; y < remainingLines; ++y)
+          {
+            ReadPngLine(png_ptr, line, width, pixelformat, p16, p32);
+            PadRow(p32, width, texWidth);
 
-          p32 += texWidth;
-          p16 += texWidth;
-        }
+            p32 += texWidth;
+            p16 += texWidth;
+          }
+          if (rowsDone < (unsigned int) texHeight)
+          {
+            unsigned int filled = 1; //rows of the buffer that hold something: the repeated last row at least
+            if (remainingLines > 0)
+            {
+              memcpy(buffer + remainingLines * texWidth, buffer + (remainingLines - 1) * texWidth, rowSize);
+              filled = remainingLines + 1;
+            }
+            memset(buffer + filled * texWidth, 0, (kVerticalBlockSize - filled) * rowSize);
 
-        if (mSwizzle)
+            // swizzle_fast only can handle eight lines at a time, and would overrun a texture of less than that
+            const unsigned int rowsLeft = texHeight - rowsDone;
+            swizzle_lines((const u8*) buffer, (u8*) dst, texWidth, rowsLeft < kVerticalBlockSize ? rowsLeft : kVerticalBlockSize);
+            if (rowsLeft > kVerticalBlockSize)
+              memset(dst + src_row, 0, (rowsLeft - kVerticalBlockSize) * rowSize);
+          }
+        }
+        else
         {
-          // swizzle_fast only can handle eight lines at a time, and will overrun memory in our destination,
-					// which only has remainingLines to fill - use the swizzle_lines function instead
-					swizzle_lines((const u8*) buffer, (u8*) dst, texWidth, remainingLines);
+          for (unsigned int y = 0; y < remainingLines; ++y)
+          {
+            ReadPngLine(png_ptr, line, width, pixelformat, p16, p32);
+            PadRow(p32, width, texWidth);
+
+            p32 += texWidth;
+            p16 += texWidth;
+          }
+          PadRowsBelow(buffer, height, texWidth, texHeight);
         }
       }
 
@@ -1541,7 +1689,7 @@ int JRenderer::LoadPNG(TextureInfo &textureInfo, const char* filename, int mode,
 /// GIF Support
 int JRenderer::image_readgif(void * handle, TextureInfo &textureInfo, DWORD * bgcolor, InputFunc readFunc,int mode, int textureMode)
 {
-	bool useVideoRAM = (mode == TEX_TYPE_USE_VRAM);
+	bool useVideoRAM = ((mode & TEX_TYPE_MASK) == TEX_TYPE_USE_VRAM);
 	//	pixel ** image_data=NULL;
 	DWORD *p32=NULL;
 	//#define gif_color(c) RGB(palette->Colors[c].Red, palette->Colors[c].Green, palette->Colors[c].Blue)
@@ -1660,8 +1808,10 @@ int JRenderer::image_readgif(void * handle, TextureInfo &textureInfo, DWORD * bg
 							*imgdata++ = color32;
 						}
 
+						PadRow(curr, GifFileIn->Image.Width, textureInfo.mTexWidth);
 						curr += textureInfo.mTexWidth;
 					}
+					PadRowsBelow(p32, GifFileIn->Image.Height, textureInfo.mTexWidth, textureInfo.mTexHeight);
 
 					if (mSwizzle)
 					{
@@ -1758,7 +1908,7 @@ void JRenderer::LoadGIF(TextureInfo &textureInfo, const char *filename, int mode
 
 JTexture* JRenderer::CreateTexture(int width, int height, int mode)
 {
-	bool useVideoRAM = (mode == TEX_TYPE_USE_VRAM);
+	bool useVideoRAM = ((mode & TEX_TYPE_MASK) == TEX_TYPE_USE_VRAM);
 
 	JTexture* tex = new JTexture();
     if (tex)

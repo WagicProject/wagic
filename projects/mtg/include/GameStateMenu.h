@@ -6,6 +6,7 @@
 #include "GameState.h"
 #include "SimpleMenu.h"
 #include "TextScroller.h"
+#include "MTGDeck.h"
 
 class GameStateMenu: public GameState, public JGuiListener
 {
@@ -34,6 +35,7 @@ private:
 
     string wallpaper;
     int primitivesLoadCounter;
+    CardFileReader cardFile;
 
     int mReadConf;
     float timeIndex;

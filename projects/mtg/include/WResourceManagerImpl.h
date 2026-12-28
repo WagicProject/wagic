@@ -20,6 +20,7 @@
 #define TEXTURES_CACHE_MINSIZE 2000000  // Minimum size of the cache on the PSP. The program should complain if the cache ever gets smaller than this
 #define OPERATIONAL_SIZE 5000000 // Size required by Wagic for operational stuff. 3MB is not enough. The cache will usually try to take (Total Ram - Operational size)
 #define MIN_LINEAR_RAM 1500000
+#define MIN_CARD_RAM 800000 // A card is a small picture (256 KB while it is on the screen): it still has a place when a large one has not
 #ifdef DEBUG_CACHE
 #define MAX_CACHE_TIME 2000 //The threshold above which we try to prevent nowTime() from looping.
 #else
@@ -49,6 +50,7 @@ public:
     friend class ResourceManagerImpl;
     friend class ThreadedCardRetriever;
     friend class UnthreadedCardRetriever;
+    friend class SlicedCardRetriever;
 
     WCache();
     ~WCache();
@@ -66,6 +68,7 @@ public:
 protected:
 
     cacheItem* LoadIntoCache(int id, const string& filename, int submode, int style = RETRIEVE_NORMAL);
+    void Insert(int id, cacheItem* item); //An item that was made elsewhere. NULL: there is no such picture
 
     /*
     ** Attempts a new cache item, progressively clearing cache if it fails.
@@ -139,6 +142,8 @@ public:
     virtual ~ResourceManagerImpl();
 
     bool IsThreaded();
+    void LoadPictures(unsigned int until);
+    int PicturesWaiting();
 
     JQuadPtr RetrieveCard(MTGCard * card, int style = RETRIEVE_NORMAL,int submode = CACHE_NORMAL);
     JQuadPtr RetrieveCardToken(MTGCard * card, int style = RETRIEVE_NORMAL,int submode = CACHE_NORMAL, int tId = 0);

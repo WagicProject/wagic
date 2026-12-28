@@ -208,9 +208,9 @@ public:
         return active->getCard(offset, ignore);
     }
 
-    int Size(bool = false)
+    int Size(bool all = false)
     {
-        return active->Size();
+        return active->Size(all);
     }
 
     WCardFilter * getfiltersRoot()

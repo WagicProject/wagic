@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include "SimplePad.h"
 #include "JTypes.h"
@@ -247,6 +248,12 @@ void SimplePad::Update(float)
 
     JButton key = mEngine->ReadButton();
 
+    const int before = selected;
+    if (key == JGE_BTN_SEC)
+        MenuSound::play(MenuSound::BACK);
+    else if (key == JGE_BTN_OK)
+        MenuSound::play(MenuSound::CHOOSE);
+
     //Start button changes capslock setting.
     if (key == JGE_BTN_MENU)
     {
@@ -280,9 +287,20 @@ void SimplePad::Update(float)
         else if (key == JGE_BTN_UP) MoveSelection(keys[selected]->adjacency[KPD_UP]);
     }
 
+    MenuSound::moved(before, selected);
+
     //These bits require a valid key...
     if (selected >= 0 && selected < nbitems && keys[selected]) if (key == JGE_BTN_OK) pressKey(keys[selected]->id);
-    if (buffer.size() > 0 && key == JGE_BTN_SEC) buffer = buffer.substr(0, buffer.size() - 1);
+    if (key == JGE_BTN_SEC)
+    {
+        if (buffer.size() > 0)
+            buffer = buffer.substr(0, buffer.size() - 1);
+        else if (bShowCancel)
+        {
+            CancelEdit(); //nothing left to delete: one step back
+            return;
+        }
+    }
     if (buffer.size() && key == JGE_BTN_PREV)
     {
         if (cursor > 0) cursor--;

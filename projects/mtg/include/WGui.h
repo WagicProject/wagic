@@ -210,6 +210,16 @@ public:
     virtual void setVisible(bool) {};
     virtual void renderBack(WGuiBase * it);
     virtual void subBack(WGuiBase *) {};
+    /** What to show about the item beside the list, from y on (the Options) */
+    virtual void renderInfo(float, float, float) {};
+    /** Left and right give it another value */
+    virtual bool hasValues()
+    {
+        return false;
+    }
+    ;
+    /** One line of a list: a name, and its value at the right */
+    void renderLine(const string& name, const string& value = "");
 
     virtual bool CheckUserInput(JButton)
     {
@@ -312,6 +322,7 @@ public:
     enum
     {
         NO_TRANSLATE = (1 << 1),
+        ALIGN_LEFT = (1 << 2),
     };
 
     u8 mFlags;
@@ -496,6 +507,16 @@ public:
     virtual string getDisplay() const
     {
         return it->getDisplay();
+    }
+    ;
+    virtual void renderInfo(float x, float y, float width)
+    {
+        it->renderInfo(x, y, width);
+    }
+    ;
+    virtual bool hasValues()
+    {
+        return it->hasValues();
     }
     ;
     virtual int getId()
@@ -856,6 +877,7 @@ public:
     string failMsg;
 
     virtual void Render();
+    virtual void renderInfo(float x, float y, float width);
     virtual void confirmChange(bool confirmed);
     virtual void ButtonPressed(int controllerId, int controlId);
     virtual void setData();
@@ -875,6 +897,7 @@ protected:
 class WGuiTabMenu: public WGuiMenu
 {
 public:
+    enum { kListWidth = 288 };
     WGuiTabMenu() : WGuiMenu(JGE_BTN_NEXT, JGE_BTN_PREV) {};
     virtual void Render();
     virtual void Add(WGuiBase * it);
@@ -894,6 +917,7 @@ public:
 /**
   The filter building interface. 
 */
+class WGuiFilterItem;
 class WGuiFilters: public WGuiItem
 {
 public:
@@ -902,6 +926,7 @@ public:
     ~WGuiFilters();
     bool CheckUserInput(JButton key);
     string getCode(); //For use in filter factory.
+    string getNames(); //the same for the player: "Goblin, Rare / Elf"
     void Update(float dt);
     void Render();
     void Entering(JButton key);
@@ -922,6 +947,10 @@ protected:
     void clearArgs();
     void addArg(string display, string code);
     vector<pair<string, string> > tempArgs; //TODO FIXME this is inefficient
+    //the long lists (types, subtypes, sets, abilities) can be narrowed by writing a few letters
+    string searchText, searchTyped;
+    WGuiFilterItem * searchItem; //the filter whose list is waiting for the keypad
+    bool searchFocus;
     bool bFinished;
     int recolorTo;
     WSrcCards* source;
@@ -949,6 +978,7 @@ public:
         STATE_FINISHED,
         STATE_REMOVE,
         STATE_CANCEL,
+        CHOICE_SEARCH = -3, //"Search..." at the top of a long list
         BEGIN_FILTERS = 0,
         FILTER_SET = BEGIN_FILTERS,
         FILTER_ALPHA,
@@ -985,6 +1015,7 @@ public:
     virtual void setData();
     virtual void Update(float);
     virtual void Render();
+    virtual void renderInfo(float x, float y, float width);
     virtual CONFIRM_TYPE needsConfirm();
     virtual void ButtonPressed(int controllerId, int controlId);
     virtual bool yieldFocus();
@@ -999,6 +1030,7 @@ protected:
     set<JButton> confirmedButtons;
     string confirmationString;
 private:
+    bool restoreDefaults;
     void populateKeyBindingList();
 };
 

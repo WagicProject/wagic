@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 #include "AllAbilities.h"
 #include "AutoMana.h"
 #include "Translate.h"
@@ -11628,8 +11629,7 @@ void ATutorialMessage::Render()
                 mBg[0]->SetHotSpot(mBg[0]->mWidth / 2, mBg[0]->mHeight / 2);
 
                 //Continue Button
-                JQuadPtr quad =  game->getResourceManager()->RetrieveQuad("iconspsp.png", 4 * 32, 0, 32, 32, "iconpsp4", RETRIEVE_MANAGE);
-                quad->SetHotSpot(16, 16);
+                JQuadPtr quad = ButtonHints::icon(JGE_BTN_OK);
                 IconButton * iconButton = NEW IconButton(1, this, quad.get(), 0, mBg[0]->mHeight / 2, 0.7f, Fonts::MAGIC_FONT, _("continue"), 0, 16, true);
                 Add(iconButton);
             }
@@ -11661,8 +11661,7 @@ void ATutorialMessage::Render()
             }
 
             //Continue Button
-            JQuadPtr quad =  game->getResourceManager()->RetrieveQuad("iconspsp.png", 4 * 32, 0, 32, 32, "iconpsp4", RETRIEVE_MANAGE);
-            quad->SetHotSpot(16, 16);
+            JQuadPtr quad = ButtonHints::icon(JGE_BTN_OK);
             IconButton * iconButton = NEW IconButton(1, this, quad.get(), SCREEN_WIDTH_F / 2,  SCREEN_HEIGHT_F - 60, 0.7f, Fonts::MAGIC_FONT, _("continue"), 0, 16, true);
             Add(iconButton);
 
@@ -11736,7 +11735,17 @@ void ATutorialMessage::Render()
         f3->DrawString(title.c_str(), static_cast<float> ((SCREEN_WIDTH - 20) / 2 - title.length() * 4), posY);
         posY += 30;
 
-        f->DrawString(_(mMessage).c_str(), posX, posY);
+        string display = _(mMessage);
+#ifdef PSP
+        // Preserve the message used to identify already-seen Classic tutorials.
+        if (display.find("LTrigger") != string::npos)
+        {
+            const string phase = ButtonHints::text("{phase}");
+            ReplaceString(display,"LTrigger, Right click, or swipe up by default",phase);
+            ReplaceString(display,"LTrigger, right click, or Swipe up by default",phase);
+        }
+#endif
+        f->DrawString(display.c_str(), posX, posY);
     
         f->SetScale(1);
     }

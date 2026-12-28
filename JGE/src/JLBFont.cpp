@@ -100,6 +100,8 @@ JLBFont::~JLBFont()
 }
 
 
+JLBFont::SymbolDrawer JLBFont::sDrawSymbol = NULL;
+
 void JLBFont::DrawString(std::string s, float x, float y, int align, float leftOffset, float displayWidth)
 {
     return DrawString(s.c_str(), x, y, align, leftOffset, displayWidth);
@@ -147,6 +149,14 @@ void JLBFont::DrawString(const char *string, float x, float y, int align, float 
             dy += (mHeight * 1.1 * mScale);
             dy = floorf(dy);
             dx = dx0;
+            continue;
+        }
+
+        if (const int symbol = symbolWidth(*p))
+        {
+            sDrawSymbol(*p, dx, dy, mHeight * mScale, mScale, mColor);
+            dx += symbol * mScale;
+            p++;
             continue;
         }
 
@@ -235,6 +245,7 @@ float JLBFont::GetStringWidth(const char *string) const
     while (*p)
     {
         ch = *p - 32;
+        len += symbolWidth(*p);
         p++;
         if (ch < 0) continue;
         len += (mCharWidth[ch+mBase]*mTextureScale) + mTracking;
