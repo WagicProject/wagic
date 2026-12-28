@@ -110,6 +110,7 @@ aether_flash.txt
 afflict.txt
 ageless_entity.txt
 akron_legionnaire.txt
+menace_blocker_tapped.txt
 alabaster_dragon.txt
 alabaster_leech.txt
 alabaster_leech2.txt

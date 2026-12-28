@@ -2396,6 +2396,21 @@ PermanentAbility(observer, _id)
     blockAbility = NULL;
 }
 
+//Every blocker goes, also one that could not block any more by now (tapped, or gone): asking it with toggleDefenser never ended
+static void sendBlockersBack(MTGCardInstance * attacker)
+{
+    while (attacker->blockers.size())
+    {
+        MTGCardInstance * blockingCard = attacker->blockers.front();
+        if (blockingCard->defenser == attacker)
+        {
+            blockingCard->setDefenser(NULL);
+            blockingCard->didblocked = 0;
+        }
+        attacker->blockers.remove(blockingCard); //nothing left to do, unless it was not really blocking this one
+    }
+}
+
 int MTGBlockRule::receiveEvent(WEvent *e)
 {
 
@@ -2478,12 +2493,7 @@ int MTGBlockRule::receiveEvent(WEvent *e)
             MTGCardInstance * card = z->cards[i];
             if (card->isAttacker() && card->has(Constants::MENACE) && card->blockers.size() < 2)
             {
-                while (card->blockers.size())
-                {
-                    MTGCardInstance * blockingCard = card->blockers.front();
-                    if(blockingCard->getNextOpponent() == card)
-                        blockingCard->toggleDefenser(NULL);
-                }
+                sendBlockersBack(card);
             }
          }
     }
@@ -2496,12 +2506,7 @@ int MTGBlockRule::receiveEvent(WEvent *e)
             MTGCardInstance * card = z->cards[i];
             if (card->isAttacker() && card->has(Constants::THREEBLOCKERS) && card->blockers.size() < 3)
             {
-                while (card->blockers.size())
-                {
-                    MTGCardInstance * blockingCard = card->blockers.front();
-                    if(blockingCard->getNextOpponent() == card)
-                        blockingCard->toggleDefenser(NULL);
-                }
+                sendBlockersBack(card);
             }
          }
     }

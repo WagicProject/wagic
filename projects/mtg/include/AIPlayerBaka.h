@@ -112,6 +112,8 @@ class AIPlayerBaka: public AIPlayer{
     virtual bool payTheManaCost(ManaCost * cost, int anytypeofmana, MTGCardInstance * card = NULL,vector<MTGAbility*> gotPayment = vector<MTGAbility*>());
     virtual int getCreaturesInfo(Player * player, int neededInfo = INFO_NBCREATURES , int untapMode = 0, int canAttack = 0);
     virtual ManaCost * getPotentialMana(MTGCardInstance * card = NULL);
+    vector<MTGAbility*> exactPayment(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana);
+    void rankAbility(MTGAbility * a, MTGCardInstance * card, ManaCost * totalPotentialMana, RankingContainer& ranking);
     virtual int selectAbility();
     virtual int doAbility(MTGAbility * Specific = NULL, MTGCardInstance * withCard = NULL);
 

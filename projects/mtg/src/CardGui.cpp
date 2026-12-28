@@ -350,7 +350,7 @@ void CardGui::Render()
         JQuadPtr fakeborder;
         JQuadPtr highlightborder;
         fakeborder = game? game->getResourceManager()->GetQuad("white"):WResourceManager::Instance()->GetQuad("white");
-        highlightborder = game? game->getResourceManager()->GetQuad("white"):WResourceManager::Instance()->GetQuad("white");
+        highlightborder = fakeborder;
         if(fakeborder)
         {
             if(game)
@@ -467,10 +467,9 @@ void CardGui::Render()
     //draw line
     if (game)
     {
-        JQuadPtr ssMask = card->getObserver()->getResourceManager()->GetQuad("white");
-
-        //choose attacker mask
-        if(game->currentPlayer->hasPossibleAttackers())
+        //choose attacker mask (first what is quick to know: hasPossibleAttackers looks at all the cards, and this is done for each card)
+        if(game->getCurrentGamePhase() > MTG_PHASE_FIRSTMAIN && game->getCurrentGamePhase() < MTG_PHASE_SECONDMAIN
+            && card->controller() == game->currentPlayer && card->controller()->isHuman() && game->currentPlayer->hasPossibleAttackers())
         {
             if(card->isInPlay(game) && card->isCreature() 
                 && ((!card->canAttack() || (card->attackCost > 0)) && (!card->canAttack(true) || (card->attackPlaneswalkerCost > 0)))
@@ -480,6 +479,7 @@ void CardGui::Render()
                     && game->getCurrentGamePhase() < MTG_PHASE_SECONDMAIN 
                     && card->controller() == game->currentPlayer )
                 {
+                    JQuadPtr ssMask = card->getObserver()->getResourceManager()->GetQuad("white");
                     if(card->controller()->isHuman() && ssMask)
                     {
                         ssMask->SetColor(ARGB(170,64,64,64));
