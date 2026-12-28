@@ -1826,7 +1826,7 @@ int MTGAttackCostRule::isReactingToClick(MTGCardInstance * card, ManaCost * aiCh
         {
             int number = card->attackCost;
             WParsedInt parsedNum(number);
-            scost = _("Pay " + parsedNum.getStringValue() + " to attack").c_str();
+            scost = _("Pay %s to attack", parsedNum.getStringValue());
         }
 
         ManaCost * playerMana = card->controller()->getManaPool();
@@ -1906,7 +1906,7 @@ int MTGBlockCostRule::isReactingToClick(MTGCardInstance * card, ManaCost * aiChe
         {
             int number = card->blockCost;
             WParsedInt parsedNum(number);
-            scost = _("Pay " + parsedNum.getStringValue() + " to block").c_str();
+            scost = _("Pay %s to block", parsedNum.getStringValue());
         }
 
         ManaCost * playerMana = card->controller()->getManaPool();

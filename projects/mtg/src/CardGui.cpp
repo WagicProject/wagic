@@ -959,7 +959,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
                         for (unsigned int i = 0; i < card->data->types.size() - 1; i++)
                         {
                             s += _(MTGAllCards::findType(card->data->types[i]));
-                            if(!strcmp(_(MTGAllCards::findType(card->data->types[i])).c_str(),"Creature") || !strcmp(_(MTGAllCards::findType(card->data->types[i])).c_str(),"Land"))
+                            if (card->data->types[i] == Subtypes::TYPE_CREATURE || card->data->types[i] == Subtypes::TYPE_LAND)
                                 s += _(" - ");
                             else
                                 s += _(" ");
@@ -1254,7 +1254,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
                         for (unsigned int i = 0; i < card->data->types.size() - 1; i++)
                         {
                             s += _(MTGAllCards::findType(card->data->types[i]));
-                            if(!strcmp(_(MTGAllCards::findType(card->data->types[i])).c_str(),"Creature") || !strcmp(_(MTGAllCards::findType(card->data->types[i])).c_str(),"Land"))
+                            if (card->data->types[i] == Subtypes::TYPE_CREATURE || card->data->types[i] == Subtypes::TYPE_LAND)
                                 s += _(" - ");
                             else
                                 s += _(" ");
@@ -1287,7 +1287,7 @@ void CardGui::TinyCropRender(MTGCard * card, const Pos& pos, JQuad * quad)
                         sRarity ="Common";
                         break;
                     case Constants::RARITY_L:
-                        sRarity ="Land";
+                        sRarity =_("Land");
                         break;
                     case Constants::RARITY_T:
                         sRarity ="Token";

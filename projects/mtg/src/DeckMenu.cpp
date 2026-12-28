@@ -443,12 +443,11 @@ void DeckMenu::Add(int id, const string& text, const string& desc, bool forceFoc
 {
     DeckMenuItem * menuItem = NEW DeckMenuItem(this, id, fontId, text, 0, 
             mY + DeckMenuConst::kVerticalMargin + mCount * DeckMenuConst::kLineHeight, (mCount == 0), mAutoTranslate, deckMetaData);
-    Translator * t = Translator::GetInstance();
-    map<string, string>::iterator it = t->deckValues.find(text);
+    const char * found = Translator::GetInstance()->deckValues.find(text);
     string deckDescription = "";
     
-    if (it != t->deckValues.end()) //translate decks desc
-        deckDescription = it->second;
+    if (found) //translate decks desc
+        deckDescription = found;
     else
         deckDescription = deckMetaData ? deckMetaData->getDescription() : desc;
 

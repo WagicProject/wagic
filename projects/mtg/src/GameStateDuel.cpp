@@ -275,11 +275,9 @@ void GameStateDuel::Start()
             if (gModRules.general.hasDeckEditor())
             {
                 //translate deck creating desc
-                Translator * t = Translator::GetInstance();
                 string desc =  _("Highly recommended to get the full Wagic experience!").c_str();
-                map<string, string>::iterator it = t->deckValues.find(_("Create your Deck!").c_str());
-                if (it != t->deckValues.end())
-                    desc = it->second;
+                if (const char * found = Translator::GetInstance()->deckValues.find(_("Create your Deck!")))
+                    desc = found;
 
                 deckmenu->Add(MENUITEM_NEW_DECK, _("Create your Deck!").c_str(), desc);
             }
