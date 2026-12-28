@@ -6403,7 +6403,8 @@ int AACloner::resolve()
     Player * targetPlayer = who == TargetChooser::OPPONENT ? source->controller()->opponent() : source->controller();
 
     int tokenize = 1;//tokenizer support for cloning
-    if (targetPlayer->game->battlefield->hasAbility(Constants::TOKENIZER))
+    //a copy that is itself the doubling of a token (Primal Vigor, Ojer Taq) is not doubled again
+    if (options.find("notrigger") == string::npos && targetPlayer->game->battlefield->hasAbility(Constants::TOKENIZER))
     {
         int nbcards = targetPlayer->game->battlefield->nb_cards;
         for (int j = 0; j < nbcards; j++)
@@ -7769,7 +7770,7 @@ void MenuAbility::Update(float dt)
                 if (game->mExtraPayment->costs[0]->costToPay)
                 {
                     ManaCost * diff = game->mExtraPayment->costs[0]->costToPay;
-                    if (diff->hasX()) //the spell that is taxed by Mana Leak keeps its own X
+                    if (diff->hasX() || diff->hasSpecificX()) //the spell that is taxed by Mana Leak keeps its own X
                     {
                         ManaCost * c = source->controller()->getManaPool()->Diff(diff);
                         source->X = c->getCost(Constants::NB_Colors);

@@ -2235,7 +2235,8 @@ bool MTGPlaneswalkerAttackRule::greyout(Target*)
 
 int AAPlaneswalkerAttacked::resolve()
 {
-    if(!attacker)
+    MTGCardInstance * attacked = dynamic_cast<MTGCardInstance*>(this->target);
+    if (!attacker || !attacker->isInPlay(game) || !attacked || !attacked->isInPlay(game)) //one of them left while the question was open
         return 0;
     attacker->isAttacking = this->target;
     attacker->toggleAttacker(true);

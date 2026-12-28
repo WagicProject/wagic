@@ -80,6 +80,7 @@ class SacrificeCost : public ExtraCost
 {
 public:
   SacrificeCost(TargetChooser *_tc = NULL);
+  virtual int setPayment(MTGCardInstance * card);
   virtual int canPay();
   virtual int doPay();
   virtual SacrificeCost * clone() const;

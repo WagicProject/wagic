@@ -1406,11 +1406,43 @@ SacrificeCost::SacrificeCost(TargetChooser *_tc)
 {
 }
 
+static bool isNoSacrifice(MTGCardInstance * card)
+{
+    return card->has(Constants::CANTBESACRIFIED) || card->has(Constants::NOSACASCOST);
+}
+
+//before anything is chosen: is there something to sacrifice, and all of it may not be? Then the cost is not offered at all
 int SacrificeCost::canPay()
 {
-    if (target && (target->has(Constants::CANTBESACRIFIED) || target->has(Constants::NOSACASCOST)))
+    if (target)
+        return isNoSacrifice(target) ? 0 : 1;
+    if (!tc || !source)
+        return 1;
+    bool banned = false;
+    GameObserver * game = source->getObserver();
+    for (int p = 0; p < 2; ++p)
+    {
+        MTGGameZone * zone = game->players[p]->game->inPlay;
+        for (int i = 0; i < zone->nb_cards; ++i)
+            banned = banned || isNoSacrifice(zone->cards[i]);
+    }
+    if (!banned)
+        return 1;
+    for (int p = 0; p < 2; ++p)
+    {
+        MTGGameZone * zone = game->players[p]->game->inPlay;
+        for (int i = 0; i < zone->nb_cards; ++i)
+            if (!isNoSacrifice(zone->cards[i]) && tc->canTarget(zone->cards[i]))
+                return 1;
+    }
+    return 0;
+}
+
+int SacrificeCost::setPayment(MTGCardInstance * card)
+{
+    if (card && isNoSacrifice(card)) //Angel of Jubilation: a spell looks only at what is set
         return 0;
-    return 1;
+    return ExtraCost::setPayment(card);
 }
 
 int SacrificeCost::doPay()
@@ -1732,6 +1764,10 @@ int ExtraCosts::isPaymentSet()
 int ExtraCosts::canPayUnchosen(MTGCardInstance * card)
 {
     int life = 0, energy = 0, discards = 0;
+    Player * player = card->controller();
+    const bool noLife = player->inPlay()->hasAbility(Constants::CANTCHANGELIFE) ||
+        player->inPlay()->hasAbility(Constants::CANTPAYLIFE) || player->opponent()->inPlay()->hasAbility(Constants::CANTPAYLIFE);
+    ManaCost insteadOfLife;
     for (size_t i = 0; i < costs.size(); ++i)
     {
         if (SpecificLifeCost * pays = dynamic_cast<SpecificLifeCost*>(costs[i]))
@@ -1740,16 +1776,24 @@ int ExtraCosts::canPayUnchosen(MTGCardInstance * card)
             energy += uses->amount();
         else if (dynamic_cast<DiscardRandomCost*>(costs[i]))
             ++discards;
+        else if (LifeorManaCost * either = dynamic_cast<LifeorManaCost*>(costs[i]))
+            insteadOfLife.add(either->getManaCost());
+        else if (SacrificeCost * gives = dynamic_cast<SacrificeCost*>(costs[i]))
+        {
+            costs[i]->setSource(card);
+            if (!gives->canPay())
+                return 0;
+        }
     }
-    Player * player = card->controller();
+    if (noLife && insteadOfLife.getConvertedCost() && !player->getManaPool()->canAfford(&insteadOfLife, card->has(Constants::ANYTYPEOFMANA)))
+        return 0; //Phyrexian mana, and nobody can pay life
     if (energy > player->energyCount)
         return 0;
     if (discards && discards > player->game->hand->nb_cards - (player->game->hand->hasCard(card) ? 1 : 0))
         return 0;
     if (!life)
         return 1;
-    return life <= player->life && !player->inPlay()->hasAbility(Constants::CANTCHANGELIFE) &&
-        !player->inPlay()->hasAbility(Constants::CANTPAYLIFE) && !player->opponent()->inPlay()->hasAbility(Constants::CANTPAYLIFE);
+    return life <= player->life && !noLife;
 }
 
 int ExtraCosts::canPay()

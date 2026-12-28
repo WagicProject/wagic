@@ -2947,6 +2947,17 @@ MTGAbility * AbilityFactory::parseMagicLine(string s, int id, Spell * spell, MTG
         return emblem;
     }
 
+    //what was taken out of "and!( )!" belongs to what follows the choice (Oona, Queen of the Fae)
+    if (storedAndAbility.size() && s.find(" activatechooseend") != string::npos)
+    {
+        const size_t hole = unchangedS.find("and!()!");
+        if (hole != string::npos)
+        {
+            unchangedS.insert(hole + 5, storedAndAbility);
+            storedAndAbility.clear();
+        }
+    }
+
     //choose a color
     vector<string> splitChooseAColor = parseBetween(s, "activatechooseacolor ", " activatechooseend");
     if (splitChooseAColor.size())

@@ -2255,8 +2255,8 @@ bool DamageableTargetChooser::canTarget(Targetable * target, bool withoutProtect
         if (source && card->isInPlay(observer) && !withoutProtections)
         { 
             if (card->has(Constants::SHROUD)) return source->bypassTC;
-            if (card->protectedAgainst(targetter)) return source->bypassTC;
-            if (card->CantBeTargetby(targetter)) return source->bypassTC;
+            if (targetter && card->protectedAgainst(targetter)) return source->bypassTC; //none: a trigger only looks, it does not target
+            if (targetter && card->CantBeTargetby(targetter)) return source->bypassTC;
             if ((source->controller() != card->controller()) && card->has(Constants::HEXPROOF)) return source->bypassTC;
             if (card->has(Constants::PROTECTIONFROMCOLOREDSPELLS)){
                 if((source->spellTargetType.size()) && (source->hasColor(1)||source->hasColor(2)||source->hasColor(3)||source->hasColor(4)||source->hasColor(5)))

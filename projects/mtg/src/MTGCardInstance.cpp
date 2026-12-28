@@ -1821,6 +1821,8 @@ int MTGCardInstance::toggleAttacker(bool pw)
 {
     if (!attacker)
     {
+        if (!isInPlay(observer))
+            return 0;
         //if (!basicAbilities[Constants::VIGILANCE]) tap();
         if(pw)
         {
