@@ -5,6 +5,7 @@
 #include "GameObserver.h"
 #include "Translate.h"
 #include "CardSelector.h"
+#include "PanelLook.h"
 
 /*
  static int colors[] =
@@ -34,6 +35,7 @@ namespace
     const float kWidth = 28;
     const float kHeight = kWidth;
     const unsigned kPhases = NB_MTG_PHASES - 2; //there are two phases we do not show
+    const float kOpponentNoticeDelay = 0.5f; //seconds before the phase line says that the opponent is playing
 }
 
 void GuiPhaseBar::DrawGlyph(JQuad *inQuad, int phaseId, float x, float y, float scale, float z)
@@ -44,7 +46,7 @@ void GuiPhaseBar::DrawGlyph(JQuad *inQuad, int phaseId, float x, float y, float 
 
 GuiPhaseBar::GuiPhaseBar(DuelLayers* duelLayers) :
     GuiLayer(duelLayers->getObserver()), PlayGuiObject(80, 0, 106, 0, false),
-    displayedPhaseId(0), angle(0.0f), zoomFactor(zoom_small), angleEasing(angle),
+    displayedPhaseId(0), angle(0.0f), zoomFactor(zoom_small), mOpponentTime(0), angleEasing(angle),
     zoomFactorEasing(zoomFactor), mpDuelLayers(duelLayers)
 {
     if(duelLayers->getObserver()->getResourceManager())
@@ -77,6 +79,11 @@ void GuiPhaseBar::Update(float dt)
     }
 
     zoomFactorEasing.update(dt);
+
+    if (observer->currentlyActing() && observer->currentlyActing()->isAI())
+        mOpponentTime += dt;
+    else
+        mOpponentTime = 0;
 }
 
 void GuiPhaseBar::Entering()
@@ -130,7 +137,10 @@ void GuiPhaseBar::Render()
         currentP = _("opponent's turn");
     }
     font->SetColor(ARGB(255, 255, 255, 255));
-    if (observer->currentlyActing() && observer->currentlyActing()->isAI())
+    //Each time a phase is passed the opponent may answer, and usually declines at once.
+    //Saying so for an instant only makes the line flicker: wait until it is really taking its time.
+    const bool opponentIsSlow = mOpponentTime > kOpponentNoticeDelay;
+    if (observer->currentlyActing() && observer->currentlyActing()->isAI() && opponentIsSlow)
     {
         font->SetColor(ARGB(255, 128, 128, 128));
     }
@@ -138,7 +148,8 @@ void GuiPhaseBar::Render()
     {
         if (observer->currentPlayer == mpDuelLayers->getRenderedPlayer())
         {
-            interrupt = _(" - ") + _("opponent plays");
+            if (opponentIsSlow || !observer->currentlyActing() || !observer->currentlyActing()->isAI())
+                interrupt = _(" - ") + _("opponent plays");
         }
         else
         {
@@ -162,7 +173,11 @@ void GuiPhaseBar::Render()
         JRenderer::GetInstance()->RenderQuad(phaseinfo.get(),0,0,0,SCREEN_WIDTH_F / phaseinfo->mWidth, SCREEN_HEIGHT_F / phaseinfo->mHeight);
     }
 #endif
-    font->DrawString(buf, SCREEN_WIDTH - 5, 2, JGETEXT_RIGHT);
+    const float room = SCREEN_WIDTH - 10 - mpDuelLayers->stackLayer()->panelRight();
+    if (font->GetStringWidth(buf) > room)
+        PanelLook::write(phaseNameToTranslate, SCREEN_WIDTH - 5, 2, DEFAULT_MAIN_FONT_SCALE, PanelLook::white(), JGETEXT_RIGHT, room); //beside the question
+    else
+        font->DrawString(buf, SCREEN_WIDTH - 5, 2, JGETEXT_RIGHT);
 }
 
 int GuiPhaseBar::receiveEventMinus(WEvent *e)

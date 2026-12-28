@@ -830,6 +830,9 @@ void Rules::initGame(GameObserver *g, bool currentPlayerSet)
     }
     g->currentPlayer =  g->players[g->currentPlayerId];
     g->currentActionPlayer = g->currentPlayer;
+    //the player decides about a mulligan before anyone has made a move, also when the computer starts
+    g->openingHandPending = g->currentPlayerId == 1 && g->players.size() == 2 && g->players[0]->playMode == Player::MODE_HUMAN
+                    && g->players[1]->isAI() && g->mRules->gamemode != GAME_TYPE_STORY;
     g->phaseRing->goToPhase(0, g->currentPlayer, false);
     g->phaseRing->goToPhase(initState.phase, g->currentPlayer);
     g->setCurrentGamePhase(initState.phase);

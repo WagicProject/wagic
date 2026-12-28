@@ -297,6 +297,32 @@ void GuiPlay::Replace()
     }
 }
 
+//A small red arrow over each creature that attacks: both players see at once which ones they are
+void GuiPlay::renderAttackArrows()
+{
+    const GamePhase phase = observer->getCurrentGamePhase();
+    if (phase < MTG_PHASE_COMBATATTACKERS || phase > MTG_PHASE_COMBATEND)
+        return;
+    JRenderer * r = JRenderer::GetInstance();
+    for (iterator it = cards.begin(); it != cards.end(); ++it)
+    {
+        const CardView * view = *it;
+        if (!view->card || !view->card->isAttacker())
+            continue;
+        const float half = (fabsf(sinf(view->actT)) * CardGui::Width + fabsf(cosf(view->actT)) * CardGui::Height) / 2 * view->actZ; //tapped cards lie
+        const float tip = view->actY - half - 12;
+        for (int border = 1; border >= 0; --border)
+        {
+            const PIXEL_TYPE color = border ? SCREEN_COLOR(255, 20, 4, 4) : SCREEN_COLOR(255, 232, 38, 32);
+            const float b = (float) border;
+            float xs[3] = { view->actX - 6 - b * 2, view->actX + 6 + b * 2, view->actX };
+            float ys[3] = { tip + 7 + b, tip + 7 + b, tip - b * 1.5f };
+            r->FillRect(view->actX - 2 - b, tip + 6, 4 + 2 * b, 5 + b, color);
+            r->FillPolygon(xs, ys, 3, color);
+        }
+    }
+}
+
 void GuiPlay::Render()
 {
     battleField.Render();
@@ -352,6 +378,7 @@ void GuiPlay::Render()
             }
         }
     }
+    renderAttackArrows();
 }
 void GuiPlay::Update(float dt)
 {

@@ -274,6 +274,8 @@ public:
         MENUITEM_EVIL_TWIN = kEvilTwinMenuID,
         MENUITEM_COMMANDER = kCommanderMenuID,
         MENUITEM_MULLIGAN = -15,
+        MENUITEM_KEEP_HAND = -40,
+        MENUITEM_PASS_TURN = -48,
         MENUITEM_UNDO = -16,
 #ifdef TESTSUITE
         MENUITEM_LOAD = -17,

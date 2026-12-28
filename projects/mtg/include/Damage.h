@@ -65,6 +65,7 @@ class Damage: public Interruptible
   Damage(GameObserver* observer, MTGCardInstance* source, Damageable * target);
   Damage(GameObserver* observer, MTGCardInstance* source, Damageable * target, int damage, DamageType typeOfDamage = DAMAGE_OTHER);
   int resolve();
+  MTGCardInstance * card() const;
   virtual ostream& toString(ostream& out) const;
   bool canBePrevented();
  protected:

@@ -42,12 +42,14 @@ const string Options::optionNames[] = {
   "economic_difficulty",
   "transitions",
   "noMenuSounds",
+  "noDuelPointer",
   "classicLoading",
   "disableImpact",
   "disableAutoMana",
   "font",
   "bgStyle",
   "interruptSeconds",
+  "previewSeconds",
 #if defined(SDL_CONFIG)
   "keybindings_sdl",
 #elif defined(QT_CONFIG)
@@ -519,6 +521,7 @@ GameOption * GameOptions::get(int optionID)
         case Options::CLOSEDHAND:
             goEnum = NEW GameOptionEnum();
             goEnum->def = OptionClosedHand::getInstance();
+            goEnum->number = OptionClosedHand::VISIBLE; //a new player looked for the cards that were hidden
             go = goEnum;
             break;
         case Options::MANADISPLAY:
@@ -963,7 +966,8 @@ string GameOptionEnum::menuStr()
 
 bool GameOptionEnum::write(std::ofstream * file, string name)
 {
-    if (!file || !def || number <= 0 || number >= (int) def->values.size())
+    //0 is not written: it is the default. The closed hand is the exception, it is visible unless the player hides it
+    if (!file || !def || number < (def == OptionClosedHand::getInstance() ? 0 : 1) || number >= (int) def->values.size())
         return false;
 
     (*file) << name << "=" << menuStr() << endl;
@@ -1053,6 +1057,14 @@ OptionClosedHand::OptionClosedHand()
     mDef.values.push_back(EnumDefinition::assoc(VISIBLE, "visible"));
 }
 ;
+
+OptionAttackStop OptionAttackStop::mDef;
+OptionAttackStop::OptionAttackStop()
+{
+    mDef.values.push_back(EnumDefinition::assoc(AUTO, "Auto"));
+    mDef.values.push_back(EnumDefinition::assoc(ALWAYS, "Always"));
+    mDef.values.push_back(EnumDefinition::assoc(NEVER, "Never"));
+}
 
 OptionHandDirection OptionHandDirection::mDef;
 OptionHandDirection::OptionHandDirection()

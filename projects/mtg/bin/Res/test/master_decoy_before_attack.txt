@@ -1,0 +1,31 @@
+#NAME: Master Decoy before the attack
+#DESC: When the opponent wants to go from the beginning
+#DESC: of combat to the attackers, the other player can
+#DESC: tap a creature: it does not attack.
+[INIT]
+combatbegin
+[PLAYER1]
+inplay:Tundra Wolves,Grizzly Bears
+[PLAYER2]
+inplay:Master Decoy
+manapool:{W}
+[DO]
+next
+yes
+Master Decoy
+Grizzly Bears
+endinterruption
+no
+Grizzly Bears
+Tundra Wolves
+next
+next
+next
+[ASSERT]
+combatend
+[PLAYER1]
+inplay:Tundra Wolves,Grizzly Bears
+[PLAYER2]
+inplay:Master Decoy
+life:19
+[END]

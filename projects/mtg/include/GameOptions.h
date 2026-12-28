@@ -64,12 +64,14 @@ public:
         ECON_DIFFICULTY,
         TRANSITIONS,
         NOMENUSOUNDS,
+        NODUELPOINTER,
         CLASSICLOADING,
         DISABLEIMPACT,
         DISABLEAUTOMANA,
         FONT,
         GUI_STYLE,
         INTERRUPT_SECONDS,
+        PREVIEW_SECONDS, //how long the selected card stays big in a duel; 0: as long as it is selected
         KEY_BINDINGS,
         AIDECKS_UNLOCKED,
         //My interrupts    
@@ -214,6 +216,27 @@ public:
 private:  
     OptionClosedHand();
     static OptionClosedHand mDef;
+};
+
+//Asked before the opponent attacks (INTERRUPT_BEGINCOMBAT). AUTO: only when a creature could be tapped or held back
+class OptionAttackStop : public EnumDefinition
+{
+public:
+    enum
+    {
+        AUTO = 0,
+        ALWAYS = 1,
+        NEVER = 2
+    };
+
+    static EnumDefinition* getInstance()
+    {
+        return &mDef;
+    }
+
+private:
+    OptionAttackStop();
+    static OptionAttackStop mDef;
 };
 
 class OptionHandDirection : public EnumDefinition

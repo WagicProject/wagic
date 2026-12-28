@@ -18,6 +18,7 @@ private:
     int displayedPhaseId;
     float angle;
     float zoomFactor;
+    float mOpponentTime; //for how long the opponent has been the one who can act
     OutQuadEasing angleEasing;
     InOutQuadEasing zoomFactorEasing;
     DuelLayers* mpDuelLayers;

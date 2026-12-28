@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include "GameObserver.h"
 #include "CardRefs.h"
@@ -49,6 +50,7 @@ void GameObserver::cleanup()
     targetChooser = NULL;
     cardWaitingForTargets = NULL;
     mExtraPayment = NULL;
+    openingHandPending = false;
     gameOver = NULL;
     phaseRing = NULL;
     replacementEffects = NEW ReplacementEffects();
@@ -112,6 +114,7 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     targetChooser = NULL;
     cardWaitingForTargets = NULL;
     mExtraPayment = NULL;
+    openingHandPending = false;
     OpenedDisplay = NULL;
     guiOpenDisplay = NULL;
     gameOver = NULL;
@@ -355,10 +358,91 @@ void GameObserver::nextCombatStep()
     }
 }
 
+namespace
+{
+    //Does the text of this card tap creatures or keep them from attacking? After the attack is declared that is too late
+    bool holdsBack(const string& text)
+    {
+        static const char * const words[] = { "tap", "freeze", "frozen", "cantattack" };
+        for (int i = 0; i < 4; ++i)
+        {
+            const size_t size = strlen(words[i]);
+            for (size_t at = text.find(words[i]); at != string::npos; at = text.find(words[i], at + 1))
+                if ((!at || !isalpha((unsigned char) text[at - 1])) && (at + size == text.size() || !isalpha((unsigned char) text[at + size])))
+                    return true;
+        }
+        return false;
+    }
+
+    bool aimsAt(TargetChooser * tc, const vector<MTGCardInstance *>& cards)
+    {
+        for (size_t i = 0; i < cards.size(); ++i)
+            if (tc->canTarget(cards[i]))
+                return true;
+        return false;
+    }
+
+    //Could this player, with the mana they have, now hold back a creature of the player whose turn it is?
+    bool canHoldBack(GameObserver * game, Player * player)
+    {
+        vector<MTGCardInstance *> attackers;
+        MTGGameZone * field = game->currentPlayer->game->inPlay;
+        for (int i = 0; i < field->nb_cards; ++i)
+            if (field->cards[i]->canAttack())
+                attackers.push_back(field->cards[i]);
+        if (attackers.empty())
+            return false;
+        ActionLayer * layer = game->mLayers->actionLayer();
+        Player * before = game->isInterrupting;
+        game->isInterrupting = player; //what can be used depends on who acts
+        bool found = false;
+        MTGGameZone * zones[] = { player->game->inPlay, player->game->hand };
+        for (int z = 0; z < 2 && !found; ++z)
+            for (int i = 0; i < zones[z]->nb_cards && !found; ++i)
+            {
+                MTGCardInstance * card = zones[z]->cards[i];
+                if (!holdsBack(card->magicText))
+                    continue;
+                const bool forAll = card->magicText.find("all(") != string::npos;
+                bool playable = false;
+                for (size_t j = 1; j < layer->mObjects.size() && !found && !playable; ++j)
+                {
+                    ActionElement * element = static_cast<ActionElement *>(layer->mObjects[j]);
+                    ActivatedAbility * ability = dynamic_cast<ActivatedAbility *>(element);
+                    if ((ability != NULL) != (z == 0) || (ability && ability->source != card) || !element->isReactingToClick(card))
+                        continue; //in play: its abilities. In the hand: the ways to cast it
+                    if (ability)
+                        found = ability->getActionTc() ? aimsAt(ability->getActionTc(), attackers) : forAll && !dynamic_cast<AManaProducer *>(ability);
+                    else
+                        playable = true;
+                }
+                if (!playable)
+                    continue;
+                TargetChooserFactory factory(game);
+                TargetChooser * tc = factory.createTargetChooser(card);
+                found = !tc || aimsAt(tc, attackers); //without a target: it may ask later
+                SAFE_DELETE(tc);
+            }
+        game->isInterrupting = before;
+        return found;
+    }
+}
+
+//Does the player whose turn it is not want to be asked before this phase ends?
+bool GameObserver::stopsHere()
+{
+    const int wanted = options[Options::optionInterrupt(mCurrentGamePhase)].number;
+    if (mCurrentGamePhase != MTG_PHASE_COMBATBEGIN)
+        return wanted != 0;
+    return wanted == OptionAttackStop::ALWAYS || (wanted == OptionAttackStop::AUTO && canHoldBack(this, opponent()));
+}
+
 void GameObserver::userRequestNextGamePhase(bool allowInterrupt, bool log)
 {
     if (playerChoosingMulliganCards())
         return; //London mulligan: the cards have to be put on the bottom first
+    if (isOpeningHandAsked())
+        return; //nothing moves before the first hand is kept
 
     if(log) {
         stringstream stream;
@@ -394,7 +478,7 @@ void GameObserver::userRequestNextGamePhase(bool allowInterrupt, bool log)
         || (cPhaseOld->id == MTG_PHASE_COMBATBLOCKERS && combatStep == TRIGGERS)
         || (cPhaseOld->id == MTG_PHASE_COMBATDAMAGE)
         || opponent()->isAI() 
-        || options[Options::optionInterrupt(mCurrentGamePhase)].number
+        || stopsHere()
         || currentPlayer->offerInterruptOnPhase - 1 == mCurrentGamePhase
     ))
     {
@@ -425,7 +509,9 @@ void GameObserver::shuffleLibrary(Player* p)
     for(unsigned int k = 0;k < library->placeOnTop.size();k++)
     {
         MTGCardInstance * toMove = library->placeOnTop[k];
-        assert(toMove);
+        const vector<MTGCardInstance *>& waiting = p->game->temp->cards;
+        if (std::find(waiting.begin(), waiting.end(), toMove) == waiting.end())
+            continue; //it went somewhere else in the meantime, and may be deleted
         p->game->putInZone(toMove,  p->game->temp, library);
     }
     library->placeOnTop.clear();
@@ -1460,6 +1546,16 @@ void GameObserver::Affinity()
     AffinityNeedsUpdate = false;
 }
 
+//The computer starts: it waits until the player has kept a first hand. Only at the very start, and only with cards in hand
+bool GameObserver::isOpeningHandAsked()
+{
+    if (!openingHandPending)
+        return false;
+    if (turn != 0 || players.size() != 2 || currentPlayer != players[1] || gameOver)
+        openingHandPending = false;
+    return openingHandPending && players[0]->game->hand->nb_cards > 0;
+}
+
 //Player who still has to put cards on the bottom of their library after a London mulligan, if any
 Player * GameObserver::playerChoosingMulliganCards()
 {
@@ -1488,6 +1584,14 @@ void GameObserver::Render()
         JRenderer::GetInstance()->FillRect(0, 14, SCREEN_WIDTH, mFont->GetHeight() + 8, ARGB(200,0,0,0));
         mFont->SetColor(ARGB(255,255,255,255));
         mFont->DrawString(buffer, SCREEN_WIDTH / 2, 18, JGETEXT_CENTER);
+    }
+    else if (isOpeningHandAsked())
+    {
+        WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
+        JRenderer::GetInstance()->FillRect(0, 14, SCREEN_WIDTH, mFont->GetHeight() + 8, ARGB(200,0,0,0));
+        mFont->SetColor(ARGB(255,255,255,255));
+        mFont->DrawString(ButtonHints::text("Opening hand      {prev}   Keep      {menu}   Mulligan"), SCREEN_WIDTH / 2, 18, JGETEXT_CENTER);
     }
     if (mExtraPayment) 
         mExtraPayment->Render();
@@ -1753,8 +1857,8 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
 
         if (ORDER == combatStep)
         {
-            //TODO it is possible at this point that card is NULL. if so, what do we return since card->defenser would result in a crash?
-            card->defenser->raiseBlockerRankOrder(card);
+            if (card && card->defenser)
+                card->defenser->raiseBlockerRankOrder(card);
             toReturn = 1;
             break;
         }
