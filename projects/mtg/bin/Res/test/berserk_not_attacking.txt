@@ -1,0 +1,20 @@
+#Not attacking: not destroyed, just stronger
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears
+hand:Berserk
+manapool:{G}
+[PLAYER2]
+
+[DO]
+Berserk
+Grizzly Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears
+graveyard:Berserk
+[PLAYER2]
+
+[END]

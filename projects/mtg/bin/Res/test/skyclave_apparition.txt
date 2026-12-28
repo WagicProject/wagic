@@ -1,0 +1,25 @@
+#Goes back to the hand: the opponent still gets a token
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Balduvian Bears
+hand:Skyclave Apparition,Boomerang
+manapool:{1}{W}{W}{U}{U}
+[PLAYER2]
+inplay:Grizzly Bears
+[DO]
+Skyclave Apparition
+choice 0
+Grizzly Bears
+Boomerang
+Skyclave Apparition
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Balduvian Bears
+graveyard:Boomerang
+hand:Skyclave Apparition
+[PLAYER2]
+inplay:*
+exile:Grizzly Bears
+[END]

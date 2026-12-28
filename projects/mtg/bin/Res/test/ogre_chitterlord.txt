@@ -1,0 +1,18 @@
+#Two Rats enter; with five Rats they get +2/+0
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Ogre Chitterlord
+manapool:{4}{R}{R}
+[PLAYER2]
+
+[DO]
+Ogre Chitterlord
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Ogre Chitterlord,*,*
+manapool:{0}
+[PLAYER2]
+
+[END]

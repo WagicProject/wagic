@@ -1,0 +1,20 @@
+#The Frog is blue and no longer black: Doom Blade kills it
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Frogify,Doom Blade
+manapool:{1}{U}{1}{B}
+[PLAYER2]
+inplay:Hypnotic Specter
+[DO]
+Frogify
+Hypnotic Specter
+Doom Blade
+Hypnotic Specter
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Frogify,Doom Blade
+[PLAYER2]
+graveyard:Hypnotic Specter
+[END]

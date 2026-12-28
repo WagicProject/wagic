@@ -1,0 +1,22 @@
+#Only an other enchantment makes the opponent sacrifice one
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Martyr's Bond,Glorious Anthem
+hand:Demystify
+manapool:{W}
+[PLAYER2]
+inplay:Crusade
+[DO]
+Demystify
+Glorious Anthem
+choice 0
+Crusade
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Martyr's Bond
+graveyard:Glorious Anthem,Demystify
+[PLAYER2]
+graveyard:Crusade
+[END]

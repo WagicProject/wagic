@@ -1,0 +1,20 @@
+#Only the green ones, 2 life for each
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Reign of Terror
+manapool:{3}{B}{B}
+[PLAYER2]
+inplay:Grizzly Bears,Llanowar Elves,White Knight
+[DO]
+Reign of Terror
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Reign of Terror
+life:16
+[PLAYER2]
+inplay:White Knight
+graveyard:Grizzly Bears,Llanowar Elves
+[END]

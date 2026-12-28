@@ -1,0 +1,19 @@
+#1 less from every source of the opponent
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Lava Spike
+manapool:{R}
+[PLAYER2]
+inplay:Guardian Seraph
+[DO]
+Lava Spike
+p2
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Lava Spike
+[PLAYER2]
+inplay:Guardian Seraph
+life:18
+[END]

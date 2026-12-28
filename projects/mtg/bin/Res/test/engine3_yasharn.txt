@@ -1,0 +1,25 @@
+#Yasharn, Implacable Earth: only lands can be sacrificed for a cost (Zuran Orb yes, Nantuko Husk no), nobody pays life (Gut Shot)
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Nantuko Husk,Grizzly Bears,Zuran Orb,Forest
+hand:Gut Shot
+[PLAYER2]
+inplay:491891
+[DO]
+Nantuko Husk
+Grizzly Bears
+Gut Shot
+Grizzly Bears
+Zuran Orb
+Forest
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Nantuko Husk,Grizzly Bears,Zuran Orb
+hand:Gut Shot
+graveyard:Forest
+life:22
+[PLAYER2]
+inplay:491891
+[END]

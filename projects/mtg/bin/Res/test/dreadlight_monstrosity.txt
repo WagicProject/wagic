@@ -1,0 +1,29 @@
+#this(variable{type:*:myexile}>0): the x of "exile" was taken for an X
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Dreadlight Monstrosity
+exile:Swamp
+manapool:{3}{U}{U}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Dreadlight Monstrosity
+next
+next
+Dreadlight Monstrosity
+next
+Hill Giant
+next
+next
+next
+next
+[ASSERT]
+END
+[PLAYER1]
+inplay:Dreadlight Monstrosity
+exile:Swamp
+[PLAYER2]
+inplay:Hill Giant
+life:15
+[END]

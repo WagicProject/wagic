@@ -1,0 +1,26 @@
+#Lava Spike, answered with Surge of Salvation: the player has hexproof now, no damage
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lava Spike
+manapool:{R}
+[PLAYER2]
+hand:Surge of Salvation
+inplay:Craw Wurm
+manapool:{W}
+[DO]
+Lava Spike
+p2
+no
+yes
+Surge of Salvation
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Lava Spike
+[PLAYER2]
+graveyard:Surge of Salvation
+inplay:Craw Wurm
+life:20
+[END]

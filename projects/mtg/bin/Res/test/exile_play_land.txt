@@ -1,0 +1,21 @@
+#newability[canplayfromexile] stays on a card in exile: a land
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Campus Renovation
+library:Forest,Grizzly Bears
+manapool:{3}{R}{W}
+[PLAYER2]
+
+[DO]
+Campus Renovation
+Forest
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Forest
+graveyard:Campus Renovation
+exile:Grizzly Bears
+[PLAYER2]
+
+[END]

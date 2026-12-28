@@ -1,0 +1,30 @@
+#The opponent has nothing to sacrifice: they discard and lose 2 life, I draw, gain 2 and get a Knight
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Doom Foretold
+library:Forest,Plains
+[PLAYER2]
+hand:Mountain
+library:Swamp,Island
+[DO]
+eot
+next
+choice 0
+Mountain
+next
+next
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:*
+graveyard:Doom Foretold
+library:Forest
+hand:Plains
+life:22
+[PLAYER2]
+graveyard:Mountain
+library:Swamp
+hand:Island
+life:18
+[END]

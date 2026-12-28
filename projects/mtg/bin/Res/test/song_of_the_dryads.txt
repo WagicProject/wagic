@@ -1,0 +1,22 @@
+#A creature becomes a colorless Forest land
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Song of the Dryads,Terror
+manapool:{2}{G}{1}{B}
+[PLAYER2]
+inplay:Serra Angel
+[DO]
+Song of the Dryads
+Serra Angel
+Terror
+Serra Angel
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Song of the Dryads
+hand:Terror
+manapool:{1}{B}
+[PLAYER2]
+inplay:Serra Angel
+[END]

@@ -1,0 +1,24 @@
+#Cleric, then Phyrexian 3/3, then a counter, a card and 1 life
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Evolved Sleeper
+library:Island
+manapool:{B}{1}{B}{1}{B}{B}
+[PLAYER2]
+
+[DO]
+Evolved Sleeper
+Evolved Sleeper
+choice 1
+Evolved Sleeper
+choice 2
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Evolved Sleeper
+hand:Island
+life:19
+[PLAYER2]
+
+[END]

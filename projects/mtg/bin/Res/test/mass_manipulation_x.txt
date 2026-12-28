@@ -1,0 +1,21 @@
+#Gain control of X creatures
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Mass Manipulation
+manapool:{4}{U}{U}{U}{U}
+[PLAYER2]
+inplay:Grizzly Bears,Balduvian Bears,Craw Wurm
+[DO]
+Mass Manipulation
+choice 4
+Grizzly Bears
+Balduvian Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Balduvian Bears
+graveyard:Mass Manipulation
+[PLAYER2]
+inplay:Craw Wurm
+[END]

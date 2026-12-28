@@ -1,0 +1,28 @@
+#Turn Aside counters only a spell that targets a permanent of its player: not a Shock at the player
+[INIT]
+firstmain
+[PLAYER1]
+hand:Shock,Lightning Bolt
+manapool:{R}{R}
+[PLAYER2]
+hand:Turn Aside
+inplay:Craw Wurm
+manapool:{U}
+[DO]
+Shock
+p2
+yes
+Turn Aside
+endinterruption
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Lightning Bolt
+graveyard:Shock
+manapool:{R}
+[PLAYER2]
+hand:Turn Aside
+inplay:Craw Wurm
+manapool:{U}
+life:18
+[END]

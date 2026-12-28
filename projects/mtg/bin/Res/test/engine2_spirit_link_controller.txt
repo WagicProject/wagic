@@ -1,0 +1,41 @@
+#Spirit Link from the graveyard of the opponent, put on your Iridescent Drake: you control it, you gain the life
+[INIT]
+firstmain
+[PLAYER1]
+hand:Iridescent Drake
+manapool:{3}{U}
+library:Forest,Island,Swamp
+[PLAYER2]
+graveyard:Spirit Link
+library:Plains,Mountain,Wastes
+[DO]
+Iridescent Drake
+Spirit Link
+no
+no
+choice 0
+Spirit Link
+show
+eot
+eot
+goto attackers
+Iridescent Drake
+next
+next
+next
+next
+no
+no
+show
+[ASSERT]
+secondmain
+[PLAYER1]
+life:22
+inplay:Iridescent Drake,Spirit Link
+library:Forest,Island
+hand:Swamp
+[PLAYER2]
+life:18
+library:Plains,Mountain
+hand:Wastes
+[END]

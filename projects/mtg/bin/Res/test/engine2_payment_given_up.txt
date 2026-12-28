@@ -1,0 +1,33 @@
+#"{2}{B}, sacrifice two other creatures": given up after the first one, the next time two are asked for again
+[INIT]
+firstmain
+[PLAYER1]
+inplay:Eater of Hope,Ornithopter,Eager Cadet,Grizzly Bears
+manapool:{2}{B}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Eater of Hope
+show
+choice 1
+show
+Ornithopter
+show
+unpay
+show
+Eater of Hope
+choice 1
+Eager Cadet
+show
+Grizzly Bears
+show
+Hill Giant
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Eager Cadet,Grizzly Bears
+inplay:Eater of Hope,Ornithopter
+[PLAYER2]
+graveyard:Hill Giant
+[END]

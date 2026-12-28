@@ -1,19 +1,19 @@
-#Birds of Paradise with Intercessor's Arrest (its activated abilities can't be activated) make no mana
+#Birds of Paradise with Arrest (its activated abilities can't be activated) make no mana
 [INIT]
 firstmain
 [PLAYER1]
-hand:Intercessor's Arrest
+hand:Arrest
 inplay:Birds of Paradise
 manapool:{2}{W}
 [PLAYER2]
 [DO]
-Intercessor's Arrest
+Arrest
 Birds of Paradise
 Birds of Paradise
 choice 0
 [ASSERT]
 firstmain
 [PLAYER1]
-inplay:Birds of Paradise,Intercessor's Arrest
+inplay:Birds of Paradise,Arrest
 [PLAYER2]
 [END]

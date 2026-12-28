@@ -1,0 +1,27 @@
+#Krosan Verge fetches a Forest and a Plains
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Krosan Verge,Voyaging Satyr
+library:Forest,Plains,Swamp
+manapool:{2}
+[PLAYER2]
+
+[DO]
+Voyaging Satyr
+Krosan Verge
+Krosan Verge
+choice 1
+choice 0
+Forest
+choice 0
+Plains
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Voyaging Satyr,Forest,Plains
+graveyard:Krosan Verge
+library:Swamp
+[PLAYER2]
+
+[END]

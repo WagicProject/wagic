@@ -1,0 +1,28 @@
+#A poison counter, no damage
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Relic Putrescence
+manapool:{2}{B}
+[PLAYER2]
+inplay:Icy Manipulator,Forest
+[DO]
+Relic Putrescence
+Icy Manipulator
+eot
+next
+next
+next
+Forest
+Icy Manipulator
+Forest
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Relic Putrescence
+life:20
+[PLAYER2]
+inplay:Icy Manipulator,Forest
+life:20
+poisoncount:1
+[END]

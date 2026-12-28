@@ -1,0 +1,17 @@
+#May be discarded at any time
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Circling Vultures
+[PLAYER2]
+
+[DO]
+Circling Vultures
+choice 0
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:Circling Vultures
+[PLAYER2]
+
+[END]

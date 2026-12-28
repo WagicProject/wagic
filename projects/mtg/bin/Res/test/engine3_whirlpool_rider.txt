@@ -1,0 +1,16 @@
+#Whirlpool Rider shuffles the hand into the (empty) library first, then draws: nobody loses for an empty library
+[INIT]
+firstmain
+[PLAYER1]
+hand:Whirlpool Rider,Shock,Craw Wurm
+manapool:{1}{U}
+[PLAYER2]
+[DO]
+Whirlpool Rider
+[ASSERT]
+firstmain
+[PLAYER1]
+hand:Shock,Craw Wurm
+inplay:Whirlpool Rider
+[PLAYER2]
+[END]

@@ -1,0 +1,24 @@
+#Roiling Vortex: "{R}: Your opponents can't gain life this turn", and only they
+[INIT]
+firstmain
+[PLAYER1]
+hand:Healing Salve,Healing Salve
+inplay:Roiling Vortex
+manapool:{R}{W}{W}
+[PLAYER2]
+[DO]
+Roiling Vortex
+Healing Salve
+choice 0
+p1
+Healing Salve
+choice 0
+p2
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:Roiling Vortex
+graveyard:Healing Salve,Healing Salve
+life:23
+[PLAYER2]
+[END]

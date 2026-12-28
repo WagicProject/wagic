@@ -1,0 +1,29 @@
+#Not blocked: power + 2 to another creature, no damage to the player
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Farrel's Mantle
+inplay:Grizzly Bears
+manapool:{2}{W}
+[PLAYER2]
+inplay:Hill Giant
+[DO]
+Farrel's Mantle
+Grizzly Bears
+next
+next
+Grizzly Bears
+next
+next
+choice 0
+Hill Giant
+next
+next
+[ASSERT]
+SECONDMAIN
+[PLAYER1]
+inplay:Grizzly Bears,Farrel's Mantle
+[PLAYER2]
+graveyard:Hill Giant
+life:20
+[END]

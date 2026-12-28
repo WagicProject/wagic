@@ -1,0 +1,29 @@
+#Auriok Replica, the source chosen is Lightning Bolt on the stack: the Bolt does nothing, the Shock after it deals 2
+[INIT]
+firstmain
+[PLAYER1]
+hand:Lightning Bolt,Shock
+manapool:{R}{R}
+[PLAYER2]
+inplay:Auriok Replica
+manapool:{W}
+[DO]
+Lightning Bolt
+p2
+no
+yes
+Auriok Replica
+Lightning Bolt
+endinterruption
+Shock
+p2
+no
+no
+[ASSERT]
+firstmain
+[PLAYER1]
+graveyard:Lightning Bolt,Shock
+[PLAYER2]
+graveyard:Auriok Replica
+life:18
+[END]

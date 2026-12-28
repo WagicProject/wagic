@@ -1,0 +1,21 @@
+#Same name of the opponent goes too, mine stays
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Deputy of Detention
+inplay:Balduvian Bears
+manapool:{1}{W}{U}
+[PLAYER2]
+inplay:752,2217,Craw Wurm
+[DO]
+Deputy of Detention
+choice 0
+752
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:Balduvian Bears,Deputy of Detention
+[PLAYER2]
+inplay:Craw Wurm
+exile:752,2217
+[END]

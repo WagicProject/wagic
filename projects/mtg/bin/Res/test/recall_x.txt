@@ -1,0 +1,25 @@
+#Discard X cards, get X back; {X}{X} in the cost
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:Recall,Forest,Swamp
+graveyard:Grizzly Bears,Balduvian Bears
+manapool:{4}{U}
+[PLAYER2]
+[DO]
+Recall
+choice 4
+Forest
+Swamp
+choice 0
+Grizzly Bears
+choice 0
+Balduvian Bears
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+hand:Grizzly Bears,Balduvian Bears
+graveyard:Forest,Swamp
+exile:Recall
+[PLAYER2]
+[END]

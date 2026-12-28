@@ -1,0 +1,20 @@
+#Oona, Queen of the Fae: X=2, green: both green cards are exiled and each makes a Faerie Rogue
+[INIT]
+firstmain
+[PLAYER1]
+inplay:244668
+manapool:{2}{U}
+[PLAYER2]
+library:Island,Naturalize,Grizzly Bears
+[DO]
+244668
+choice 1
+choice 0
+[ASSERT]
+firstmain
+[PLAYER1]
+inplay:244668,-244668,-244668
+[PLAYER2]
+library:Island
+exile:Naturalize,Grizzly Bears
+[END]

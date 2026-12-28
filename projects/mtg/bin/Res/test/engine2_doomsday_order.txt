@@ -1,0 +1,42 @@
+#Doomsday: the library pile is closed after the choice (as the click on Shock does): the five cards keep their order, the last ones chosen are drawn first
+[INIT]
+firstmain
+[PLAYER1]
+hand:Doomsday
+library:Air Elemental,Hill Giant,Grizzly Bears,Shock,Terminate,Holy Strength,Pacifism,Opt
+manapool:{B}{B}{B}
+life:20
+[PLAYER2]
+library:Akki Ember-Keeper,Wary Watchdog,Whispering Snitch
+[DO]
+Doomsday
+no
+no
+choice 0
+Air Elemental
+Hill Giant
+Grizzly Bears
+Shock
+Terminate
+no
+no
+Shock
+Shock
+eot
+eot
+eot
+eot
+goto firstmain
+show
+[ASSERT]
+firstmain
+[PLAYER1]
+life:10
+hand:Terminate,Shock
+graveyard:Doomsday
+library:Air Elemental,Hill Giant,Grizzly Bears
+exile:Holy Strength,Pacifism,Opt
+[PLAYER2]
+hand:Whispering Snitch,Wary Watchdog
+library:Akki Ember-Keeper
+[END]

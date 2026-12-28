@@ -11,6 +11,10 @@ life:20
 Mox Emerald
 Ornithopter
 Hunting Pack
+#Totem Speaker: "you may gain 3 life", once for each Beast
+choice 0
+choice 0
+choice 0
 [ASSERT]
 FIRSTMAIN
 [PLAYER1]

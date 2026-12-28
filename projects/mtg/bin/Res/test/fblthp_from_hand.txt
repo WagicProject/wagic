@@ -1,0 +1,18 @@
+#From the hand: one card
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:460977
+library:Forest,Swamp,Island
+manapool:{1}{U}
+[PLAYER2]
+[DO]
+460977
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+inplay:460977
+library:Forest,Swamp
+hand:Island
+[PLAYER2]
+[END]
