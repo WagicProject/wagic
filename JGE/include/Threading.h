@@ -488,7 +488,7 @@ namespace boost
 
     public:
 
-        thread()
+        thread() : mpThread(NULL)
         {
         }
 
@@ -506,7 +506,10 @@ namespace boost
 
         void join()
         {
-          mpThread->terminate();
+          //stopping a thread half way (terminate) is what "terminate called without an active exception" was, now and then, at
+          //the end of the program. Only one that does not come back, waiting for the network, is still stopped that way
+          if (mpThread && !mpThread->wait(5000))
+              mpThread->terminate();
         }
 
     private:
