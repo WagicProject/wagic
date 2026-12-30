@@ -80,6 +80,11 @@ bool Damage::canBePrevented()
     return true;
 }
 
+MTGCardInstance * Damage::card() const
+{
+    return source && source->model ? source : NULL; //an effect of the rules has no card
+}
+
 int Damage::resolve()
 {
     if (damage < 0)

@@ -41,6 +41,7 @@ public:
     ~GuiHand();
     void Update(float dt);
     bool isInHand(CardView*);
+    virtual bool covers(const Pos *) const { return false; }
 
     friend struct HandLimitor;
 };
@@ -64,6 +65,8 @@ protected:
     } HandState;
     HandState state;
     Pos backpos;
+    float mPanelLength;
+    void renderBack();
 
 public:
     GuiHandSelf(GameObserver* observer, MTGHand* hand);
@@ -81,6 +84,8 @@ public:
     {
         return state;
     }
+
+    bool covers(const Pos * object) const; //is it under the open hand?
 
     HandLimitor* limitor;
 };

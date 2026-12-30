@@ -15,6 +15,7 @@ The Action Stack contains all information for Game Events that can be interrupte
 #include "Translate.h"
 #include "WResourceManager.h"
 #include "ModRules.h"
+#include "PanelLook.h"
 #include "AllAbilities.h"
 #include "CardSelector.h"
 #include <typeinfo>
@@ -29,7 +30,31 @@ namespace
     std::string kNoToAllString(": No To All");
     static const float kIconVerticalOffset = 24;
 
+    //the panel with the question: beside the large card, and left of the open hand
+    const float kPanelX = 176, kLeftPanelX = 24;
+    const float kRowHeight = 40;
+    const float kUnaskedTime = 3;
+
+    //A text on one line, or on two if it is too long
+    void writeAction(const string& text, float x, float middle, float width)
+    {
+        WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
+        font->SetScale(DEFAULT_MAIN_FONT_SCALE);
+        if (font->GetStringWidth(text.c_str()) <= width * 1.15f)
+        {
+            PanelLook::write(text, x, middle - 7, DEFAULT_MAIN_FONT_SCALE, PanelLook::white(), JGETEXT_LEFT, width);
+            return;
+        }
+        size_t cut = string::npos;
+        for (size_t at = text.find(' '); at != string::npos && (cut == string::npos || font->GetStringWidth(text.substr(0, at).c_str()) <= width); at = text.find(' ', at + 1))
+            cut = at;
+        PanelLook::write(text.substr(0, cut), x, middle - 14, DEFAULT_MAIN_FONT_SCALE, PanelLook::white(), JGETEXT_LEFT, width);
+        if (cut != string::npos)
+            PanelLook::write(text.substr(cut + 1), x, middle, DEFAULT_MAIN_FONT_SCALE, PanelLook::white(), JGETEXT_LEFT, width);
+    }
 }
+
+const float ActionStack::kPanelWidth = 217;
 
 /*
 NextGamePhase requested by user
@@ -94,7 +119,7 @@ float Interruptible::GetVerticalTextOffset() const
 }
 
 void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string alt1, string alt2, string action,
-    bool bigQuad, int aType, vector<JQuadPtr> mytargetsQuad)
+    int aType, vector<JQuadPtr> mytargetsQuad)
 {
     WFont * mFont = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
     mFont->SetColor(ARGB(255,255,255,255));
@@ -108,7 +133,7 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
             mFont->DrawString("You play ", x + 35, y-15 + GetVerticalTextOffset(), JGETEXT_LEFT);
         else if(source->controller()->isAI() && source->controller()->opponent()->isHuman() && !alt2.size() && _(action).c_str() == source->name)
             mFont->DrawString("Opponent plays ", x + 35, y-15 + GetVerticalTextOffset(), JGETEXT_LEFT);*/
-        mFont->DrawString(_(action).c_str(), x + 35, y + GetVerticalTextOffset(), JGETEXT_LEFT);
+        writeAction(_(action), x + 35, y + mHeight / 2, ActionStack::kPanelWidth - 52);
     }
     else
     {
@@ -140,13 +165,13 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
             mFont->DrawString(">", x + 32, y + GetVerticalTextOffset(), JGETEXT_LEFT);
             if(count > 1)
             {
-                mFont->DrawString(_(aa.str()).c_str(), x + 75 + xnadj, y + GetVerticalTextOffset(), JGETEXT_LEFT);
+                writeAction(_(aa.str()), x + 75 + xnadj, y + mHeight / 2, ActionStack::kPanelWidth - 92 - xnadj);
             }
             else
-                mFont->DrawString(_(action).c_str(), x + 75 + xnadj, y + GetVerticalTextOffset(), JGETEXT_LEFT);
+                writeAction(_(action), x + 75 + xnadj, y + mHeight / 2, ActionStack::kPanelWidth - 92 - xnadj);
         }
         else
-            mFont->DrawString(_(action).c_str(), x + 35, y + GetVerticalTextOffset(), JGETEXT_LEFT);
+            writeAction(_(action), x + 35, y + mHeight / 2, ActionStack::kPanelWidth - 52);
 
     }
 
@@ -161,7 +186,7 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
         if (fakeborder.get())
         {
             fakeborder->SetColor(ARGB(255,15,15,15));
-            renderer->RenderQuad(fakeborder.get(), x + (quad->mWidth * scale / 2), y + (quad->mHeight * scale / 2), 0, (29 * actZ + 1) / 16, 42 * actZ / 16);
+            renderer->RenderQuad(fakeborder.get(), x + (quad->mWidth * scale / 2), y + (quad->mHeight * scale / 2), 0, (quad->mWidth * scale + 2) / fakeborder->mWidth, (mHeight + 2) / fakeborder->mHeight);
         }
         
         renderer->RenderQuad(quad.get(), x + (quad->mWidth * scale / 2), y + (quad->mHeight * scale / 2), 0, scale, scale);
@@ -169,25 +194,6 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
     else if (alt1.size())
     {
         mFont->DrawString(_(alt1).c_str(), x, y + GetVerticalTextOffset());
-    }
-
-    if (bigQuad)
-    {
-        /*Pos pos = Pos(CardGui::BigWidth / 2, CardGui::BigHeight / 2 - 10, 1.0, 0.0, 220);
-        CardGui::DrawCard(source, pos, observer->getCardSelector()->GetDrawMode());*/
-        if(observer->gameType() == GAME_TYPE_MOMIR && aType == MTGAbility::FORCED_TOKEN_CREATOR)
-        {
-            Pos pos = Pos(CardGui::BigWidth / 2, CardGui::BigHeight / 2 - 10, 0.80f, 0.0, 220);
-            pos.actY = 142;//adjust y a little bit
-            CardGui::DrawCard(source, pos, observer->getCardSelector()->GetDrawMode());
-        }
-        else if (observer->gameType() != GAME_TYPE_MOMIR)
-        {
-            Pos pos = Pos(CardGui::BigWidth / 2, CardGui::BigHeight / 2 - 10, 0.80f, 0.0, 220);
-            pos.actY = 142;//adjust y a little bit
-            CardGui::DrawCard(source, pos, observer->getCardSelector()->GetDrawMode());
-        }
-
     }
 
     if(mytargetsQuad.size() && !hiddenview)
@@ -209,7 +215,7 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
                 if (fakeborder.get())
                 {
                     fakeborder->SetColor(ARGB(255,15,15,15));
-                    renderer->RenderQuad(fakeborder.get(), x + 55 + xadj, y + ((mHeight - multiQ->mHeight) / 2) + multiQ->mHotSpotY, 0, (29 * actZ + 1) / 16, 42 * actZ / 16);
+                    renderer->RenderQuad(fakeborder.get(), x + 55 + xadj, y + ((mHeight - multiQ->mHeight) / 2) + multiQ->mHotSpotY, 0, (multiQ->mWidth * scale + 2) / fakeborder->mWidth, (mHeight + 2) / fakeborder->mHeight);
                 }
                 renderer->RenderQuad(multiQ.get(), x + 55 + xadj, y + ((mHeight - multiQ->mHeight) / 2) + multiQ->mHotSpotY, 0, scale, scale);
                 multiQ->SetHotSpot(backupX, backupY);
@@ -237,6 +243,11 @@ void Interruptible::Render(MTGCardInstance * source, JQuad * targetQuad, string 
 }
 
 /* Ability */
+MTGCardInstance * StackAbility::card() const
+{
+    return ability->source && ability->source->model ? ability->source : NULL; //an effect of the rules has no card
+}
+
 int StackAbility::resolve()
 {
     if (amount && ability->source && dynamic_cast<TriggeredAbility *>(ability))
@@ -342,9 +353,9 @@ void StackAbility::Render()
         force = MTGAbility::HIDDENVIEW;
 
     if(observer->gameType() == GAME_TYPE_MOMIR)
-        Interruptible::Render(source, quad.get(), alt1, alt2, action, true, ability->aType, mytargetQuads);
+        Interruptible::Render(source, quad.get(), alt1, alt2, action, ability->aType, mytargetQuads);
     else
-        Interruptible::Render(source, quad.get(), alt1, alt2, action, false, force, mytargetQuads);
+        Interruptible::Render(source, quad.get(), alt1, alt2, action, force, mytargetQuads);
 }
 StackAbility::StackAbility(GameObserver* observer, int id, MTGAbility * _ability) :
 Interruptible(observer, id), ability(_ability)
@@ -604,7 +615,7 @@ void Spell::Render()
             alt2 = ((MTGCardInstance *) target)->name;
         }
     }
-    Interruptible::Render(source, quad.get(), alt1, alt2, action, true);
+    Interruptible::Render(source, quad.get(), alt1, alt2, action);
 }
 
 ostream& Spell::toString(ostream& out) const
@@ -926,7 +937,7 @@ Interruptible * ActionStack::getAt(int id)
 }
 
 ActionStack::ActionStack(GameObserver* game)
-    : GuiLayer(game), currentTutorial(0)
+    : GuiLayer(game), currentTutorial(0), mUnasked(0), mUnaskedTime(0), mPanelX(kPanelX), mPanelY(2), mFirstRow(0), mIsOpen(false)
 {
     for (int i = 0; i < 2; i++)
         interruptDecision[i] = NOT_DECIDED;
@@ -938,14 +949,6 @@ ActionStack::ActionStack(GameObserver* game)
     lastActionController = NULL;
     abilitiesInPhase = 0;
 
-    if(!observer->getResourceManager()) return;
-    for (int i = 0; i < 8; ++i)
-    {
-        std::ostringstream stream;
-        stream << "iconspsp" << i;
-        pspIcons[i] = observer->getResourceManager()->RetrieveQuad("iconspsp.png", (float) i * 32, 0, 32, 32, stream.str(), RETRIEVE_MANAGE);
-        pspIcons[i]->SetHotSpot(16, 16);
-    }
 }
 
 namespace
@@ -1182,6 +1185,7 @@ int ActionStack::receiveEventPlus(WEvent * event)
 
 void ActionStack::Update(float dt)
 {
+    mUnaskedTime -= dt;
     //This is a hack to avoid updating the stack while tuto messages are being shown
     //Ideally, the tuto messages should be moved to a layer above this one
     //No need for Tuto when no human in game
@@ -1243,6 +1247,7 @@ void ActionStack::Update(float dt)
             MTGCardInstance * card = currentSpell->source;
             if(card && card->has(Constants::SPLITSECOND))
             {
+                showUnasked(card);
                 resolve();
             }
             else
@@ -1369,6 +1374,12 @@ JButton ActionStack::handleInterruptRequest( JButton inputKey, int& x, int& y )
 }
 
 
+bool ActionStack::isOnOwnHand()
+{
+    CardView * chosen = dynamic_cast<CardView *>(selector()->chosen());
+    return gModRules.game.canInterrupt() && chosen && askIfWishesToInterrupt && chosen->getCard()->currentZone == askIfWishesToInterrupt->game->hand;
+}
+
 bool ActionStack::CheckUserInput(JButton inputKey)
 {
     JButton key = inputKey;
@@ -1383,7 +1394,7 @@ bool ActionStack::CheckUserInput(JButton inputKey)
                 key = handleInterruptRequest(inputKey, x, y);
             }
             
-            if (JGE_BTN_SEC == key && gModRules.game.canInterrupt())
+            if ((JGE_BTN_SEC == key && gModRules.game.canInterrupt()) || (JGE_BTN_OK == inputKey && isOnOwnHand()))
             {
                 setIsInterrupting(askIfWishesToInterrupt);
                 return true;
@@ -1398,12 +1409,18 @@ bool ActionStack::CheckUserInput(JButton inputKey)
                 cancelInterruptOffer(DONT_INTERRUPT_ALL);
                 return true;
             }
+            observer->mLayers->look(key); //everything else is for reading
             return true;
         }
         else if (observer->isInterrupting)
         {
             if (JGE_BTN_SEC == key)
             {
+                if (!observer->mExtraPayment && observer->getCurrentTargetChooser())
+                {
+                    observer->cancelCurrentAction(); //one step back: the card is not chosen any more, the answer goes on
+                    return true;
+                }
                 if(observer->mExtraPayment)
                 {
                     observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
@@ -1423,7 +1440,7 @@ bool ActionStack::CheckUserInput(JButton inputKey)
             {
                 if (mObjects[mCurr])
                 {
-                    int n = getPreviousIndex(((Interruptible *) mObjects[mCurr]), 0, 0, 1);
+                    int n = getNextIndex(((Interruptible *) mObjects[mCurr]), 0, 0, 1); //the newest is at the top
                     if (n != -1 && n != mCurr && mObjects[mCurr]->Leaving(JGE_BTN_UP))
                     {
                         mCurr = n;
@@ -1437,7 +1454,7 @@ bool ActionStack::CheckUserInput(JButton inputKey)
             {
                 if( mObjects[mCurr])
                 {
-                    int n = getNextIndex(((Interruptible *) mObjects[mCurr]), 0, 0, 1);
+                    int n = getPreviousIndex(((Interruptible *) mObjects[mCurr]), 0, 0, 1);
                     if (n!= -1 && n != mCurr && mObjects[mCurr]->Leaving(JGE_BTN_DOWN))
                     {
                         mCurr = n;
@@ -1482,6 +1499,7 @@ int ActionStack::garbageCollect()
                 manaObjects.erase(iter);
             }
             iter = mObjects.erase(iter);
+            observer->getCardSelector()->Remove(current);
             SAFE_DELETE(current);
         }
         else
@@ -1569,6 +1587,177 @@ void ActionStack::Fizzle(Interruptible * action, MTGCardInstance * fizzler, Fizz
     action->state = RESOLVED_NOK;
 }
 
+CardSelector * ActionStack::selector()
+{
+    return static_cast<CardSelector *>(observer->getCardSelector());
+}
+
+//Is the question for the player at this screen?
+bool ActionStack::isAskedHere()
+{
+    return askIfWishesToInterrupt && askIfWishesToInterrupt->displayStack();
+}
+
+//What can be read while somebody is asked about it, the newest last
+void ActionStack::listWaiting(vector<PlayGuiObject*>& waiting)
+{
+    waiting.clear();
+    if (getCurrentTutorial() || mode != ACTIONSTACK_STANDARD || !askIfWishesToInterrupt || !askIfWishesToInterrupt->displayStack())
+        return;
+    for (size_t i = 0; i < mObjects.size(); ++i)
+    {
+        Interruptible * current = (Interruptible *) mObjects[i];
+        if (current && current->state == NOT_RESOLVED && current->card())
+            waiting.push_back(current);
+    }
+}
+
+//The list is only open while the cursor is on it: the cards under it have to be seen too
+void ActionStack::arrange()
+{
+    if (mode != ACTIONSTACK_STANDARD || !askIfWishesToInterrupt)
+        return;
+    mPanelX = selector()->showsAtRight() ? kLeftPanelX : kPanelX;
+    mPanelY = 2;
+    mRows.clear();
+    mIsOpen = selector()->isOnStack();
+    int chosen = 0;
+    bool readable = false;
+    for (size_t i = mObjects.size(); i-- > 0;)
+    {
+        Interruptible * current = (Interruptible *) mObjects[i];
+        if (!current || current->state != NOT_RESOLVED)
+            continue;
+        if (current == selector()->chosen())
+            chosen = mRows.size();
+        readable = readable || current->card();
+        mRows.push_back(current);
+    }
+    if (!readable)
+        mIsOpen = true; //nothing to go to
+    mFirstRow = std::max(0, std::min(chosen - kMostRows / 2, (int) mRows.size() - kMostRows));
+    for (size_t i = 0; i < mRows.size(); ++i)
+    {
+        mRows[i]->x = mPanelX + kPanelWidth / 2;
+        mRows[i]->y = mIsOpen ? rowY(i) + kRowHeight / 2 : mPanelY + 12;
+        mRows[i]->alpha = mIsOpen || !i ? 255.0f : 0.0f;
+        mRows[i]->UpdateNow();
+    }
+}
+
+float ActionStack::rowY(int row) const
+{
+    return mPanelY + (mPanelY > 20 ? 21 : 38) + (row - mFirstRow) * kRowHeight;
+}
+
+float ActionStack::panelRight()
+{
+    return isAskedHere() && mode == ACTIONSTACK_STANDARD && !getCurrentTutorial() ? mPanelX + kPanelWidth : 0;
+}
+
+void ActionStack::readOn()
+{
+    timer = -1;
+}
+
+void ActionStack::showUnasked(MTGCardInstance * card)
+{
+    if (!card || card->controller() == observer->mLayers->getRenderedPlayer())
+        return;
+    mUnasked = card->getMTGId();
+    mUnaskedTime = kUnaskedTime;
+}
+
+void ActionStack::renderUnasked()
+{
+    MTGCard * card = mUnaskedTime > 0 ? MTGCollection()->getCardById(mUnasked) : NULL;
+    if (!card)
+        return;
+    const bool atRight = selector()->showsCard() && !selector()->showsAtRight();
+    const Pos pos(atRight ? observer->mLayers->RightBoundary() - CardGui::BigWidth / 2 : CardGui::BigWidth / 2, 141, 0.8f, 0, 220 * std::min(1.0f, mUnaskedTime / 0.3f));
+    CardGui::DrawCard(card, pos, selector()->GetDrawMode());
+}
+
+//What the buttons do. On a card of the player's hand Cross means that card, and not "no"
+void ActionStack::renderChoices(float y, bool withCard)
+{
+    const string respond = _(kInterruptString), pass = _(kNoString), passAll = _(kNoToAllString);
+    const bool all = mRows.size() > 1;
+    WFont * font = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
+    font->SetScale(DEFAULT_MAIN_FONT_SCALE);
+    font->SetColor(PanelLook::white());
+    const float iconWidth = 10, gap = 10;
+    float wide = 3 * (iconWidth + gap) + font->GetStringWidth(respond.c_str()) + font->GetStringWidth(pass.c_str())
+        + (all ? font->GetStringWidth(passAll.c_str()) : 0) + (withCard ? 16 : 0);
+    if (wide > kPanelWidth - 10)
+        font->SetScale(DEFAULT_MAIN_FONT_SCALE * (kPanelWidth - 10 - 3 * iconWidth - 16) / (wide - 3 * iconWidth));
+
+    float x = mPanelX + 13;
+    interruptBtnXOffset = static_cast<int>(x - 10);
+    if (gModRules.game.canInterrupt())
+    {
+        ButtonHints::draw(JGE_BTN_SEC, x, y + 6, kGamepadIconSize);
+        if (withCard)
+            ButtonHints::draw(JGE_BTN_OK, x += 16, y + 6, kGamepadIconSize);
+        x += iconWidth;
+        font->DrawString(respond, x, y);
+        x += font->GetStringWidth(respond.c_str()) + gap;
+    }
+    noBtnXOffset = static_cast<int>(x - 8);
+    ButtonHints::draw(withCard ? (options[Options::REVERSETRIGGERS].number ? JGE_BTN_NEXT : JGE_BTN_PREV) : JGE_BTN_OK, x + (withCard ? 3 : 0), y + 6, kGamepadIconSize);
+    x += iconWidth + (withCard ? 5 : 0);
+    font->DrawString(pass, x, y);
+    x += font->GetStringWidth(pass.c_str()) + gap;
+    noToAllBtnXOffset = static_cast<int>(x - 8);
+    if (all)
+    {
+        ButtonHints::draw(JGE_BTN_PRI, x, y + 6, kGamepadIconSize);
+        x += iconWidth;
+        font->DrawString(passAll, x, y);
+        x += font->GetStringWidth(passAll.c_str()) + gap;
+    }
+    interruptDialogWidth = static_cast<int>(x);
+    font->SetScale(DEFAULT_MAIN_FONT_SCALE);
+}
+
+//The panel with the first line: what it is about, and at the right a button
+void ActionStack::renderPanel(const string& title, JButton button, const string& hint, float height)
+{
+    SimpleMenu::RenderPanel(mPanelX, mPanelY, kPanelWidth, height);
+    WFont * font = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
+    font->SetScale(0.9f);
+    const float hintWidth = font->GetStringWidth(hint.c_str());
+    PanelLook::write(title, mPanelX + 8, mPanelY + 4, DEFAULT_MAIN_FONT_SCALE, PanelLook::gold(), JGETEXT_LEFT, kPanelWidth - hintWidth - 34);
+    ButtonHints::draw(button, mPanelX + kPanelWidth - 15 - hintWidth, mPanelY + 10, 0.4f);
+    PanelLook::write(hint, mPanelX + kPanelWidth - 6, mPanelY + 5, 0.9f, PanelLook::grey(), JGETEXT_RIGHT);
+}
+
+void ActionStack::renderRows(Interruptible * chosen)
+{
+    const int last = std::min((int) mRows.size(), mFirstRow + kMostRows);
+    for (int i = mFirstRow; i < last; ++i)
+    {
+        Interruptible * current = mRows[i];
+        const float y = rowY(i);
+        if (current == chosen && mRows.size() > 1)
+            SimpleMenu::RenderHighlight(mPanelX + 2, y, kPanelWidth - 4, kRowHeight - 1);
+        const float x = current->x, middle = current->y;
+        current->x = mPanelX + 8;
+        current->y = y + 1;
+        current->mHeight = kRowHeight - 3;
+        current->Render();
+        current->x = x;
+        current->y = middle;
+    }
+    if ((int) mRows.size() > kMostRows)
+    {
+        const float height = kMostRows * kRowHeight - 2, part = height * kMostRows / mRows.size();
+        JRenderer * renderer = JRenderer::GetInstance();
+        renderer->FillRect(mPanelX + kPanelWidth - 5, rowY(mFirstRow), 2, height, SCREEN_COLOR(255, 70, 64, 50));
+        renderer->FillRect(mPanelX + kPanelWidth - 5, rowY(mFirstRow) + height * mFirstRow / mRows.size(), 2, part, SCREEN_COLOR(255, 214, 178, 96));
+    }
+}
+
 void ActionStack::Render()
 {
     //This is a hack to avoid rendering the stack above the tuto messages
@@ -1576,169 +1765,60 @@ void ActionStack::Render()
     if (getCurrentTutorial())
         return;
 
-    static const float kSpacer = 8;
-    static const float x0 = 250;
-    static const float y0 = 0;
-    float width = 200;
-    float height = 25;
-    float currenty = y0 + 5;
-
+    const string view = selector()->GetDrawMode() == DrawMode::kText ? _("Picture") : _("Text");
     if (mode == ACTIONSTACK_STANDARD)
     {
+        renderUnasked();
         if (!askIfWishesToInterrupt || !askIfWishesToInterrupt->displayStack())
             return;
-        /*observer->mExtraPayment = NULL*/;//end any payment request from extra cost as we open the stack to display items.
-        if(observer->mExtraPayment)
+        if (observer->mExtraPayment)
         {
-        observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
-        observer->mExtraPayment->forget();
-        observer->mExtraPayment = NULL;
+            observer->mExtraPayment->action->CheckUserInput(JGE_BTN_SEC);
+            observer->mExtraPayment->forget();
+            observer->mExtraPayment = NULL;
         }
-        for (size_t i = 0; i < mObjects.size(); i++)
-        {
-            Interruptible * current = (Interruptible *) mObjects[i];
-            if (current->state == NOT_RESOLVED)
-                height += current->mHeight;
-        }
+        for (size_t i = 0; i < mRows.size(); ++i)
+            if (!has(mRows[i]) || mRows[i]->state != NOT_RESOLVED)
+                return; //arranged again in the next update
+        Interruptible * newest = NULL;
+        for (size_t i = mRows.size(); i-- > 0;)
+            if (mRows[i]->card())
+                newest = mRows[i];
 
-        WFont * mFont = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
-        mFont->SetBase(0);
-        mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
-        mFont->SetColor(ARGB(255,255,255,255));
-        JRenderer * renderer = JRenderer::GetInstance();
-
-        //stack shadow
-        //renderer->FillRoundRect(x0 - 7, y0+2, width + 17, height + 2, 9.0f, ARGB(128,0,0,0));
-        //stack fill
-        renderer->FillRect(x0 - 7, y0+2, width + 17, height + 14, ARGB(225,5,5,5));
-        //top stack fill
-        renderer->FillRect(x0 - 6, y0+37, width + 15, 40.5f, ARGB(20,135,206,235));
-        //stack highlight
-        renderer->FillRect(x0 - 6, y0+3, width + 15, 31.f, ARGB(255,89,89,89));
-        //another border
-        renderer->DrawRect(x0 - 6, y0+34.5f, width + 15, height - 19.5f, ARGB(255,89,89,89));
-        //stack border
-        renderer->DrawRect(x0 - 7, y0+2, width + 17, height + 14, ARGB(255,240,240,240));
-        
-        std::ostringstream stream;
-        // WALDORF - changed "interrupt ?" to "Interrupt?". Don't display count down
-        // seconds if the user disables auto progressing interrupts by setting the seconds
-        // value to zero in Options.
-
-        // Mootpoint 01/12/2011: draw the interrupt text first, at the top.  Offset the rest of the 
-        // unresolved stack effects down so that they don't collide with the interrupt text.
-        if (options[Options::INTERRUPT_SECONDS].number == 0)
-            stream << _(kInterruptMessageString);
-        else
-            stream << _(kInterruptMessageString) << " " << static_cast<int>(timer);
-
-        mFont->DrawString(stream.str(), x0 + 5, currenty - 2);
-
-//        static const float kIconVerticalOffset = 24;
-        static const float kIconHorizontalOffset = 10;
-        static const float kBeforeIconSpace = 12;
-  
-        //Render "interrupt?" text + possible actions
-        {
-            float currentx = x0 + 10;
-            interruptBtnXOffset = static_cast<int>(currentx);
-            
-            if (gModRules.game.canInterrupt())
-            {
-                ButtonHints::draw(JGE_BTN_SEC, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
-                currentx+= kIconHorizontalOffset;
-                mFont->DrawString(_(kInterruptString), currentx, kIconVerticalOffset - 8);
-                currentx+= mFont->GetStringWidth(_(kInterruptString).c_str()) + kBeforeIconSpace;
-            }
-
-            noBtnXOffset = static_cast<int>(currentx);
-            
-            ButtonHints::draw(JGE_BTN_OK, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
-            currentx+= kIconHorizontalOffset;
-            mFont->DrawString(_(kNoString), currentx, kIconVerticalOffset - 8);
-            currentx+= mFont->GetStringWidth(_(kNoString).c_str()) + kBeforeIconSpace;
-
-            noToAllBtnXOffset = static_cast<int>(currentx);
-            if (mObjects.size() > 1)
-            {
-                ButtonHints::draw(JGE_BTN_PRI, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
-                currentx+= kIconHorizontalOffset;
-                mFont->DrawString(_(kNoToAllString), currentx, kIconVerticalOffset - 8);
-                currentx+= mFont->GetStringWidth(_(kNoToAllString).c_str()) + kBeforeIconSpace;
-            }
-            
-            interruptDialogWidth = static_cast<int>(currentx);
-        }
-
-        currenty += kIconVerticalOffset + kSpacer;
-
-        float totalmHeight = 0.f;
-        for (size_t i = 0; i < mObjects.size(); i++)
-        {
-            Interruptible * current = (Interruptible *) mObjects[i];
-            if (current && current->state == NOT_RESOLVED)
-                totalmHeight += current->mHeight;
-        }
-        int sC = 0;//stack Count
-        for (size_t i = 0; i < mObjects.size(); i++)
-        {
-            Interruptible * current = (Interruptible *) mObjects[i];
-            if (current && current->state == NOT_RESOLVED)
-            {
-                /*
-                current->x = x0;
-                current->y = currenty;
-                current->Render();
-
-                currenty += current->mHeight;*/
-                sC+=1;
-                float cH = current->mHeight*sC;
-                current->x = x0;
-                current->y = (5+kIconVerticalOffset + kSpacer) + (totalmHeight - cH);
-                //render the stack object
-                current->Render();
-
-                currenty += current->mHeight;
-            }
-        }
+        const float rows = mIsOpen ? std::min((int) mRows.size(), (int) kMostRows) * kRowHeight + 2 : 0;
+        std::ostringstream title;
+        title << _(kInterruptMessageString);
+        if (options[Options::INTERRUPT_SECONDS].number != 0 && timer >= 0)
+            title << " " << static_cast<int>(timer);
+        if (!mIsOpen && newest)
+            title << "  " << _(newest->card()->getName());
+        renderPanel(title.str(), JGE_BTN_CANCEL, view, 37 + rows);
+        renderChoices(mPanelY + 20, isOnOwnHand());
+        if (mIsOpen)
+            renderRows(static_cast<Interruptible *>(dynamic_cast<Interruptible *>(selector()->chosen())));
     }
     else if (mode == ACTIONSTACK_TARGET && modal)
     {
-        for (size_t i = 0; i < mObjects.size(); i++)
+        mPanelX = kPanelX;
+        mPanelY = 22; //one line for the title
+        mRows.clear();
+        int chosen = 0;
+        for (size_t i = mObjects.size(); i-- > 0;)
         {
             Interruptible * current = (Interruptible *) mObjects[i];
-            if (current->display)
-                height += current->mHeight;
+            if (!current || !current->display)
+                continue;
+            if ((int) i == mCurr)
+                chosen = mRows.size();
+            mRows.push_back(current);
         }
-
-        WFont * mFont = observer->getResourceManager()->GetWFont(Fonts::MAIN_FONT);
-        mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
-        mFont->SetColor(ARGB(255,255,255,255));
-
-        JRenderer * renderer = JRenderer::GetInstance();
-        renderer->FillRect(x0, y0, width, height, ARGB(200,0,0,0));
-        renderer->DrawRect(x0 - 1, y0 - 1, width + 2, height + 2, ARGB(255,255,255,255));
-
-        for (size_t i = 0; i < mObjects.size(); i++)
-        {
-            Interruptible * current = (Interruptible *) mObjects[i];
-            if (mObjects[i] != NULL && current->display)
-            {
-                ((Interruptible *) mObjects[i])->x = x0 + 5;
-                if (i != mObjects.size() - 1)
-                {
-                    ((Interruptible *) mObjects[i])->y = currenty;
-                    currenty += ((Interruptible *) mObjects[i])->mHeight;
-                }
-                else
-                {
-                    ((Interruptible *) mObjects[i])->y = currenty + 40;
-                    currenty += ((Interruptible *) mObjects[i])->mHeight + 40;
-                }
-                current->mHasFocus = false;//fix stack display
-                mObjects[i]->Render();
-            }
-        }
+        if (mRows.empty())
+            return;
+        mFirstRow = std::max(0, std::min(chosen - kMostRows / 2, (int) mRows.size() - kMostRows));
+        renderPanel(_("Choose the target"), JGE_BTN_CANCEL, _("Hide"), 23 + std::min((int) mRows.size(), (int) kMostRows) * kRowHeight);
+        renderRows(mRows[chosen]);
+        if (MTGCardInstance * card = mRows[chosen]->state == NOT_RESOLVED ? mRows[chosen]->card() : NULL)
+            CardGui::DrawCard(card, Pos(CardGui::BigWidth / 2, 141, 0.8f, 0, 220), selector()->GetDrawMode());
     }
 }
 

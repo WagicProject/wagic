@@ -84,6 +84,7 @@ public:
     GuiPlay(DuelLayers*);
     ~GuiPlay();
     virtual void Render();
+    void renderAttackArrows();
     void Replace();
     void Update(float dt);
     virtual int receiveEventPlus(WEvent * e);

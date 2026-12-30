@@ -188,6 +188,16 @@ GuiAvatar* GuiAvatars::GetSelf()
     return self;
 }
 
+GuiGameZone* GuiAvatars::openPile()
+{
+    GuiGameZone * piles[] = { selfGraveyard, selfExile, selfCommandZone, selfSideboard, selfLibrary,
+        opponentGraveyard, opponentExile, opponentCommandZone, opponentHand, opponentLibrary };
+    for (size_t i = 0; i < sizeof(piles) / sizeof(*piles); ++i)
+        if (piles[i]->showCards)
+            return piles[i];
+    return NULL;
+}
+
 GuiAvatar* GuiAvatars::GetOpponent()
 {
     return opponent;

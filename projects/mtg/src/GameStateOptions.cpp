@@ -72,14 +72,17 @@ namespace
         { "Seconds to pause for an Interrupt", "How long the game waits for you to answer a spell." },
         { "Interrupt my spells", "Also lets you answer your own spells." },
         { "Interrupt opponent's end of turn", "Lets you play before your opponent's turn ends." },
+        { "Interrupt opponent's attack", "Before the attack. Auto: asks only when you can tap or hold back a creature." },
         { "Phase Skip Automation", "Passes the phases where you have nothing to do." },
         { "Automatic mana", "Taps your lands for you when you play a card." },
         { "Kicker Cost", "Pays the extra cost whenever you can, or asks you." },
         { "First Turn Player", "Who starts the duel." },
+        { "Seconds the selected card stays big", "How long the large card stays on screen." },
         { "Closed hand", "Shows a part of your hand when it is closed, or hides it." },
         { "Hand direction", "Your open hand in a column or in a row." },
         { "Mana display", "How your mana is drawn." },
         { "Reverse left and right triggers", "Swaps \001 and \002 in duels: your hand and the next phase." },
+        { "Stick moves a pointer", "In duels the stick moves a pointer, and the arrows go from card to card." },
         { "Damage effects", "The screen reacts when a player takes a lot of damage." },
         { "Display InGame extra information", "Shows more details in duels." },
         { "Theme", "The pictures of the whole game." },
@@ -147,6 +150,8 @@ void GameStateOptions::Start()
     list = NEW WGuiList("Duel");
     list->Add(NEW OptionInteger(Options::INTERRUPT_SECONDS, "Seconds to pause for an Interrupt", 20, 1));
     list->Add(NEW OptionInteger(Options::INTERRUPTMYSPELLS, "Interrupt my spells"));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::INTERRUPT_BEGINCOMBAT, "Interrupt opponent's attack", OptionAttackStop::NEVER),
+        OptionAttackStop::getInstance()));
     list->Add(NEW OptionInteger(Options::INTERRUPT_SECONDMAIN, "Interrupt opponent's end of turn"));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::ASPHASES, "Phase Skip Automation", Constants::ASKIP_FULL, 1,
         Constants::ASKIP_NONE, "", Constants::ASKIP_NONE)));
@@ -155,10 +160,14 @@ void GameStateOptions::Start()
         Constants::KICKER_ALWAYS, "", Constants::KICKER_ALWAYS)));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::FIRSTPLAYER, "First Turn Player", Constants::WHO_R, 1,
         Constants::WHO_P, "", Constants::WHO_P)));
+    list->Add(NEW OptionInteger(Options::PREVIEW_SECONDS, "Seconds the selected card stays big", 60, 5, 0, "Always"));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::CLOSEDHAND, "Closed hand", 1, 1, 0)));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::HANDDIRECTION, "Hand direction", 1, 1, 0)));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MANADISPLAY, "Mana display", 3, 1, 0)));
     list->Add(NEW OptionInteger(Options::REVERSETRIGGERS, "Reverse left and right triggers"));
+#ifdef PSP
+    addReversed(list, Options::NODUELPOINTER, "Stick moves a pointer");
+#endif
     addReversed(list, Options::DISABLEIMPACT, "Damage effects");
     list->Add(NEW OptionInteger(Options::OSD, "Display InGame extra information"));
     optionsTabs->Add(list);

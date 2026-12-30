@@ -2121,12 +2121,19 @@ int MTGAttackRule::receiveEvent(WEvent *e)
     return 0;
 }
 
+//The cursor of the player at this screen stays where it is when somebody else attacks: they may be reading a card
+static bool isMovingOwnCursor(MTGCardInstance * card)
+{
+    DuelLayers * layers = card->getObserver()->mLayers;
+    return layers && card->controller() == layers->getRenderedPlayer();
+}
+
 int MTGAttackRule::reactToClick(MTGCardInstance * card)
 {
     if (!isReactingToClick(card))
         return 0;
     //Graphically select the next card that can attack
-    if (!card->isAttacker())
+    if (!card->isAttacker() && isMovingOwnCursor(card))
     {
         game->getCardSelector()->PushLimitor();
         game->getCardSelector()->Limit(this, CardView::playZone);
@@ -2197,7 +2204,7 @@ int MTGPlaneswalkerAttackRule::reactToClick(MTGCardInstance * card)
     if (!isReactingToClick(card))
         return 0;
     //Graphically select the next card that can attack
-    if (!card->isAttacker())
+    if (!card->isAttacker() && isMovingOwnCursor(card))
     {
         game->getCardSelector()->PushLimitor();
         game->getCardSelector()->Limit(this, CardView::playZone);

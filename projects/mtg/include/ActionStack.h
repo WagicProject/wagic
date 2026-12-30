@@ -40,6 +40,7 @@ class Targetable;
 class DamageStack;
 class ManaCost;
 class TargetChooser;
+class CardSelector;
 
 class Interruptible: public PlayGuiObject, public Targetable
 {
@@ -77,7 +78,8 @@ public:
     }
     
     virtual const string getDisplayName() const;
-    void Render(MTGCardInstance * source, JQuad * targetQuad, string alt1, string alt2, string action, bool bigQuad = false, int aType = 0, vector<JQuadPtr> targetIcons = vector<JQuadPtr>());
+    virtual MTGCardInstance * card() const { return NULL; } //the card to read
+    void Render(MTGCardInstance * source, JQuad * targetQuad, string alt1, string alt2, string action, int aType = 0, vector<JQuadPtr> targetIcons = vector<JQuadPtr>());
     
     virtual int receiveEvent(WEvent *)
     {
@@ -120,6 +122,7 @@ public:
     int resolve();
     void Render();
     bool FullfilledAlternateCost(const int &costType);
+    MTGCardInstance * card() const { return source; }
     const string getDisplayName() const;
     virtual ostream& toString(ostream& out) const;
     MTGCardInstance * getNextCardTarget(MTGCardInstance * previous = 0);
@@ -138,6 +141,7 @@ public:
     MTGAbility * ability;
     int amount; //"that much" of a trigger: two lifelinkers hit together, and each trigger has its own
     int dealing; //the combat damage (GameObserver::dealing) it triggered on
+    MTGCardInstance * card() const;
     vector<Targetable *> targets; //each use has its own: the ability itself knows only the last ones (Goblin Bombardment, twice)
     int resolve();
     void Render();
@@ -208,7 +212,6 @@ public:
     } FizzleMode;
 
 protected:
-    JQuadPtr pspIcons[8];
     InterruptDecision interruptDecision[2];
     float timer;
     int currentState;
@@ -216,10 +219,33 @@ protected:
     int checked;
     ATutorialMessage* currentTutorial;
     int interruptBtnXOffset, noBtnXOffset, noToAllBtnXOffset, interruptDialogWidth;
+    int mUnasked; //a card of the opponent that nobody was asked about: it is shown for a moment
+    float mUnaskedTime;
+    float mPanelX, mPanelY;
+    vector<Interruptible *> mRows; //what is listed in the panel, the newest first
+    int mFirstRow; //of those that have room
+    bool mIsOpen; //all of them are seen, and not only the name of the newest
+    enum { kMostRows = 5 };
 
+    bool isAskedHere();
+    bool isOnOwnHand();
+    void showUnasked(MTGCardInstance * card);
+    void renderUnasked();
+    void renderChoices(float y, bool withCard);
+    void renderPanel(const string& title, JButton button, const string& hint, float height);
+    void renderRows(Interruptible * chosen);
+    float rowY(int row) const;
+    CardSelector * selector();
     JButton handleInterruptRequest( JButton inputKey, int& x, int& y );
 
 public:
+    static const float kPanelWidth;
+
+    void listWaiting(vector<PlayGuiObject*>& waiting); //the spells and abilities somebody is asked about
+    void arrange(); //where they are on the screen
+    bool isChoosing() const { return mode == ACTIONSTACK_TARGET && modal; } //a spell on the stack is chosen as the target
+    float panelRight(); //the right edge of the panel with the question, 0 without one
+    void readOn(); //the player still reads: the time to answer starts again
 
     Player * lastActionController;
     int setIsInterrupting(Player * player, bool log = true);

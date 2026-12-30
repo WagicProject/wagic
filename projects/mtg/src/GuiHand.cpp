@@ -16,12 +16,22 @@ const float GuiHand::ClosedX = 494;
 const float GuiHand::OpenY = SCREEN_HEIGHT - 50;
 const float GuiHand::ClosedY = SCREEN_HEIGHT;
 
+namespace
+{
+    //The open hand leaves the corner of the player's portrait free: the life has to be seen while choosing a card
+    const float kPanelTop = SCREEN_HEIGHT - 250, kPanelBottom = 224;
+    const float kPanelRight = SCREEN_WIDTH - 34;
+    const float kFirstRowY = 48, kLastRowY = 195;
+    const float kPanelLength = 250, kPanelEnd = 26; //of the picture: its whole length, and its lower edge with the round corners
+}
+
+//With the hand open the cursor can go on to everything that is not under it, to read it
 bool HandLimitor::select(Target* t)
 {
-    if (CardView* c = dynamic_cast<CardView*>(t))
-        return hand->isInHand(c);
-    else
+    if (!t)
         return false;
+    CardView* c = dynamic_cast<CardView*>(t);
+    return (c && hand->isInHand(c)) || !hand->covers(t);
 }
 bool HandLimitor::greyout(Target*)
 {
@@ -94,14 +104,14 @@ void GuiHandOpponent::Render()
 }
 
 GuiHandSelf::GuiHandSelf(GameObserver* observer, MTGHand* hand) :
-    GuiHand(observer, hand), state(Closed), backpos(ClosedX, SCREEN_HEIGHT - 250, 1.0, 0, 255)
+    GuiHand(observer, hand), state(Closed), backpos(ClosedX, SCREEN_HEIGHT - 250, 1.0, 0, 255), mPanelLength(kPanelBottom - kPanelTop)
 {
     limitor = NEW HandLimitor(this);
     if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
     {
         backpos.t = M_PI / 2;
         backpos.y = ClosedY;
-        backpos.x = SCREEN_WIDTH - 30 * 7 - 14;
+        backpos.x = kPanelRight;
         backpos.UpdateNow();
     }
 
@@ -140,12 +150,10 @@ void GuiHandSelf::Repos()
         bool q = (Closed == state);
         if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
         {
-            y = SCREEN_WIDTH - 30;
+            y = kPanelRight - 26;
             float dist = 240.0f / cards.size();
             if (dist > 30)
                 dist = 30;
-            else
-                y = SCREEN_WIDTH - 15;
             for (vector<CardView*>::reverse_iterator it = cards.rbegin(); it != cards.rend(); ++it)
             {
                 (*it)->x = y;
@@ -153,13 +161,13 @@ void GuiHandSelf::Repos()
                 y -= dist;
                 (*it)->alpha = static_cast<float> (q ? 0 : 255);
             }
-            backpos.x = y + SCREEN_HEIGHT - 14;
+            mPanelLength = std::min(kPanelLength, kPanelRight - (y + dist - 26));
         }
         else
         {
-            float dist = 224.0f / ((cards.size() + 1) / 2);
-            if (dist > 65)
-                dist = 65;
+            const size_t rows = (cards.size() + 1) / 2;
+            const float dist = rows > 1 ? std::min(65.0f, (kLastRowY - kFirstRowY) / (rows - 1)) : 65;
+            mPanelLength = kPanelBottom - kPanelTop;
             bool flip = false;
             for (vector<CardView*>::iterator it = cards.begin(); it != cards.end(); ++it)
             {
@@ -174,17 +182,30 @@ void GuiHandSelf::Repos()
     }
 }
 
+bool GuiHandSelf::covers(const Pos * object) const
+{
+    if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
+        return object->y > OpenY - 20 && object->x > kPanelRight - mPanelLength - 14 && object->x < kPanelRight;
+    return object->x > OpenX - 14 && object->y > 10 && object->y < kPanelBottom - 8;
+}
+
 bool GuiHandSelf::CheckUserInput(JButton key)
 {
     JButton trigger = (options[Options::REVERSETRIGGERS].number ? JGE_BTN_PREV : JGE_BTN_NEXT);
     if (trigger == key)
     {
+        CardSelectorBase * selector = observer->getCardSelector();
+        CardView * chosen = dynamic_cast<CardView*>(selector->chosen());
         state = (Open == state ? Closed : Open);
         if (Open == state)
-            observer->getCardSelector()->Push();
-        observer->getCardSelector()->Limit(Open == state ? limitor : NULL, CardView::handZone);
-        if (Closed == state)
-            observer->getCardSelector()->Pop();
+            selector->Push();
+        selector->Limit(Open == state ? limitor : NULL, CardView::handZone);
+        if (Open == state)
+            selector->enter(CardView::handZone);
+        else if (chosen && isInHand(chosen))
+            selector->Pop();
+        else
+            selector->forget(); //the player is reading something on the table
         if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
             backpos.y = Open == state ? OpenY : ClosedY;
         else
@@ -216,6 +237,24 @@ void GuiHandSelf::Update(float dt)
     GuiHand::Update(dt);
 }
 
+//The picture of the panel is longer than the room it has: its middle is cut out, so that both ends keep their corners
+void GuiHandSelf::renderBack()
+{
+    if (!back.get()) return;
+    const bool level = OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number;
+    const float length = std::max(2 * kPanelEnd, mPanelLength), upper = length - kPanelEnd;
+    float fromX, fromY, width, height;
+    back->GetTextureRect(&fromX, &fromY, &width, &height);
+    for (int part = 0; part < 2; ++part)
+    {
+        JQuad piece(back->mTex, fromX, part ? kPanelLength - kPanelEnd : 0, width, part ? kPanelEnd : upper);
+        const PIXEL_TYPE color = level && !cards.size() ? ARGB(255,255,0,0) : ARGB((int) backpos.actA,255,255,255);
+        piece.SetColor(color);
+        const float along = part ? upper : 0;
+        JRenderer::GetInstance()->RenderQuad(&piece, backpos.actX - (level ? along : 0), backpos.actY + (level ? 0 : along), backpos.actT);
+    }
+}
+
 void GuiHandSelf::Render()
 {
     //Empty hand
@@ -225,17 +264,15 @@ void GuiHandSelf::Render()
         mFont->SetColor(ARGB(255,255,0,0));
         if (OptionHandDirection::HORIZONTAL == options[Options::HANDDIRECTION].number)
         {
-            back->SetColor(ARGB(255,255,0,0));
-            JRenderer::GetInstance()->RenderQuad(back.get(), backpos.actX, backpos.actY, backpos.actT, backpos.actZ, backpos.actZ);
-            back->SetColor(ARGB(255,255,255,255));
-            mFont->DrawString("0", SCREEN_WIDTH - 10, backpos.actY);
+            renderBack();
+            mFont->DrawString("0", kPanelRight - 20, backpos.actY + 6);
         }
         else
-            backpos.Render(back.get());
+            renderBack();
         return;
     }
 
-    backpos.Render(back.get());
+    renderBack();
     if (OptionClosedHand::VISIBLE == options[Options::CLOSEDHAND].number || state == Open)
         for (vector<CardView*>::iterator it = cards.begin(); it != cards.end(); ++it)
             (*it)->Render();

@@ -212,6 +212,20 @@ Player * ActionLayer::windowOwner() const
     return NULL;
 }
 
+CardDisplay * ActionLayer::shownWindow() const
+{
+    if (observer->OpenedDisplay && !observer->guiOpenDisplay)
+        for (size_t i = 0; i < mObjects.size(); i++)
+        {
+            MTGRevealingCards * reveal = dynamic_cast<MTGRevealingCards*>((ActionElement *) mObjects[i]);
+            MTGScryCards * scry = dynamic_cast<MTGScryCards*>((ActionElement *) mObjects[i]);
+            if ((reveal && reveal->revealDisplay == observer->OpenedDisplay)
+                || (scry && scry->revealDisplay == observer->OpenedDisplay))
+                return observer->OpenedDisplay;
+        }
+    return NULL;
+}
+
 bool ActionLayer::CheckUserInput(JButton key)
 {
     if (observer->mExtraPayment && key == JGE_BTN_SEC)

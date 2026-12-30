@@ -519,6 +519,7 @@ Living_Death.txt
 magma_spray.txt
 manabarbs_dual_lands_i562.txt
 master_decoy.txt
+master_decoy_before_attack.txt
 master_of_etherium.txt
 masticore.txt
 masticore2.txt

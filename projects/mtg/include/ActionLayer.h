@@ -18,6 +18,7 @@ class ALoseAbilities;
 class GuiLayer;
 class Targetable;
 class WEvent;
+class CardDisplay;
 
 class MayAbility;
 class ActionLayer: public GuiLayer, public JGuiListener
@@ -58,6 +59,7 @@ public:
     void doReactTo(int menuIndex);
     void cancelPayment();
     Player * windowOwner() const; //the player who chooses in the window of revealed cards that is open, or NULL
+    CardDisplay * shownWindow() const; //the window of revealed cards, if this player sees it
     TargetChooser * getCurrentTargetChooser();
     void setCurrentWaitingAction(ActionElement * ae);
     MTGAbility * getAbility(int type);

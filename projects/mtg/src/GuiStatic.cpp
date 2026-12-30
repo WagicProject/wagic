@@ -195,7 +195,9 @@ ostream& GuiAvatar::toString(ostream& out) const
 
 void GuiGameZone::toggleDisplay()
 {
-    if (showCards)
+    if (showCards && cd->zone->owner->getObserver()->guiOpenDisplay != this)
+        showCards = 0; //the player only looked at it
+    else if (showCards)
     {
         cd->zone->owner->getObserver()->guiOpenDisplay = NULL;
         showCards = 0;
@@ -208,6 +210,31 @@ void GuiGameZone::toggleDisplay()
         cd->init(zone);
         cd->zone->owner->getObserver()->OpenedDisplay = cd;
     }
+}
+
+void GuiGameZone::look()
+{
+    MTGGameZone * theirs = zone->owner->opponent()->game->battlefield;
+    const bool isHidden = type == GUI_LIBRARY || (type == GUI_OPPONENTHAND && !(theirs->nb_cards && theirs->hasAbility(Constants::SHOWOPPONENTHAND))
+        && !(zone->owner->game->battlefield->nb_cards && zone->owner->game->battlefield->hasAbility(Constants::SHOWCONTROLLERHAND)));
+    if (isHidden || showCards)
+        return;
+    showCards = 1;
+    cd->init(zone);
+}
+
+void GuiGameZone::lookIsOver()
+{
+    GameObserver * game = zone->owner->getObserver();
+    if (!showCards || game->guiOpenDisplay == this)
+        return;
+    if (game->OpenedDisplay)
+    {
+        showCards = 0;
+        return;
+    }
+    game->guiOpenDisplay = this;
+    game->OpenedDisplay = cd;
 }
 
 void GuiGameZone::Render()

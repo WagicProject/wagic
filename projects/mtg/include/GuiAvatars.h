@@ -4,6 +4,7 @@
 #include "GuiLayers.h"
 
 struct GuiAvatar;
+struct GuiGameZone;
 class GuiGraveyard;
 class GuiLibrary;
 class GuiOpponentHand;
@@ -28,6 +29,7 @@ public:
 
     GuiAvatar* GetSelf();
     GuiAvatar* GetOpponent();
+    GuiGameZone* openPile(); //the pile whose cards are shown, or NULL
     void Update(float dt);
     void Render();
     void Activate(PlayGuiObject* c);

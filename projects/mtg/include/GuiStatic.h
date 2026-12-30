@@ -57,6 +57,8 @@ public:
     ~GuiGameZone();
     virtual void ButtonPressed(int controllerId, int controlId);
     void toggleDisplay();
+    void look(); //opened while the player can't act: to read the cards. The duel does not know of it
+    void lookIsOver(); //the player may act again: the pile is open as if it had been opened now
     virtual ostream& toString(ostream& out) const;
 };
 //opponenthand

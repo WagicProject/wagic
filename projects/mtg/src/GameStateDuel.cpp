@@ -1012,57 +1012,61 @@ void GameStateDuel::Update(float dt)
             }
            // this is handled elsewhere.
         }
+        if (!menu && game->isOpeningHandAsked() && !game->playerChoosingMulliganCards() && mEngine->GetButtonClick(JGE_BTN_PREV))
+            game->openingHandPending = false; //L: the first hand is kept, and the opponent starts
         if (mEngine->GetButtonClick(JGE_BTN_MENU))
         {
             if (!menu)
             {
-                menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), DUEL_MENU_GAME_MENU, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25);
-                menu->Add(MENUITEM_CANCEL, "Cancel");
-                if(taskList->getState() != TaskList::TASKS_ACTIVE){
-                    //almosthumane - mulligan
-                    if (((game->turn == 0 && game->getCurrentGamePhase() == MTG_PHASE_FIRSTMAIN) || (game->turn == 1 && game->getCurrentGamePhase() < MTG_PHASE_DRAW))
-                        && game->currentPlayer->game->hand->nb_cards > 0 && game->currentPlayer->game->inPlay->nb_cards == 0 && game->currentPlayer->game->graveyard->nb_cards == 0
-                        && game->currentPlayer->game->exile->nb_cards == 0 && game->currentlyActing() == (Player*)game->currentPlayer) //Now you can mulligan even if you didn't start as first.
-                    {
-                        menu->Add(MENUITEM_MULLIGAN, "Mulligan");
+                menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), DUEL_MENU_GAME_MENU, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25, "Pause");
+                menu->Add(MENUITEM_CANCEL, "Continue"); //first: a second press must never leave the duel
+                if (game->mLayers->mayPassTurn())
+                    menu->Add(MENUITEM_PASS_TURN, ButtonHints::text("Pass the whole turn  {ctrl}"));
+                menu->Add(MENUITEM_TASKBOARD, taskList->getState() != TaskList::TASKS_ACTIVE ? "Open task board" : "Close task board");
+                //almosthumane - mulligan
+                if (game->isOpeningHandAsked() && !game->playerChoosingMulliganCards())
+                {
+                    menu->Add(MENUITEM_MULLIGAN, "Mulligan");
+                    menu->Add(MENUITEM_KEEP_HAND, "Keep this hand");
+                }
+                //the mulligan is decided before the first move: no more after the opponent's first turn
+                else if ((game->turn == 0 && game->getCurrentGamePhase() == MTG_PHASE_FIRSTMAIN && !game->currentPlayer->isAI())
+                    && game->currentPlayer->game->hand->nb_cards > 0 && game->currentPlayer->game->inPlay->nb_cards == 0 && game->currentPlayer->game->graveyard->nb_cards == 0
+                    && game->currentPlayer->game->exile->nb_cards == 0 && game->currentlyActing() == (Player*)game->currentPlayer) //Now you can mulligan even if you didn't start as first.
+                {
+                    menu->Add(MENUITEM_MULLIGAN, "Mulligan");
+                }
+                //END almosthumane - mulligan
+                if(game->getCurrentGamePhase() == MTG_PHASE_COMBATATTACKERS && game->currentlyActing() == (Player*)game->currentPlayer){ // During attack phase it shows a button to toggle all creatures to attack mode
+                    menu->Add(MENUITEM_TOGGLEATTACK_ALL_CREATURES, "Toggle Attack all Creatures");
+                }
+                if(game->getCurrentTargetChooser() && game->getCurrentTargetChooser()->source->controller() == game->currentlyActing()){
+                    if(game->getCurrentTargetChooser()->getNbTargets() < 1) {
+                        menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Select all Targets");
+                        if (game->getCurrentTargetChooser()->canBeNone())
+                            menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection"); //of none
                     }
-                    //END almosthumane - mulligan
-                    if(game->getCurrentGamePhase() == MTG_PHASE_COMBATATTACKERS && game->currentlyActing() == (Player*)game->currentPlayer){ // During attack phase it shows a button to toggle all creatures to attack mode
-                        menu->Add(MENUITEM_TOGGLEATTACK_ALL_CREATURES, "Toggle Attack all Creatures");
-                    }
-                    if(game->getCurrentTargetChooser() && game->getCurrentTargetChooser()->source->controller() == game->currentlyActing()){
-                        if(game->getCurrentTargetChooser()->getNbTargets() < 1) {
-                            menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Select all Targets");
-                            if (game->getCurrentTargetChooser()->canBeNone())
-                                menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection"); //of none
-                        }
-                        else {
-                            menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Clear Selection");
-                            menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection");
-                        }
-                    }
-                    menu->Add(MENUITEM_MAIN_MENU, "Back to main menu");
-#ifdef TESTSUITE
-                    menu->Add(MENUITEM_UNDO, "Undo");
-                    menu->Add(MENUITEM_LOAD, "Load");
-#endif
-                    if (mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_CLASSIC || mParent->gameType == GAME_TYPE_DEMO))
-                    {
-                        menu->Add(MENUITEM_SHOW_SCORE, "Show current score");
-                        if (mParent->players[0] == PLAYER_TYPE_CPU)
-                        {
-                            if (tournament->getFastTimerMode())
-                                menu->Add(MENUITEM_SPEED_NORMAL, "set Speed to NORMAL");
-                            else
-                                menu->Add(MENUITEM_SPEED_FAST, "set Speed to FAST");
-                        }
+                    else {
+                        menu->Add(MENUITEM_TOGGLE_SELECT_ALL, "Clear Selection");
+                        menu->Add(MENUITEM_CONFIRM_SELECT_ALL, "Confirm Selection");
                     }
                 }
-            }
-            if(taskList->getState() != TaskList::TASKS_ACTIVE){
-                menu->Add(MENUITEM_TASKBOARD, "Open task board");
-            } else {
-                menu->Add(MENUITEM_TASKBOARD, "Close task board");
+#ifdef TESTSUITE
+                menu->Add(MENUITEM_UNDO, translateAs("Undo", "button"));
+                menu->Add(MENUITEM_LOAD, "Load");
+#endif
+                if (mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_CLASSIC || mParent->gameType == GAME_TYPE_DEMO))
+                {
+                    menu->Add(MENUITEM_SHOW_SCORE, "Show current score");
+                    if (mParent->players[0] == PLAYER_TYPE_CPU)
+                    {
+                        if (tournament->getFastTimerMode())
+                            menu->Add(MENUITEM_SPEED_NORMAL, "set Speed to NORMAL");
+                        else
+                            menu->Add(MENUITEM_SPEED_FAST, "set Speed to FAST");
+                    }
+                }
+                menu->Add(MENUITEM_MAIN_MENU, "Back to main menu"); //leaves the duel: far from "Continue"
             }
             setGamePhase(DUEL_STATE_MENU);
         }
@@ -1935,9 +1939,19 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             menu->Close();
             setGamePhase(DUEL_STATE_CANCEL);
             break;
+        case MENUITEM_PASS_TURN:
+            game->mLayers->passTurn();
+            menu->Close();
+            setGamePhase(DUEL_STATE_CANCEL);
+            break;
+        case MENUITEM_KEEP_HAND:
+            game->openingHandPending = false;
+            menu->Close();
+            setGamePhase(DUEL_STATE_CANCEL);
+            break;
         case MENUITEM_MULLIGAN:
             //almosthumane - mulligan
-            game->Mulligan();
+            game->Mulligan(game->isOpeningHandAsked() ? game->players[0] : NULL);
 
             menu->Close();
             setGamePhase(DUEL_STATE_CANCEL);
