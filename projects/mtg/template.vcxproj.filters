@@ -154,6 +154,9 @@
     <ClCompile Include="src\GuiHand.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\GuiImpact.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\GuiLayers.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -511,6 +514,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GuiHand.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GuiImpact.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GuiLayers.h">

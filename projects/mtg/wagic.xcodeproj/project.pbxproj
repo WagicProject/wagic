@@ -94,6 +94,7 @@
 		E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
+		696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
@@ -335,6 +336,7 @@
 		46048D8D53817746F98DB78C /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
 		9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
+		6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
@@ -647,6 +649,7 @@
 		0CBA497D1CC3520573C37EFD /* AIParams.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AIParams.h; sourceTree = "<group>"; };
 		99AE398D64AF26F796FB4367 /* AutoMana.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AutoMana.h; sourceTree = "<group>"; };
 		D7B0EE002D371BA04E9BE912 /* CardRefs.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardRefs.h; sourceTree = "<group>"; };
+		35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = GuiImpact.h; sourceTree = "<group>"; };
 		71E251E74EEF9E866317C740 /* MenuSound.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = MenuSound.h; sourceTree = "<group>"; };
 		8A7FC564527B4E94B5802C7C /* PanelLook.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = PanelLook.h; sourceTree = "<group>"; };
 		5EEB6C46085D469A53607AE7 /* SavedFiles.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = SavedFiles.h; sourceTree = "<group>"; };
@@ -756,6 +759,7 @@
 		470316F7378471B65128366E /* AICombat.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AICombat.cpp; sourceTree = "<group>"; };
 		25C25BE900256E4257F00B6B /* AutoMana.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AutoMana.cpp; sourceTree = "<group>"; };
 		B64CC4318E31A759CF8542C7 /* CardRefs.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardRefs.cpp; sourceTree = "<group>"; };
+		DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GuiImpact.cpp; sourceTree = "<group>"; };
 		5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = MenuSound.cpp; sourceTree = "<group>"; };
 		B806BC8737B786393621675C /* WParsedInt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WParsedInt.cpp; sourceTree = "<group>"; };
 		CEA377161291C60500B9016A /* GameStateStory.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateStory.cpp; sourceTree = "<group>"; };
@@ -1355,6 +1359,7 @@
 				0CBA497D1CC3520573C37EFD /* AIParams.h */,
 				99AE398D64AF26F796FB4367 /* AutoMana.h */,
 				D7B0EE002D371BA04E9BE912 /* CardRefs.h */,
+				35CBD823C5EE1CFB1EC6D289 /* GuiImpact.h */,
 				71E251E74EEF9E866317C740 /* MenuSound.h */,
 				8A7FC564527B4E94B5802C7C /* PanelLook.h */,
 				5EEB6C46085D469A53607AE7 /* SavedFiles.h */,
@@ -1486,6 +1491,7 @@
 				470316F7378471B65128366E /* AICombat.cpp */,
 				25C25BE900256E4257F00B6B /* AutoMana.cpp */,
 				B64CC4318E31A759CF8542C7 /* CardRefs.cpp */,
+				DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */,
 				5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */,
 				B806BC8737B786393621675C /* WParsedInt.cpp */,
 				CEA377161291C60500B9016A /* GameStateStory.cpp */,
@@ -1885,6 +1891,7 @@
 				E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */,
 				341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */,
 				E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */,
+				696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */,
 				22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */,
 				75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */,
 				12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */,
@@ -2069,6 +2076,7 @@
 				46048D8D53817746F98DB78C /* AICombat.cpp in Sources */,
 				E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */,
 				9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */,
+				6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */,
 				D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */,
 				9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */,
 				CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */,

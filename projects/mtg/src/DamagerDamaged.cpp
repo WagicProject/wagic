@@ -27,11 +27,6 @@ int DamagerDamaged::sumDamages()
     return total;
 }
 
-bool DamagerDamaged::hasLethalDamage()
-{
-    return (sumDamages() >= card->life);
-}
-
 void DamagerDamaged::addDamage(int damage, DamagerDamaged* source)
 {
     for (vector<Damage>::iterator i = damages.begin(); i != damages.end(); ++i)
@@ -62,33 +57,6 @@ int DamagerDamaged::removeDamagesFrom(DamagerDamaged* source)
 void DamagerDamaged::clearDamage()
 {
     damages.clear();
-}
-
-void DamagerDamaged::Render(CombatStep mode)
-{
-    TransientCardView::Render();
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
-    mFont->SetBase(0);
-
-    switch (mode)
-    {
-    case BLOCKERS:
-    case TRIGGERS:
-    case ORDER:
-        mFont->SetColor(ARGB(92,255,255,255));
-        break;
-    case FIRST_STRIKE:
-    case END_FIRST_STRIKE:
-    case DAMAGE:
-    case END_DAMAGE:
-        mFont->SetColor(ARGB(255, 255, 64, 0));
-        break;
-    }
-
-    char buf[6];
-    sprintf(buf, "%i", sumDamages());
-    mFont->DrawString(buf, actX - 14 * actZ + 5, actY - 14 * actZ);
-
 }
 
 AttackerDamaged::AttackerDamaged(MTGCardInstance* card, float x, float y, bool show, Player * damageSelecter) :

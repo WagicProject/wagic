@@ -506,6 +506,12 @@ void GameStateDuel::setGamePhase(int newGamePhase) {
 
     mGamePhase = newGamePhase;
 
+    if (mGamePhase == DUEL_STATE_END && game && game->turn && mParent->players[0] == PLAYER_TYPE_HUMAN)
+    {
+        const bool series = tournament->isTournament() || tournament->getGamesToPlay() > 1;
+        mEnding.start(series ? tournament->didHumanWin() : game->didWin(game->players[0]) != 0);
+    }
+
     if (mGamePhase )
         JGE::GetInstance()->SendCommand("enterduelphase:" +  string(stateStrings[mGamePhase]));
 }
@@ -949,7 +955,12 @@ void GameStateDuel::Update(float dt)
             }
             else
             {
-                if (game->players[1]->playMode != Player::MODE_TEST_SUITE)   credits->compute(game, mParent);
+                if (game->players[1]->playMode != Player::MODE_TEST_SUITE)
+                {
+                    credits->compute(game, mParent);
+                    if (!options[Options::DISABLEIMPACT].number)
+                        WResourceManager::Instance()->PlaySample(game->didWin(game->players[0]) ? "card_rare.wav" : "defeat.wav");
+                }
                 setGamePhase(DUEL_STATE_END);
             }
 #ifdef TESTSUITE
@@ -1125,6 +1136,7 @@ void GameStateDuel::Update(float dt)
 
         break;
     case DUEL_STATE_END:
+        mEnding.update(dt);
 #ifdef TESTSUITE
         if (mParent->players[1] == PLAYER_TYPE_TESTSUITE)
         {
@@ -1269,6 +1281,7 @@ void GameStateDuel::Render()
         {
             r->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(200,0,0,0));
             credits->Render();
+            mEnding.render();
             if (menu)
                 menu->Render();
 #ifdef TESTSUITE

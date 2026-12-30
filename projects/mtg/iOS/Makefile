@@ -83,6 +83,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/GuiCombat.cpp\
     ../src/GuiFrame.cpp\
     ../src/GuiHand.cpp\
+    ../src/GuiImpact.cpp\
     ../src/GuiLayers.cpp\
     ../src/GuiMana.cpp\
     ../src/GuiPhaseBar.cpp\

@@ -1,6 +1,7 @@
 #ifndef _GAME_STATE_DUEL_H_
 #define _GAME_STATE_DUEL_H_
 
+#include "DuelEnding.h"
 #include "GameState.h"
 #include "SimpleMenu.h"
 #include "SimplePopup.h"
@@ -182,6 +183,7 @@ private:
 #endif
 
     Credits * credits;
+    DuelEnding mEnding;
     int mGamePhase;
     GameObserver * game;
     DeckMenu * deckmenu;

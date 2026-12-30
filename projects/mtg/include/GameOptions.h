@@ -65,6 +65,7 @@ public:
         TRANSITIONS,
         NOMENUSOUNDS,
         CLASSICLOADING,
+        DISABLEIMPACT,
         DISABLEAUTOMANA,
         FONT,
         GUI_STYLE,

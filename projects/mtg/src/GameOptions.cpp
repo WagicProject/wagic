@@ -43,6 +43,7 @@ const string Options::optionNames[] = {
   "transitions",
   "noMenuSounds",
   "classicLoading",
+  "disableImpact",
   "disableAutoMana",
   "font",
   "bgStyle",
