@@ -160,6 +160,9 @@ SOURCES += \
         src/TargetChooser.cpp\
         src/TargetsList.cpp\
         src/Challenges.cpp\
+        src/Draft.cpp\
+        src/GameStateDraft.cpp\
+        src/DraftView.cpp\
         src/CoverArt.cpp\
         src/BinderCover.cpp\
         src/DeckBoxes.cpp\
@@ -250,6 +253,9 @@ HEADERS  += \
         include/GameStateMenu.h\
         include/MTGGamePhase.h\
         include/Challenges.h\
+        include/Draft.h\
+        include/GameStateDraft.h\
+        include/DraftView.h\
         include/CoverArt.h\
         include/BinderCover.h\
         include/DeckBoxes.h\

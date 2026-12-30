@@ -3,6 +3,7 @@
 
 #include "Personalize.h"
 #include "CardGui.h"
+#include "DraftView.h"
 #include "GameApp.h"
 #include "GameOptions.h"
 #include "MTGCard.h"
@@ -17,79 +18,7 @@ namespace
 {
     const int kColumns = 6, kRowsShown = 3;
     const float kValueLeft = MenuSheet::kLeft + 66, kValueRight = MenuSheet::kLeft + MenuSheet::kListWidth - 10;
-    const float kGridX = 14, kGridY = 40, kStepX = 49, kStepY = 66.5f; //small cards
-    const float kBigY = 140, kBigHeight = 200; //the card under the cursor
     const float kAsk = 0.12f; //a large picture is only loaded when the choice stays for so long
-
-    //Loads one picture. False: it was there already, or there is none
-    bool fetch(int id, bool thumb)
-    {
-        MTGCard * card = MTGCollection()->getCardById(id);
-        WResourceManager * pictures = WResourceManager::Instance();
-        if (!card || options[Options::DISABLECARDS].number)
-            return false;
-        if (pictures->IsThreaded())
-        {
-            pictures->RetrieveCard(card, thumb ? RETRIEVE_THUMB : RETRIEVE_NORMAL);
-            return false;
-        }
-        if (pictures->RetrieveCard(card, RETRIEVE_EXISTING, thumb ? (int) TEXTURE_SUB_THUMB : CACHE_NORMAL).get() || pictures->RetrieveError() == CACHE_ERROR_404)
-            return false;
-        pictures->RetrieveCard(card, thumb ? RETRIEVE_THUMB : RETRIEVE_NORMAL);
-        return true;
-    }
-
-    void renderThumb(int id, float x, float y, float scale)
-    {
-        MTGCard * card = MTGCollection()->getCardById(id);
-        if (!card)
-            return;
-        JRenderer * r = JRenderer::GetInstance();
-        WResourceManager * pictures = WResourceManager::Instance();
-        const float width = MTG_MINIIMAGE_WIDTH * scale, height = MTG_MINIIMAGE_HEIGHT * scale;
-        JQuadPtr quad;
-        bool known = false; //there is no picture of it
-        if (options[Options::DISABLECARDS].number)
-            known = true;
-        else if (pictures->IsThreaded())
-            quad = pictures->RetrieveCard(card, RETRIEVE_THUMB);
-        else
-        {
-            quad = pictures->RetrieveCard(card, RETRIEVE_EXISTING, TEXTURE_SUB_THUMB);
-            known = !quad.get() && pictures->RetrieveError() == CACHE_ERROR_404;
-        }
-        if (!quad.get())
-            quad = known ? CardGui::AlternateThumbQuad(card) : pictures->GetQuad(kGenericCardThumbnailID);
-        if (quad.get())
-        {
-            quad->SetColor(ARGB(255, 255, 255, 255));
-            const float hotX = quad->mHotSpotX, hotY = quad->mHotSpotY;
-            quad->SetHotSpot(quad->mWidth / 2, quad->mHeight / 2);
-            r->RenderQuad(quad.get(), x + width / 2, y + height / 2, 0, width / quad->mWidth, height / quad->mHeight);
-            quad->SetHotSpot(hotX, hotY);
-        }
-        else
-            r->FillRect(x, y, width, height, SCREEN_COLOR(255, 40, 40, 46));
-        if (known)
-            write(_(card->data->name), x + 2, y + 2, 0.8f, white(), JGETEXT_LEFT, width - 4);
-    }
-
-    //The card under the cursor. Until its picture is there, the small one stands in for it
-    void renderBig(int id, float x)
-    {
-        MTGCard * card = MTGCollection()->getCardById(id);
-        if (!card)
-            return;
-        WResourceManager * pictures = WResourceManager::Instance();
-        const bool words = options[Options::DISABLECARDS].number != 0;
-        if (!words && !pictures->IsThreaded() && !pictures->RetrieveCard(card, RETRIEVE_EXISTING, CACHE_NORMAL).get() && pictures->RetrieveError() != CACHE_ERROR_404)
-        {
-            const float scale = kBigHeight / MTG_MINIIMAGE_HEIGHT;
-            renderThumb(id, x - MTG_MINIIMAGE_WIDTH * scale / 2, kBigY - kBigHeight / 2, scale);
-            return;
-        }
-        CardGui::DrawCard(card, Pos(x, kBigY, kBigHeight / 250, 0, 255), words ? DrawMode::kText : DrawMode::kNormal, false, true);
-    }
 
     //The name inside the file of a deck, and nothing else of it: what was changed in the editor is saved there
     void renameDeck(const string& file, const string& name)
@@ -179,19 +108,19 @@ void Personalize::update(float dt)
     {
         const int end = std::min((int) mPictures.size(), (mTop + kRowsShown) * kColumns);
         for (int i = mTop * kColumns; i < end; ++i)
-            if (fetch(mPictures[i], true))
+            if (DraftLook::fetch(mPictures[i], true))
                 return;
         if (mStill > kAsk)
-            fetch(mPictures[mCursor], false);
+            DraftLook::fetch(mPictures[mCursor], false);
     }
     else if (showsPicture() && mPictures.size())
     {
         const int count = (int) mPictures.size();
         const int at = (int) (std::find(mPictures.begin(), mPictures.end(), shownCard()) - mPictures.begin());
-        if (fetch(shownCard(), true) || mLine != PICTURE)
+        if (DraftLook::fetch(shownCard(), true) || mLine != PICTURE)
             return;
         for (int by = 1; by < 3; ++by)
-            if (fetch(mPictures[(at + by) % count], true) || fetch(mPictures[(at + count * 2 - by) % count], true))
+            if (DraftLook::fetch(mPictures[(at + by) % count], true) || DraftLook::fetch(mPictures[(at + count * 2 - by) % count], true))
                 return;
     }
 }
@@ -299,18 +228,17 @@ void Personalize::pressGrid(JButton key)
 
 void Personalize::renderGrid()
 {
+    using namespace DraftLook;
     JRenderer * r = JRenderer::GetInstance();
     const int count = (int) mPictures.size();
     MenuSheet::background();
-    char place[32];
-    snprintf(place, sizeof(place), "%i / %i", mCursor + 1, count);
-    MenuSheet::title(_("Choose a picture"), place);
+    MenuSheet::title(_("Choose a picture"), numbers("%i / %i", mCursor + 1, count));
     for (int i = mTop * kColumns; i < std::min(count, (mTop + kRowsShown) * kColumns); ++i)
     {
         const float x = kGridX + (i % kColumns) * kStepX, y = kGridY + 1 + (i / kColumns - mTop) * kStepY;
         if (i == mCursor)
             r->FillRect(x - 2.5f, y - 2.5f, MTG_MINIIMAGE_WIDTH + 5, MTG_MINIIMAGE_HEIGHT + 5, gold());
-        renderThumb(mPictures[i], x, y, 1);
+        renderThumb(mPictures[i], x, y, 1, 255);
     }
     const int rows = (count + kColumns - 1) / kColumns;
     if (rows > kRowsShown)

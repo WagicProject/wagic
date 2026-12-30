@@ -247,7 +247,7 @@ PIXEL_TYPE BoosterOpening::rainbow(float at, float alpha)
 }
 
 BoosterOpening::BoosterOpening(const string& packName, const vector<Pull>& pulls) :
-    mPageShown(0), mFilled(false), mPackName(packName), mMeasured(false), mParty(false), mSung(false), mFoil(pulls.size()), mBlank(false), mPulls(pulls), mPackWidth(kPackWidth), mPackHeight(kPackHeight), mCrimpHeight(kCrimpHeight),
+    mPageShown(0), mFilled(false), mPackName(packName), mMeasured(false), mOnlyWrapper(false), mParty(false), mSung(false), mFoil(pulls.size()), mBlank(false), mPulls(pulls), mPackWidth(kPackWidth), mPackHeight(kPackHeight), mCrimpHeight(kCrimpHeight),
     mStage(SEALED), mClock(0), mStageTime(0), mTear(0), mHeldTime(0), mPullTarget(0), mGrip(0), mClassic(options[Options::CLASSICPACKS].number != 0), mCurrent(0), mSeed(0)
 {
     if (mPulls.empty())
@@ -524,7 +524,9 @@ void BoosterOpening::Update(float dt, JButton key, bool held)
         updateTear(dt, pressed, held);
         break;
     case BURST:
-        if (mStageTime > kBurstTime)
+        if (mStageTime > kBurstTime && mOnlyWrapper)
+            startStage(DONE);
+        else if (mStageTime > kBurstTime)
         {
             startStage(REVEAL);
             playFlip();

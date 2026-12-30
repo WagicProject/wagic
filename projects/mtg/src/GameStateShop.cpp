@@ -405,6 +405,13 @@ static bool isRevealedBefore(const BoosterOpening::Pull& a, const BoosterOpening
 void GameStateShop::startOpening(const string& name, bool dream)
 {
     SAFE_DELETE(boosterOpening);
+    boosterOpening = openPack(name, booster, playerdata, myCollection, dream, &mFoilReward, &mDreamFoils);
+}
+
+BoosterOpening * GameStateShop::openPack(const string& name, MTGDeck * booster, PlayerData * playerdata, DeckDataWrapper * myCollection, bool dream,
+    MTGCard ** foilReward, int * dreamFoils)
+{
+    MTGCard * foil = NULL;
 
     //the binders show which cards arrived since the player last looked
     vector<int> newCards;
@@ -428,17 +435,18 @@ void GameStateShop::startOpening(const string& name, bool dream)
     {
         for (size_t i = 0; i < foilCandidates.size(); ++i)
             foils.insert(foilCandidates[i]->getMTGId());
-        mDreamFoils = (int) foilCandidates.size();
+        if (dreamFoils) *dreamFoils = (int) foilCandidates.size();
     }
     else if (!foilCandidates.empty() && (rand() % 6 == 0
         ))
     {
-        mFoilReward = foilCandidates[rand() % foilCandidates.size()];
-        foils.insert(mFoilReward->getMTGId());
+        foil = foilCandidates[rand() % foilCandidates.size()];
+        foils.insert(foil->getMTGId());
+        if (foilReward) *foilReward = foil;
     }
 
     if (options[Options::SKIPPACKOPENING].number)
-        return;
+        return NULL;
 
     //what the binders of these sets hold so far
     std::set<int> owned;
@@ -455,14 +463,14 @@ void GameStateShop::startOpening(const string& name, bool dream)
         for (int copies = 0; copies < it->second; ++copies)
         {
             BoosterOpening::Pull pull(card, isNew && copies == 0);
-            pull.foil = dream || (card == mFoilReward && copies == 0);
+            pull.foil = dream || (card == foil && copies == 0);
             pull.toBinder = copies == 0 && GameStateBinders::holds(card) && !owned.count(it->first);
             pulls.push_back(pull);
         }
     }
     std::random_shuffle(pulls.begin(), pulls.end());
     std::stable_sort(pulls.begin(), pulls.end(), isRevealedBefore);
-    boosterOpening = NEW BoosterOpening(name, pulls);
+    BoosterOpening * opening = NEW BoosterOpening(name, pulls);
 
     map<int, std::pair<int, int> > binders; //of each set in the pack: cards the player has, cards in all
     for (size_t i = 0; i < pulls.size(); ++i)
@@ -476,7 +484,8 @@ void GameStateShop::startOpening(const string& name, bool dream)
         if (owned.count(it->first)) ++binder->second.first;
     }
     for (map<int, std::pair<int, int> >::iterator it = binders.begin(); it != binders.end(); ++it)
-        boosterOpening->addBinder(it->first, it->second.first, it->second.second);
+        opening->addBinder(it->first, it->second.first, it->second.second);
+    return opening;
 }
 
 //How many cards of the binders the player has no foil of. "some": as many of them as fit in a pack, picked at random

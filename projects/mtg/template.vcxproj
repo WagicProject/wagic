@@ -455,6 +455,9 @@
     <ClCompile Include="src\TargetsList.cpp" />
     <ClCompile Include="src\Challenges.cpp" />
     <ClCompile Include="src\Closest.cpp" />
+    <ClCompile Include="src\Draft.cpp" />
+    <ClCompile Include="src\GameStateDraft.cpp" />
+    <ClCompile Include="src\DraftView.cpp" />
     <ClCompile Include="src\CoverArt.cpp" />
     <ClCompile Include="src\BinderCover.cpp" />
     <ClCompile Include="src\Binders.cpp" />
@@ -599,6 +602,9 @@
     <ClInclude Include="include\TargetChooser.h" />
     <ClInclude Include="include\TargetsList.h" />
     <ClInclude Include="include\Challenges.h" />
+    <ClInclude Include="include\Draft.h" />
+    <ClInclude Include="include\GameStateDraft.h" />
+    <ClInclude Include="include\DraftView.h" />
     <ClInclude Include="include\CoverArt.h" />
     <ClInclude Include="include\BinderCover.h" />
     <ClInclude Include="include\Binders.h" />

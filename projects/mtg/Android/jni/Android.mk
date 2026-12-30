@@ -128,6 +128,9 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/TargetsList.cpp \
         $(MTG_PATH)/src/Challenges.cpp \
         $(MTG_PATH)/src/Closest.cpp \
+        $(MTG_PATH)/src/Draft.cpp \
+        $(MTG_PATH)/src/GameStateDraft.cpp \
+        $(MTG_PATH)/src/DraftView.cpp \
         $(MTG_PATH)/src/CoverArt.cpp \
         $(MTG_PATH)/src/BinderCover.cpp \
         $(MTG_PATH)/src/Binders.cpp \

@@ -271,6 +271,15 @@
     <ClCompile Include="src\Closest.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\Draft.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameStateDraft.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\DraftView.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\CoverArt.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -682,6 +691,15 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\Challenges.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Draft.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GameStateDraft.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\DraftView.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CoverArt.h">

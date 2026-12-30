@@ -23,6 +23,7 @@
 #include "GameStateOptions.h"
 #include "GameStateShop.h"
 #include "GameStateBinders.h"
+#include "GameStateDraft.h"
 #include "GameStateStory.h"
 #include "DeckStats.h"
 #include "DeckMetaData.h"
@@ -288,6 +289,9 @@ void GameApp::Create()
 
     mGameStates[GAME_STATE_BINDERS] = NEW GameStateBinders(this);
     mGameStates[GAME_STATE_BINDERS]->Create();
+
+    mGameStates[GAME_STATE_DRAFT] = NEW GameStateDraft(this);
+    mGameStates[GAME_STATE_DRAFT]->Create();
 
     mGameStates[GAME_STATE_TRANSITION] = NULL;
 

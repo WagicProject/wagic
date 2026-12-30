@@ -9,7 +9,10 @@
 #include "PlayScreen.h"
 #include "DeckBoxes.h"
 #include "AIPlayerUrza.h"
+#include "BoosterOpening.h"
 #include "GameApp.h"
+#include "GameStateDraft.h"
+#include "PlayerData.h"
 #include "GameStateDuel.h"
 #include "GameStateStory.h"
 #include "DeckManager.h"
@@ -284,7 +287,10 @@ PlayScreen::PlayScreen(GameApp * app) :
     mPremade(false), mSavedTournament(false), mList(NULL), mListRow(0), mPicked(false), mPickedId(0), mPopup(NULL)
 {
     gChoices.load();
-    mReadyMade = false;
+    mReadyMade = mDraftRead = mGiveUp = false;
+    mCredits = 0;
+    mPackOf = -1;
+    mPackWait = 0;
     for (int i = 0; i < Challenge::LEVELS; ++i)
         mUse[i] = 0;
     if (!gAhead.step) //else that was done in the main menu, and what is known of the deck saves reading its file
@@ -295,6 +301,7 @@ PlayScreen::PlayScreen(GameApp * app) :
     if (story && !story->hidden && isUnlocked(story))
         mTabs.push_back(TAB_STORY);
     mTabs.push_back(TAB_CHALLENGES);
+    mTabs.push_back(TAB_DRAFT);
     for (size_t i = 0; i < mTabs.size(); ++i)
         if (mTabs[i] == gTab)
             mTab = i;
@@ -315,6 +322,7 @@ PlayScreen::PlayScreen(GameApp * app) :
             mFormat = i;
     formatChanged();
     openChallenges();
+    openDraft();
 }
 
 PlayScreen::~PlayScreen()
@@ -978,6 +986,126 @@ void PlayScreen::renderChallenges()
     hints.back(_("Back"));
 }
 
+//Play > Draft: a set to begin with, or the draft that was begun
+void PlayScreen::openDraft()
+{
+    if (tab() != TAB_DRAFT)
+        return;
+    mPackWait = 0;
+    mGiveUp = false;
+    if (mDraftRead)
+        return;
+    mDraftRead = true;
+    mDraft.load(GameStateDraft::file());
+    mCredits = PlayerData().credits;
+}
+
+void PlayScreen::pickDraft()
+{
+    const int line = mCursor[TAB_DRAFT];
+    if (mDraft.stage == Draft::NONE)
+    {
+        if (mCredits < GameStateDraft::price())
+            return;
+        mParent->draftSet = Draft::kSets[line].id;
+    }
+    else if (line)
+    {
+        if (!mGiveUp)
+        {
+            mGiveUp = true;
+            return;
+        }
+        GameStateDraft::keepCards(mDraft); //they were paid for
+        Draft::remove(GameStateDraft::file());
+        mDraft = Draft();
+        mCursor[TAB_DRAFT] = 0;
+        mGiveUp = false;
+        return;
+    }
+    leaveTo(GAME_STATE_DRAFT);
+}
+
+void PlayScreen::renderDraft()
+{
+    using namespace PanelLook;
+    JRenderer * r = JRenderer::GetInstance();
+    const int line = mCursor[TAB_DRAFT];
+    const bool begun = mDraft.stage != Draft::NONE;
+    MenuSheet::panel();
+    MenuSheet::highlight(mCursorY);
+    if (begun)
+    {
+        MenuSheet::row(_("Continue your draft"), MenuSheet::rowY(0), !line);
+        MenuSheet::row(_("Give it up"), MenuSheet::rowY(1), line == 1);
+    }
+    else
+        for (int i = mFirst; i < Draft::kSetCount && i < mFirst + MenuSheet::kRows; ++i)
+            MenuSheet::row(GameStateDraft::setName(Draft::kSets[i].id), MenuSheet::rowY(i - mFirst), i == line);
+    if (!begun)
+        MenuSheet::scrollbar(mFirst, Draft::kSetCount);
+
+    MenuSheet::infoPanel();
+    const string id = begun ? mDraft.set : Draft::kSets[line].id;
+    const int set = setlist[id];
+    if (mPackOf != set && mPackWait > 0.15f)
+    {
+        mPackOf = set;
+        mPackPicture = BoosterOpening::pictureOf(id, false);
+        if (mPackPicture.empty()) mPackPicture = "booster_blank.png";
+    }
+    const float x = MenuSheet::kInfoX, y = MenuSheet::kTop, width = MenuSheet::kInfoWidth, side = 84;
+    write(GameStateDraft::setName(id), x + 12, y + 10, 1.4f, gold(), JGETEXT_LEFT, width - 24);
+    if (mPackOf == set)
+    {
+        JQuadPtr picture = WResourceManager::Instance()->RetrieveTempQuad(mPackPicture);
+        if (picture.get())
+        {
+            JQuad pack(picture->mTex, 0, 0, picture->mWidth, picture->mHeight);
+            const float scale = MIN(side / picture->mWidth, 140 / picture->mHeight);
+            const float center = x + width - 10 - side / 2, w = picture->mWidth * scale, h = picture->mHeight * scale;
+            const bool blank = mPackPicture == "booster_blank.png"; //drawn in greys: coloured and labelled as in the shop
+            const string name = id + " Booster";
+            if (blank)
+            {
+                const int * foil = BoosterOpening::foilOf(name);
+                pack.SetColor(SCREEN_COLOR(255, MIN(255, foil[0] * 5 / 4 + 14), MIN(255, foil[1] * 5 / 4 + 14), MIN(255, foil[2] * 5 / 4 + 14)));
+            }
+            r->RenderQuad(&pack, center - w / 2, y + 40, 0, scale, scale);
+            if (blank)
+                BoosterOpening::drawLabel(name, NULL, center, y + 40 + h * 0.06f, w, h / BoosterOpening::kHeight, 255);
+        }
+    }
+    MenuSheet::Hints hints;
+    float at = y + 36;
+    const float room = width - side - 32;
+    if (begun)
+    {
+        write(GameStateDraft::status(mDraft), x + 12, at, 1.05f, grey(), JGETEXT_LEFT, room);
+        paragraph(line ? _("The cards you took stay yours. There is no prize.") : _("It goes on exactly where you left it."), x + 12, at + 22, room);
+        if (line && mGiveUp)
+            write(_("Press again to give up"), x + 12, y + 172, 1.1f, gold(), JGETEXT_LEFT, room);
+        hints.add(JGE_BTN_OK, line ? _("Give up") : _("Continue"));
+    }
+    else
+    {
+        char text[96];
+        const int cost = GameStateDraft::price();
+        write(_(Draft::kSets[line].note), x + 12, at, 1.05f, grey(), JGETEXT_LEFT, room);
+        paragraph(_("Take 45 cards from the packs that go round the table, build a deck of 40 and play three duels. You keep the cards."), x + 12, at + 22, room, y + 154);
+        if (!cost)
+            snprintf(text, sizeof(text), "%s", _("Your first draft is free").c_str());
+        else if (mCredits < cost)
+            snprintf(text, sizeof(text), _("$%i. You have $%i").c_str(), cost, mCredits);
+        else
+            snprintf(text, sizeof(text), "$%i", cost);
+        write(text, x + 12, y + 172, 1.15f, mCredits < cost ? SCREEN_COLOR(255, 236, 120, 92) : gold(), JGETEXT_LEFT, room);
+        if (mCredits >= cost)
+            hints.add(JGE_BTN_OK, _("Begin"));
+    }
+    hints.back(_("Back"));
+}
+
 //How many lines the tab has
 int PlayScreen::lines() const
 {
@@ -989,6 +1117,8 @@ int PlayScreen::lines() const
         return (int) mStories.size();
     case TAB_CHALLENGES:
         return Challenge::LEVELS;
+    case TAB_DRAFT:
+        return mDraft.stage == Draft::NONE ? Draft::kSetCount : 2;
     default:
         return 1;
     }
@@ -1032,6 +1162,7 @@ PlayScreen::Result PlayScreen::Update(float dt)
         mCursor[tab()] = tab() == TAB_DUEL ? (int) ROW_START : 0;
         listStories();
         openChallenges();
+        openDraft();
         mCursorY = tab() == TAB_DUEL ? kStartY : tab() == TAB_CHALLENGES ? challengeY(mCursor[tab()]) : MenuSheet::rowY(mCursor[tab()]);
         mPanel.update(false, 0);
         return STAY;
@@ -1069,6 +1200,12 @@ PlayScreen::Result PlayScreen::Update(float dt)
     mPanel.update(line == before && deck == mDeck && opponent == mOpponent, dt);
     if (line != before && tab() == TAB_DUEL && (line == ROW_DECK || line == ROW_OPPONENT))
         mPanel.fetch(chosen(line).deck, true); //it was on the screen a moment ago
+    if (line != before)
+    {
+        mGiveUp = false;
+        mPackWait = 0;
+    }
+    mPackWait += dt;
     if (tab() == TAB_CHALLENGES)
     {
         mMine.update(use == mUse[line], dt);
@@ -1105,7 +1242,9 @@ PlayScreen::Result PlayScreen::updateLines(int key)
 {
     if (key != JGE_BTN_OK)
         return STAY;
-    if (tab() == TAB_STORY)
+    if (tab() == TAB_DRAFT)
+        pickDraft();
+    else if (tab() == TAB_STORY)
     {
         if (mStories.empty())
             return STAY;
@@ -1129,6 +1268,8 @@ void PlayScreen::Render()
             renderDuel();
         else if (tab() == TAB_CHALLENGES)
             renderChallenges();
+        else if (tab() == TAB_DRAFT)
+            renderDraft();
         else
             renderLines();
     }
@@ -1136,7 +1277,7 @@ void PlayScreen::Render()
 
 void PlayScreen::renderHeader()
 {
-    static const char * const all[] = { "Duel", "Story", "Challenges" };
+    static const char * const all[] = { "Duel", "Story", "Challenges", "Draft" };
     const char * names[TAB_COUNT];
     for (size_t i = 0; i < mTabs.size(); ++i)
         names[i] = all[mTabs[i]];

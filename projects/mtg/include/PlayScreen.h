@@ -7,6 +7,7 @@
 #include "DeckMenu.h"
 #include "DuelSetup.h"
 #include "Challenges.h"
+#include "Draft.h"
 
 class GameApp;
 class Rules;
@@ -33,7 +34,7 @@ public:
     bool ready();
 
 private:
-    enum Tab { TAB_DUEL, TAB_STORY, TAB_CHALLENGES, TAB_COUNT };
+    enum Tab { TAB_DUEL, TAB_STORY, TAB_CHALLENGES, TAB_DRAFT, TAB_COUNT };
     enum Row { ROW_FORMAT, ROW_MATCH, ROW_DECK, ROW_OPPONENT, ROW_START, ROW_COUNT };
     struct Option
     {
@@ -76,6 +77,11 @@ private:
     int mUse[Challenge::LEVELS];     //the deck for each challenge; 0: none fits
     bool mReadyMade;                 //the player has no deck: these are the ready-made ones
     vector<string> mStories; //the names of their folders
+    Draft mDraft;                    //the one that was begun, if any
+    bool mDraftRead, mGiveUp;        //mGiveUp: asked once, a second press does it
+    int mCredits, mPackOf;           //the set whose pack is on screen
+    string mPackPicture;
+    float mPackWait;
 
     Tab tab() const { return (Tab) mTabs[mTab]; }
     Rules * rules() const;
@@ -107,6 +113,8 @@ private:
     void openDetails(DeckMetaData * deck);
     void openEditor();
     void openChallenges();
+    void openDraft();
+    void pickDraft();
     void readDecks(size_t howMany);
     void stepDeck(int level, int by);
     void swapChallenge(int level);
@@ -125,6 +133,7 @@ private:
     void renderSummary();
     void renderLines();
     void renderChallenges();
+    void renderDraft();
     void renderSide(DeckPanel& panel, const Option& side, float center);
 };
 

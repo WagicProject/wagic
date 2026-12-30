@@ -131,6 +131,9 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/TargetChooser.cpp\
     ../src/TargetsList.cpp\
     ../src/Challenges.cpp\
+    ../src/Draft.cpp\
+    ../src/GameStateDraft.cpp\
+    ../src/DraftView.cpp\
     ../src/CoverArt.cpp\
     ../src/BinderCover.cpp\
     ../src/Binders.cpp\

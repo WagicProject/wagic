@@ -40,8 +40,9 @@ namespace SavedFiles
 
     inline void finishAll(const std::string& folder)
     {
-        finish(folder + "collection.dat", folder + "collection.dat.tmp");
-        finish(folder + "data.dat", folder + "data.dat.tmp");
+        static const char * const kNames[] = { "collection.dat", "data.dat", "draft.txt" };
+        for (size_t i = 0; i < sizeof(kNames) / sizeof(kNames[0]); ++i)
+            finish(folder + kNames[i], folder + kNames[i] + ".tmp");
     }
 }
 

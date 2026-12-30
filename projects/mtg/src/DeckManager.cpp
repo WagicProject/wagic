@@ -347,7 +347,7 @@ int DeckManager::getDifficultyRating(Player *statsPlayer, Player *player)
             meta->mStatsFilename = player->deckFileSmall;
             meta->LoadStats();
         }
-        return meta->getDifficulty();
+        return meta ? meta->getDifficulty() : (int) NORMAL; //no file: a deck of a draft
     }
     else
         return EASY;

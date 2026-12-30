@@ -214,6 +214,9 @@ private:
 
     bool premadeDeck;
     int OpponentsDeckid;
+    bool mDraftDuel; //of a draft: decks and results are kept there
+    void beginDraftDuel();
+    void endDraftDuel();
     string musictrack;
 
     // Rematch support: the decks loaded for the current game, replayed by "Rematch (same decks)"
