@@ -6,6 +6,7 @@
 #include <vector>
 #include "DeckMenu.h"
 #include "DuelSetup.h"
+#include "Challenges.h"
 
 class GameApp;
 class Rules;
@@ -32,7 +33,7 @@ public:
     bool ready();
 
 private:
-    enum Tab { TAB_DUEL, TAB_STORY, TAB_COUNT };
+    enum Tab { TAB_DUEL, TAB_STORY, TAB_CHALLENGES, TAB_COUNT };
     enum Row { ROW_FORMAT, ROW_MATCH, ROW_DECK, ROW_OPPONENT, ROW_START, ROW_COUNT };
     struct Option
     {
@@ -64,6 +65,16 @@ private:
     int mPickedId;
     SimplePopup * mPopup;
     DeckPanel mPanel, mMine, mTheirs;
+    ChallengeList mChallenges;
+    struct OwnDeck
+    {
+        int id;
+        bool fits[Challenge::LEVELS];
+    };
+    vector<OwnDeck> mOwnDecks;       //for the challenges: the decks for the classic format, the one used last first
+    vector<int> mUnread;             //those that are still to be looked at, one per frame
+    int mUse[Challenge::LEVELS];     //the deck for each challenge; 0: none fits
+    bool mReadyMade;                 //the player has no deck: these are the ready-made ones
     vector<string> mStories; //the names of their folders
 
     Tab tab() const { return (Tab) mTabs[mTab]; }
@@ -95,6 +106,12 @@ private:
     void handlePick();
     void openDetails(DeckMetaData * deck);
     void openEditor();
+    void openChallenges();
+    void readDecks(size_t howMany);
+    void stepDeck(int level, int by);
+    void swapChallenge(int level);
+    void startChallenge(int level);
+    DeckMetaData * challengeDeck(int id) const;
     void start();
     void leaveTo(int state);
     void startStory(const string& folder); //of campaigns
@@ -102,10 +119,12 @@ private:
     int lines() const;
     Result updateDuel(int key);
     Result updateLines(int key);
+    Result updateChallenges(int key);
     void renderHeader();
     void renderDuel();
     void renderSummary();
     void renderLines();
+    void renderChallenges();
     void renderSide(DeckPanel& panel, const Option& side, float center);
 };
 

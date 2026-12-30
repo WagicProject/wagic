@@ -39,6 +39,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/AIPlayer.cpp \
         $(MTG_PATH)/src/AIPlayerBaka.cpp \
         $(MTG_PATH)/src/AIPlayerBakaB.cpp \
+        $(MTG_PATH)/src/AIPlayerUrza.cpp \
         $(MTG_PATH)/src/AIStats.cpp \
         $(MTG_PATH)/src/AllAbilities.cpp \
         $(MTG_PATH)/src/CardDescriptor.cpp \
@@ -125,13 +126,14 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/StyleManager.cpp \
         $(MTG_PATH)/src/TargetChooser.cpp \
         $(MTG_PATH)/src/TargetsList.cpp \
-        $(MTG_PATH)/src/Tasks.cpp \
+        $(MTG_PATH)/src/Challenges.cpp \
         $(MTG_PATH)/src/Closest.cpp \
         $(MTG_PATH)/src/CoverArt.cpp \
         $(MTG_PATH)/src/BinderCover.cpp \
         $(MTG_PATH)/src/Binders.cpp \
         $(MTG_PATH)/src/DeckBoxes.cpp \
         $(MTG_PATH)/src/Personalize.cpp \
+        $(MTG_PATH)/src/DuelFacts.cpp \
         $(MTG_PATH)/src/TestSuiteAI.cpp \
         $(MTG_PATH)/src/ThisDescriptor.cpp \
         $(MTG_PATH)/src/Token.cpp \
@@ -139,6 +141,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/TranslateKeys.cpp \
         $(MTG_PATH)/src/Trash.cpp \
         $(MTG_PATH)/src/TrophyPage.cpp \
+        $(MTG_PATH)/src/UnlockProgress.cpp \
         $(MTG_PATH)/src/utils.cpp \
         $(MTG_PATH)/src/WCachedResource.cpp \
         $(MTG_PATH)/src/WDataSrc.cpp \
@@ -151,6 +154,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/DeckView.cpp \
         $(MTG_PATH)/src/BoosterOpening.cpp \
         $(MTG_PATH)/src/CardBurn.cpp \
+        $(MTG_PATH)/src/WonDeck.cpp \
         $(MTG_PATH)/src/GuiImpact.cpp \
         $(MTG_PATH)/src/AutoMana.cpp \
         $(MTG_PATH)/src/CarouselDeckView.cpp \

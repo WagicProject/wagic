@@ -82,6 +82,12 @@ int GuiImpact::receiveEventPlus(WEvent * event)
         MTGPlayerCards * zones = mpDuelLayers->getRenderedPlayer()->game;
         if (move->from == zones->library && move->to == zones->hand && mClock >= mDealUntil)
             playSound("card_draw.wav");
+        if (move->card && move->card->isInPlay(observer) && move->from != move->to)
+        {
+            const string name = move->card->getName();
+            if (name.find("Fblthp") != string::npos) mLost.start(SCREEN_HEIGHT_F - 24);
+            else if (name == "Storm Crow") mFlock.start();
+        }
     }
     else if (WEventplayerShuffled * shuffled = dynamic_cast<WEventplayerShuffled*>(event))
     {
@@ -337,6 +343,8 @@ void GuiImpact::updateShake(Shake& shake, GuiAvatar * avatar, float dt)
 void GuiImpact::Update(float dt)
 {
     mClock += dt;
+    mLost.update(dt);
+    mFlock.update(dt);
     mHurt = MAX(0.0f, mHurt - dt / kHurtLife);
     for (int i = 0; i < 2; ++i)
     {
@@ -395,6 +403,8 @@ void GuiImpact::Render()
         r->FillRect(it->x - it->width / 2, it->y - it->height / 2, it->width, it->height, SCREEN_COLOR((int) (190 * fade), 255, (int) (200 * fade), (int) (160 * fade)));
     }
 
+    mFlock.render();
+    mLost.render();
     renderSlam(0);
     renderSlam(1);
 

@@ -1,6 +1,7 @@
 #ifndef _GAME_STATE_MENU_H_
 #define _GAME_STATE_MENU_H_
 
+#include "Surprises.h"
 #include <JGui.h>
 #include <JFileSystem.h>
 #include <dirent.h>
@@ -53,6 +54,8 @@ private:
     void ensureMGuiController(); //creates the MGuiController if it doesn't exist
     string loadRandomWallpaper(); //loads a list of string of textures that can be randolmy shown on the loading screen
 
+    Lost mLost;
+    float mQuiet;
 public:
 
     GameStateMenu(GameApp* parent);

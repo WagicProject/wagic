@@ -561,6 +561,7 @@ void GameObserver::startGame(GameType gtype, Rules * rules)
     mGameType = gtype;
     turn = 0;
     shieldsDown = -1;
+    facts.reset();
     mRules = rules;
     if (rules) 
         rules->initPlayers(this);
@@ -754,6 +755,7 @@ void GameObserver::Update(float dt)
             mLayers->actionLayer()->Update(0);
         }
         gameStateBasedEffects();
+        facts.seeLife(this);
     }
     oldGamePhase = mCurrentGamePhase;
 }
@@ -2061,6 +2063,7 @@ int GameObserver::receiveEvent(WEvent * e)
     while (eventsQueue.size())
     {
         WEvent * ev = eventsQueue.front();
+        facts.see(this, ev);
         result += mLayers->receiveEvent(ev);
         for (int i = 0; i < 2; ++i)
         {

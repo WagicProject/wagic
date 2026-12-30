@@ -58,7 +58,6 @@ void PlayerData::init()
         }
     }
 
-    taskList = NEW TaskList(options.profileFile(PLAYER_TASKS).c_str());
 }
 
 int PlayerData::save()
@@ -70,15 +69,11 @@ int PlayerData::save()
     for (map<string, string>::iterator it = storySaves.begin(); it != storySaves.end(); ++it)
         file << "s " << it->first << "=" << it->second << "\n";
 
-    bool saved = SavedFiles::write(options.profileFile(PLAYER_SAVEFILE), file.str());
-    if (collection && !collection->save())
-        saved = false;
-    taskList->save();
-    return saved ? 1 : 0;
+    const bool saved = SavedFiles::write(options.profileFile(PLAYER_SAVEFILE), file.str());
+    return (!collection || collection->save()) && saved ? 1 : 0;
 }
 
 PlayerData::~PlayerData()
 {
     SAFE_DELETE(collection);
-    SAFE_DELETE(taskList);
 }

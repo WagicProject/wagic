@@ -8,6 +8,7 @@
 
 #include "PlayScreen.h"
 #include "DeckBoxes.h"
+#include "AIPlayerUrza.h"
 #include "GameApp.h"
 #include "GameStateDuel.h"
 #include "GameStateStory.h"
@@ -17,7 +18,9 @@
 #include "ModRules.h"
 #include "Rules.h"
 #include "SimplePopup.h"
+#include "Challenges.h"
 #include "Translate.h"
+#include "UnlockProgress.h"
 
 namespace
 {
@@ -44,7 +47,7 @@ namespace
     const char * const kOwnDeck = "Life 20. Hand 7.\nYour own deck.";
     const char * const kMadeDeck = "Life 20. Hand 7.\nDeck made for you.";
     const FormatText kFormatTexts[] = {
-        { "classic.txt", "Normal Magic: your deck against an opponent you choose.\n\nWins pay $ and can bring new sets and opponents.", kOwnDeck },
+        { "classic.txt", "Normal Magic: your deck against an opponent you choose.\n\nWins pay $ and bring challengers.", kOwnDeck },
         { "commander.txt", "Each deck is led by a commander: a legendary creature that waits outside the deck and can be cast again after it dies.", "Life 40. Hand 7.\nYour Commander deck." },
         { "falsegod.txt", "Your turn starts with a swap: you take a random card from the opponent's table and give them one of yours.", "Life 28. Hand 6.\n2 lands per turn.\nYour own deck." },
         { "hermit.txt", "Each turn a random land jumps from your deck onto the table, and you draw 2 cards instead of 1.", "Life 18. Hand 5.\nYour own deck." },
@@ -100,6 +103,12 @@ namespace
     const int kTournament = -1; //the format that is not a rules file
     const float kLine = 36;
     const float kStartY = MenuSheet::kTop + 156, kStartHeight = 34;
+    const float kChallenge = 65; //the height of one of the three
+
+    float challengeY(int level)
+    {
+        return MenuSheet::kTop + level * (kChallenge + 0.5f);
+    }
 
     enum
     {
@@ -108,6 +117,7 @@ namespace
         DECK_ORDER = GameStateDuel::MENUITEM_DECK_ORDER,
         RANDOM_OPPONENT = GameStateDuel::MENUITEM_RANDOM_AI,
         RANDOM_NOT_EASY = GameStateDuel::MENUITEM_RANDOM_AI_HARD,
+        CHALLENGER = GameStateDuel::MENUITEM_CHALLENGER,
         EVIL_TWIN = GameStateDuel::MENUITEM_EVIL_TWIN
     };
 
@@ -194,6 +204,12 @@ namespace
         return options[Options::CHEATMODEAIDECK].number ? 1000 : options[Options::AIDECKS_UNLOCKED].number;
     }
 
+    //Urza waits for whoever completed every set. Never one of the random opponents
+    bool isFinalBoss(int id)
+    {
+        return id == AIPlayerUrza::kDeck && options[Options::AWARD_ALLSETS].number;
+    }
+
     struct Ahead
     {
         int step;
@@ -249,6 +265,13 @@ void PlayScreen::fetchAhead()
 
 bool PlayScreen::ready()
 {
+    const int level = mCursor[TAB_CHALLENGES];
+    if (tab() == TAB_CHALLENGES)
+    {
+        mTheirs.fetch(opponentDeck(mChallenges.all[level].opponent), true);
+        mMine.update(true, 0.02f);
+        return mMine.fetch(challengeDeck(mUse[level]), true);
+    }
     if (tab() != TAB_DUEL)
         return true;
     mTheirs.fetch(chosen(ROW_OPPONENT).deck, true);
@@ -261,6 +284,9 @@ PlayScreen::PlayScreen(GameApp * app) :
     mPremade(false), mSavedTournament(false), mList(NULL), mListRow(0), mPicked(false), mPickedId(0), mPopup(NULL)
 {
     gChoices.load();
+    mReadyMade = false;
+    for (int i = 0; i < Challenge::LEVELS; ++i)
+        mUse[i] = 0;
     if (!gAhead.step) //else that was done in the main menu, and what is known of the deck saves reading its file
         DeckBoxes::load();
 
@@ -268,6 +294,7 @@ PlayScreen::PlayScreen(GameApp * app) :
     Rules * story = Rules::getRulesByFilename("story.txt");
     if (story && !story->hidden && isUnlocked(story))
         mTabs.push_back(TAB_STORY);
+    mTabs.push_back(TAB_CHALLENGES);
     for (size_t i = 0; i < mTabs.size(); ++i)
         if (mTabs[i] == gTab)
             mTab = i;
@@ -275,7 +302,7 @@ PlayScreen::PlayScreen(GameApp * app) :
         mCursor[i] = 0;
     mCursor[TAB_DUEL] = ROW_START;
     listStories();
-    mCursorY = tab() == TAB_DUEL ? kStartY : MenuSheet::rowY(mCursor[tab()]);
+    mCursorY = tab() == TAB_DUEL ? kStartY : tab() == TAB_CHALLENGES ? challengeY(mCursor[tab()]) : MenuSheet::rowY(mCursor[tab()]);
 
     if (unlockedOpponents() >= 2)
     {
@@ -287,6 +314,7 @@ PlayScreen::PlayScreen(GameApp * app) :
         if (gChoices.format == (mFormats[i].id == kTournament ? string("tournament") : lowerCase(Rules::RulesList[mFormats[i].id]->filename)))
             mFormat = i;
     formatChanged();
+    openChallenges();
 }
 
 PlayScreen::~PlayScreen()
@@ -412,7 +440,7 @@ DeckMetaData * PlayScreen::ownDeck(int id, bool commander)
 //An opponent the player can meet in this format
 DeckMetaData * PlayScreen::opponentDeck(int id) const
 {
-    if (id <= 0 || id > unlockedOpponents())
+    if (id <= 0 || (id > unlockedOpponents() && !isFinalBoss(id)))
         return NULL;
     std::ostringstream file, stats;
     file << "ai/baka/deck" << id << ".txt";
@@ -474,6 +502,7 @@ void PlayScreen::resolveOpponent()
     const int wanted = gChoices.opponent[isCommander()];
     mOpponent = RANDOM_OPPONENT;
     if (opponentDeck(wanted) || wanted == RANDOM_NOT_EASY
+        || (wanted == CHALLENGER && hasMatches() && UnlockProgress::challenger(rules()->gamemode))
         || (wanted == EVIL_TWIN && options[Options::EVILTWIN_MODE_UNLOCKED].number))
         mOpponent = wanted;
 }
@@ -502,6 +531,10 @@ const vector<PlayScreen::Option>& PlayScreen::opponents()
     if (mOpponents.size())
         return mOpponents;
     const GameType type = rules()->gamemode;
+    if (hasMatches() && UnlockProgress::challenger(type))
+        mOpponents.push_back(Option(CHALLENGER, "Challenger", "A locked opponent is waiting for you. Beat them and they join your opponents. You also get a copy of their deck."));
+    if (DeckMetaData * boss = opponentDeck(AIPlayerUrza::kDeck))
+        mOpponents.push_back(Option(AIPlayerUrza::kDeck, boss->getName(), "", "", boss));
     mOpponents.push_back(Option(RANDOM_OPPONENT, "Random", "Any of your opponents."));
     mOpponents.push_back(Option(RANDOM_NOT_EASY, "Random (Not easy)", "Selects a random AI deck with hard or normal difficulty."));
     if (options[Options::EVILTWIN_MODE_UNLOCKED].number)
@@ -714,13 +747,15 @@ void PlayScreen::start()
             DeckManager::MarkPlayerDeckUsed(setup.deckId);
 
         setup.opponent = mOpponent;
-        if (!isTournament() && (mOpponent == RANDOM_OPPONENT || mOpponent == RANDOM_NOT_EASY))
+        if (mOpponent == CHALLENGER)
+            setup.opponent = UnlockProgress::challenger(rules()->gamemode);
+        else if (!isTournament() && (mOpponent == RANDOM_OPPONENT || mOpponent == RANDOM_NOT_EASY))
         {
             vector<int> some, notEasy;
             for (size_t i = 0; i < opponents().size(); ++i)
             {
                 DeckMetaData * deck = opponents()[i].deck;
-                if (!deck)
+                if (!deck || isFinalBoss(opponents()[i].id))
                     continue;
                 some.push_back(opponents()[i].id);
                 if (mOpponent != RANDOM_NOT_EASY)
@@ -743,6 +778,206 @@ void PlayScreen::start()
     leaveTo(GAME_STATE_DUEL);
 }
 
+//The challenges, when their tab is seen for the first time. New ones are made from the cards the player has
+void PlayScreen::openChallenges()
+{
+    if (tab() != TAB_CHALLENGES || mOwnDecks.size() || mUnread.size())
+        return;
+    if (!mChallenges.complete())
+    {
+        MTGDeck collection(options.profileFile(PLAYER_COLLECTION), MTGCollection());
+        mChallenges.fill(CardFacts(&collection));
+        mChallenges.save();
+    }
+    const vector<DeckMetaData *> list = GameState::BuildDeckList(options.profileFile(), "", NULL, 0, GAME_TYPE_CLASSIC);
+    const vector<int> recent = DeckManager::RecentPlayerDecks();
+    for (size_t i = 0; i < recent.size(); ++i)
+        for (size_t j = 0; j < list.size(); ++j)
+            if (list[j]->getDeckId() == recent[i])
+                mUnread.push_back(recent[i]);
+    for (size_t j = 0; j < list.size(); ++j)
+        if (std::find(mUnread.begin(), mUnread.end(), list[j]->getDeckId()) == mUnread.end())
+            mUnread.push_back(list[j]->getDeckId());
+    mReadyMade = mUnread.empty();
+    if (mReadyMade)
+    {
+        const vector<DeckMetaData *> some = GameState::BuildDeckList("player/premade", "", NULL, 0, GAME_TYPE_CLASSIC);
+        for (size_t j = 0; j < some.size(); ++j)
+            mUnread.push_back(some[j]->getDeckId());
+    }
+    readDecks(1);
+}
+
+//Which decks go with which challenge. Reading them takes a moment on the PSP, so it is done one after the other
+void PlayScreen::readDecks(size_t howMany)
+{
+    for (; howMany && mUnread.size(); --howMany)
+    {
+        OwnDeck deck;
+        deck.id = mUnread[0];
+        mUnread.erase(mUnread.begin());
+        std::ostringstream file;
+        file << (mReadyMade ? string("player/premade") : options.profileFile()) << "/deck" << deck.id << ".txt";
+        for (int i = 0; i < Challenge::LEVELS; ++i)
+        {
+            deck.fits[i] = mChallenges.all[i].fits(file.str());
+            if (deck.fits[i] && !mUse[i])
+                mUse[i] = deck.id;
+        }
+        mOwnDecks.push_back(deck);
+    }
+}
+
+DeckMetaData * PlayScreen::challengeDeck(int id) const
+{
+    if (id <= 0)
+        return NULL;
+    std::ostringstream file;
+    file << (mReadyMade ? string("player/premade") : options.profileFile()) << "/deck" << id << ".txt";
+    DeckMetaData * deck = DeckManager::GetInstance()->getDeckMetaDataByFilename(file.str(), false);
+    if (deck)
+        deck->mIsAI = false;
+    return deck;
+}
+
+//Left and right: only the decks that fit
+void PlayScreen::stepDeck(int level, int by)
+{
+    readDecks(mUnread.size());
+    const int count = (int) mOwnDecks.size();
+    int at = -1;
+    for (int i = 0; i < count; ++i)
+        if (mOwnDecks[i].id == mUse[level])
+            at = i;
+    if (at < 0)
+        return;
+    do
+        at = (at + by + count) % count;
+    while (!mOwnDecks[at].fits[level]);
+    mUse[level] = mOwnDecks[at].id;
+}
+
+void PlayScreen::swapChallenge(int level)
+{
+    MTGDeck collection(options.profileFile(PLAYER_COLLECTION), MTGCollection());
+    mChallenges.swap(level, CardFacts(&collection));
+    mChallenges.save();
+    readDecks(mUnread.size());
+    mUse[level] = 0;
+    mUnread.clear();
+    for (size_t i = 0; i < mOwnDecks.size(); ++i)
+        mUnread.push_back(mOwnDecks[i].id);
+    mOwnDecks.clear();
+    readDecks(mUnread.size());
+}
+
+void PlayScreen::startChallenge(int level)
+{
+    readDecks(mUnread.size());
+    if (!mUse[level])
+    {
+        openEditor(); //no deck fits yet
+        return;
+    }
+    DuelSetup setup;
+    setup.valid = true;
+    setup.match = CNOGMENU_ITEM_SINGLE_GAME;
+    setup.deckId = mUse[level];
+    setup.premade = mReadyMade;
+    setup.opponent = mChallenges.all[level].opponent; //0: any
+    if (!mReadyMade)
+        DeckManager::MarkPlayerDeckUsed(setup.deckId);
+    mParent->duelSetup = setup;
+    mParent->rules = Rules::getRulesByFilename("classic.txt");
+    mParent->gameType = mParent->rules->gamemode;
+    mParent->players[0] = PLAYER_TYPE_HUMAN;
+    mParent->players[1] = PLAYER_TYPE_CPU;
+    leaveTo(GAME_STATE_DUEL);
+}
+
+PlayScreen::Result PlayScreen::updateChallenges(int key)
+{
+    const int level = mCursor[TAB_CHALLENGES];
+    if (key == JGE_BTN_LEFT || key == JGE_BTN_RIGHT)
+        stepDeck(level, key == JGE_BTN_RIGHT ? 1 : -1);
+    else if (key == JGE_BTN_OK)
+        startChallenge(level);
+    else if (key == JGE_BTN_PRI)
+        swapChallenge(level);
+    else
+        readDecks(1);
+    return STAY;
+}
+
+//The three challenges on the left. On the right, who plays whom in the one under the cursor
+void PlayScreen::renderChallenges()
+{
+    using namespace PanelLook;
+    JRenderer * r = JRenderer::GetInstance();
+    const int selected = mCursor[TAB_CHALLENGES];
+    const float left = MenuSheet::kLeft, wide = MenuSheet::kListWidth;
+    char text[64];
+    for (int i = 0; i < Challenge::LEVELS; ++i)
+        SimpleMenu::RenderPanel(left, challengeY(i), wide, kChallenge);
+    SimpleMenu::RenderHighlight(left + 3, mCursorY + 3, wide - 6, kChallenge - 6);
+    for (int i = 0; i < Challenge::LEVELS; ++i)
+    {
+        const Challenge& it = mChallenges.all[i];
+        const float y = challengeY(i);
+        write(it.levelName(), left + 12, y + 7, 1.1f, gold());
+        snprintf(text, sizeof(text), "+$%i", it.reward());
+        write(text, left + wide - 12, y + 7, 1.05f, gold(), JGETEXT_RIGHT);
+        paragraph(it.text(), left + 12, y + 22, wide - 24, y + 63);
+        if (it.counts())
+        {
+            r->FillRect(left + 12, y + kChallenge - 9, wide - 24, 3, SCREEN_COLOR(255, 70, 64, 50));
+            r->FillRect(left + 12, y + kChallenge - 9, (wide - 24) * it.done / it.goal, 3, gold());
+        }
+    }
+
+    const Challenge& it = mChallenges.all[selected];
+    const float x = MenuSheet::kInfoX, y = MenuSheet::kTop, width = MenuSheet::kInfoWidth;
+    SimpleMenu::RenderPanel(x, y, width, MenuSheet::kHeight);
+    write(it.hint(), x + 12, y + 11, 1.05f, white(), JGETEXT_LEFT, width - 24);
+    string state;
+    if (it.counts())
+    {
+        snprintf(text, sizeof(text), _("%i of %i so far").c_str(), it.done, it.goal);
+        state = text;
+    }
+    else if (it.tries)
+    {
+        snprintf(text, sizeof(text), _(it.tries == 1 ? "Tried once" : "Tried %i times").c_str(), it.tries);
+        state = text;
+    }
+    else
+        state = _("Not tried yet");
+    write(state, x + 12, y + 28, 1.05f, grey(), JGETEXT_LEFT, width - 24);
+    r->FillRect(x + 12, y + 49, width - 24, 1, SCREEN_COLOR(160, 92, 84, 66));
+
+    DeckMetaData * mine = challengeDeck(mUse[selected]);
+    if (mine)
+        renderSide(mMine, Option(mine->getDeckId(), mine->getName(), "", "", mine), x + width * 0.27f);
+    else
+        renderSide(mMine, Option(0, mUnread.size() ? "" : _("No deck fits yet")), x + width * 0.27f);
+    DeckMetaData * theirs = it.opponent ? opponentDeck(it.opponent) : NULL;
+    renderSide(mTheirs, Option(it.opponent, theirs ? theirs->getName() : _("Any opponent"), "", "", theirs), x + width * 0.73f);
+    write(_("vs"), x + width / 2, y + 94, 1.2f, gold(), JGETEXT_CENTER);
+    if (!mine && mUnread.empty())
+        write(_("You own enough cards to build one."), x + width / 2, y + 172, 1.05f, grey(), JGETEXT_CENTER, width - 24);
+
+    int fitting = (int) mUnread.size();
+    for (size_t i = 0; i < mOwnDecks.size(); ++i)
+        if (mOwnDecks[i].fits[selected])
+            ++fitting;
+    MenuSheet::Hints hints;
+    hints.add(JGE_BTN_OK, mine || mUnread.size() ? _("Start") : _("Build a deck"));
+    if (mine && fitting > 1)
+        hints.add(JGE_BTN_LEFT, "").add(JGE_BTN_RIGHT, _("Deck"));
+    hints.add(JGE_BTN_PRI, _("Swap challenge"));
+    hints.back(_("Back"));
+}
+
 //How many lines the tab has
 int PlayScreen::lines() const
 {
@@ -752,6 +987,8 @@ int PlayScreen::lines() const
         return ROW_COUNT;
     case TAB_STORY:
         return (int) mStories.size();
+    case TAB_CHALLENGES:
+        return Challenge::LEVELS;
     default:
         return 1;
     }
@@ -794,7 +1031,8 @@ PlayScreen::Result PlayScreen::Update(float dt)
         mFirst = 0;
         mCursor[tab()] = tab() == TAB_DUEL ? (int) ROW_START : 0;
         listStories();
-        mCursorY = tab() == TAB_DUEL ? kStartY : MenuSheet::rowY(mCursor[tab()]);
+        openChallenges();
+        mCursorY = tab() == TAB_DUEL ? kStartY : tab() == TAB_CHALLENGES ? challengeY(mCursor[tab()]) : MenuSheet::rowY(mCursor[tab()]);
         mPanel.update(false, 0);
         return STAY;
     }
@@ -809,25 +1047,34 @@ PlayScreen::Result PlayScreen::Update(float dt)
     const int deck = mDeck, opponent = mOpponent;
     if (key == JGE_BTN_OK)
         MenuSound::play(MenuSound::CHOOSE);
-    const Result result = tab() == TAB_DUEL ? updateDuel(key) : updateLines(key);
+    const int use = mUse[mCursor[TAB_CHALLENGES]], foe = mChallenges.all[mCursor[TAB_CHALLENGES]].opponent;
+    const Result result = tab() == TAB_DUEL ? updateDuel(key) : tab() == TAB_CHALLENGES ? updateChallenges(key) : updateLines(key);
     if (key == JGE_BTN_LEFT || key == JGE_BTN_RIGHT)
     {
-        if (deck != mDeck || opponent != mOpponent)
+        if (deck != mDeck || opponent != mOpponent || (tab() == TAB_CHALLENGES && use != mUse[mCursor[tab()]]))
             MenuSound::play(MenuSound::CARD);
         else if (tab() == TAB_DUEL && mCursor[TAB_DUEL] != ROW_START)
             MenuSound::play(MenuSound::CHANGE);
     }
+    else if (key == JGE_BTN_PRI && tab() == TAB_CHALLENGES)
+        MenuSound::play(MenuSound::CARD);
 
     if (mCursor[tab()] < mFirst)
         mFirst = mCursor[tab()];
     if (tab() != TAB_DUEL && mCursor[tab()] >= mFirst + MenuSheet::kRows)
         mFirst = mCursor[tab()] - MenuSheet::kRows + 1;
     const int line = mCursor[tab()];
-    const float y = tab() != TAB_DUEL ? MenuSheet::rowY(line - mFirst) : line == ROW_START ? kStartY : MenuSheet::kTop + 6 + line * kLine;
+    const float y = tab() == TAB_CHALLENGES ? challengeY(line) : tab() != TAB_DUEL ? MenuSheet::rowY(line - mFirst) : line == ROW_START ? kStartY : MenuSheet::kTop + 6 + line * kLine;
     mCursorY += (y - mCursorY) * MIN(1.0f, 22 * dt);
     mPanel.update(line == before && deck == mDeck && opponent == mOpponent, dt);
     if (line != before && tab() == TAB_DUEL && (line == ROW_DECK || line == ROW_OPPONENT))
         mPanel.fetch(chosen(line).deck, true); //it was on the screen a moment ago
+    if (tab() == TAB_CHALLENGES)
+    {
+        mMine.update(use == mUse[line], dt);
+        mTheirs.update(foe == mChallenges.all[line].opponent, dt);
+        return result;
+    }
     mMine.update(deck == mDeck, dt);
     mTheirs.update(opponent == mOpponent, dt);
     return result;
@@ -880,6 +1127,8 @@ void PlayScreen::Render()
         renderHeader();
         if (tab() == TAB_DUEL)
             renderDuel();
+        else if (tab() == TAB_CHALLENGES)
+            renderChallenges();
         else
             renderLines();
     }
@@ -887,7 +1136,7 @@ void PlayScreen::Render()
 
 void PlayScreen::renderHeader()
 {
-    static const char * const all[] = { "Duel", "Story" };
+    static const char * const all[] = { "Duel", "Story", "Challenges" };
     const char * names[TAB_COUNT];
     for (size_t i = 0; i < mTabs.size(); ++i)
         names[i] = all[mTabs[i]];

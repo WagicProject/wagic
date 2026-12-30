@@ -827,11 +827,12 @@ void GameStateBinders::payCompleteSets()
         last = setName(item.ref);
         ++sets;
     }
+    //the last one: the final boss joins the opponents, and the shop sells the Dream Pack
     GameOptionAward * all = dynamic_cast<GameOptionAward*> (&options[Options::AWARD_ALLSETS]);
     const bool won = shown && complete == shown && all && all->giveAward();
     if (won)
     {
-        say(_("Every set is complete!"));
+        say(_("Every set is complete! Urza awaits you, and the shop has the Dream Pack"));
         WResourceManager::Instance()->PlaySample("bonus.wav");
     }
     if (!sets) return;

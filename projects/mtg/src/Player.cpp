@@ -270,9 +270,15 @@ void Player::takeMulligan()
     mulliganCount++;
     mulliganCardsToBottom = std::min(mulliganCount, currentPlayerZones->hand->nb_cards);
 
-    if (playMode == MODE_AI) //the AI doesn't choose: bottom the last cards of the (random) hand
-        while (mulliganCardsToBottom > 0 && putOnBottomForMulligan(currentPlayerZones->hand->cards[currentPlayerZones->hand->nb_cards - 1]))
+    if (playMode == MODE_AI) //the AI doesn't choose: most of them don't choose either (chooseForBottom)
+        while (mulliganCardsToBottom > 0 && putOnBottomForMulligan(chooseForBottom()))
             ;
+}
+
+//The last card of the (random) hand
+MTGCardInstance * Player::chooseForBottom()
+{
+    return game->hand->cards[game->hand->nb_cards - 1];
 }
 
 bool Player::putOnBottomForMulligan(MTGCardInstance * card)

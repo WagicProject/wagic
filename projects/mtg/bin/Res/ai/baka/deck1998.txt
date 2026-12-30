@@ -1,0 +1,20 @@
+#NAME:Urza
+#DESC:The final boss.
+#DESC:He taps his Academy, draws his deck
+#DESC:and then makes you draw yours.
+#DESC:Often on his first turn.
+Tolarian Academy (*) * 4
+Black Lotus (*) * 4
+Mox Sapphire (*) * 4
+Mox Emerald (*) * 4
+Mox Pearl (*) * 4
+Lotus Petal (*) * 4
+Mana Crypt (*) * 4
+Sol Ring (*) * 4
+Ancestral Recall (*) * 4
+Timetwister (*) * 4
+Windfall (*) * 4
+Time Spiral (*) * 4
+Mind Over Matter (*) * 4
+Stroke of Genius (*) * 4
+Braingeyser (*) * 4

@@ -96,6 +96,7 @@ public:
     MTGInPlay * inPlay();
     ManaPool * getManaPool();
     void takeMulligan();
+    virtual MTGCardInstance * chooseForBottom(); //the card a computer player puts back after a mulligan
     bool putOnBottomForMulligan(MTGCardInstance * card);
     void serumMulligan();
     bool hasPossibleAttackers();

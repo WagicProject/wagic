@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include "GuiLayers.h"
+#include "Surprises.h"
 
 struct Pos;
 struct GuiAvatar;
@@ -60,6 +61,8 @@ private:
     Turn mTurns[2]; //the player's and the opponent's
     Slam mSlams[2];
     int mTurnNumber;
+    Lost mLost;
+    Flock mFlock;
     void startSlam(int side);
     void renderSlam(int side);
 

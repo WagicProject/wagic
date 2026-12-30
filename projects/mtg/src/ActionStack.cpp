@@ -5,6 +5,7 @@ The Action Stack contains all information for Game Events that can be interrupte
 #include "TranslateKeys.h"
 
 #include "ActionStack.h"
+#include "AIPlayerUrza.h"
 #include "CardGui.h"
 #include "Damage.h"
 #include "GameObserver.h"
@@ -1293,6 +1294,18 @@ void ActionStack::Update(float dt)
     else if (mode == ACTIONSTACK_TARGET)
     {
         GuiLayer::Update(dt);
+    }
+    //Urza plays dozens of spells in a turn: whoever could not answer is not asked about each
+    if (askIfWishesToInterrupt && askIfWishesToInterrupt->isHuman())
+    {
+        AIPlayer * urza = dynamic_cast<AIPlayer*> (askIfWishesToInterrupt->opponent());
+        if (urza && urza->deckId == AIPlayerUrza::kDeck && !AIPlayerUrza::hasAnswer(askIfWishesToInterrupt))
+        {
+            Interruptible * played = getLatest(NOT_RESOLVED);
+            if (played && played->type == ACTION_SPELL)
+                showUnasked(played->source);
+            cancelInterruptOffer();
+        }
     }
     if (askIfWishesToInterrupt)
     {

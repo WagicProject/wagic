@@ -1,6 +1,7 @@
 #ifndef _GAME_STATE_SHOP_H_
 #define _GAME_STATE_SHOP_H_
 
+#include "Surprises.h"
 #include <JGE.h>
 #include "GameState.h"
 #include "SimpleMenu.h"
@@ -10,14 +11,12 @@
 #include "BoosterOpening.h"
 #include "CardDisplay.h"
 #include "DeckDataWrapper.h"
-#include "Tasks.h"
 #include "InteractiveButton.h"
 
 #define STATE_BUY 1
 #define STATE_SELL 2
 #define STAGE_SHOP_MENU 3
 #define STAGE_SHOP_SHOP 4
-#define STAGE_SHOP_TASKS 5
 #define STAGE_FADE_IN 6
 #define STAGE_ASK_ABOUT 7
 #define STAGE_SHOP_PURCHASE 8
@@ -49,6 +48,8 @@ public:
     int maxInventory();
     void addToDeck(MTGDeck * d, WSrcCards * srcCards);
     string getSort();
+    void makeDream(); //the Dream Pack: only foils the player is missing
+    bool isDream() const { return mDream; }
 #ifdef TESTSUITE
     bool unitTest();
 #endif
@@ -58,13 +59,13 @@ private:
     MTGPack * pack;
     MTGSetInfo * mainSet;
     MTGSetInfo * altSet;
+    bool mDream;
 };
 
 class GameStateShop: public GameState, public JGuiListener
 {
 private:
     WSrcCards * srcCards;
-    TaskList * taskList;
     WGuiMenu * shopMenu;
     WGuiFilters * filterMenu; //Filter menu slides in sideways from right, or up from bottom.
     WGuiCardImage * bigDisplay;
@@ -87,6 +88,7 @@ private:
     PlayerData * playerdata;
     MTGPacks * packlist;
     bool mTouched;
+    Grumble mGrumble;
     bool needLoad;
     int mPrices[SHOP_ITEMS];
     int mCounts[SHOP_ITEMS];
@@ -101,6 +103,9 @@ private:
     ShopBooster mBooster[BOOSTER_SLOTS];
     InspectTilt mPackTilt;
     MTGCard * mFoilReward;
+    int mDreamFoils; //how many foils the open pack gave, if it is a Dream Pack
+    int missingFoils(vector<MTGCard *> * some = NULL) const;
+    void stockDream(int slot);
     string mPackShown[BOOSTER_SLOTS], mPackPicture[BOOSTER_SLOTS]; //the picture of each pack on sale, looked for once
     bool renderPack(int slot);
     void renderPackLabel(float width, float height, const string& name);
@@ -111,7 +116,7 @@ private:
     void beginPurchase(int controlId);
     void purchaseCard(int controlId);
     void purchaseBooster(int controlId);
-    void startOpening(const string& name);
+    void startOpening(const string& name, bool dream);
     void cancelCard(int controlId);
     void cancelBooster(int controlId);
     int purchasePrice(int offset);

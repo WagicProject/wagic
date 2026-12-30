@@ -39,6 +39,7 @@ namespace
 #endif // TOUCH_ENABLED
     std::string kOtherCardsString(": Other cards");
     std::string kCreditsString("$");
+    const int kDreamSlot = 0, kDreamCards = 15, kDreamStock = 5, kDreamPrice = 3000;
 
     //A menu that the cross closes, as everywhere else
     class ShopMenu: public SimpleMenu
@@ -75,7 +76,7 @@ GameStateShop::GameStateShop(GameApp* parent) :
     boosterDisplay = NULL;
     boosterOpening = NULL;
     mFoilReward = NULL;
-    taskList = NULL;
+    mDreamFoils = 0;
     srcCards = NULL;
     shopMenu = NULL;
     bigDisplay = NULL;
@@ -122,6 +123,7 @@ void GameStateShop::Start()
     WResourceManager::Instance()->PlaySample("shop_bell.wav"); //the bell over the door
     menu = NULL;
     mTouched = false;
+    mGrumble.reset();
     mStage = STAGE_FADE_IN;
     needLoad = true;
     booster = NULL;
@@ -165,7 +167,6 @@ void GameStateShop::Start()
 
     JRenderer::GetInstance()->EnableVSync(true);
 
-    taskList = NULL;
     packlist = NEW MTGPacks();
     packlist->loadAll();
     load();
@@ -335,7 +336,16 @@ void GameStateShop::purchaseBooster(int controlId)
     deleteDisplay();
     booster = NEW MTGDeck(MTGCollection());
     boosterDisplay = NEW BoosterDisplay(12, NULL, SCREEN_WIDTH - 255, SCREEN_HEIGHT-65, this, NULL, 7);
-    mBooster[controlId].addToDeck(booster, srcCards);
+    const bool dream = mBooster[controlId].isDream();
+    if (dream)
+    {
+        vector<MTGCard *> cards;
+        missingFoils(&cards);
+        for (size_t i = 0; i < cards.size(); ++i)
+            booster->add(cards[i]);
+    }
+    else
+        mBooster[controlId].addToDeck(booster, srcCards);
 
     string sort = mBooster[controlId].getSort();
     DeckDataWrapper * ddw = NEW DeckDataWrapper(booster);
@@ -357,7 +367,9 @@ void GameStateShop::purchaseBooster(int controlId)
         }
     }
     SAFE_DELETE(ddw);
-    startOpening(mBooster[controlId].getId());
+    startOpening(mBooster[controlId].getId(), dream);
+    if (dream)
+        stockDream(controlId);
 
     myCollection->loadMatches(booster);
     mTouched = true;
@@ -390,7 +402,7 @@ static bool isRevealedBefore(const BoosterOpening::Pull& a, const BoosterOpening
 }
 
 //Must be called before the cards of the booster are added to the collection
-void GameStateShop::startOpening(const string& name)
+void GameStateShop::startOpening(const string& name, bool dream)
 {
     SAFE_DELETE(boosterOpening);
 
@@ -412,7 +424,14 @@ void GameStateShop::startOpening(const string& name)
     BinderData::noteNewCards(newCards);
 
     // The finish belongs to this printing. Earn it at purchase, even if the reveal is skipped.
-    if (!foilCandidates.empty() && rand() % 6 == 0)
+    if (dream)
+    {
+        for (size_t i = 0; i < foilCandidates.size(); ++i)
+            foils.insert(foilCandidates[i]->getMTGId());
+        mDreamFoils = (int) foilCandidates.size();
+    }
+    else if (!foilCandidates.empty() && (rand() % 6 == 0
+        ))
     {
         mFoilReward = foilCandidates[rand() % foilCandidates.size()];
         foils.insert(mFoilReward->getMTGId());
@@ -436,7 +455,7 @@ void GameStateShop::startOpening(const string& name)
         for (int copies = 0; copies < it->second; ++copies)
         {
             BoosterOpening::Pull pull(card, isNew && copies == 0);
-            pull.foil = card == mFoilReward && copies == 0;
+            pull.foil = dream || (card == mFoilReward && copies == 0);
             pull.toBinder = copies == 0 && GameStateBinders::holds(card) && !owned.count(it->first);
             pulls.push_back(pull);
         }
@@ -458,6 +477,35 @@ void GameStateShop::startOpening(const string& name)
     }
     for (map<int, std::pair<int, int> >::iterator it = binders.begin(); it != binders.end(); ++it)
         boosterOpening->addBinder(it->first, it->second.first, it->second.second);
+}
+
+//How many cards of the binders the player has no foil of. "some": as many of them as fit in a pack, picked at random
+int GameStateShop::missingFoils(vector<MTGCard *> * some) const
+{
+    const std::set<int>& foils = playerdata->collection->foilPrintings;
+    MTGAllCards * all = MTGCollection();
+    int count = 0;
+    for (map<int, MTGCard *>::iterator it = all->collection.begin(); it != all->collection.end(); ++it)
+    {
+        if (!GameStateBinders::holds(it->second) || foils.count(it->first)) continue;
+        ++count;
+        if (!some) continue;
+        //each has the same chance, and one pass is enough
+        if ((int) some->size() < kDreamCards)
+        {
+            some->push_back(it->second);
+            continue;
+        }
+        const int place = (int) (((unsigned int) rand() * 32768u + (unsigned int) rand()) % (unsigned int) count);
+        if (place < kDreamCards) (*some)[place] = it->second;
+    }
+    return count;
+}
+
+//One for each pack the missing foils still fill. None: it stays there, sold out
+void GameStateShop::stockDream(int slot)
+{
+    mInventory[slot] = std::min(kDreamStock, (missingFoils() + kDreamCards - 1) / kDreamCards);
 }
 
 int GameStateShop::purchasePrice(int offset)
@@ -500,6 +548,12 @@ void GameStateShop::load()
         mBooster[i].randomize(packlist);
         mInventory[i] = 1 + rand() % mBooster[i].maxInventory();
         mPrices[i] = pricelist->getOtherPrice(mBooster[i].basePrice());
+    }
+    if (options[Options::AWARD_ALLSETS].number)
+    {
+        mBooster[kDreamSlot].makeDream();
+        mPrices[kDreamSlot] = pricelist->getOtherPrice(mBooster[kDreamSlot].basePrice());
+        stockDream(kDreamSlot);
     }
     for (int i = BOOSTER_SLOTS; i < SHOP_ITEMS; i++)
     {
@@ -562,7 +616,6 @@ void GameStateShop::End()
     deleteDisplay();
 
     SAFE_DELETE(menu);
-    SAFE_DELETE(taskList);
 }
 
 void GameStateShop::Destroy()
@@ -584,6 +637,7 @@ void GameStateShop::Update(float dt)
     if (menu && menu->isClosed())
         SAFE_DELETE(menu);
     srcCards->Update(dt);
+    mGrumble.update(dt);
     if (!options[Options::CLASSICPACKS].number && !menu && !boosterOpening)
         mPackTilt.update(dt, mEngine->GetAnalogX(), mEngine->GetAnalogY());
     alphaChange = 25 - static_cast<int>((float) (rand() - 1) / (RAND_MAX) * 50.0f);
@@ -609,57 +663,11 @@ void GameStateShop::Update(float dt)
         {
             menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
             menu->Add(22, _("Ask about...").c_str());
-            menu->Add(14, _("Check task board").c_str());
             if (options[Options::CHEATMODE].number)
                 menu->Add(-2, _("Steal $2,000").c_str());
             menu->Add(12, _("Save And Exit").c_str());
             menu->Add(kCancelMenuID, _("Cancel").c_str());
         }
-        break;
-    case STAGE_SHOP_TASKS:
-        if (menu && !menu->isClosed())
-        {
-            menu->Update(dt);
-            return;
-        }
-        if (taskList)
-        {
-            btn = mEngine->ReadButton();
-            taskList->Update(dt);
-            if (taskList->getState() != TaskList::TASKS_INACTIVE)
-            {
-                if (btn == JGE_BTN_SEC || btn == JGE_BTN_CANCEL || btn == JGE_BTN_PREV)
-                {
-                    taskList->End();
-                    return;
-                }
-                else if (taskList->getState() == TaskList::TASKS_ACTIVE && btn == JGE_BTN_MENU)
-                {
-                    if (!menu)
-                    {
-                        menu = NEW ShopMenu(JGE::GetInstance(), WResourceManager::Instance(), 11, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 20);
-                        menu->Add(15, "Return to shop");
-                        menu->Add(12, "Save And Exit");
-                        menu->Add(kCancelMenuID, "Cancel");
-                    }
-                }
-            }
-            else
-                mStage = STAGE_SHOP_SHOP;
-        }
-
-#ifdef TESTSUITE
-        if ((mEngine->GetButtonClick(JGE_BTN_PRI)) && (taskList))
-        {
-            taskList->passOneDay();
-            if (taskList->getTaskCount() < 6)
-            {
-                taskList->addRandomTask();
-                taskList->addRandomTask();
-            }
-            taskList->save();
-        }
-#endif
         break;
     case STAGE_ASK_ABOUT:
         if (options.keypadActive())
@@ -734,13 +742,6 @@ void GameStateShop::Update(float dt)
         }
         else if (btn == JGE_BTN_CTRL)
             beginFilters();
-        else if (btn == JGE_BTN_NEXT)
-        {
-            mStage = STAGE_SHOP_TASKS;
-            if (!taskList)
-                taskList = NEW TaskList();
-            taskList->Start();
-        }
         else if (boosterDisplay)
         {
             if (btn == JGE_BTN_SEC)
@@ -760,6 +761,7 @@ void GameStateShop::Update(float dt)
             MenuSound::play(MenuSound::CARD);
             srcCards->Shuffle();
             load();
+            mGrumble.asked();
             disablePurchase = false;
             clearInput = true;
             return;
@@ -832,6 +834,7 @@ void GameStateShop::deleteDisplay()
     }
     subBooster.clear();
     mFoilReward = NULL;
+    mDreamFoils = 0;
     SAFE_DELETE(boosterDisplay);
     SAFE_DELETE(boosterOpening);
 }
@@ -952,10 +955,12 @@ void GameStateShop::Render()
         if (boosterDisplay)
         {
             boosterDisplay->Render(true);
-            if (mFoilReward)
+            if (mFoilReward || mDreamFoils)
             {
                 mFont->SetColor(ARGB(255, 242, 208, 122));
-                const string reward = _("Foil unlocked") + "  " + mFoilReward->data->getName();
+                char foilsUnlocked[64];
+                snprintf(foilsUnlocked, sizeof(foilsUnlocked), _("%i foils unlocked").c_str(), mDreamFoils);
+                const string reward = mDreamFoils ? foilsUnlocked : _("Foil unlocked") + "  " + mFoilReward->data->getName();
                 r->FillRect(228, 183, 225, 17, ARGB(235, 23, 17, 11));
                 const float width = mFont->GetStringWidth(reward.c_str());
                 const float scale = mFont->GetScale();
@@ -975,6 +980,8 @@ void GameStateShop::Render()
                 bigDisplay->Render();
         }
     }
+
+    if (!menu && !boosterDisplay && (!filterMenu || filterMenu->isFinished())) mGrumble.render();
 
     //Render the info bar
     r->FillRect(0, SCREEN_HEIGHT - 17, SCREEN_WIDTH, 17, ARGB(128,0,0,0));
@@ -998,10 +1005,6 @@ void GameStateShop::Render()
     mFont->DrawString(descPurchase(bigSync.getPos()).c_str(), SCREEN_WIDTH / 2, SCREEN_HEIGHT - 14, JGETEXT_CENTER);
     mFont->SetColor(ARGB(255,255,255,255));
 
-    if (mStage == STAGE_SHOP_TASKS && taskList)
-    {
-        taskList->Render();
-    }
     if (menu)
         menu->Render();
     
@@ -1059,19 +1062,7 @@ void GameStateShop::ButtonPressed(int controllerId, int controlId)
     switch (controlId)
     {
     case 12:
-        if (taskList)
-            taskList->save();
         leave();
-        break;
-    case 14:
-        mStage = STAGE_SHOP_TASKS;
-        if (!taskList)
-            taskList = NEW TaskList();
-        taskList->Start();
-        break;
-    case 15:
-        if (taskList)
-            taskList->End();
         break;
     case 22:
         beginFilters();
@@ -1104,6 +1095,13 @@ ShopBooster::ShopBooster()
     pack = NULL;
     mainSet = NULL;
     altSet = NULL;
+    mDream = false;
+}
+void ShopBooster::makeDream()
+{
+    mainSet = altSet = NULL;
+    pack = NULL;
+    mDream = true;
 }
 string ShopBooster::getSort()
 {
@@ -1114,6 +1112,8 @@ string ShopBooster::getSort()
 ;
 string ShopBooster::getId()
 {
+    if (mDream)
+        return "Dream Pack (15 foils)";
     if (!mainSet && pack)
         return pack->getName();
     if (!mainSet)
@@ -1125,6 +1125,8 @@ string ShopBooster::getId()
 string ShopBooster::getName()
 {
     char buffer[512];
+    if (mDream)
+        return _("Dream Pack (15 foils)");
     if (!mainSet && pack)
         return pack->getName();
     if (altSet == mainSet)
@@ -1138,6 +1140,7 @@ string ShopBooster::getName()
 
 void ShopBooster::randomize(MTGPacks * packlist)
 {
+    mDream = false;
     mainSet = NULL;
     altSet = NULL;
     pack = NULL;
@@ -1156,6 +1159,8 @@ void ShopBooster::randomize(MTGPacks * packlist)
 }
 int ShopBooster::basePrice()
 {
+    if (mDream)
+        return kDreamPrice;
     if (pack)
         return pack->getPrice();
     else if (altSet)
