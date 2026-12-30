@@ -56,7 +56,7 @@ const string Options::optionNames[] = {
 #elif defined(LINUX)
   "keybindings_x",
 #else
-  "keybindings_psp",
+  "buttons_psp", //it was "keybindings_psp" when Circle was the button that chooses
 #endif
   "aidecks",
   "interruptMySpells",
@@ -337,6 +337,27 @@ GameOptions::GameOptions(string filename)
     GameOptions::load();
 }
 
+#ifdef PSP
+//Buttons saved when Circle chose and Cross went back. Who had them like that, as they came, gets the new way round, once.
+static void chooseWithCross()
+{
+    JGE * engine = JGE::GetInstance();
+    vector<pair<LocalKeySym, JButton> > all(engine->KeyBindings_begin(), engine->KeyBindings_end());
+    pair<LocalKeySym, JButton> * circle = NULL, * cross = NULL;
+    for (size_t i = 0; i < all.size(); ++i)
+    {
+        if (all[i].first == PSP_CTRL_CIRCLE) circle = &all[i];
+        if (all[i].first == PSP_CTRL_CROSS) cross = &all[i];
+    }
+    if (!circle || !cross || circle->second != JGE_BTN_OK || cross->second != JGE_BTN_SEC) return;
+    circle->second = JGE_BTN_SEC;
+    cross->second = JGE_BTN_OK;
+    engine->ClearBindings();
+    for (size_t i = 0; i < all.size(); ++i)
+        engine->BindKey(all[i].first, all[i].second);
+}
+#endif
+
 int GameOptions::load()
 {
     std::string contents;
@@ -355,6 +376,14 @@ int GameOptions::load()
             string name = s.substr(0, found);
             string val = s.substr(found + 1);
             int id = Options::getID(name);
+#ifdef PSP
+            if (id == INVALID_OPTION && name == "keybindings_psp")
+            {
+                (*this)[Options::KEY_BINDINGS].read(val);
+                chooseWithCross();
+                continue;
+            }
+#endif
             if (id == INVALID_OPTION)
             {
                 if (!unknownMap[name]) unknownMap[name] = factorNewGameOption(name, val);

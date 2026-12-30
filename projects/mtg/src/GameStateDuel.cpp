@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include "DeckMenu.h"
 #include "GameStateDuel.h"
@@ -1359,7 +1360,7 @@ void GameStateDuel::Render()
         break;
     case DUEL_STATE_ERROR_NO_DECK:
         mFont->DrawString(_("NO DECK AVAILABLE,").c_str(), 0, SCREEN_HEIGHT / 2);
-        mFont->DrawString(_("PRESS CIRCLE TO GO TO THE DECK EDITOR!").c_str(), 0, SCREEN_HEIGHT / 2 + 20);
+        mFont->DrawString(ButtonHints::text("Press {ok} to open the deck editor.").c_str(), 0, SCREEN_HEIGHT / 2 + 20);
         break;
 #ifdef NETWORK_SUPPORT
     case DUEL_STATE_OPPONENT_WAIT:

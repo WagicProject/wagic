@@ -4,6 +4,7 @@
  */
 
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include <math.h>
 #include <iomanip>
@@ -257,8 +258,8 @@ void GameStateDeckViewer::Start()
         pspIcons[i]->SetHotSpot(16, 16);
     }
 #ifndef TOUCH_ENABLED
-    toggleDeckButton->setImage( pspIcons[6] );
-    sellCardButton->setImage( pspIcons[7] );
+    toggleDeckButton->setImage(ButtonHints::icon(JGE_BTN_PRI));
+    sellCardButton->setImage(ButtonHints::icon(JGE_BTN_SEC));
 #endif
     
     //init welcome menu
@@ -1022,10 +1023,10 @@ void GameStateDeckViewer::renderOnScreenMenu()
             
             //RIGHT PSP CIRCLE render
             r->FillCircle(rightPspX + (onScreenTransition * 204), rightPspY, 40, ARGB(128,50,50,50));
-            r->RenderQuad(pspIcons[4].get(), rightPspX + 20, rightPspY, 0, pspIconsSize, pspIconsSize);
-            r->RenderQuad(pspIcons[5].get(), rightPspX, rightPspY - 20, 0, pspIconsSize, pspIconsSize);
-            r->RenderQuad(pspIcons[6].get(), rightPspX - 20, rightPspY, 0, pspIconsSize, pspIconsSize);
-            r->RenderQuad(pspIcons[7].get(), rightPspX, rightPspY + 20, 0, pspIconsSize, pspIconsSize);
+            ButtonHints::draw(JGE_BTN_OK, rightPspX + 20, rightPspY, pspIconsSize);
+            ButtonHints::draw(JGE_BTN_CANCEL, rightPspX, rightPspY - 20, pspIconsSize);
+            ButtonHints::draw(JGE_BTN_PRI, rightPspX - 20, rightPspY, pspIconsSize);
+            ButtonHints::draw(JGE_BTN_SEC, rightPspX, rightPspY + 20, pspIconsSize);
             
             font->DrawString(_("Toggle Images"), rightPspX - 35, rightPspY - 40);
             

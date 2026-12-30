@@ -2507,10 +2507,8 @@ void WGuiAward::Overlay()
         float fH = mFont->GetHeight();
 
         if (fH < 16) fH = 18;
-        JQuadPtr button = WResourceManager::Instance()->RetrieveQuad("iconspsp.png", (float) 4 * 32, 0, 32, 32, "", RETRIEVE_NORMAL);
-
         r->FillRoundRect(5, 10, fW + 32, fH + 2, 2, getColor(WGuiColor::BACK));
-        if (button) r->RenderQuad(button.get(), 10, 12, 0, .5, .5);
+        ButtonHints::draw(JGE_BTN_OK, 18, 20, .5f);
         mFont->DrawString(::_(s), 30, 16);
     }
 

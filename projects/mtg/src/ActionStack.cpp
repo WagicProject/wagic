@@ -2,6 +2,7 @@
 The Action Stack contains all information for Game Events that can be interrupted (Interruptible)
 */
 #include "PrecompiledHeader.h"
+#include "TranslateKeys.h"
 
 #include "ActionStack.h"
 #include "CardGui.h"
@@ -1644,7 +1645,7 @@ void ActionStack::Render()
             
             if (gModRules.game.canInterrupt())
             {
-                renderer->RenderQuad(pspIcons[7].get(), currentx, kIconVerticalOffset - 2, 0, kGamepadIconSize, kGamepadIconSize);
+                ButtonHints::draw(JGE_BTN_SEC, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
                 currentx+= kIconHorizontalOffset;
                 mFont->DrawString(_(kInterruptString), currentx, kIconVerticalOffset - 8);
                 currentx+= mFont->GetStringWidth(_(kInterruptString).c_str()) + kBeforeIconSpace;
@@ -1652,7 +1653,7 @@ void ActionStack::Render()
 
             noBtnXOffset = static_cast<int>(currentx);
             
-            renderer->RenderQuad(pspIcons[4].get(), currentx, kIconVerticalOffset - 2, 0, kGamepadIconSize, kGamepadIconSize);
+            ButtonHints::draw(JGE_BTN_OK, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
             currentx+= kIconHorizontalOffset;
             mFont->DrawString(_(kNoString), currentx, kIconVerticalOffset - 8);
             currentx+= mFont->GetStringWidth(_(kNoString).c_str()) + kBeforeIconSpace;
@@ -1660,7 +1661,7 @@ void ActionStack::Render()
             noToAllBtnXOffset = static_cast<int>(currentx);
             if (mObjects.size() > 1)
             {
-                renderer->RenderQuad(pspIcons[6].get(), currentx, kIconVerticalOffset - 2, 0, kGamepadIconSize, kGamepadIconSize);
+                ButtonHints::draw(JGE_BTN_PRI, currentx, kIconVerticalOffset - 2, kGamepadIconSize);
                 currentx+= kIconHorizontalOffset;
                 mFont->DrawString(_(kNoToAllString), currentx, kIconVerticalOffset - 8);
                 currentx+= mFont->GetStringWidth(_(kNoToAllString).c_str()) + kBeforeIconSpace;

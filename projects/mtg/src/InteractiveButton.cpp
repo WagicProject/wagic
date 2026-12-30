@@ -93,6 +93,7 @@ void InteractiveButton::Render()
 
 void InteractiveButton::setImage( const JQuadPtr imagePtr )
 {
+    if (!imagePtr.get()) return; //no button is set for it
     buttonImage = imagePtr;
     float imageXOffset = getX() - buttonImage.get()->mWidth;
     
