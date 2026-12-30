@@ -207,7 +207,7 @@ ResourceManagerImpl::ResourceManagerImpl()
     LOG("Calling CacheEngine::Create");
 
 #ifdef PSP
-    CacheEngine::Create<UnthreadedCardRetriever>(textureWCache);
+    CacheEngine::Create<SlicedCardRetriever>(textureWCache);
 #else
     CacheEngine::Create<ThreadedCardRetriever>(textureWCache);
 #endif
@@ -226,6 +226,17 @@ bool ResourceManagerImpl::IsThreaded()
 {
     return CacheEngine::IsThreaded();
 }
+
+void ResourceManagerImpl::LoadPictures(unsigned int until)
+{
+    CacheEngine::Instance()->Work(until);
+}
+
+int ResourceManagerImpl::PicturesWaiting()
+{
+    return CacheEngine::Instance()->Waiting();
+}
+
 
 JQuadPtr ResourceManagerImpl::RetrieveCard(MTGCard * card, int style, int submode)
 {
@@ -846,6 +857,7 @@ bool ResourceManagerImpl::dirOK(const string& dirname)
     return JFileSystem::GetInstance()->DirExists(dirname);
 }
 
+
 bool ResourceManagerImpl::fileOK(const string& filename)
 {
     return JFileSystem::GetInstance()->FileExists(filename);
@@ -877,7 +889,22 @@ void ResourceManagerImpl::InitFonts(const std::string& inLang)
 
     mFontFileExtension = kExtension_png;
     
+    //The theme's own letters for the main text
+    const string themeText = "themes/" + options[Options::ACTIVE_THEME].str + "/theme_text";
+    if (options[Options::FONT].number == OptionFont::THEME && fileOK(themeText + ".dat") && fileOK(themeText + ".png"))
+        LoadWFont("theme_text", 11, Fonts::MAIN_FONT + idOffset);
+    if (options[Options::FONT].number == OptionFont::CLEAR && fileOK("graphics/clear_text.dat") && fileOK("graphics/clear_menu.dat"))
+    {
+        LoadWFont("clear_text", 11, Fonts::MAIN_FONT + idOffset);
+        LoadWFont("clear_menu", 16, Fonts::MENU_FONT + idOffset);
+    }
+#if defined (PSP)
+    //The letters of the original, each as wide as it is
+    if (options[Options::FONT].number == OptionFont::EVEN && fileOK("graphics/even_text.dat"))
+        LoadWFont("even_text", 11, Fonts::MAIN_FONT + idOffset);
+#endif
     
+    //A font that is already loaded is not replaced
 #if defined (PSP)
     LoadWFont("pspsimon", 11, Fonts::MAIN_FONT + idOffset);
     GetWFont(Fonts::MAIN_FONT)->SetTracking(-1);
@@ -957,7 +984,9 @@ void ResourceManagerImpl::ResetCacheLimits()
 {
 #if defined PSP
     unsigned int ram = ramAvailable();
-    unsigned int myNewSize = ram - OPERATIONAL_SIZE + textureWCache.totalSize;
+    //what is free, and what the cache holds and can give back; not the pictures kept for good (totalSize counts them too:
+    //with them the cache was allowed to grow into the memory set aside for the rest of the game)
+    unsigned int myNewSize = ram + textureWCache.cacheSize > OPERATIONAL_SIZE ? ram + textureWCache.cacheSize - OPERATIONAL_SIZE : 0;
     if (myNewSize < TEXTURES_CACHE_MINSIZE)
     {
         DebugTrace( "Error, Not enough RAM for Cache: " << myNewSize << " - total Ram: " << ram);
@@ -984,6 +1013,7 @@ JMusic * ResourceManagerImpl::ssLoadMusic(const char *fileName)
 
 void ResourceManagerImpl::Refresh()
 {
+    CacheEngine::Instance()->Cancel();
     //Really easy cache relinking.
     ReloadWFonts();
     sampleWCache.Refresh();
@@ -1001,16 +1031,22 @@ void ResourceManagerImpl::Refresh()
     }
 }
 
+
 //WCache
 template<class cacheItem, class cacheActual>
 bool WCache<cacheItem, cacheActual>::RemoveOldest()
 {
     typename map<int, cacheItem*>::iterator oldest = cache.end();
 
+    //Nothing used in this frame or the one before goes: the screen being drawn still holds quads on those textures. When
+    //memory ran short (the largest free block under MIN_LINEAR_RAM, which fragmentation alone brings about), the cache was
+    //emptied at every miss, pictures in use included: a screen with several large pictures, like the list of decks, then
+    //loaded them all again at every frame (it crawled) and drew quads whose texture was gone (garbage on the screen).
     for (typename map<int, cacheItem*>::iterator it = cache.begin(); it != cache.end(); ++it)
     {
-        if (it->second && !it->second->isLocked() && (oldest == cache.end() || it->second->lastTime < oldest->second->lastTime)) oldest
-            = it;
+        if (!it->second || it->second->isLocked()) continue;
+        if (it->second->lastFrame + 1 >= gCacheFrame) continue;
+        if (oldest == cache.end() || it->second->lastTime < oldest->second->lastTime) oldest = it;
     }
 
     if (oldest != cache.end() && oldest->second && !oldest->second->isLocked())
@@ -1224,7 +1260,20 @@ cacheItem* WCache<cacheItem, cacheActual>::Get(int id, const string& filename, i
 
     // no hit in cache, clear space before attempting to load a new one
     // note: Cleanup() should ONLY be ever called on the main (UI) thread!
-    Cleanup();
+    if (!Cleanup())
+    {
+#if defined (PSP)
+        //All that is left in the cache is on the screen: there is no room to be made. A new picture is not loaded into
+        //the last of the memory, which the game itself needs (a full-screen picture takes 1 MB, and with less than
+        //that left over the game stopped when it opened the next list); it is asked for again at the next frame.
+        //(not the pictures a screen keeps for good, like its icons: it counts on having them)
+        if (style == RETRIEVE_NORMAL && ramAvailableLineareMax() < ((submode & TEXTURE_SUB_CARD) ? MIN_CARD_RAM : MIN_LINEAR_RAM))
+        {
+            mError = CACHE_ERROR_BAD;
+            return NULL;
+        }
+#endif
+    }
 
     // check if we're doing a card lookup
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1242,6 +1291,7 @@ cacheItem* WCache<cacheItem, cacheActual>::Get(int id, const string& filename, i
         it = managed.find(genericCardId);
         assert(it != managed.end());
 
+        mError = CACHE_ERROR_NONE; // not known yet: a missing picture is told once it was looked for
         CacheEngine::Instance()->QueueRequest(filename, submode, lookup);
         return it->second;
     } 
@@ -1316,6 +1366,23 @@ cacheItem* WCache<cacheItem, cacheActual>::LoadIntoCache(int id, const string& f
 #endif
 
     return item;
+}
+
+template<class cacheItem, class cacheActual>
+void WCache<cacheItem, cacheActual>::Insert(int id, cacheItem* item)
+{
+    boost::main_thread_mutex::scoped_lock lock(sCacheMutex);
+    if (cache.find(id) != cache.end()) //somebody was faster
+    {
+        SAFE_DELETE(item);
+        return;
+    }
+    cache[id] = item;
+    if (!item) return;
+    const unsigned long isize = item->size();
+    totalSize += isize;
+    cacheSize += isize;
+    cacheItems++;
 }
 
 template<class cacheItem, class cacheActual>

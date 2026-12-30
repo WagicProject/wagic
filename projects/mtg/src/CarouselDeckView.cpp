@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 #include "CarouselDeckView.h"
 
 const float CarouselDeckView::max_scale = 0.82f;
@@ -184,14 +185,20 @@ MTGCard *CarouselDeckView::Click()
 void CarouselDeckView::changePositionAnimated(int offset)
 {
     if(mScrollEasing.finished())
+    {
         mScrollEasing.start((float)offset, (float)(scroll_animation_duration * abs(offset)));
+        MenuSound::play(MenuSound::CARD);
+    }
     last_user_activity = 0;
 }
 
 void CarouselDeckView::changeFilterAnimated(int offset)
 {
     if(mSlideEasing.finished())
+    {
         mSlideEasing.start(2.0f * float(offset), float(slide_animation_duration * abs(offset)));
+        MenuSound::play(MenuSound::TAB);
+    }
     last_user_activity = 0;
 }
 

@@ -546,6 +546,11 @@ void GameStateShop::Update(float dt)
 #endif
         break;
     case STAGE_ASK_ABOUT:
+        if (options.keypadActive())
+        {
+            options.keypadUpdate(dt); //writing what to search for in a list of the filters
+            return;
+        }
         btn = mEngine->ReadButton();
         if (menu && !menu->isClosed())
         {
@@ -811,6 +816,8 @@ void GameStateShop::Render()
     
     if ((!filterMenu || (filterMenu && filterMenu->isFinished()))&&!boosterDisplay)
         renderButtons();
+    if (mStage == STAGE_ASK_ABOUT && options.keypadActive()) //what to search for in a filter
+        options.keypadRender();
 }
 
 void GameStateShop::ButtonPressed(int controllerId, int controlId)

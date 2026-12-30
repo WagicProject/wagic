@@ -32,6 +32,18 @@ class JLBFont
 {
 public:
 
+	// Small pictures inside a text: the characters 1 to 8, 14 and 15 are drawn by the program (the buttons of the PSP;
+	// 1 and 2 are the wide ones, L and R). 9 to 13 are tabs and ends of lines.
+	enum { SHOULDER_WIDTH = 23, SYMBOL_WIDTH = 16 };
+	// Its width at scale 1, 0 for a character that is no picture
+	static int symbolWidth(char c)
+	{
+		if (!sDrawSymbol) return 0;
+		return c == 1 || c == 2 ? SHOULDER_WIDTH : (c > 2 && c < 9) || c == 14 || c == 15 ? SYMBOL_WIDTH : 0;
+	}
+	typedef void (*SymbolDrawer)(int symbol, float x, float y, float height, float scale, PIXEL_TYPE color);
+	static SymbolDrawer sDrawSymbol;
+
 	//////////////////////////////////////////////////////////////////////////
 	/// Constructor.
 	///

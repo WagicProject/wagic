@@ -20,6 +20,7 @@ WResource::WResource()
 {
     locks = WRES_UNLOCKED;
     lastTime = WResourceManager::Instance()->nowTime();
+    lastFrame = gCacheFrame;
     loadedMode = 0;
 }
 
@@ -63,9 +64,12 @@ void WResource::unlock(bool force)
 
 }
 
+unsigned int gCacheFrame = 2;
+
 void WResource::hit()
 {
     lastTime = WResourceManager::Instance()->nowTime();
+    lastFrame = gCacheFrame;
 }
 
 WCachedResource::~WCachedResource()
@@ -184,30 +188,48 @@ void WCachedTexture::Refresh()
     }
 }
 
+string WCachedTexture::cardPath(const string& filename, int submode)
+{
+    string realname = filename;
+    if (submode & TEXTURE_SUB_THUMB)
+    {
+        const string::size_type at = realname.find_first_of("\\/");
+        if (at != string::npos) realname.insert(at + 1, "thumbnails/");
+    }
+    realname = WResourceManager::Instance()->cardFile(realname);
+    return realname;
+}
+
+int WCachedTexture::cardMode(int submode)
+{
+    //The scans of the cards have their round corners painted in: see through them instead
+    int mode = TEX_TYPE_USE_VRAM;
+    if (submode & TEXTURE_SUB_CARD) mode |= TEX_FLAG_ROUND_CORNERS;
+    return mode;
+}
+
+int WCachedTexture::cardFormat(int submode)
+{
+    return (submode & TEXTURE_SUB_5551) ? GU_PSM_5551 : TEXTURE_FORMAT;
+}
+
+void WCachedTexture::adopt(JTexture * loaded, const string& filename, int submode)
+{
+    mFilename = filename;
+    loadedMode = submode;
+    texture = loaded;
+}
+
 bool WCachedTexture::Attempt(const string& filename, int submode, int & error)
 {
     mFilename = filename;
-    int format = TEXTURE_FORMAT;
+    int format;
     loadedMode = submode;
     string realname = filename;
 
     //Form correct filename.
     if (submode & TEXTURE_SUB_CARD)
-    {
-        if (submode & TEXTURE_SUB_THUMB)
-        {
-            for (string::size_type i = 0; i < realname.size(); i++)
-            {
-                if (realname[i] == '\\' || realname[i] == '/')
-                {
-                    realname.insert(i + 1, "thumbnails/");
-                    break;
-                }
-            }
-
-        }
-        realname = WResourceManager::Instance()->cardFile(realname);
-    }
+        realname = cardPath(filename, submode);
     else
     {
         if (submode & TEXTURE_SUB_THUMB) realname.insert(0, "thumbnails/");
@@ -219,7 +241,7 @@ bool WCachedTexture::Attempt(const string& filename, int submode, int & error)
     }
 
     //Apply pixel mode
-    if (submode & TEXTURE_SUB_5551) format = GU_PSM_5551;
+    format = cardFormat(submode);
 
     if (!realname.size())
     {
@@ -227,7 +249,7 @@ bool WCachedTexture::Attempt(const string& filename, int submode, int & error)
         return false;
     }
 
-    texture = JRenderer::GetInstance()->LoadTexture(realname.c_str(), TEX_TYPE_USE_VRAM, format);
+    texture = JRenderer::GetInstance()->LoadTexture(realname.c_str(), cardMode(submode), format);
 
     //Failure.
     if (!texture)

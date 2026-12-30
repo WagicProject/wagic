@@ -110,15 +110,10 @@ namespace
         return true;
     }
 
-    //A line of a rules text, with pictures for {T}, {2} or {G}. (The fonts for Chinese and Japanese draw their own.)
+    //A line of a rules text, with pictures for {T}, {2} or {G}. (The font for Chinese also has some for its own letters.)
     void drawRules(WFont * font, const string& line, float x, float y, int alpha)
     {
-        if (neofont)
-        {
-            font->DrawString(line, x, y);
-            return;
-        }
-        const float scale = font->GetScale(), side = 12 * scale;
+        const float scale = font->GetScale(), side = 12 * scale, middle = 7.2f * scale;
         size_t start = 0;
         while (start < line.size())
         {
@@ -129,7 +124,7 @@ namespace
             x += font->GetStringWidth(before.c_str());
             if (close == string::npos) break;
             const string token = line.substr(open + 1, close - open - 1);
-            if (drawSymbolInText(font, token, x + side / 2, y + font->GetHeight() * scale * 0.45f, side / 30, alpha))
+            if (drawSymbolInText(font, token, x + side / 2, y + middle, side / 30, alpha))
                 x += side;
             else
             {
@@ -1358,6 +1353,16 @@ void CardGui::RenderBig(MTGCard* card, const Pos& pos, bool thumb, bool noborder
         MTGCard * fcard = MTGCollection()->getCardByName(kcard->name);
         quad = WResourceManager::Instance()->RetrieveCard(fcard);
     }
+#if defined (PSP)
+    //While the picture is loaded there is the back of a card. The small picture is better, if it is in memory
+    const JQuadPtr back = WResourceManager::Instance()->GetQuad(kGenericCardID);
+    if (!thumb && quad.get() && back.get() && quad->mTex == back->mTex && (!kcard || kcard->name == kcard->model->data->name))
+    {
+        JQuadPtr small = WResourceManager::Instance()->RetrieveCard(card, RETRIEVE_EXISTING, TEXTURE_SUB_THUMB);
+        if (small.get())
+            quad = small;
+    }
+#endif
     if (kcard && kcard->hasCopiedToken && !quad.get())
     {
         MTGCard * tcard = MTGCollection()->getCardById(abs(kcard->copiedID));

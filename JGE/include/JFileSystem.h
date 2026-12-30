@@ -19,12 +19,34 @@ using namespace std;
 ///
 //////////////////////////////////////////////////////////////////////////
 
+//What is in a zip file, read in large pieces: 16 bytes for each file. (It was a map with all the names, read with four small reads per
+//file: for the 3600 pictures of MB1 that took seconds from a memory card, and 300 KB.) Only files stored without compression are listed.
 class JZipCache {
 public:
-  JZipCache();
-  ~JZipCache();
-  map<string, filesystem::limited_file_info> dir;
+  JZipCache() : mBase(0), mAt(0), mLeft(0), mReady(false) {}
   
+  //Finds the list of files. begin and end: where the zip is in the stream (it can be inside of another one)
+  bool start(std::istream& zip, std::streamoff begin, std::streamoff end);
+  //Reads the next piece of the list. True: that was all
+  bool step(std::istream& zip);
+  bool ready() const { return mReady; }
+  bool find(const string& name, filesystem::limited_file_info& info) const;
+  size_t size() const { return mFiles.size(); }
+
+private:
+  struct Entry
+  {
+      unsigned int a, b, offset, size; //a and b: two sums of the name. Two names of one zip with both the same: 1 in 10^12
+      bool operator<(const Entry& other) const { return a != other.a ? a < other.a : b < other.b; }
+  };
+  static void sumsOf(const char * name, size_t length, Entry& entry);
+  void finish();
+
+  vector<Entry> mFiles;
+  vector<char> mRest; //the beginning of an entry whose end is in the next piece
+  std::streamoff mBase, mAt;
+  size_t mLeft;
+  bool mReady;
 };
 
 class JFileSystem {
@@ -42,7 +64,9 @@ private:
 	bool mZipAvailable;
   	void preloadZip(const string& filename);
 	izfstream mZipFile;
-    filesystem::limited_file_info * mCurrentFileInZip;
+    filesystem::limited_file_info * mCurrentFileInZip; //NULL or &mFoundInZip
+    filesystem::limited_file_info mFoundInZip;
+    std::streamoff mZipBegin, mZipEnd; //where the attached zip is in mZipFile
 
     std::vector<std::string>& scanRealFolder(const std::string& folderName, std::vector<std::string>& results);
 
@@ -65,6 +89,10 @@ public:
 	///
 	//////////////////////////////////////////////////////////////////////////
 	void DetachZipFile();
+
+    //Reads a piece (32 KB at the most) of the list of files of the attached zip. True: the list is complete, or there is none.
+    //OpenFile does this by itself, all at once
+    bool IndexZipFile();
 
     // Manually Clear the zip cache
     void clearZipCache();

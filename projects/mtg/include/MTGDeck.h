@@ -159,6 +159,8 @@ public:
     int load(const string& config_file);
     int load(const string& config_file, const string& setName);
     int load(const string& config_file, int set_id);
+    // Keep the same stream and parser between frames. True at end of file.
+    bool loadSlice(const string& path, int setId, CardFileReader& file, unsigned int start, unsigned int budget);
     int countByType(const string& _type);
     int countByColor(int color);
     int countBySet(int setId);

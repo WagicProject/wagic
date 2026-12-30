@@ -554,6 +554,34 @@ public:
 
 private:
 
+public:
+	/**
+	** How opaque (0 to 255) the pixel (x, y) of a card picture of the given size is once its corners are
+	** cut round. Pictures that are wider than tall are not whole cards and are left alone.
+	** Only the pixels for which this is below 255 are outside of the card or on its edge.
+	*/
+	static inline int RoundCornerAlpha(int x, int y, int width, int height)
+	{
+		if (width >= height) return 255;
+		//the corners of the scans have a radius of 9 pixels for a width of 200
+		const int radius = (width * 9 + 100) / 200;
+		const float dx = radius - 0.5f - (x < width - 1 - x ? x : width - 1 - x);
+		const float dy = radius - 0.5f - (y < height - 1 - y ? y : height - 1 - y);
+		if (dx <= 0 || dy <= 0) return 255;
+		const float outside = sqrtf(dx * dx + dy * dy) - radius;
+		if (outside >= 0.5f) return 0;
+		if (outside <= -0.5f) return 255;
+		return (int) ((0.5f - outside) * 255);
+	}
+
+	/** The column of a card picture, on the side of x, where the round corner ends: its color is the one of the card's border. */
+	static inline int RoundCornerEnd(int x, int width)
+	{
+		const int radius = (width * 9 + 100) / 200;
+		return x < width / 2 ? radius : width - 1 - radius;
+	}
+
+private:
 	struct TextureInfo
 	{
 		u8 *mBits;
@@ -564,8 +592,13 @@ private:
 		bool mVRAM;
 	};
 
+#ifdef PSP
+	friend class JPicture; //the JPEGs
+#endif
 #if (!defined IOS) && (!defined QT_CONFIG)
+#ifndef PSP
 	void LoadJPG(TextureInfo &textureInfo, const char *filename, int mode = 0, int TextureFormat = TEXTURE_FORMAT);
+#endif
 	int LoadPNG(TextureInfo &textureInfo, const char *filename, int mode = 0, int TextureFormat = TEXTURE_FORMAT);
 #if (!defined ANDROID) && (!defined QT_CONFIG)
 	void LoadGIF(TextureInfo &textureInfo, const char *filename, int mode = 0, int TextureFormat = TEXTURE_FORMAT);

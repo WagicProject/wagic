@@ -22,6 +22,7 @@
 #include "ModRules.h"
 #include "Credits.h"
 #include "AIPlayer.h"
+#include "PanelLook.h"
 
 #ifdef NETWORK_SUPPORT
 #include <JNetwork.h>
@@ -52,6 +53,12 @@ enum ENUM_MENU_STATE_MINOR
     MENU_STATE_MINOR_FADEIN = 0x200,
     MENU_STATE_MINOR = 0xF00
 };
+
+namespace
+{
+    //How long the cards are loaded, in ms, before the moving dots are drawn again
+    const unsigned int kLoadSlice = 50;
+}
 
 GameStateMenu::GameStateMenu(GameApp* parent) :
     GameState(parent, "menu")
@@ -497,21 +504,22 @@ void GameStateMenu::ensureMGuiController()
     }
 }
 
-// Loads sets for up to 50ms, rather than one set per frame: with vsync on,
-// that meant waiting at least 1/60s for each of the ~350 sets.
-// Returns true once all the sets are loaded.
+//Load sets until all are loaded (returns true) or 50ms have passed (returns false), also within a large one. The loading screen
+//is still refreshed several times a second, but small sets don't each wait for the next frame.
 bool GameStateMenu::loadNextSets()
 {
-    int start = JGEGetTime();
-    bool moreSets;
-    do
+    const unsigned int start = JGEGetTime();
+    bool moreSets = true;
+    while (moreSets)
     {
-        if (mReadConf)
-            MTGCollection()->load(mCurrentSetFileName.c_str(), mCurrentSetName.c_str());
-        else
+        if (!mReadConf)
             mReadConf = 1;
+        else if (!MTGCollection()->loadSlice(mCurrentSetFileName, setlist.Add(mCurrentSetName), cardFile, start, kLoadSlice))
+            return false;
         moreSets = nextSetFolder("sets/", "_cards.dat");
-    } while (moreSets && JGEGetTime() - start < 50);
+        if ((unsigned int)JGEGetTime() - start >= kLoadSlice)
+            break;
+    }
     return !moreSets;
 }
 
@@ -570,28 +578,26 @@ void GameStateMenu::Update(float dt)
             JGEBoostCpu(true); //Loading the cards is CPU bound: run at 333MHz until all sets are loaded
 #endif
             listPrimitives();
+            JRenderer::GetInstance()->EnableVSync(false); //Waiting for the screen after each step was a third of the loading time
         }
         if (primitivesLoadCounter < (int) (primitives.size()))
         {
-#ifdef _DEBUG
-            int startTime = JGEGetTime();
-#endif
-            MTGCollection()->load(primitives[primitivesLoadCounter].c_str());
-#if _DEBUG
-            int endTime = JGEGetTime();
-            int elapsedTime = (endTime - startTime);
-            DebugTrace("Time elapsed while loading " << primitives[primitivesLoadCounter] << " : " << elapsedTime << " ms");
-#endif
-
-            primitivesLoadCounter++;
+            if (MTGCollection()->loadSlice(primitives[primitivesLoadCounter], MTGSets::INTERNAL_SET,
+                cardFile, JGEGetTime(), kLoadSlice))
+                ++primitivesLoadCounter;
             break;
         }
         primitivesLoadCounter = primitives.size() + 1;
-        if (loadNextSets())
+        if (!loadNextSets())
+            break; //continue with the next sets on the next frame
+        //All sets are loaded
         {
 #if defined (PSP)
-            JGEBoostCpu(false); //Back to the clock speed the PSP had before loading
+            JGEBoostCpu(false); //Back to the speed the PSP had before loading
 #endif
+            JRenderer::GetInstance()->EnableVSync(true);
+            cardFile.release();
+
             //Reset LimitedCardsMap
             MTGCollection()->limitedCardsMap.clear();
 
@@ -623,6 +629,11 @@ void GameStateMenu::Update(float dt)
             //Reload list of unlocked sets, now that we know about the sets.
             options.reloadProfile();
             genNbCardsStr();
+#ifdef PSP
+            //The background of the menus and the pictures of the buttons: from here on they stay, and no menu loads anything
+            WResourceManager::Instance()->RetrieveQuad("pspmenupanel.jpg", 0, 0, 0, 0, "menu_parchment", RETRIEVE_MANAGE, TEXTURE_SUB_5551);
+            ButtonHints::icon(JGE_BTN_OK);
+#endif
             //All major things have been loaded, resize the cache to use it as efficiently as possible
             WResourceManager::Instance()->ResetCacheLimits();
         }
@@ -834,40 +845,38 @@ void GameStateMenu::Render()
             }
         }
 
-        char text[512];
-        if (mCurrentSetName.size())
+        //The card texts are about a quarter of the work, the sets the rest
+        const float kTextsShare = 0.25f;
+        float done = 0;
+        if (primitivesLoadCounter >= 0)
         {
-            sprintf(text, _("LOADING SET: %s").c_str(), mCurrentSetName.c_str());
+            const float textsDone = primitives.size() ? MIN(1.0f, primitivesLoadCounter / (float) primitives.size()) : 1.0f;
+            const float setsDone = setFolders.size() ? MIN(1.0f, mCurrentSetFolderIndex / (float) setFolders.size()) : 0.0f;
+            done = kTextsShare * textsDone + (1 - kTextsShare) * (textsDone < 1 ? 0 : setsDone);
         }
-        else
+        const PIXEL_TYPE goldLeaf = SCREEN_COLOR(255, 214, 178, 96), paleInk = SCREEN_COLOR(230, 214, 204, 180);
+        const float barWidth = 150, barX = (SCREEN_WIDTH_F - barWidth) / 2, barY = SCREEN_HEIGHT_F - 30;
+
+        //the picture behind gets darker towards the bottom, so that the line can be read on any of them
+        PIXEL_TYPE shade[] = { ARGB(0,0,0,0), ARGB(0,0,0,0), ARGB(215,0,0,0), ARGB(215,0,0,0) };
+        renderer->FillRect(0, SCREEN_HEIGHT_F - 90, SCREEN_WIDTH_F, 90, shade);
+
+        if (!options[Options::CLASSICLOADING].number)
         {
-            if (primitivesLoadCounter <= (int) (primitives.size()))
-                sprintf(text, "%s", _("LOADING PRIMITIVES").c_str());
-            else
-                sprintf(text, "%s", _("LOADING...").c_str());
+            PanelLook::renderDots(SCREEN_WIDTH_F / 2, SCREEN_HEIGHT_F - 28, JGEGetTime() / 1000.0f);
+            return;
         }
-#if !defined (PSP)
-        //tooltip & overlay
-        JQuadPtr menubar;
-        menubar = WResourceManager::Instance()->RetrieveTempQuad("menubar.png");//new graphics menubar
-        if (menubar.get())
-        {
-            float xscale = SCREEN_WIDTH / menubar->mWidth;
-            float yscale = mFont->GetHeight() / menubar->mHeight;
-            renderer->RenderQuad(menubar.get(), 0, (SCREEN_HEIGHT - menubar->mHeight) - 18,0,xscale,yscale);
-        }
-        else
-        {
-        //rectangle
-            renderer->FillRect(0, SCREEN_HEIGHT - 50, SCREEN_WIDTH + 1.5f, mFont->GetHeight(),ARGB(225,5,5,5));;
-            renderer->DrawRect(0, SCREEN_HEIGHT - 50, SCREEN_WIDTH + 1.5f, mFont->GetHeight(),ARGB(200, 204, 153, 0));
-        //end
-        }
-#endif
+        const string word = _("Loading");
         mFont->SetColor(ARGB(170,0,0,0));
-        mFont->DrawString(text, SCREEN_WIDTH / 2 + 2, SCREEN_HEIGHT - 50 + 2, JGETEXT_CENTER);
+        mFont->DrawString(word.c_str(), SCREEN_WIDTH_F / 2 + 1, barY - 25 + 1, JGETEXT_CENTER);
+        mFont->SetColor(paleInk);
+        mFont->DrawString(word.c_str(), SCREEN_WIDTH_F / 2, barY - 25, JGETEXT_CENTER);
         mFont->SetColor(ARGB(255,255,255,255));
-        mFont->DrawString(text, SCREEN_WIDTH / 2, SCREEN_HEIGHT - 50, JGETEXT_CENTER);
+
+        renderer->FillRect(barX, barY + 1, barWidth, 1, SCREEN_COLOR(80, 214, 204, 180));
+        const float filled = MAX(2.0f, barWidth * done);
+        renderer->FillRect(barX, barY, filled, 2, goldLeaf);
+        renderer->FillRect(barX + filled - 2, barY - 1, 2, 4, SCREEN_COLOR(255, 250, 226, 160)); //its bright tip
     }
     else
     {

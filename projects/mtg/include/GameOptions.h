@@ -63,7 +63,10 @@ public:
         KICKERPAYMENT,
         ECON_DIFFICULTY,
         TRANSITIONS,
+        NOMENUSOUNDS,
+        CLASSICLOADING,
         DISABLEAUTOMANA,
+        FONT,
         GUI_STYLE,
         INTERRUPT_SECONDS,
         KEY_BINDINGS,
@@ -328,6 +331,20 @@ public:
 private:
     OptionKicker();
     static OptionKicker mDef;
+};
+
+class OptionFont : public EnumDefinition
+{
+public:
+    enum { THEME = 0, CLEAR = 1, EVEN = 2, ORIGINAL = 3, NB_FONTS }; //THEME: the letters of the theme, or the original ones if it has none
+    static EnumDefinition * getInstance()
+    {
+        return &mDef;
+    }
+
+private:
+    OptionFont();
+    static OptionFont mDef;
 };
 
 class OptionEconDifficulty : public EnumDefinition

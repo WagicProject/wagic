@@ -15,6 +15,7 @@ TransitionBase::TransitionBase(GameApp* parent, GameState* _from, GameState* _to
     to = _to;
     mDuration = duration;
     bAnimationOnly = false;
+    mPreloading = false;
 }
 TransitionBase::~TransitionBase()
 {
@@ -29,6 +30,8 @@ void TransitionBase::Update(float dt)
     if (from && !Finished())
         from->Update(dt);
     mElapsed += dt;
+    //the fade is the time to load what the next screen shows first; it waits for that, a second at most
+    mPreloading = to && !bAnimationOnly && mElapsed < mDuration + 1.0f && to->preloadStep();
 }
 
 void TransitionBase::ButtonPressed(int controllerId, int controlId)

@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include "OptionItem.h"
 #include "PlayerData.h"
@@ -7,7 +8,7 @@
 #include "TranslateKeys.h"
 #include "StyleManager.h"
 #include <dirent.h>
-#include "SimpleMenu.h"
+#include "MenuSheet.h"
 
 //OptionItem
 OptionItem::OptionItem(int _id, string _displayValue) :
@@ -20,26 +21,32 @@ OptionItem::OptionItem(int _id, string _displayValue) :
 //OptionInteger
 void OptionInteger::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    mFont->DrawString(_(displayValue).c_str(), x + 2, y + 3);
-    char buf[512];
-
+    char buf[32];
+    string text;
     if (maxValue == 1)
-    {
-        if (value)
-            sprintf(buf, "%s", _("Yes").c_str());
-        else
-            sprintf(buf, "%s", _("No").c_str());
-    }
+        text = _((value != 0) != reversed ? "Yes" : "No");
+    else if (value == defValue && strDefault.size())
+        text = _(strDefault);
     else
     {
-        if (value == defValue && strDefault.size())
-            sprintf(buf, "%s", _(strDefault).c_str());
-        else
-            sprintf(buf, "%i", value);
+        sprintf(buf, "%i", value);
+        text = buf;
     }
-    mFont->DrawString(buf, width - 5, y + 3, JGETEXT_RIGHT);
+    renderLine(_(displayValue), text);
+}
+
+//The arrows stop at the ends; the button that chooses goes round
+bool OptionInteger::CheckUserInput(JButton key)
+{
+    if (!mFocus || (key != JGE_BTN_LEFT && key != JGE_BTN_RIGHT))
+        return OptionItem::CheckUserInput(key);
+    const int before = value;
+    if (maxValue - minValue == 1)
+        updateValue();
+    else
+        value = MAX(minValue, MIN(maxValue, value + (key == JGE_BTN_RIGHT ? increment : -increment)));
+    MenuSound::moved(before, value, MenuSound::CHANGE);
+    return true;
 }
 
 OptionInteger::OptionInteger(int _id, string _displayValue, int _maxValue, int _increment, int _defV, string _sDef, int _minValue) :
@@ -50,6 +57,7 @@ OptionInteger::OptionInteger(int _id, string _displayValue, int _maxValue, int _
     maxValue = _maxValue;
     minValue = _minValue;
     increment = _increment;
+    reversed = false;
     value = ::options[id].number;
     x = 0;
     y = 0;
@@ -78,14 +86,20 @@ void OptionSelect::Entering(JButton key)
 
 void OptionSelect::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    mFont->DrawString(_(displayValue).c_str(), x, y + 2);
+    renderLine(_(displayValue), value < selections.size() ? _(selections[value]) : _("Unset"));
+}
 
-    if (value < selections.size())
-        mFont->DrawString(_(selections[value]).c_str(), x + width - 10, y + 2, JGETEXT_RIGHT);
-    else
-        mFont->DrawString(_("Unset").c_str(), x + width - 10, y + 2, JGETEXT_RIGHT);
+bool OptionSelect::CheckUserInput(JButton key)
+{
+    if (mFocus && Selectable() && (key == JGE_BTN_LEFT || key == JGE_BTN_RIGHT))
+    {
+        if (key == JGE_BTN_LEFT) //one before the one before, and one on
+            value = (value + selections.size() * 2 - 2) % selections.size();
+        MenuSound::play(MenuSound::CHANGE);
+        updateValue();
+        return true;
+    }
+    return OptionItem::CheckUserInput(key);
 }
 
 void OptionSelect::setData()
@@ -113,12 +127,10 @@ OptionProfile::OptionProfile(GameApp * _app, JGuiListener * jgl) :
 {
     app = _app;
     listener = jgl;
-    height = 60;
     addSelection("Default");
     sort(selections.begin(), selections.end());
     mFocus = false;
     initSelections();
-    populate();
 }
 ;
 
@@ -145,14 +157,13 @@ void OptionProfile::updateValue()
     value++;
     if (value > selections.size() - 1)
         value = 0;
-
-    populate();
+    preview = "";
 }
 
 void OptionProfile::Reload()
 {
     OptionDirectory::Reload();
-    populate();
+    preview = "";
 }
 
 void OptionProfile::populate()
@@ -188,37 +199,20 @@ void OptionProfile::populate()
     SAFE_DELETE(pdata);
 }
 
-void OptionProfile::Render()
+void OptionProfile::renderInfo(float infoX, float infoY, float infoWidth)
 {
-    JRenderer * renderer = JRenderer::GetInstance();
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetScale(1);
-    int spacing = 2 + (int) mFont->GetHeight();
-
-    float pX, pY;
-    pX = x;
-    pY = y;
-    char buf[512];
-    if (selections[value] == "Default")
-        sprintf(buf, "player/avatar.jpg");
-    else
-        sprintf(buf, "profiles/%s/avatar.jpg", selections[value].c_str());
-    string filename = buf;
-    JQuadPtr avatar = WResourceManager::Instance()->RetrieveTempQuad(filename, TEXTURE_SUB_EXACT);
-
+    if (preview.empty())
+        populate(); //the collection is read: only when it is looked at
+    if (value >= selections.size())
+        return;
+    const string folder = selections[value] == "Default" ? "player" : "profiles/" + selections[value];
+    JQuadPtr avatar = WResourceManager::Instance()->RetrieveTempQuad(folder + "/avatar.jpg", TEXTURE_SUB_EXACT);
     if (avatar)
     {
-        renderer->RenderQuad(avatar.get(), x, pY);
-        pX += 40;
+        JRenderer::GetInstance()->RenderQuad(avatar.get(), infoX, infoY);
+        infoY += avatar->mHeight + 6;
     }
-
-    mFont->SetColor(getColor(WGuiColor::TEXT_HEADER));
-    mFont->DrawString(selections[value].c_str(), pX, pY + 2, JGETEXT_LEFT);
-    mFont->SetScale(0.8f);
-    mFont->SetColor(getColor(WGuiColor::TEXT_BODY));
-    mFont->DrawString(preview.c_str(), pX, pY + spacing + 2, JGETEXT_LEFT);
-    mFont->SetScale(1.0f);
-
+    PanelLook::paragraph(preview, infoX, infoY, infoWidth);
 }
 
 void OptionProfile::Entering(JButton)
@@ -243,8 +237,7 @@ void OptionProfile::confirmChange(bool confirmed)
     if (confirmed && value == initialValue)
         return; //still the same one: nothing to load
     value = result;
-
-    populate();
+    preview = "";
     if (listener && confirmed)
     {
         listener->ButtonPressed(-102, 5);
@@ -388,8 +381,8 @@ void OptionLanguage::initSelections()
     {
         //"EN" and "en" are the same file on the memory card. Without this the first one of the list, Chinese, was taken and saved
         string known = actual_data[i], active = options[id].str;
-        std::transform(known.begin(), known.end(), known.begin(), ::tolower);
-        std::transform(active.begin(), active.end(), active.begin(), ::tolower);
+        toLower(known);
+        toLower(active);
         if (known == active)
             value = i;
     }
@@ -446,7 +439,7 @@ OptionDirectory::OptionDirectory(string root, int id, string displayValue, strin
 
 const string OptionTheme::DIRTESTER = "preview.png";
 OptionTheme::OptionTheme(OptionThemeStyle * style) :
-    OptionDirectory("themes", Options::ACTIVE_THEME, "Current Theme", DIRTESTER)
+    OptionDirectory("themes", Options::ACTIVE_THEME, "Theme", DIRTESTER)
 {
     addSelection("Default");
     sort(selections.begin(), selections.end());
@@ -469,21 +462,14 @@ JQuadPtr OptionTheme::getImage()
     return WResourceManager::Instance()->RetrieveTempQuad(filename, TEXTURE_SUB_EXACT);
 }
 
-float OptionTheme::getHeight()
-{
-    return 130;
-}
-
 void OptionTheme::updateValue()
 {
     OptionDirectory::updateValue();
     bChecked = false;
 }
 
-void OptionTheme::Render()
+void OptionTheme::renderInfo(float infoX, float infoY, float infoWidth)
 {
-    JRenderer * renderer = JRenderer::GetInstance();
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
     char buf[512];
     if (!bChecked)
     {
@@ -506,27 +492,17 @@ void OptionTheme::Render()
             }
         }
     }
-    sprintf(buf, _("Theme: %s").c_str(), selections[value].c_str());
-
-    JQuadPtr q = getImage();
-    if (q)
+    JQuadPtr picture = getImage();
+    if (picture)
     {
-        float yscale = 128 / q->mHeight;
-        float xscale = 227 / q->mWidth;
-        renderer->RenderQuad(q.get(), x, y, 0, xscale, yscale);
+        const float scale = infoWidth / picture->mWidth;
+        JRenderer::GetInstance()->RenderQuad(picture.get(), infoX, infoY, 0, scale, scale);
+        infoY += picture->mHeight * scale + 6;
     }
-    mFont->SetColor(getColor(WGuiColor::TEXT_HEADER));
-    renderer->FillRect(x+2, y+2, mFont->GetStringWidth(buf), mFont->GetHeight(),ARGB(220,5,5,5));
-    mFont->DrawString(buf, x + 2, y + 2);
-    if (bChecked && author.size())
+    if (author.size())
     {
-        mFont->SetColor(getColor(WGuiColor::TEXT_BODY));
-        mFont->SetScale(0.8f);
-        float hi = mFont->GetHeight();
-        sprintf(buf, _("Artist: %s").c_str(), author.c_str());
-        renderer->FillRect(x+2, y + getHeight() - hi, mFont->GetStringWidth(buf), mFont->GetHeight(),ARGB(220,5,5,5));
-        mFont->DrawString(buf, x + 2, y + getHeight() - hi);
-        mFont->SetScale(1);
+        snprintf(buf, sizeof(buf), _("Artist: %s").c_str(), author.c_str());
+        PanelLook::write(buf, infoX, infoY, 1, PanelLook::grey(), JGETEXT_LEFT, infoWidth);
     }
 }
 
@@ -572,31 +548,27 @@ void OptionKey::Update(float dt)
 }
 void OptionKey::Render()
 {
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetColor(getColor(WGuiColor::TEXT));
-    JRenderer * renderer = JRenderer::GetInstance();
-
+    using namespace PanelLook;
     if (LOCAL_KEY_NONE == from)
     {
-        string msg = _("New binding...");
-        mFont->DrawString(msg, (SCREEN_WIDTH - mFont->GetStringWidth(msg.c_str())) / 2, y + 2);
+        renderLine(_("New binding..."));
+        return;
+    }
+    JRenderer * renderer = JRenderer::GetInstance();
+    const float top = y + 3, line = y + 4;
+    const KeyRep& rep = translateKey(from);
+    if (rep.second)
+        renderer->RenderQuad(rep.second, x + 14, top, 0, 16.0f / rep.second->mHeight, 16.0f / rep.second->mHeight);
+    else
+        write(rep.first, x + 14, line, 1.15f, MenuSheet::ink(mFocus), JGETEXT_LEFT, width / 2 - 20);
+    const KeyRep& rep2 = translateKey(to);
+    if (rep2.second)
+    {
+        const float ratio = 16.0f / rep2.second->mHeight;
+        renderer->RenderQuad(rep2.second, x + width - ratio * rep2.second->mWidth - 14, top, 0, ratio, ratio);
     }
     else
-    {
-        const KeyRep& rep = translateKey(from);
-        if (rep.second)
-            renderer->RenderQuad(rep.second, x + 4, y + 3, 0, 16.0f / rep.second->mHeight, 16.0f / rep.second->mHeight);
-        else
-            mFont->DrawString(rep.first, x + 4, y + 3, JGETEXT_LEFT);
-        const KeyRep& rep2 = translateKey(to);
-        if (rep2.second)
-        {
-            float ratio = 16.0f / rep2.second->mHeight;
-            renderer->RenderQuad(rep2.second, x + width - (ratio * rep2.second->mWidth) - 2, y + 3, 0, ratio, ratio);
-        }
-        else
-            mFont->DrawString(rep2.first, width - 4, y + 3, JGETEXT_RIGHT);
-    }
+        write(rep2.first, x + width - 14, line, 1.15f, mFocus ? gold() : grey(), JGETEXT_RIGHT, width / 2 - 20);
 }
 
 bool OptionKey::CheckUserInput(JButton key)
@@ -652,15 +624,10 @@ bool OptionKey::isModal()
 
 void OptionKey::Overlay()
 {
-    JRenderer * renderer = JRenderer::GetInstance();
-    WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::OPTION_FONT);
-    mFont->SetColor(ARGB(255, 0, 0, 0));
     if (grabbed)
     {
-        static const float x = 30, y = 45;
-        renderer->FillRoundRect(x, y, SCREEN_WIDTH - 2 * x, 50, 2, ARGB(200, 200, 200, 255));
-        string msg = _("Press a key to associate.");
-        mFont->DrawString(msg, (SCREEN_WIDTH - mFont->GetStringWidth(msg.c_str())) / 2, y + 20);
+        SimpleMenu::RenderPanel(90, 110, SCREEN_WIDTH_F - 180, 48);
+        PanelLook::write(_("Press a key to associate."), SCREEN_WIDTH_F / 2, 126, 1.2f, PanelLook::white(), JGETEXT_CENTER, SCREEN_WIDTH_F - 200);
     }
     else if (btnMenu)
         btnMenu->Render();

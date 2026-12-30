@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 #include "GridDeckView.h"
 
 const float GridDeckView::scroll_animation_duration = 0.3f;
@@ -227,14 +228,20 @@ MTGCard * GridDeckView::Click()
 void GridDeckView::changePositionAnimated(int offset)
 {
     if(mScrollEasing.finished())
+    {
         mScrollEasing.start(-1.0f * offset, scroll_animation_duration * abs(offset));
+        MenuSound::play(MenuSound::CARD);
+    }
     last_user_activity = 0;
 }
 
 void GridDeckView::changeFilterAnimated(int offset)
 {
     if(mSlideEasing.finished())
+    {
         mSlideEasing.start(2.0f * offset, float(slide_animation_duration * abs(offset)));
+        MenuSound::play(MenuSound::TAB);
+    }
     last_user_activity = 0;
 }
 
@@ -264,6 +271,8 @@ void GridDeckView::moveSelection(int offset, bool alignIfOutOfBounds)
         {
             changePositionAnimated(1);
         }
+        else
+            MenuSound::play(MenuSound::MOVE);
     }
     else
     {

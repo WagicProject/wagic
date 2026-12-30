@@ -81,6 +81,8 @@ protected:
 
     JButton mActionButton;
     JButton mCancelButton;
+    int mBackId;
+    bool mBackListed;
     int mCurr;
     int mStyle;
 
@@ -99,6 +101,9 @@ protected:
     //int mKeyHoldTime;
 
 public:
+    enum { SOUND_MOVE, SOUND_CHOOSE, SOUND_BACK };
+    static void (*sSound)(int what); //told what the player just did in a list; NULL: nobody listens
+
     vector<JGuiObject*> mObjects;
 
     vector<JGuiObject*> mButtons;
@@ -115,6 +120,13 @@ public:
     virtual void RemoveAt(int i, bool isButton = false);
     virtual void Remove(int id);
     virtual void Remove(JGuiObject* ctrl);
+
+    //Moves the cursor to an entry, if it is there
+    bool focusOn(int id);
+    //The button that goes back does what the entry that goes back ("Cancel") does. False if there is no such entry:
+    //then the choice cannot be refused. Some menus call that entry by another number, or don't list it at all
+    bool pressBack();
+    void setBackId(int id, bool listed = true) { mBackId = id; mBackListed = listed; }
 
     void SetActionButton(JButton button);
     void SetStyle(int style);

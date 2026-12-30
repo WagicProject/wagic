@@ -5,6 +5,7 @@
 #include "Subtypes.h"
 #include "WResourceManager.h"
 #include "WFont.h"
+#include "GameOptions.h"
 #include "Translate.h"
 #include <sys/stat.h>
 
@@ -364,6 +365,13 @@ namespace
             return std::find(utf8, utf8 + sizeof(utf8)/sizeof(*utf8), letter) != utf8 + sizeof(utf8)/sizeof(*utf8);
         return letter.size() == 1 && strchr(".,:;!?)", letter[0]) != NULL;
     }
+}
+
+void dropLastLetter(string& text)
+{
+    size_t last = 0;
+    for (size_t at = 0; at < text.size(); at += letterSize(text, at)) last = at;
+    text.resize(last);
 }
 
 //Lines end at a space or, in Chinese and Japanese, between two letters

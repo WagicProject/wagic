@@ -15,12 +15,13 @@ public:
 
     virtual bool Finished()
     {
-        return (mElapsed >= mDuration);
+        return (mElapsed >= mDuration) && !mPreloading;
     }
     ;
     virtual void Update(float dt);
     virtual void Render() = 0;
     virtual void ButtonPressed(int controllerId, int controlId);
+    bool mPreloading; //the screen that comes next is still loading its first pictures
 
     float mElapsed;
     float mDuration;

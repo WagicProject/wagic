@@ -62,8 +62,11 @@ void GameObserver::cleanup()
     AffinityNeedsUpdate = false;
 }
 
+int GameObserver::sAlive = 0;
+
 GameObserver::~GameObserver()
 {
+    --sAlive;
     LOG("==Destroying GameObserver==");
 
     for (size_t i = 0; i < players.size(); ++i)
@@ -93,6 +96,7 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     : mSeed((unsigned int)time(0)), randomGenerator(mSeed, true), mResourceManager(output), mJGE(input)
 
 {
+    ++sAlive;
     ExtraRules = new MTGCardInstance[2]();
     //the stand-in cards that carry the rules of a duel belong to this game: an ability of theirs that asks its card
     //for the game (mana added by a rule of a story duel did) used to get nothing, and crashed

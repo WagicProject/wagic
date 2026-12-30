@@ -53,6 +53,8 @@ ostream& operator<<(ostream &out, const JGuiObject &j)
     return j.toString(out);
 }
 
+void (*JGuiController::sSound)(int) = NULL;
+
 JGuiController::JGuiController(JGE* jge, int id, JGuiListener* listener) :
     mEngine(jge), mId(id), mListener(listener)
 {
@@ -68,6 +70,8 @@ JGuiController::JGuiController(JGE* jge, int id, JGuiListener* listener) :
 
     mActionButton = JGE_BTN_OK;
     mCancelButton = JGE_BTN_MENU;
+    mBackId = kCancelMenuID;
+    mBackListed = true;
 
     mStyle = JGUI_STYLE_WRAPPING;
 
@@ -89,6 +93,32 @@ void JGuiController::Render()
         if (mObjects[i] != NULL) mObjects[i]->Render();
 }
 
+bool JGuiController::focusOn(int id)
+{
+    for (int i = 0; i < mCount; ++i)
+    {
+        if (!mObjects[i] || mObjects[i]->GetId() != id)
+            continue;
+        if (i != mCurr)
+        {
+            if (mObjects[mCurr]) mObjects[mCurr]->Leaving(JGE_BTN_OK); //not a move of the cursor: no sound
+            mCurr = i;
+            mObjects[i]->Entering();
+        }
+        return true;
+    }
+    return false;
+}
+
+bool JGuiController::pressBack()
+{
+    if (!mListener || (mBackListed && !focusOn(mBackId)))
+        return false;
+    if (sSound) sSound(SOUND_BACK);
+    mListener->ButtonPressed(mId, mBackId);
+    return true;
+}
+
 bool JGuiController::CheckUserInput(JButton key)
 {
     if (!mCount) return false;
@@ -96,6 +126,7 @@ bool JGuiController::CheckUserInput(JButton key)
     {
         if (!mObjects.empty() && mObjects[mCurr] != NULL && mObjects[mCurr]->ButtonPressed())
         {
+            if (sSound) sSound(SOUND_CHOOSE);
             if (mListener != NULL) mListener->ButtonPressed(mId, mObjects[mCurr]->GetId());
             return true;
         }
@@ -104,7 +135,8 @@ bool JGuiController::CheckUserInput(JButton key)
     {
         if (mListener != NULL)
         {
-            mListener->ButtonPressed(mId, kCancelMenuID);
+            if (sSound) sSound(SOUND_BACK);
+            mListener->ButtonPressed(mId, mBackId);
         }
     }
     else if (JGE_BTN_CANCEL == key)
@@ -128,6 +160,7 @@ bool JGuiController::CheckUserInput(JButton key)
         {
             mCurr = n;
             mObjects[mCurr]->Entering();
+            if (sSound) sSound(SOUND_MOVE);
         }
         return true;
     }
@@ -147,6 +180,7 @@ bool JGuiController::CheckUserInput(JButton key)
         {
             mCurr = n;
             mObjects[mCurr]->Entering();
+            if (sSound) sSound(SOUND_MOVE);
         }
         return true;
     }

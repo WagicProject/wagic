@@ -55,6 +55,9 @@ public:
 
     virtual void Start(){}
     virtual void End(){}
+    //Called once per frame while the screen before this one fades out: loads one of the pictures this screen
+    //needs at once (true: there are more). Without it they are all loaded after the fade, on a black screen
+    virtual bool preloadStep() { return false; }
 
     virtual void OnScroll(int, int)
     {

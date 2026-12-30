@@ -310,15 +310,7 @@ const vector<string>& CardPrimitive::getFormattedText(bool noremove)
         return formattedText;
 
     std::string::size_type found = text.find_first_of("{}");
-    if(!noremove && neofont) //else the cards draw them as pictures
-    {
-        while (found != string::npos)
-        {
-            text[found] = '/';
-            found = text.find_first_of("{}", found + 1);
-        }
-    }
-    else if (!noremove) //"{(g/w)}" as "{g/w}": a line may end after a )
+    if (!noremove) //the cards draw them as pictures; "{(g/w)}" as "{g/w}": a line may end after a )
         for (; found != string::npos; found = text.find_first_of("{}", found + 1))
             while (text[found] == '{' && found + 1 < text.size() && text[found + 1] != '}')
             {

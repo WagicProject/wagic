@@ -10,7 +10,10 @@
 #endif
 
 #include "WResourceManager.h"
+#include "WCachedResource.h"
 #include "ExtraCost.h"
+#include "MenuSound.h"
+#include "TranslateKeys.h"
 #include "GameApp.h"
 #include "Subtypes.h"
 #include "GameStateTransitions.h"
@@ -292,6 +295,8 @@ void GameApp::Create()
 
     //Set Audio volume
     JSoundSystem::GetInstance()->SetSfxVolume(options[Options::SFXVOLUME].number);
+    MenuSound::listen();
+    ButtonHints::drawInTexts();
     JSoundSystem::GetInstance()->SetMusicVolume(options[Options::MUSICVOLUME].number);
 
     DebugTrace("size of MTGCardInstance: " << sizeof(MTGCardInstance));
@@ -334,7 +339,6 @@ void GameApp::Destroy()
 
     Translator::EndInstance();
     WCFilterFactory::Destroy();
-    SimpleMenu::destroy();
     DeckMenu::destroy();
     DeckEditorMenu::destroy();
 
@@ -352,8 +356,31 @@ void GameApp::Destroy()
 
 }
 
+
+#if defined (PSP)
+#include <pspthreadman.h>
+namespace
+{
+    unsigned int gFrameStart = 0; //EndScene waits for the screen, and the next frame begins right after that
+
+    //Pictures of cards are loaded in the time that is left until the screen is due. If there is hardly any, this frame is late anyway:
+    //then in the time until the next one, or a screen that is always busy would never get its pictures
+    void loadPictures()
+    {
+        WResourceManager * pictures = WResourceManager::Instance();
+        if (!pictures->PicturesWaiting()) return;
+        const unsigned int screen = 16683, rest = 1500, least = 3000; //microseconds. The rest: what the graphics chip and EndScene still have to do
+        const unsigned int now = sceKernelGetSystemTimeLow(), left = screen - (now - gFrameStart) % screen;
+        pictures->LoadPictures(now + left - rest + (left < rest + least ? screen : 0));
+    }
+}
+#endif
+
 void GameApp::Update()
 {
+#if defined (PSP)
+    gFrameStart = sceKernelGetSystemTimeLow();
+#endif
     if (systemError.size())
         return;
     JGE* mEngine = JGE::GetInstance();
@@ -443,11 +470,15 @@ void GameApp::Render()
         return;
     }
 
+    ++gCacheFrame; //what the cache of pictures hands out from here on is in use on the screen
     JRenderer * renderer = JRenderer::GetInstance();
     renderer->ClearScreen(ARGB(0,0,0,0));
 
     if (mCurrentState)
         mCurrentState->Render();
+#if defined (PSP)
+    loadPictures();
+#endif
 
 #ifdef DEBUG_CACHE
     WResourceManager::Instance()->DebugRender();

@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include "CardDisplay.h"
 #include "CardGui.h"
@@ -151,6 +152,7 @@ bool CardDisplay::CheckUserInput(JButton key)
         {
             mCurr = n;
             mObjects[mCurr]->Entering();
+            MenuSound::play(MenuSound::CARD);
         }
         return true;
     }
@@ -170,6 +172,7 @@ bool CardDisplay::CheckUserInput(JButton key)
         {
             mCurr = n;
             mObjects[mCurr]->Entering();
+            MenuSound::play(MenuSound::CARD);
         }
         return true;
     }

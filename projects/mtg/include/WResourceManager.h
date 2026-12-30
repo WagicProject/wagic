@@ -128,6 +128,10 @@ public:
 
     virtual void DebugRender() = 0;
 
+    //The PSP loads the pictures of cards in what is left of the time of every frame. until: on the clock of sceKernelGetSystemTimeLow()
+    virtual void LoadPictures(unsigned int /*until*/) {}
+    virtual int PicturesWaiting() { return 0; }
+
 protected:
     /*
     ** Singleton object only accessibly via Instance(), constructor is private

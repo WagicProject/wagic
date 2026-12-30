@@ -10,6 +10,9 @@
 
 #include "WResource_Fwd.h"
 
+//The number of the frame being drawn, counted by GameApp::Render
+extern unsigned int gCacheFrame;
+
 class WResource
 {
 public:
@@ -33,6 +36,7 @@ public:
 protected:
     int loadedMode;             //What submode settings were we loaded with? (For refresh)
     unsigned int lastTime;      //When was the last time we were hit?
+    unsigned int lastFrame;     //The frame of that hit: what is on the screen is not thrown out of the cache
     unsigned char locks;        //Remember to unlock when we're done using locked stuff, or else this'll be useless.
 };
 
@@ -63,6 +67,14 @@ public:
     bool isGood();
     bool isLocked();  //Is the resource locked?
     bool Attempt(const string& filename, int submode, int & error);
+
+    //For a texture that was loaded elsewhere
+    void adopt(JTexture * loaded, const string& filename, int submode);
+    //How the picture of a card is loaded: its name in the zip of its set, which is opened (empty: there is none); the flags; the format
+    static string cardPath(const string& filename, int submode);
+    static int cardMode(int submode);
+    static int cardFormat(int submode);
+
     bool compare(JTexture * t)
     {
         return (t == texture);
