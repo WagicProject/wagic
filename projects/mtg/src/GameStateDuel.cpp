@@ -5,6 +5,8 @@
 #include "GameStateDuel.h"
 #include "Challenges.h"
 #include "UnlockProgress.h"
+#include "OnlineDuel.h"
+#include "WinstonScreen.h"
 #include "PanelLook.h"
 #include "MenuSheet.h"
 #include "utils.h"
@@ -193,6 +195,19 @@ void GameStateDuel::Start()
     SAFE_DELETE(challenges);
     mChallengesOn = false;
     mDraftDuel = false;
+
+    //A duel against a friend: the decks and who starts were agreed on in "Play a friend"
+    if (OnlineDuel * online = OnlineDuel::instance())
+    {
+        game = NEW GameObserver(WResourceManager::Instance(), JGE::GetInstance());
+        online->prepare(game);
+        for (int i = 0; i < 2; ++i) //the friend's deck counts as a ready-made one: no statistics are kept for it
+            game->loadPlayer(i, NEW HumanPlayer(game, online->deckFile[i], online->deckFileSmall[i], online->draft || i != online->side()));
+        credits = NEW Credits();
+        menu = NULL;
+        setGamePhase(DUEL_STATE_PLAY);
+        return;
+    }
 
 #ifdef NETWORK_SUPPORT
     if(!mParent->mpNetwork) {
@@ -584,7 +599,7 @@ void GameStateDuel::beginChallenges()
     mMissedFor = 0;
     string format = mParent->rules->filename; //upper case on the PSP
     std::transform(format.begin(), format.end(), format.begin(), ::tolower);
-    if (mParent->gameType != GAME_TYPE_CLASSIC || !mParent->rules->canChooseDeck() || game->players.size() != 2
+    if (OnlineDuel::instance() || mParent->gameType != GAME_TYPE_CLASSIC || !mParent->rules->canChooseDeck() || game->players.size() != 2
         || format.find("classic.txt") == string::npos || game->players[0]->isAI() || !game->players[1]->isAI()
         || !rematchDecks[0].valid || !rematchDecks[1].valid || tournament->isTournament() || tournament->getGamesToPlay() > 1)
         return;
@@ -726,6 +741,9 @@ void GameStateDuel::End()
     JRenderer::GetInstance()->EnableVSync(false);
 
     SAFE_DELETE(game);
+    if (OnlineDuel::instance() && gameOverChoice == OnlineDuel::LOBBY)
+        OnlineDuel::instance()->returnToLobby();
+    OnlineDuel::destroy();
     premadeDeck = false;
     SAFE_DELETE(credits);
 
@@ -833,8 +851,9 @@ void GameStateDuel::setGamePhase(int newGamePhase) {
 
     if (mGamePhase == DUEL_STATE_END && game && game->turn && mParent->players[0] == PLAYER_TYPE_HUMAN)
     {
-        const bool series = tournament->isTournament() || tournament->getGamesToPlay() > 1;
-        mEnding.start(series ? tournament->didHumanWin() : game->didWin(game->players[0]) != 0);
+        OnlineDuel * online = OnlineDuel::instance();
+        const bool series = !online && (tournament->isTournament() || tournament->getGamesToPlay() > 1);
+        mEnding.start(series ? tournament->didHumanWin() : game->didWin(online ? game->localPlayer() : game->players[0]) != 0);
     }
 
     if (mGamePhase )
@@ -883,6 +902,19 @@ void GameStateDuel::ThreadProc(void* inParam)
 
 void GameStateDuel::Update(float dt)
 {
+    //against a friend: the connection is kept alive while a menu is open too
+    if (OnlineDuel::instance() && mGamePhase != DUEL_STATE_PLAY)
+    {
+        OnlineDuel * online = OnlineDuel::instance();
+        online->pump(game);
+        if ((mGamePhase == DUEL_STATE_MENU || mGamePhase == DUEL_STATE_CANCEL) && ((online->conceded() && !online->isGivingUp()) || !online->connected()))
+        {
+            SAFE_DELETE(menu);
+            mEngine->ResetInput();
+            setGamePhase(DUEL_STATE_PLAY);
+        }
+    }
+
     switch (mGamePhase)
     {
     case DUEL_STATE_ERROR_NO_DECK:
@@ -1182,7 +1214,7 @@ void GameStateDuel::Update(float dt)
             game->startGame(mParent->gameType, mParent->rules);
             beginChallenges();
             if (!options[Options::NOFOILEFFECTS].number && game->getPlayersNumber() == 2
-                && !game->players[0]->isAI())
+                && !game->localPlayer()->isAI())
             {
                 MTGDeck profile(options.profileFile(PLAYER_COLLECTION), MTGCollection(), 1);
                 game->foilPrintings.swap(profile.foilPrintings);
@@ -1232,7 +1264,10 @@ void GameStateDuel::Update(float dt)
                 tournament->setScoreDisplayed(false);
             }
         }
-        game->Update(dt);
+        if (OnlineDuel::instance())
+            OnlineDuel::instance()->update(game, dt); //plays the friend's moves
+        if (!OnlineDuel::instance() || !OnlineDuel::instance()->isGivingUp())
+            game->Update(dt);
         mMissedFor += dt;
         //run a "post update" init call in the rules. This is for things such as Manapool, which gets emptied in the update
         // That's mostly because of a legacy bug, where we use the update sequence for some things when we should use events (such as phase changes)
@@ -1321,8 +1356,11 @@ void GameStateDuel::Update(float dt)
                 {
                     credits->compute(game, mParent, mChallengesOn ? challenges : NULL);
                     endDraftDuel();
+                    OnlineDuel * online = OnlineDuel::instance();
+                    if (online && online->draft && online->counts() && game->didWin(game->players[0]) != game->didWin(game->players[1]))
+                        WinstonScreen::record(game->didWin(game->localPlayer()) != 0, online->wins[0], online->wins[1]);
                     if (!options[Options::DISABLEIMPACT].number)
-                        WResourceManager::Instance()->PlaySample(game->didWin(game->players[0]) ? "card_rare.wav" : "defeat.wav");
+                        WResourceManager::Instance()->PlaySample(game->didWin(game->players[OnlineDuel::instance() ? OnlineDuel::instance()->side() : 0]) ? "card_rare.wav" : "defeat.wav");
                 }
                 setGamePhase(DUEL_STATE_END);
             }
@@ -1377,9 +1415,27 @@ void GameStateDuel::Update(float dt)
         }
         if (!menu && game->isOpeningHandAsked() && !game->playerChoosingMulliganCards() && mEngine->GetButtonClick(JGE_BTN_PREV))
             game->openingHandPending = false; //L: the first hand is kept, and the opponent starts
+        if (OnlineDuel::instance() && game->didWin())
+        {
+            mEngine->ResetInput();
+            break;
+        }
         if (mEngine->GetButtonClick(JGE_BTN_MENU))
         {
-            if (!menu)
+            if (!menu && OnlineDuel::instance())
+            {
+                //against a friend: no undo, no tasks. A mulligan is for the start of the player's own first turn
+                menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), DUEL_MENU_GAME_MENU, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25, "Pause");
+                menu->Add(MENUITEM_CANCEL, "Continue"); //first: a second press must never leave the duel
+                if (game->mLayers->mayPassTurn())
+                    menu->Add(MENUITEM_PASS_TURN, ButtonHints::text("Pass the whole turn  {ctrl}"));
+                if (game->mayMulliganOnline())
+                    menu->Add(MENUITEM_MULLIGAN, "Mulligan");
+                if (OnlineDuel::instance()->series)
+                    menu->Add(MENUITEM_CONCEDE, "Give up this duel");
+                menu->Add(MENUITEM_MAIN_MENU, "Leave session");
+            }
+            else if (!menu)
             {
                 menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), DUEL_MENU_GAME_MENU, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25, "Pause");
                 menu->Add(MENUITEM_CANCEL, "Continue"); //first: a second press must never leave the duel
@@ -1461,6 +1517,13 @@ void GameStateDuel::Update(float dt)
         break;
 #endif //NETWORK_SUPPORT
     case DUEL_STATE_MENU:
+        if (OnlineDuel::instance() && mEngine->GetButtonClick(JGE_BTN_SEC))
+        {
+            mEngine->ResetInput();
+            menu->Close();
+            setGamePhase(DUEL_STATE_CANCEL);
+            break;
+        }
         menu->Update(dt);
         break;
     case DUEL_STATE_CHALLENGES:
@@ -1536,6 +1599,28 @@ void GameStateDuel::Update(float dt)
             break;
         }
 #endif
+        if (OnlineDuel * online = OnlineDuel::instance())
+        {
+            if (gameOverChoice) break;
+            const OnlineDuel::Choice choice = online->choose(mEngine->ReadButton());
+            if (choice == OnlineDuel::UNDECIDED) break;
+            mEngine->ResetInput();
+            if (choice == OnlineDuel::AGAIN)
+            {
+                SAFE_DELETE(game);
+                SAFE_DELETE(credits);
+                MTGAbility::deletedpointers.clear();
+                online->nextRound();
+                WResourceManager::Instance()->ClearUnlocked(); //the card pictures of the last duel
+                Start();
+            }
+            else
+            {
+                gameOverChoice = choice;
+                mParent->DoTransition(TRANSITION_FADE, choice == OnlineDuel::LOBBY ? GAME_STATE_FRIEND : GAME_STATE_MENU);
+            }
+            break;
+        }
 #ifdef PSP
         updateRewards(dt);
 #else
@@ -1625,6 +1710,8 @@ void GameStateDuel::Render()
     //render the game until someone did win the game (otherwise it crashes sometimes under linux)
     if (game && !game->didWin())
         game->Render();
+    if (game && OnlineDuel::instance() && mGamePhase == DUEL_STATE_PLAY)
+        OnlineDuel::instance()->renderStatus(game);
     if (mGamePhase == DUEL_STATE_PLAY)
         renderChallengeLine();
 
@@ -1673,6 +1760,12 @@ void GameStateDuel::Render()
     case DUEL_STATE_END:
         {
             r->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(200,0,0,0));
+            if (OnlineDuel * online = OnlineDuel::instance())
+            {
+                online->renderResult(game && game->didWin(game->localPlayer()), game && game->isDraw);
+                mEnding.render();
+                break;
+            }
 #ifdef PSP
             if (mSetChooser)
             {
@@ -2390,6 +2483,11 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             //delete menu and display score
             setGamePhase(DUEL_STATE_MENU_TO_SCORE);
             break;
+        case MENUITEM_CONCEDE:
+            if (OnlineDuel::instance()) OnlineDuel::instance()->giveUp();
+            menu->Close();
+            setGamePhase(DUEL_STATE_CANCEL);
+            break;
         case MENUITEM_START_AGAIN:
             menu->Close();
             setGamePhase(DUEL_STATE_START_AGAIN);
@@ -2414,7 +2512,10 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
             break;
         case MENUITEM_MULLIGAN:
             //almosthumane - mulligan
-            game->Mulligan(game->isOpeningHandAsked() ? game->players[0] : NULL);
+            if (game->isOnline())
+                game->mulliganAsked = true;
+            else
+                game->Mulligan(game->isOpeningHandAsked() ? game->players[0] : NULL);
 
             menu->Close();
             setGamePhase(DUEL_STATE_CANCEL);

@@ -87,6 +87,7 @@ public:
     ostream& saveUsedRandValues(ostream& out) const;
     ostream& saveLoadedRandValues(ostream& out) const;
     int random();
+    unsigned int state() const { return mState; }
     void setSeed(unsigned int seed) { srand(seed); };
     template<typename Iter> void random_shuffle(Iter first, Iter last)
     {

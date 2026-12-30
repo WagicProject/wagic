@@ -76,8 +76,12 @@ SOURCES += \
         src/Binders.cpp\
         src/GameStateBinders.cpp\
         src/PlayScreen.cpp\
+        src/FriendLink.cpp\
+        src/AdhocTransport.cpp\
+        src/GameStateFriend.cpp\
         src/UnlockProgress.cpp\
         src/DeckShare.cpp\
+        src/OnlineDuel.cpp\
         src/GuiImpact.cpp\
         src/AutoMana.cpp\
         src/CarouselDeckView.cpp\
@@ -167,6 +171,8 @@ SOURCES += \
         src/BinderCover.cpp\
         src/DeckBoxes.cpp\
         src/Personalize.cpp\
+        src/Winston.cpp\
+        src/WinstonScreen.cpp\
         src/DuelFacts.cpp\
         src/ThisDescriptor.cpp\
         src/Token.cpp\
@@ -191,9 +197,12 @@ HEADERS  += \
         include/CardBurn.h\
         include/Binders.h\
         include/GameStateBinders.h\
+        include/FriendLink.h\
         include/SavedFiles.h\
+        include/GameStateFriend.h\
         include/UnlockProgress.h\
         include/DeckShare.h\
+        include/OnlineDuel.h\
         include/PanelLook.h\
         include/GuiImpact.h\
         include/AutoMana.h\
@@ -260,6 +269,8 @@ HEADERS  += \
         include/BinderCover.h\
         include/DeckBoxes.h\
         include/Personalize.h\
+        include/Winston.h\
+        include/WinstonScreen.h\
         include/DuelFacts.h\
         include/CardDescriptor.h\
         include/GameStateOptions.h\

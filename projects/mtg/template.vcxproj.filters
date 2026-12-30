@@ -10,6 +10,9 @@
     <ClCompile Include="src\ActionStack.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\AdhocTransport.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\AIChoices.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -94,6 +97,9 @@
     <ClCompile Include="src\ExtraCost.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\FriendLink.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\GameApp.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -116,6 +122,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameStateDuel.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameStateFriend.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameStateMenu.cpp">
@@ -301,6 +310,12 @@
     <ClCompile Include="src\Personalize.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\Winston.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\WinstonScreen.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\DuelFacts.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -362,6 +377,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\ObjectAnalytics.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\OnlineDuel.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\ModRules.cpp">
@@ -507,6 +525,9 @@
     <ClInclude Include="include\ExtraCost.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\FriendLink.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\GameApp.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -526,6 +547,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameStateDuel.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GameStateFriend.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameStateMenu.h">
@@ -720,6 +744,12 @@
     <ClInclude Include="include\Personalize.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\Winston.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\WinstonScreen.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\DuelFacts.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -793,6 +823,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\ObjectAnalytics.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\OnlineDuel.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\ModRules.h">

@@ -223,6 +223,7 @@ void DeckStats::save(const std::string& filename)
 void DeckStats::saveStats(Player *player, Player *opponent, GameObserver * game)
 {
     int victory = 1;
+    if (game->isDraw) return;
     if (!game->didWin())
     {
         if (player->life == opponent->life) return;

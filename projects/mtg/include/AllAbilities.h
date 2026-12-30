@@ -92,6 +92,8 @@ public:
     void CardViewBackup(MTGCardInstance * backup);
     void Render();
     bool CheckUserInput(JButton key);
+    bool useButton(JButton key, bool remote); //remote: the friend did it, on the other machine
+    bool mUsingButton;
     bool choicesDone(); //no question of this window is waiting, and none will come
     bool isLeftOpen(); //its last question was cancelled: cards are left, and nothing would ever close it
     MTGAbility * contructAbility(string abilityToMake = "");
@@ -155,6 +157,8 @@ public:
     int toResolve();
     void Render();
     bool CheckUserInput(JButton key);
+    bool useButton(JButton key, bool remote); //remote: the friend did it, on the other machine
+    bool mUsingButton;
     MTGAbility * contructAbility(string abilityToMake = "");
     MTGScryCards(GameObserver* observer, int _id, MTGCardInstance * card, string text);
     virtual MTGScryCards * clone() const;

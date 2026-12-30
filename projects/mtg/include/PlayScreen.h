@@ -34,7 +34,7 @@ public:
     bool ready();
 
 private:
-    enum Tab { TAB_DUEL, TAB_STORY, TAB_CHALLENGES, TAB_DRAFT, TAB_COUNT };
+    enum Tab { TAB_DUEL, TAB_FRIEND, TAB_STORY, TAB_CHALLENGES, TAB_DRAFT, TAB_COUNT };
     enum Row { ROW_FORMAT, ROW_MATCH, ROW_DECK, ROW_OPPONENT, ROW_START, ROW_COUNT };
     struct Option
     {

@@ -40,9 +40,12 @@ namespace SavedFiles
 
     inline void finishAll(const std::string& folder)
     {
-        static const char * const kNames[] = { "collection.dat", "data.dat", "draft.txt" };
+        static const char * const kNames[] = { "collection.dat", "data.dat", "draft.txt", "winston.txt", "winston_next.txt", "trade.pending" };
         for (size_t i = 0; i < sizeof(kNames) / sizeof(kNames[0]); ++i)
             finish(folder + kNames[i], folder + kNames[i] + ".tmp");
+        //a trade with a friend (CardTrade): the collection after it, or the one before it
+        finish(folder + kNames[0], folder + "trade.next");
+        finish(folder + kNames[0], folder + "trade.backup");
     }
 }
 

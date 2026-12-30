@@ -199,6 +199,33 @@ void ActionLayer::cancelPayment()
     observer->mExtraPayment = NULL;
 }
 
+//The friend used a button in the window of revealed cards
+void ActionLayer::useRevealButton(JButton key)
+{
+    if (!observer->OpenedDisplay)
+        return;
+    for (size_t i = 0; i < mObjects.size(); i++)
+    {
+        MTGRevealingCards * reveal = dynamic_cast<MTGRevealingCards*>((ActionElement *) mObjects[i]);
+        MTGScryCards * scry = dynamic_cast<MTGScryCards*>((ActionElement *) mObjects[i]);
+        if ((reveal && reveal->revealDisplay == observer->OpenedDisplay) || (scry && scry->revealDisplay == observer->OpenedDisplay))
+        {
+            mRevealButton = key;
+            Update(0);
+            mRevealButton = JGE_BTN_NONE;
+            return;
+        }
+    }
+}
+JButton ActionLayer::takeRevealButton(CardDisplay * window)
+{
+    const JButton key = mRevealButton;
+    if (!window || window != observer->OpenedDisplay)
+        return JGE_BTN_NONE;
+    mRevealButton = JGE_BTN_NONE;
+    return key;
+}
+
 Player * ActionLayer::windowOwner() const
 {
     if (observer->OpenedDisplay && !observer->guiOpenDisplay)
@@ -220,16 +247,68 @@ CardDisplay * ActionLayer::shownWindow() const
             MTGRevealingCards * reveal = dynamic_cast<MTGRevealingCards*>((ActionElement *) mObjects[i]);
             MTGScryCards * scry = dynamic_cast<MTGScryCards*>((ActionElement *) mObjects[i]);
             if ((reveal && reveal->revealDisplay == observer->OpenedDisplay)
-                || (scry && scry->revealDisplay == observer->OpenedDisplay))
+                || (scry && scry->revealDisplay == observer->OpenedDisplay && (!observer->isOnline() || scry->source->controller() == observer->localPlayer())))
                 return observer->OpenedDisplay;
         }
     return NULL;
+}
+
+bool ActionLayer::holdKey(JButton key)
+{
+    if (mPlayingPending)
+    {
+        mPlayingPending = false;
+        return false;
+    }
+    if (mPendingKey == JGE_BTN_NONE)
+        mPendingKey = key;
+    return true;
+}
+
+void ActionLayer::playPending()
+{
+    const int choice = mPendingChoice;
+    const JButton key = mPendingKey;
+    mPendingChoice = -1;
+    mPendingKey = JGE_BTN_NONE;
+    if (!observer->onlineMayActNow())
+        return; //a move of the friend came first
+    if (choice >= 0 && menuObject && abilitiesMenu && choice < (int) abilitiesMenu->mObjects.size() && isMyMenu())
+    {
+        mPlayingPending = true;
+        if (abilitiesMenu->isMultipleChoice)
+        {
+            mPlayingPending = false;
+            stringstream stream;
+            stream << "choice " << choice;
+            observer->logAction(observer->currentActionPlayer, stream.str());
+            ButtonPressedOnMultipleChoice(choice);
+        }
+        else
+            ButtonPressed(0, abilitiesMenu->mObjects[choice]->GetId());
+        mPlayingPending = false;
+    }
+    else if (key != JGE_BTN_NONE && observer->OpenedDisplay && !menuObject)
+        for (size_t i = 0; i < mObjects.size(); i++)
+        {
+            MTGRevealingCards * reveal = dynamic_cast<MTGRevealingCards*>((ActionElement *) mObjects[i]);
+            MTGScryCards * scry = dynamic_cast<MTGScryCards*>((ActionElement *) mObjects[i]);
+            if ((reveal && reveal->revealDisplay == observer->OpenedDisplay) || (scry && scry->revealDisplay == observer->OpenedDisplay))
+            {
+                mPlayingPending = true;
+                ((ActionElement *) mObjects[i])->CheckUserInput(key);
+                mPlayingPending = false;
+                break;
+            }
+        }
 }
 
 bool ActionLayer::CheckUserInput(JButton key)
 {
     if (observer->mExtraPayment && key == JGE_BTN_SEC)
     {
+        if (observer->isOnline())
+            observer->logAction(observer->currentlyActing(), "unpay"); //or the friend's copy of the duel waits for it for ever
         cancelPayment();
         return 1;
     }
@@ -254,6 +333,10 @@ void ActionLayer::Update(float dt)
     stuffHappened = 0;
     if (menuObject)
     {
+        //against a friend the menu is open on both machines, and only the player who chooses may use its buttons:
+        //when the other one could too, the two copies of the duel went different ways
+        if (observer->isOnline())
+            abilitiesMenu->listen(isMyMenu() && observer->onlineMayActNow() ? observer->getInput() : NULL);
         abilitiesMenu->Update(dt);
         return;
     }
@@ -324,9 +407,14 @@ void ActionLayer::Update(float dt)
     }
 }
 
+bool ActionLayer::isMyMenu()
+{
+    return !observer->isOnline() || observer->currentlyActing() == observer->localPlayer();
+}
+
 void ActionLayer::Render()
 {
-    if (menuObject)
+    if (menuObject && isMyMenu())
     {
         abilitiesMenu->Render();
         return;
@@ -679,6 +767,12 @@ void ActionLayer::ButtonPressed(int, int controlid)
     {   // this computes the reverse from the doReactTo method
         if(abilitiesMenu->mObjects[i]->GetId() == controlid)
         {
+            if (observer->isOnline() && !observer->mApplyingRemote && !mPlayingPending)
+            {
+                mPendingChoice = (int) i;
+                return;
+            }
+            mPlayingPending = false;
             chosen = menuAbility(i);
             stream << "choice " << i;
             observer->logAction(observer->currentActionPlayer, stream.str());
@@ -747,6 +841,10 @@ ActionLayer::ActionLayer(GameObserver *observer)
     abilitiesMenu = NULL;
     abilitiesTriggered = NULL;
     stuffHappened = 0;
+    mPendingChoice = -1;
+    mPendingKey = JGE_BTN_NONE;
+    mRevealButton = JGE_BTN_NONE;
+    mPlayingPending = false;
     currentWaitingAction = NULL;
     cantCancel = 0;
 }

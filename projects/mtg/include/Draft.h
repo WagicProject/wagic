@@ -95,6 +95,7 @@ public:
     std::string foeAvatar(int seat) const;
 
     std::vector<int> makePack();
+    std::vector<int> makeStack(const std::string& setId, unsigned int seed, int count); //that many packs, shuffled together; empty if the set can't be drafted
     int basicLand(int color); //of this set, or of another one if it has none
     MTGDeck * makeDeck(const DraftDeck& from, const std::string& name);
 

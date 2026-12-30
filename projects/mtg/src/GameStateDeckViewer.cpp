@@ -28,6 +28,7 @@
 #include "utils.h"
 #include "AIPlayer.h"
 #include "GameApp.h"
+#include "CardTrade.h"
 
 #include "CarouselDeckView.h"
 #include "GridDeckView.h"
@@ -809,6 +810,14 @@ void GameStateDeckViewer::sellCard()
         MTGCard * card = mView->getActiveCard();
         if (card && mView->deck()->count(card))
         {
+            if (playerdata->collection->cards[card->getMTGId()] <= CardTrade::promised(card->getMTGId()))
+            {
+                subMenu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), MENU_CARD_PURCHASE, this, Fonts::MAIN_FONT, SCREEN_WIDTH_F - 300, SCREEN_HEIGHT_F / 2,
+                    _("Promised in a trade that is not finished").c_str());
+                subMenu->setBackId(MENU_ITEM_NO);
+                subMenu->Add(MENU_ITEM_NO, _("Cancel"));
+                return;
+            }
             int price = pricelist->getSellPrice(card);
 #ifdef PSP
             snprintf(buffer, sizeof(buffer), "%s", _(card->data->getName()).c_str());

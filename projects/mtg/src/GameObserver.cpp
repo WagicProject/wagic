@@ -3,6 +3,7 @@
 
 #include "GameObserver.h"
 #include "CardRefs.h"
+#include "OnlineDuel.h"
 #include "CardGui.h"
 #include "Damage.h"
 #include "Rules.h"
@@ -51,6 +52,7 @@ void GameObserver::cleanup()
     cardWaitingForTargets = NULL;
     mExtraPayment = NULL;
     openingHandPending = false;
+    mulliganAsked = isDraw = false;
     gameOver = NULL;
     phaseRing = NULL;
     replacementEffects = NEW ReplacementEffects();
@@ -115,6 +117,7 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     cardWaitingForTargets = NULL;
     mExtraPayment = NULL;
     openingHandPending = false;
+    mulliganAsked = isDraw = false;
     OpenedDisplay = NULL;
     guiOpenDisplay = NULL;
     gameOver = NULL;
@@ -126,6 +129,10 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     connectRule = false;
     LPWeffect = false;
     mLoading = false;
+    mOnlineSide = -1;
+    mOnlineFirst = 0;
+    mApplyingRemote = false;
+    memset(mOnlineInterruptOn, 0, sizeof(mOnlineInterruptOn));
     mLayers = NULL;
     mTrash = new Trash();
     mDeckManager = new DeckManager();
@@ -307,6 +314,8 @@ int GameObserver::cancelCurrentAction()
     if (targetChooser && targetChooser->source && targetChooser->source == cardWaitingForTargets)
         cardWaitingForTargets->forgetX(); //the player will choose X again
     SAFE_DELETE(targetChooser);
+    if (isOnline() && !mLoading)
+        logAction(currentlyActing(), "cancel"); //the friend's copy of the duel has to forget it too
     return mLayers->actionLayer()->cancelCurrentAction();
 }
 
@@ -431,7 +440,8 @@ namespace
 //Does the player whose turn it is not want to be asked before this phase ends?
 bool GameObserver::stopsHere()
 {
-    const int wanted = options[Options::optionInterrupt(mCurrentGamePhase)].number;
+    const int wanted = isOnline() ? mOnlineInterruptOn[currentPlayer == players[0] ? 1 : 0][mCurrentGamePhase & 31]
+        : options[Options::optionInterrupt(mCurrentGamePhase)].number;
     if (mCurrentGamePhase != MTG_PHASE_COMBATBEGIN)
         return wanted != 0;
     return wanted == OptionAttackStop::ALWAYS || (wanted == OptionAttackStop::AUTO && canHoldBack(this, opponent()));
@@ -532,6 +542,11 @@ static bool hasChosenOrder(Player * p)
 int GameObserver::forceShuffleLibraries()
 {
     int result = 0;
+    //online, closing the pile must not shuffle in the middle of a move, which may even be one of the friend:
+    //the shuffle is a move of its own, as soon as this player can make one
+    if (isOnline() && (mApplyingRemote || guiOpenDisplay || getCurrentTargetChooser() || mLayers->actionLayer()->menuObject || !onlineMayActNow()
+        || currentlyActing() != localPlayer() || (mLayers->stackLayer()->askIfWishesToInterrupt && mLayers->stackLayer()->askIfWishesToInterrupt != localPlayer())))
+        return 0;
     for (int i = 0; i < 2 ; ++i)
     {
         if (players[i]->game->library->needShuffle)
@@ -568,7 +583,7 @@ void GameObserver::startGame(GameType gtype, Rules * rules)
 
     options.automaticStyle(players[0], players[1]);
 
-    mLayers = NEW DuelLayers(this);
+    mLayers = NEW DuelLayers(this, mOnlineSide > 0 ? 1 : 0); //online, the guest sees the duel from the other side
 
     currentPlayerId = 0;
     currentPlayer = players[currentPlayerId];
@@ -731,6 +746,19 @@ void GameObserver::dumpAssert(bool val)
 
 void GameObserver::Update(float dt)
 {
+    if (isOnline() && mLayers)
+    {
+        const bool rested = onlineMayActNow();
+        if (mulliganAsked && rested)
+        {
+            mulliganAsked = false;
+            if (mayMulliganOnline())
+                Mulligan();
+        }
+        mLayers->actionLayer()->playPending();
+        if (rested && !onlineMayActNow())
+            afterMoves();
+    }
     Player * player = currentPlayer;
     if (MTG_PHASE_COMBATBLOCKERS == mCurrentGamePhase && BLOCKERS == combatStep)
     {
@@ -749,14 +777,27 @@ void GameObserver::Update(float dt)
         player = isInterrupting;
     if(mLayers)
     {
+        if (isOnline())
+            forceShuffleLibraries(); //the libraries this player has searched
         mLayers->Update(dt, player);
-        while (mLayers->actionLayer()->stuffHappened)
-        {
-            mLayers->actionLayer()->Update(0);
-        }
-        gameStateBasedEffects();
-        facts.seeLife(this);
+        afterMoves();
     }
+    oldGamePhase = mCurrentGamePhase;
+}
+
+//Also after a move of the friend. The player's own moves are made in the Update above: when this came a frame later for the
+//other copy of the duel, what triggered was asked about first there, and the cards that phase in came after it
+void GameObserver::afterMoves()
+{
+    while (mLayers->actionLayer()->stuffHappened)
+    {
+        mLayers->actionLayer()->Update(0);
+    }
+    const bool rested = isOnline() && onlineMayActNow();
+    gameStateBasedEffects();
+    if (rested && !onlineMayActNow())
+        gameStateBasedEffects(); //a phase was skipped at the end of it: that is a move too
+    facts.seeLife(this);
     oldGamePhase = mCurrentGamePhase;
 }
 
@@ -1155,6 +1196,8 @@ void GameObserver::gameStateBasedEffects()
         ///////////////////////////////////////////////////////////
         players[i]->DeadLifeState(true);//refactored
     }
+    if (isOnline() && !isDraw && players[0]->DeadLifeState(true) && players[1]->DeadLifeState(true))
+        isDraw = true; //neither player is the one who sits at the computer: nobody wins
     //////////////////////////////////////////////////////
     //-------------card based states effects------------//
     //////////////////////////////////////////////////////
@@ -1306,11 +1349,14 @@ void GameObserver::gameStateBasedEffects()
     //Auto skip Phases
     int skipLevel = (currentPlayer->playMode == Player::MODE_TEST_SUITE || mLoading) ? Constants::ASKIP_NONE
         : options[Options::ASPHASES].number;
+    //online, each player's own turn skips the phases where nothing can be done, as against the computer
+    const bool skips = opponent()->isAI() || (isOnline() && !mApplyingRemote && onlineMayActNow() && currentPlayer == localPlayer() && currentlyActing()
+        == localPlayer() && !mLayers->stackLayer()->getNext(NULL, 0, NOT_RESOLVED) && !playerChoosingMulliganCards());
     bool noattackers = currentPlayer->noPossibleAttackers();
     bool nodiaochan = (currentPlayer->game->battlefield->countByAlias(10544)<1)?true:false;
     if (skipLevel == Constants::ASKIP_SAFE || skipLevel == Constants::ASKIP_FULL)
     {
-        if ((opponent()->isAI() && !(isInterrupting)) && ((mCurrentGamePhase == MTG_PHASE_UNTAP)
+        if ((skips && !(isInterrupting)) && ((mCurrentGamePhase == MTG_PHASE_UNTAP)
             || (mCurrentGamePhase == MTG_PHASE_DRAW) 
             || ((mCurrentGamePhase == MTG_PHASE_COMBATBEGIN) && (nodiaochan))
             || ((mCurrentGamePhase == MTG_PHASE_COMBATATTACKERS) && (noattackers))
@@ -1321,7 +1367,7 @@ void GameObserver::gameStateBasedEffects()
     }
     if (skipLevel == Constants::ASKIP_FULL)
     {
-        if ((opponent()->isAI() && !(isInterrupting)) && (mCurrentGamePhase == MTG_PHASE_UPKEEP
+        if ((skips && !(isInterrupting)) && (mCurrentGamePhase == MTG_PHASE_UPKEEP
             || mCurrentGamePhase == MTG_PHASE_COMBATDAMAGE))
             userRequestNextGamePhase();
     }
@@ -1558,6 +1604,14 @@ bool GameObserver::isOpeningHandAsked()
     return openingHandPending && players[0]->game->hand->nb_cards > 0;
 }
 
+bool GameObserver::mayMulliganOnline()
+{
+    Player * me = localPlayer();
+    return turn <= 1 && mCurrentGamePhase == MTG_PHASE_FIRSTMAIN && currentPlayer == me && currentlyActing() == me
+        && me->game->hand->nb_cards > 0 && me->game->inPlay->nb_cards == 0 && me->game->graveyard->nb_cards == 0
+        && me->game->exile->nb_cards == 0 && !playerChoosingMulliganCards() && !mLayers->stackLayer()->getNext(NULL, 0, NOT_RESOLVED);
+}
+
 //Player who still has to put cards on the bottom of their library after a London mulligan, if any
 Player * GameObserver::playerChoosingMulliganCards()
 {
@@ -1571,16 +1625,18 @@ void GameObserver::Render()
 {
     if(mLayers)
         mLayers->Render();
-    Player * mulliganer = playerChoosingMulliganCards();
-    if (targetChooser || (mLayers && mLayers->actionLayer()->isWaitingForAnswer()) || mulliganer)
+    //online: the friend's mulligan is the friend's to finish
+    const bool friendsMulligan = isOnline() && playerChoosingMulliganCards() && playerChoosingMulliganCards() != localPlayer();
+    if (targetChooser || (mLayers && mLayers->actionLayer()->isWaitingForAnswer()) || (playerChoosingMulliganCards() && !friendsMulligan))
         JRenderer::GetInstance()->DrawRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, ARGB(255,255,0,0));
-    if (mulliganer)
+    if (friendsMulligan) {} //OnlineDuel::renderStatus says so
+    else if (Player * p = playerChoosingMulliganCards())
     {
         char buffer[256];
-        if (mulliganer->mulliganCardsToBottom == 1)
+        if (p->mulliganCardsToBottom == 1)
             sprintf(buffer, "%s", _("Mulligan: choose 1 card to put on the bottom of your library").c_str());
         else
-            sprintf(buffer, _("Mulligan: choose %i cards to put on the bottom of your library").c_str(), mulliganer->mulliganCardsToBottom);
+            sprintf(buffer, _("Mulligan: choose %i cards to put on the bottom of your library").c_str(), p->mulliganCardsToBottom);
         WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
         mFont->SetScale(DEFAULT_MAIN_FONT_SCALE);
         JRenderer::GetInstance()->FillRect(0, 14, SCREEN_WIDTH, mFont->GetHeight() + 8, ARGB(200,0,0,0));
@@ -1780,12 +1836,19 @@ int GameObserver::cardClick(MTGCardInstance * card, Targetable * object, bool lo
     }
 
     do {
-        //London mulligan: clicking a card in hand puts it on the bottom of the library
-        Player * mulliganer = playerChoosingMulliganCards();
-        if (card && !targetChooser && mulliganer && mulliganer->putOnBottomForMulligan(card))
+        //London mulligan: a click on a card in the hand of a player who still has to bottom cards
+        if (card && !targetChooser)
         {
-            toReturn = 1;
-            break;
+            Player * mulliganer = NULL;
+            for (size_t i = 0; i < players.size(); ++i)
+                if (players[i]->mulliganCardsToBottom > 0 && players[i]->game->hand->hasCard(card))
+                    mulliganer = players[i];
+            if (mulliganer)
+            {
+                mulliganer->putOnBottomForMulligan(card);
+                toReturn = 1;
+                break;
+            }
         }
         //an ability asks for its target while a card still waits for its own (the legend rule, when an Aura comes back at the same
         //time): the click is for the ability, the one that is shown. It went to the card, and neither of them ever got its target
@@ -2315,28 +2378,64 @@ bool GameObserver::processAction(const string& s)
         zone = p->game->graveyard;
     else if(s.find(string(p->game->library->getName())+"[") != string::npos)
         zone = p->game->library;
+    else if(isOnline() && s.find(string(p->game->exile->getName())+"[") != string::npos)
+        zone = p->game->exile; //a card played from exile
+    else if(isOnline() && s.find("reveal[") != string::npos)
+        zone = p->game->reveal;
+    else if(isOnline() && s.find("sideboard[") != string::npos)
+        zone = p->game->sideboard;
+    else if(isOnline() && s.find("commandzone[") != string::npos)
+        zone = p->game->commandzone;
 
+    if (s == "p1.cancel" || s == "p2.cancel") {
+        cancelCurrentAction();
+        return true;
+    }
     if (s == "p1.notarget" || s == "p2.notarget")
         return chooseNoTarget();
+    if (s == "p1.unpay" || s == "p2.unpay") {
+        mLayers->actionLayer()->cancelPayment();
+        return true;
+    }
+    if (s.find(".reveal ") == 2) {
+        mLayers->actionLayer()->useRevealButton(s[10] == '1' ? JGE_BTN_OK : JGE_BTN_SEC);
+        return true;
+    }
     if(zone) {
         size_t begin = s.find("[")+1;
         size_t size = s.find("]")-begin;
         size_t index = atoi(s.substr(begin, size).c_str());
+        if (isOnline() && index >= zone->cards.size())
+            return false; //the two copies of the duel differ: a move that is not possible here
         dumpAssert(index < zone->cards.size());
         cardClick(zone->cards[index], zone->cards[index]);
     } else if (s.find("stack") != string::npos) {
         size_t begin = s.find("[")+1;
         size_t size = s.find("]")-begin;
         size_t index = atoi(s.substr(begin, size).c_str());
+        if (index >= mLayers->stackLayer()->mObjects.size())
+            return false;
         stackObjectClicked((Interruptible*)mLayers->stackLayer()->getByIndex(index));
     } else if (s.find("yes") != string::npos) {
         mLayers->stackLayer()->setIsInterrupting(p);
     } else if (s.find("no") != string::npos) {
-        mLayers->stackLayer()->cancelInterruptOffer();
+        //"no 2": not for anything else on the stack either
+        size_t at = s.find("no ");
+        int mode = at != string::npos ? atoi(s.c_str() + at + 3) : 0;
+        if (mode == ActionStack::DONT_INTERRUPT_ALL)
+            mLayers->stackLayer()->cancelInterruptOffer(ActionStack::DONT_INTERRUPT_ALL);
+        else
+            mLayers->stackLayer()->cancelInterruptOffer();
     } else if (s.find("endinterruption") != string::npos) {
+        if (isOnline() && mExtraPayment)
+        {
+            mExtraPayment->action->CheckUserInput(JGE_BTN_SEC); //as on the machine of the friend
+            mExtraPayment = NULL;
+        }
         mLayers->stackLayer()->endOfInterruption();
     } else if (s.find("next") != string::npos) {
-        userRequestNextGamePhase();
+        size_t at = s.find("next ");
+        userRequestNextGamePhase(at == string::npos || atoi(s.c_str() + at + 5) != 0);
     } else if (s.find("combatok") != string::npos) {
         mLayers->combatLayer()->replay(s.substr(s.find("combatok") + 8));
     } else if (s == "p1" || s == "p2") {
@@ -2433,6 +2532,11 @@ void GameObserver::logAction(MTGCardInstance* card, MTGGameZone* zone, size_t in
     stringstream stream;
     if(zone == NULL) zone = card->currentZone;
     string zoneName = (zone != NULL)?zone->getName():"UnknownZone"; // Fixed a crash when zone pointer was null.
+    if (isOnline() && zone) //these are all called "zone"
+    {
+        MTGPlayerCards * cards = card->controller()->game;
+        zoneName = zone == cards->reveal ? "reveal" : zone == cards->sideboard ? "sideboard" : zone == cards->commandzone ? "commandzone" : zoneName;
+    }
     stream << "p" << ((card->controller()==players[0])?"1.":"2.")
            << zoneName << "[" << index << "] "
            << result << card->getLCName();
@@ -2447,10 +2551,38 @@ void GameObserver::logAction(const string& s)
         dumpAssert(toCheck == s);
     }
     actionsList.push_back(s);
+    if (isOnline() && !mLoading && !mApplyingRemote && OnlineDuel::instance())
+        OnlineDuel::instance()->localAction(this, s);
 };
+
+bool GameObserver::onlineMayActNow() const
+{
+    if (!isOnline() || !OnlineDuel::instance())
+        return true;
+    if (!OnlineDuel::instance()->mayActNow())
+        return false;
+    //while the friend chooses in a window of revealed cards, nothing else can be done here: only an answer about the stack
+    if (OpenedDisplay && mLayers && !isInterrupting && !mLayers->stackLayer()->askIfWishesToInterrupt && !mLayers->actionLayer()->menuObject)
+    {
+        Player * chooses = mLayers->actionLayer()->windowOwner();
+        return !chooses || chooses == localPlayer();
+    }
+    return true;
+}
+
+//A move of the friend, in an online duel
+bool GameObserver::applyRemoteAction(const string& s)
+{
+    mApplyingRemote = true;
+    bool result = processAction(s);
+    mApplyingRemote = false;
+    return result;
+}
 
 bool GameObserver::undo()
 {
+    if (isOnline())
+        return false;
     stringstream stream;
     stream << *this;
     DebugTrace(stream.str());

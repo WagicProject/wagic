@@ -17,6 +17,7 @@
 #include "GameStateStory.h"
 #include "DeckManager.h"
 #include "DeckMetaData.h"
+#include "FriendLink.h"
 #include "MenuSheet.h"
 #include "ModRules.h"
 #include "Rules.h"
@@ -297,6 +298,8 @@ PlayScreen::PlayScreen(GameApp * app) :
         DeckBoxes::load();
 
     mTabs.push_back(TAB_DUEL);
+    if (FriendTransport::isAvailable())
+        mTabs.push_back(TAB_FRIEND);
     Rules * story = Rules::getRulesByFilename("story.txt");
     if (story && !story->hidden && isUnlocked(story))
         mTabs.push_back(TAB_STORY);
@@ -1244,6 +1247,8 @@ PlayScreen::Result PlayScreen::updateLines(int key)
         return STAY;
     if (tab() == TAB_DRAFT)
         pickDraft();
+    else if (tab() == TAB_FRIEND)
+        leaveTo(GAME_STATE_FRIEND);
     else if (tab() == TAB_STORY)
     {
         if (mStories.empty())
@@ -1277,7 +1282,7 @@ void PlayScreen::Render()
 
 void PlayScreen::renderHeader()
 {
-    static const char * const all[] = { "Duel", "Story", "Challenges", "Draft" };
+    static const char * const all[] = { "Duel", "Friend", "Story", "Challenges", "Draft" };
     const char * names[TAB_COUNT];
     for (size_t i = 0; i < mTabs.size(); ++i)
         names[i] = all[mTabs[i]];
@@ -1374,6 +1379,11 @@ void PlayScreen::renderLines()
     string name, note, text, action;
     switch (tab())
     {
+    case TAB_FRIEND:
+        names.push_back(_("Play a friend"));
+        text = _("A duel, a trade or a Winston draft with somebody who has this game too, each on their own screen.");
+        action = _("Open");
+        break;
     case TAB_STORY:
         for (int i = 0; i < count; ++i)
             names.push_back(mStories[i].substr(mStories[i].find_first_not_of("0123456789. "))); //"01.Where it all begins"

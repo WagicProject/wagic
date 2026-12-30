@@ -89,6 +89,7 @@ bool DraftLook::keep(const vector<int>& cards, const vector<int>& foils, const s
         return false;
     if (draft.size())
     {
+        //with the receipts of the trades
         const string receipt = "#SWAP:" + draft + ".";
         vector<string>& receipts = data.collection->tradeReceipts;
         for (size_t i = receipts.size(); i-- > 0;)

@@ -311,6 +311,7 @@
     <ClCompile Include="src\ActionElement.cpp" />
     <ClCompile Include="src\ActionLayer.cpp" />
     <ClCompile Include="src\ActionStack.cpp" />
+    <ClCompile Include="src\AdhocTransport.cpp" />
     <ClCompile Include="src\AIChoices.cpp" />
     <ClCompile Include="src\AICombat.cpp" />
     <ClCompile Include="src\AIHints.cpp" />
@@ -355,6 +356,7 @@
     </ClCompile>
     <ClCompile Include="src\DuelLayers.cpp" />
     <ClCompile Include="src\ExtraCost.cpp" />
+    <ClCompile Include="src\FriendLink.cpp" />
     <ClCompile Include="src\GameApp.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -381,6 +383,7 @@
     <ClCompile Include="src\GameStateBinders.cpp" />
     <ClCompile Include="src\GameStateDeckViewer.cpp" />
     <ClCompile Include="src\GameStateDuel.cpp" />
+    <ClCompile Include="src\GameStateFriend.cpp" />
     <ClCompile Include="src\GameStateMenu.cpp" />
     <ClCompile Include="src\GameStateOptions.cpp" />
     <ClCompile Include="src\GameStateShop.cpp" />
@@ -424,6 +427,7 @@
     <ClCompile Include="src\Navigator.cpp" />
     <ClCompile Include="src\NetworkPlayer.cpp" />
     <ClCompile Include="src\ObjectAnalytics.cpp" />
+    <ClCompile Include="src\OnlineDuel.cpp" />
     <ClCompile Include="src\OptionItem.cpp" />
     <ClCompile Include="src\PhaseRing.cpp" />
     <ClCompile Include="src\Player.cpp" />
@@ -465,6 +469,8 @@
     <ClCompile Include="src\CardBurn.cpp" />
     <ClCompile Include="src\DeckBoxes.cpp" />
     <ClCompile Include="src\Personalize.cpp" />
+    <ClCompile Include="src\Winston.cpp" />
+    <ClCompile Include="src\WinstonScreen.cpp" />
     <ClCompile Include="src\DuelFacts.cpp" />
     <ClCompile Include="src\TestSuiteAI.cpp" />
     <ClCompile Include="src\ThisDescriptor.cpp" />
@@ -531,6 +537,7 @@
     <ClInclude Include="include\DuelLayers.h" />
     <ClInclude Include="include\Easing.h" />
     <ClInclude Include="include\ExtraCost.h" />
+    <ClInclude Include="include\FriendLink.h" />
     <ClInclude Include="include\GameApp.h" />
     <ClInclude Include="include\GameObserver.h" />
     <ClInclude Include="include\GameOptions.h" />
@@ -538,6 +545,7 @@
     <ClInclude Include="include\GameStateBinders.h" />
     <ClInclude Include="include\GameStateDeckViewer.h" />
     <ClInclude Include="include\GameStateDuel.h" />
+    <ClInclude Include="include\GameStateFriend.h" />
     <ClInclude Include="include\GameStateMenu.h" />
     <ClInclude Include="include\GameStateOptions.h" />
     <ClInclude Include="include\GameStateShop.h" />
@@ -576,6 +584,7 @@
     <ClInclude Include="include\Navigator.h" />
     <ClInclude Include="include\NetworkPlayer.h" />
     <ClInclude Include="include\ObjectAnalytics.h" />
+    <ClInclude Include="include\OnlineDuel.h" />
     <ClInclude Include="include\OptionItem.h" />
     <ClInclude Include="include\PanelLook.h" />
     <ClInclude Include="include\PhaseRing.h" />
@@ -611,6 +620,8 @@
     <ClInclude Include="include\BoosterOpening.h" />
     <ClInclude Include="include\DeckBoxes.h" />
     <ClInclude Include="include\Personalize.h" />
+    <ClInclude Include="include\Winston.h" />
+    <ClInclude Include="include\WinstonScreen.h" />
     <ClInclude Include="include\DuelFacts.h" />
     <ClInclude Include="include\TestSuiteAI.h" />
     <ClInclude Include="include\ThisDescriptor.h" />
