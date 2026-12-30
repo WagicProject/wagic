@@ -909,7 +909,7 @@ void GameStateMenu::Render()
         
         //the player's money, on the lower left
         std::ostringstream streamC;
-        streamC << "Credits: " << GameApp::mycredits;
+        streamC << "$" << GameApp::mycredits;
         mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);
         mFont->SetScale(0.9f);
         mFont->SetColor(ARGB(150,248,248,255));

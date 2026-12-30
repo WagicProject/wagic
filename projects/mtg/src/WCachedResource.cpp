@@ -205,6 +205,7 @@ int WCachedTexture::cardMode(int submode)
     //The scans of the cards have their round corners painted in: see through them instead
     int mode = TEX_TYPE_USE_VRAM;
     if (submode & TEXTURE_SUB_CARD) mode |= TEX_FLAG_ROUND_CORNERS;
+    if (submode & TEXTURE_SUB_FOIL) mode |= TEX_FLAG_RICH_INK;
     return mode;
 }
 

@@ -93,7 +93,11 @@ namespace
         { "Card images", "Without them cards show their text only." },
         { "Show Borders", "Draws the border of the cards." },
         { "All Black Borders", "White-bordered cards get a black border too." },
+        { "Special card effects", "The shine of the special cards you earned." },
+        { "Celebrate foils in packs", "Lights and a fanfare when a pack holds a foil." },
         { "Menu sounds", "Small sounds as you move through the menus, decks and cards." },
+        { "Pack opening animation", "Opens packs card by card. Without it you see all the cards at once." },
+        { "Use classic pack animation", "Opens packs the way it used to be." },
         { "Show Tokens in Editor", "Lists the tokens with the cards." },
         { "Show Large Images in Grid Deck View", "Sharper cards in the deck editor. Slow on a PSP." },
         { "Profile", "Each player has their own cards, decks and money." },
@@ -187,6 +191,10 @@ void GameStateOptions::Start()
     addReversed(list, Options::DISABLECARDS, "Card images");
     list->Add(NEW OptionInteger(Options::SHOWBORDER, "Show Borders"));
     list->Add(NEW OptionInteger(Options::BLKBORDER, "All Black Borders"));
+    addReversed(list, Options::NOFOILEFFECTS, "Special card effects");
+    addReversed(list, Options::NOFOILPARTY, "Celebrate foils in packs");
+    addReversed(list, Options::SKIPPACKOPENING, "Pack opening animation");
+    list->Add(NEW OptionInteger(Options::CLASSICPACKS, "Use classic pack animation"));
     list->Add(NEW OptionInteger(Options::SHOWTOKENS, "Show Tokens in Editor"));
     list->Add(NEW OptionInteger(Options::GDVLARGEIMAGE, "Show Large Images in Grid Deck View"));
     optionsTabs->Add(list);

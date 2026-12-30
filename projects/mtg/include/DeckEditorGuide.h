@@ -250,7 +250,7 @@ inline void stats(StatsWrapper& s, const vector<JQuadPtr>& icons)
             snprintf(buf,sizeof(buf),_("No land in first 7     %.1f%%").c_str(),s.noLandsProbInTurn[0]);
             write(buf,22,163,.94f,white(),JGETEXT_LEFT,218);
         }
-        row(_("Total price (credits)"),s.totalPrice,181);
+        row(_("Deck value ($)"),s.totalPrice,181);
         row(_("Games played"),s.gamesPlayed,199);
         snprintf(buf,sizeof(buf),_("Win rate    %i%%").c_str(),s.percentVictories);
         write(buf,22,217,.94f,white());

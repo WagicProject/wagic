@@ -274,6 +274,9 @@
     <ClCompile Include="src\CoverArt.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\BoosterOpening.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\CardBurn.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -661,6 +664,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CoverArt.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\BoosterOpening.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\DeckBoxes.h">

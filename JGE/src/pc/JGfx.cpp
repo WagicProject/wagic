@@ -1779,6 +1779,7 @@ void JRenderer::LoadJPG(TextureInfo &textureInfo, const char *filename, int mode
                     q[2] = border[2];
                 }
             }
+            if (mode & TEX_FLAG_RICH_INK) RichInk(q[0],q[1],q[2]);
             p+=3; q+=4;
         }
         currRow += tw*4;
@@ -2343,6 +2344,8 @@ JTexture* JRenderer::LoadTexture(const char* filename, int mode, int)
                 for (int y = 0; y < height; ++y)
                 {
                     BYTE * line = tmpImage.scanLine(y);
+                    if (mode & TEX_FLAG_RICH_INK)
+                        for (int i=0;i<width*4;i+=4) RichInk(line[i],line[i+1],line[i+2]);
                     for (int x = 0; x < width; ++x)
                     {
                         const int alpha = RoundCornerAlpha(x, y, width, height);

@@ -94,6 +94,8 @@ public:
      */
     DeckDataWrapper *deck();
 
+    void setCollection(const MTGDeck * collection) { mCollection = collection; }
+
     /*! \brief Performs an immediate switch of the filter without animations
      *
      * This method rotates the currently selected filter by delta and sets dirtyFilters.
@@ -229,6 +231,7 @@ protected:
      */
     int getCardIndexNextTo(int x, int y);
 private:
+    const MTGDeck * mCollection;
 
     /*! \brief Updates the state of the view e. g. view transitions
      *

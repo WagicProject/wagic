@@ -93,6 +93,7 @@
 		FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
 		E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
+		98399A54E8FC06226F18C5BF /* BoosterOpening.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */; };
 		31C44C062050305AD9CACD85 /* CardBurn.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 376AE940D555ABD56C36D133 /* CardBurn.cpp */; };
 		E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
@@ -340,6 +341,7 @@
 		915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CB869B85995F66EEB14682C6 /* AIChoices.cpp */; };
 		46048D8D53817746F98DB78C /* AICombat.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 470316F7378471B65128366E /* AICombat.cpp */; };
 		E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25C25BE900256E4257F00B6B /* AutoMana.cpp */; };
+		78F4A1F649591DD09D625187 /* BoosterOpening.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */; };
 		303FE874C963D21AA63CB15C /* CardBurn.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 376AE940D555ABD56C36D133 /* CardBurn.cpp */; };
 		9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B64CC4318E31A759CF8542C7 /* CardRefs.cpp */; };
 		5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5B241485147CF3F5E26FC /* CoverArt.cpp */; };
@@ -658,6 +660,7 @@
 		776CE68923725DE77C09D35E /* AICombat.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AICombat.h; sourceTree = "<group>"; };
 		0CBA497D1CC3520573C37EFD /* AIParams.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AIParams.h; sourceTree = "<group>"; };
 		99AE398D64AF26F796FB4367 /* AutoMana.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = AutoMana.h; sourceTree = "<group>"; };
+		136889B137A04BC9C9700C05 /* BoosterOpening.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = BoosterOpening.h; sourceTree = "<group>"; };
 		CBAB1D45446121FD6A5DAF76 /* CardBurn.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardBurn.h; sourceTree = "<group>"; };
 		D7B0EE002D371BA04E9BE912 /* CardRefs.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CardRefs.h; sourceTree = "<group>"; };
 		614CCE760FC681A22679F6A6 /* CoverArt.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = CoverArt.h; sourceTree = "<group>"; };
@@ -773,6 +776,7 @@
 		CB869B85995F66EEB14682C6 /* AIChoices.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AIChoices.cpp; sourceTree = "<group>"; };
 		470316F7378471B65128366E /* AICombat.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AICombat.cpp; sourceTree = "<group>"; };
 		25C25BE900256E4257F00B6B /* AutoMana.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = AutoMana.cpp; sourceTree = "<group>"; };
+		CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = BoosterOpening.cpp; sourceTree = "<group>"; };
 		376AE940D555ABD56C36D133 /* CardBurn.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardBurn.cpp; sourceTree = "<group>"; };
 		B64CC4318E31A759CF8542C7 /* CardRefs.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CardRefs.cpp; sourceTree = "<group>"; };
 		6FF5B241485147CF3F5E26FC /* CoverArt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = CoverArt.cpp; sourceTree = "<group>"; };
@@ -1378,6 +1382,7 @@
 				776CE68923725DE77C09D35E /* AICombat.h */,
 				0CBA497D1CC3520573C37EFD /* AIParams.h */,
 				99AE398D64AF26F796FB4367 /* AutoMana.h */,
+				136889B137A04BC9C9700C05 /* BoosterOpening.h */,
 				CBAB1D45446121FD6A5DAF76 /* CardBurn.h */,
 				D7B0EE002D371BA04E9BE912 /* CardRefs.h */,
 				614CCE760FC681A22679F6A6 /* CoverArt.h */,
@@ -1515,6 +1520,7 @@
 				CB869B85995F66EEB14682C6 /* AIChoices.cpp */,
 				470316F7378471B65128366E /* AICombat.cpp */,
 				25C25BE900256E4257F00B6B /* AutoMana.cpp */,
+				CC00F1466ADB9BC38619859E /* BoosterOpening.cpp */,
 				376AE940D555ABD56C36D133 /* CardBurn.cpp */,
 				B64CC4318E31A759CF8542C7 /* CardRefs.cpp */,
 				6FF5B241485147CF3F5E26FC /* CoverArt.cpp */,
@@ -1920,6 +1926,7 @@
 				FDD8DC69B606749178D54EF0 /* AIChoices.cpp in Sources */,
 				E9D76BD66178FC64DEFFD9A3 /* AICombat.cpp in Sources */,
 				341BAD5977821C6266356BEB /* AutoMana.cpp in Sources */,
+				98399A54E8FC06226F18C5BF /* BoosterOpening.cpp in Sources */,
 				31C44C062050305AD9CACD85 /* CardBurn.cpp in Sources */,
 				E2D473714EB3F54444936A1B /* CardRefs.cpp in Sources */,
 				19B4383D4FD0BEE7FD211E21 /* CoverArt.cpp in Sources */,
@@ -2110,6 +2117,7 @@
 				915279860D3D21FB4194EC80 /* AIChoices.cpp in Sources */,
 				46048D8D53817746F98DB78C /* AICombat.cpp in Sources */,
 				E3ED9EE9756EE8830266D7C1 /* AutoMana.cpp in Sources */,
+				78F4A1F649591DD09D625187 /* BoosterOpening.cpp in Sources */,
 				303FE874C963D21AA63CB15C /* CardBurn.cpp in Sources */,
 				9C4A5858E12F41A25FBF9774 /* CardRefs.cpp in Sources */,
 				5F4B12C78AB37412CA1CF2A5 /* CoverArt.cpp in Sources */,

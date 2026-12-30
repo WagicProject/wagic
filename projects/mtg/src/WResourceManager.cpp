@@ -1201,6 +1201,10 @@ cacheItem* WCache<cacheItem, cacheActual>::Retrieve(int id, const string& filena
 template<class cacheItem, class cacheActual>
 int WCache<cacheItem, cacheActual>::makeID(int id, const string& filename, int submode)
 {
+    // Keep both editions in the normal bounded cache. Use the filename
+    // namespace for ink variants so custom printing IDs cannot collide.
+    if (submode & TEXTURE_SUB_FOIL)
+        return makeID(0, "foil/" + filename, submode & ~TEXTURE_SUB_FOIL);
     int mId = id;
     if (!mId)
     {
