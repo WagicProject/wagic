@@ -93,5 +93,5 @@ Vicious Conquistador (*) * 1
 Vito, Thorn of the Dusk Rose (*) * 1
 Voldaren Stinger (*) * 1
 Whispersilk Cloak (*) * 1
-Wing-Scarred Crag (*) * 1 
+Wind-Scarred Crag (*) * 1 
 #CMD:Edgar Markov (*) * 1

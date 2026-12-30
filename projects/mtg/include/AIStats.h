@@ -47,6 +47,7 @@ public:
     void updateStatsCard(MTGCardInstance * cardInstance, Damage * damage, float multiplier = 1.0);
     int receiveEvent(WEvent * event);
     void Render();
+    static bool onDisk; //false: nothing is read or written (duels with no screen must not learn from each other)
 };
 
 #endif

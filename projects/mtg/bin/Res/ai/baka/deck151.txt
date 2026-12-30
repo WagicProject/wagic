@@ -91,7 +91,7 @@ Wall of Ice (*) * 1
 Wall of Junk (*) * 1
 Wall of Omens (*) * 1
 Wall of Roots (*) * 1
-Wall of Stolen Identity (*) * 1
+Wall of Frost (*) * 1
 Wall of Tanglecord (*) * 1
 Wave of Reckoning (*) * 1
 Yavimaya Coast (*) * 1

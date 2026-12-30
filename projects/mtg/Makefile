@@ -1,6 +1,6 @@
 OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/ActionLayer.o objs/ActionStack.o objs/AIHints.o objs/AIMomirPlayer.o\
-	 objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/CardRefs.o objs/AllAbilities.o\
+	objs/AICombat.o objs/AIChoices.o objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/CardRefs.o objs/AllAbilities.o\
 	objs/CardGui.o objs/CardDescriptor.o objs/CardDisplay.o\
 	objs/CardPrimitive.o objs/CardSelector.o objs/CardSelectorSingleton.o\
 	objs/Counters.o objs/Credits.o objs/Damage.o objs/DamagerDamaged.o\
@@ -27,7 +27,7 @@ OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/ThisDescriptor.o objs/Token.o objs/Translate.o objs/TranslateKeys.o\
 	objs/Trash.o objs/utils.o objs/WEvent.o objs/WResourceManager.o\
 	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o\
-	objs/Tasks.o objs/TextScroller.o objs/GameStateAwards.o objs/WFont.o objs/WParsedInt.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o
+	objs/GameStateAwards.o objs/TextScroller.o objs/Tasks.o objs/WFont.o objs/WParsedInt.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o
 DEPS = $(patsubst objs/%.o, deps/%.d, $(OBJS))
 
 RESULT = $(shell psp-config --psp-prefix 2> Makefile.cache)

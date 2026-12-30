@@ -72,6 +72,14 @@ AIHint::AIHint(string _line)
         castOrder = split(splitCastOrder[1],',');
     }
 
+    vector<string> splitPlan = parseBetween(action, "plan(", ")");
+    if (splitPlan.size())
+    {
+        vector<string> pieces = split(splitPlan[1], ';');
+        for (size_t i = 0; i < pieces.size(); ++i)
+            plan.push_back(split(pieces[i], '|'));
+    }
+
     if(action.find( "combo ") != string::npos)
     {
         string Combo = action.c_str() + 6;
@@ -82,6 +90,19 @@ AIHint::AIHint(string _line)
 
 AIHints::AIHints(AIPlayerBaka * player): mPlayer(player)
 {
+}
+
+const vector<vector<string> > * AIHints::planWith(const string& name, size_t& piece)
+{
+    for (size_t i = 0; i < hints.size(); ++i)
+        for (size_t p = 0; p < hints[i]->plan.size(); ++p)
+            for (size_t n = 0; n < hints[i]->plan[p].size(); ++n)
+                if (hints[i]->plan[p][n] == name)
+                {
+                    piece = p;
+                    return &hints[i]->plan;
+                }
+    return NULL;
 }
 
 void AIHints::add(string line)
@@ -246,6 +267,10 @@ bool AIHints::HintSaysItsForCombo(GameObserver* observer,MTGCardInstance * card)
                 {
                     //here we disect the different parts of a given combo
                     part = hints[i]->combos[cPart];
+                    //some decks have a ~ in front of the mana: it was read as part of the line before, and nobody asked for the mana
+                    const size_t wrong = part.find("~totalmananeeded(");
+                    if (wrong != string::npos && mPlayer->params.on(AIParams::COMBO))
+                        part[wrong] = '^';
                     hints[i]->partOfCombo = split(part,'^');
                     for(int dPart = int(hints[i]->partOfCombo.size()-1);dPart >= 0;dPart--)
                     {

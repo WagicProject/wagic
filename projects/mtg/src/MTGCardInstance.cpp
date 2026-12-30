@@ -1336,6 +1336,14 @@ int MTGCardInstance::canBlock(MTGCardInstance * opponent)
         return 1;
     if (!opponent->isAttacker())
         return 0;
+    return couldBlock(opponent);
+}
+
+//May this creature block that one, were it attacking? (Asked by the computer player before anybody attacks.)
+int MTGCardInstance::couldBlock(MTGCardInstance * opponent)
+{
+    if (basicAbilities[(int)Constants::CANTBLOCK] || !isCreature())
+        return 0;
     // Comprehensive rule 502.7f : If a creature with protection attacks, it can't be blocked by creatures that have the stated quality.
     if (opponent->protectedAgainst(this))
         return 0;

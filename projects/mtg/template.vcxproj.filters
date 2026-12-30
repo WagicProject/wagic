@@ -19,6 +19,12 @@
     <ClCompile Include="src\ActionStack.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\AIChoices.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\AICombat.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\AIMomirPlayer.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -375,7 +381,13 @@
     <ClInclude Include="include\ActionStack.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\AICombat.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\AIMomirPlayer.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\AIParams.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\AIPlayer.h">

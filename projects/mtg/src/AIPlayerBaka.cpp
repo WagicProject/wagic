@@ -7,6 +7,7 @@
 #include "ExtraCost.h"
 #include "GuiCombat.h"
 #include "AIHints.h"
+#include "AICombat.h"
 #include "ManaCostHybrid.h"
 #include "MTGRules.h"
 
@@ -1578,7 +1579,22 @@ vector<MTGAbility*> AIPlayerBaka::canPayMana(MTGCardInstance * target, ManaCost 
     if(!cost || (cost && !cost->getConvertedCost()) || !target)
         return vector<MTGAbility*>();
     map<MTGCardInstance*, bool> usedCards;
-
+    if (params.on(AIParams::PAY))
+    {
+        //kickers and {x} are still the old way's business, unless it finds nothing
+        const bool special = cost->hasX() || cost->getKicker();
+        vector<MTGAbility*> payments;
+        if (special)
+            payments = canPayMana(target, cost, anytypeofmana, usedCards);
+        if (payments.empty() || cost->hasX())
+        {
+            vector<MTGAbility*> found = findPayment(target, cost, anytypeofmana);
+            if (found.size() >= payments.size())
+                payments = found;
+        }
+        if (!payments.empty() || special)
+            return payments;
+    }
     return canPayMana(target, cost, anytypeofmana, usedCards);
 }
 
@@ -2397,7 +2413,7 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
         potentialTargets.clear();
     }
     //Make sure we own the decision to choose the targets
-    assert(tc->Owner == observer->currentlyActing());
+    //(no assert here: it stopped the whole game, and the lines below deal with it)
     if (tc->Owner != observer->currentlyActing())
     {
         observer->currentActionPlayer = tc->Owner;
@@ -2515,6 +2531,8 @@ int AIPlayerBaka::chooseTarget(TargetChooser * _tc, Player * forceTarget,MTGCard
                 return clickMultiTarget(tc, potentialTargets);
             return int(potentialTargets.size());//return the actual amount of targets ai will atempt to select.
         }
+        if (params.on(AIParams::TARGET))
+            keepBestTarget(tc, potentialTargets, target == this);
         return clickSingleTarget(tc, potentialTargets, chosenCard);
         //click single target contains nbtargets to keep it as it was previously designed
         //shoving 100 targets into potential, then selecting one of them at random.
@@ -2597,6 +2615,88 @@ void AIPlayerBaka::keepWithinTotal(TargetChooser * tc, vector<Targetable*>& targ
         targets.erase(targets.begin() + best);
     }
     targets.swap(kept);
+}
+
+//Of the targets a spell or an effect may have, keeps the one where it does most.
+//mine: the targets are on my side (the effect is a good one).
+//What the effect does is read from its text: damage, -x/-x, destroy; anything else goes to the most valuable creature.
+void AIPlayerBaka::keepBestTarget(TargetChooser * tc, vector<Targetable*>& targets, bool mine)
+{
+    string text = tc->belongsToAbility.size() ? tc->belongsToAbility : (tc->source ? tc->source->magicText : "");
+    std::transform(text.begin(), text.end(), text.begin(), ::tolower);
+
+    int damage = 0; //"damage:3"
+    size_t at = text.find("damage:");
+    if (at != string::npos && at + 7 < text.size() && isdigit((unsigned char) text[at + 7]))
+        damage = atoi(text.c_str() + at + 7);
+    int weaken = 0; //"-2/-2": the second number
+    for (size_t i = 0; !damage && i + 4 < text.size(); ++i)
+    {
+        if (text[i] != '-' || !isdigit((unsigned char) text[i + 1]))
+            continue;
+        size_t slash = text.find("/-", i);
+        if (slash != string::npos && slash <= i + 3 && slash + 2 < text.size() && isdigit((unsigned char) text[slash + 2]))
+        {
+            weaken = atoi(text.c_str() + slash + 2);
+            break;
+        }
+    }
+    const bool destroys = text.find("destroy") != string::npos;
+
+    AICombat combat(params);
+    Targetable * best = NULL;
+    float bestScore = 0;
+    for (size_t i = 0; i < targets.size(); ++i)
+    {
+        float score = 0;
+        if (Player * player = dynamic_cast<Player*> (targets[i]))
+        {
+            if (player == this)
+                score = damage ? -1.0f : 0.5f;
+            else if (damage)
+                score = damage >= player->life ? 10000.0f
+                    : params.v[AIParams::LIFE] * (AICombat::lifeCurve(player->life) - AICombat::lifeCurve(player->life - damage));
+            else
+                score = 0.5f;
+        }
+        else if (MTGCardInstance * card = dynamic_cast<MTGCardInstance*> (targets[i]))
+        {
+            if (!card->isCreature())
+                score = 0.5f + 0.2f * (float) (card->getManaCost() ? card->getManaCost()->getConvertedCost() : 0);
+            else
+            {
+                score = combat.value(card);
+                if (!mine && card->isInPlay(observer))
+                {
+                    const int left = (card->life > 0 && card->life < card->toughness) ? card->life : card->toughness;
+                    if (damage && (left > damage || card->has(Constants::INDESTRUCTIBLE)))
+                        score *= 0.05f; //it would live
+                    else if (weaken && left > weaken)
+                        score *= 0.3f;
+                    else if (destroys && card->has(Constants::INDESTRUCTIBLE))
+                        score *= 0.05f;
+                    //an aura on a creature that already carries one of mine: the first one has dealt with it
+                    if (tc->source && tc->source->hasSubtype(Subtypes::TYPE_AURA))
+                        for (int j = 0; j < game->inPlay->nb_cards; ++j)
+                            if (game->inPlay->cards[j]->target == card && game->inPlay->cards[j]->hasSubtype(Subtypes::TYPE_AURA))
+                            {
+                                score *= 0.1f;
+                                break;
+                            }
+                }
+            }
+        }
+        if (!best || score > bestScore)
+        {
+            best = targets[i];
+            bestScore = score;
+        }
+    }
+    if (best && bestScore > 0)
+    {
+        targets.clear();
+        targets.push_back(best);
+    }
 }
 
 //Returns -1 if error, a number between 0 and 100 otherwise
@@ -2706,9 +2806,12 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
     card = NULL;
     payAlternative = NONE;
     gotPayments = vector<MTGAbility*>();
+    vector<MTGAbility*> chosenPayments; //for the card chosen so far: the search goes on, and gotPayments is about the card looked at last
     //canplayfromgraveyard
     while ((card = cd.nextmatch(game->graveyard, card)))
     {
+        if (notNow(card))
+            continue;
         bool hasFlashback = false;
 
         if(card->getManaCost())
@@ -2767,7 +2870,7 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             if (card->hasType(Subtypes::TYPE_BATTLE) && card->types.size() > 0 && game->inPlay->hasTypeSpecificInt(Subtypes::TYPE_BATTLE,card->types[1]))
                 continue;
 
-            if(hints && hints->HintSaysItsForCombo(observer,card))
+            if(hints && !mIgnoreHints && hints->HintSaysItsForCombo(observer,card))
             {
                 if(hints->canWeCombo(observer,card,this))
                 {
@@ -2775,6 +2878,15 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                     int canPlay = af.parseCastRestrictions(card,card->controller(),card->getRestrictions());
                     if(!canPlay)
                         continue;
+                    if (params.on(AIParams::COMBO))
+                    {
+                        MTGCardInstance * chosen = nextCardToPlay;
+                        nextCardToPlay = card;
+                        if (MTGCardInstance * first = startCombo(pMana))
+                            return first;
+                        nextCardToPlay = chosen; //it cannot be paid yet: the others are still looked at
+                        continue;
+                    }
                     nextCardToPlay = card;
                     gotPayments.clear();
                     if((!pMana->canAfford(nextCardToPlay->getManaCost(),0) || nextCardToPlay->getManaCost()->getKicker()))
@@ -2783,7 +2895,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                 }
                 else
                 {
-                    nextCardToPlay = NULL;
+                    if (!params.on(AIParams::COMBO)) //a card that waits for its combo is no reason to forget the one chosen before it
+                        nextCardToPlay = NULL;
                     continue;
                 }
             }
@@ -2891,13 +3004,14 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                 }
                 int randomChance = randomGenerator.random();
                 int chance = randomChance % 100;
-                if (chance > shouldPlayPercentage)
+                if (chance > shouldPlayPercentage && !(params.on(AIParams::SURE) && shouldPlayPercentage >= 60) && !(mOnly == card && shouldPlayPercentage))
                     continue;
                 if(shouldPlayPercentage <= 10)
                 {
                     DebugTrace("shouldPlayPercentage was less than 10 this was a lottery roll on RNG");
                 }
                 nextCardToPlay = card;
+                chosenPayments = gotPayments;
                 maxCost = currentCost;
                 if (hasX)
                     maxCost = pMana->getConvertedCost();
@@ -2908,6 +3022,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
     card = NULL; // fixed bug causing AI never play a card there are one or more cards in graveyard or other zones...
     while ((card = cd.nextmatch(game->exile, card)) && card->has(Constants::CANPLAYFROMEXILE))
     {
+        if (notNow(card))
+            continue;
         if (!CanHandleCost(card->getManaCost(),card))
             continue;
 
@@ -2938,7 +3054,7 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
         if (card->hasType(Subtypes::TYPE_BATTLE) && card->types.size() > 0 && game->inPlay->hasTypeSpecificInt(Subtypes::TYPE_BATTLE,card->types[1]))
             continue;
 
-        if(hints && hints->HintSaysItsForCombo(observer,card))
+        if(hints && !mIgnoreHints && hints->HintSaysItsForCombo(observer,card))
         {
             if(hints->canWeCombo(observer,card,this))
             {
@@ -2946,6 +3062,15 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                 int canPlay = af.parseCastRestrictions(card,card->controller(),card->getRestrictions());
                 if(!canPlay)
                     continue;
+                if (params.on(AIParams::COMBO))
+                {
+                    MTGCardInstance * chosen = nextCardToPlay;
+                    nextCardToPlay = card;
+                    if (MTGCardInstance * first = startCombo(pMana))
+                        return first;
+                    nextCardToPlay = chosen; //it cannot be paid yet: the others are still looked at
+                    continue;
+                }
                 nextCardToPlay = card;
                 gotPayments.clear();
                 if((!pMana->canAfford(nextCardToPlay->getManaCost(),0) || nextCardToPlay->getManaCost()->getKicker()))
@@ -2954,7 +3079,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             else
             {
-                nextCardToPlay = NULL;
+                if (!params.on(AIParams::COMBO)) //a card that waits for its combo is no reason to forget the one chosen before it
+                    nextCardToPlay = NULL;
                 continue;
             }
         }
@@ -3051,13 +3177,14 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             int randomChance = randomGenerator.random();
             int chance = randomChance % 100;
-            if (chance > shouldPlayPercentage)
+            if (chance > shouldPlayPercentage && !(params.on(AIParams::SURE) && shouldPlayPercentage >= 60) && !(mOnly == card && shouldPlayPercentage))
                 continue;
             if(shouldPlayPercentage <= 10)
             {
                 DebugTrace("shouldPlayPercentage was less than 10 this was a lottery roll on RNG");
             }
             nextCardToPlay = card;
+            chosenPayments = gotPayments;
             maxCost = currentCost;
             if (hasX)
                 maxCost = pMana->getConvertedCost();
@@ -3067,6 +3194,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
     card = NULL; // fixed bug causing AI never play a card there are one or more cards in exile or other zones...
     while ((card = cd.nextmatch(game->commandzone, card)))
     {
+        if (notNow(card))
+            continue;
         if (!CanHandleCost(card->getManaCost(),card))
             continue;
 
@@ -3076,7 +3205,7 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
         if (card->hasType(Subtypes::TYPE_LEGENDARY) && game->inPlay->findByName(card->name))
             continue;
 
-        if(hints && hints->HintSaysItsForCombo(observer,card))
+        if(hints && !mIgnoreHints && hints->HintSaysItsForCombo(observer,card))
         {
             if(hints->canWeCombo(observer,card,this))
             {
@@ -3084,6 +3213,15 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                 int canPlay = af.parseCastRestrictions(card,card->controller(),card->getRestrictions());
                 if(!canPlay)
                     continue;
+                if (params.on(AIParams::COMBO))
+                {
+                    MTGCardInstance * chosen = nextCardToPlay;
+                    nextCardToPlay = card;
+                    if (MTGCardInstance * first = startCombo(pMana))
+                        return first;
+                    nextCardToPlay = chosen; //it cannot be paid yet: the others are still looked at
+                    continue;
+                }
                 nextCardToPlay = card;
                 gotPayments.clear();
                 if((!pMana->canAfford(nextCardToPlay->getManaCost(),0) || nextCardToPlay->getManaCost()->getKicker()))
@@ -3092,7 +3230,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             else
             {
-                nextCardToPlay = NULL;
+                if (!params.on(AIParams::COMBO)) //a card that waits for its combo is no reason to forget the one chosen before it
+                    nextCardToPlay = NULL;
                 continue;
             }
         }
@@ -3181,13 +3320,14 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             int randomChance = randomGenerator.random();
             int chance = randomChance % 100;
-            if (chance > shouldPlayPercentage)
+            if (chance > shouldPlayPercentage && !(params.on(AIParams::SURE) && shouldPlayPercentage >= 60) && !(mOnly == card && shouldPlayPercentage))
                 continue;
             if(shouldPlayPercentage <= 10)
             {
                 DebugTrace("shouldPlayPercentage was less than 10 this was a lottery roll on RNG");
             }
             nextCardToPlay = card;
+            chosenPayments = gotPayments;
             maxCost = currentCost;
             if (hasX)
                 maxCost = pMana->getConvertedCost();
@@ -3197,6 +3337,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
     card = NULL; // fixed bug causing AI never play a card there are one or more cards in exile or other zones...
     while ((card = cd.nextmatch(game->hand, card)))
     {
+        if (notNow(card))
+            continue;
         int localpayAlternative = NONE;
 
         if (!CanHandleCost(card->getManaCost(),card))
@@ -3227,7 +3369,7 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
         //if (card->hasType(Subtypes::TYPE_PLANESWALKER) && card->types.size() > 0 && game->inPlay->hasTypeSpecificInt(Subtypes::TYPE_PLANESWALKER,card->types[1]))
         //continue;
 
-        if(hints && hints->HintSaysItsForCombo(observer,card))
+        if(hints && !mIgnoreHints && hints->HintSaysItsForCombo(observer,card))
         {
             if(hints->canWeCombo(observer,card,this))
             {
@@ -3235,6 +3377,15 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
                 int canPlay = af.parseCastRestrictions(card,card->controller(),card->getRestrictions());
                 if(!canPlay)
                     continue;
+                if (params.on(AIParams::COMBO))
+                {
+                    MTGCardInstance * chosen = nextCardToPlay;
+                    nextCardToPlay = card;
+                    if (MTGCardInstance * first = startCombo(pMana))
+                        return first;
+                    nextCardToPlay = chosen; //it cannot be paid yet: the others are still looked at
+                    continue;
+                }
                 nextCardToPlay = card;
                 gotPayments.clear();
                 if((!pMana->canAfford(nextCardToPlay->getManaCost(),0) || nextCardToPlay->getManaCost()->getKicker()))
@@ -3243,7 +3394,8 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             else
             {
-                nextCardToPlay = NULL;
+                if (!params.on(AIParams::COMBO)) //a card that waits for its combo is no reason to forget the one chosen before it
+                    nextCardToPlay = NULL;
                 continue;
             }
         }
@@ -3400,13 +3552,14 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
             }
             int randomChance = randomGenerator.random();
             int chance = randomChance % 100;
-            if (chance > shouldPlayPercentage)
+            if (chance > shouldPlayPercentage && !(params.on(AIParams::SURE) && shouldPlayPercentage >= 60) && !(mOnly == card && shouldPlayPercentage))
                 continue;
             if(shouldPlayPercentage <= 10)
             {
                 DebugTrace("shouldPlayPercentage was less than 10 this was a lottery roll on RNG");
             }
             nextCardToPlay = card;
+            chosenPayments = gotPayments;
             payAlternative = localpayAlternative;
             maxCost = currentCost;
             if (hasX)
@@ -3436,13 +3589,15 @@ MTGCardInstance * AIPlayerBaka::FindCardToPlay(ManaCost * pMana, const char * ty
         DebugTrace(" AI wants to play card." << endl
             << "- Next card to play: " << (nextCardToPlay ? nextCardToPlay->name : "None" ) << endl );
 
-        if(hints && hints->HintSaysItsForCombo(observer,nextCardToPlay))
+        if(hints && !mIgnoreHints && hints->HintSaysItsForCombo(observer,nextCardToPlay))
         {
             DebugTrace(" AI wants to play a card that belongs to a combo.");
             nextCardToPlay = NULL;
         }
 
     }
+    if (params.on(AIParams::PAY))
+        gotPayments = chosenPayments;
     return nextCardToPlay;
 }
 
@@ -3553,6 +3708,13 @@ int AIPlayerBaka::computeActions()
         return 0;
     } 
 #endif //AI_CHANGE_TESTING
+
+    if (params.on(AIParams::ANSWER) && observer->isInterrupting == this)
+    {
+        if (!answer())
+            selectAbility();
+        return 1;
+    }
 
     Interruptible * action = observer->mLayers->stackLayer()->getAt(-1);
     Spell * spell = dynamic_cast<Spell *>(action);
@@ -3681,9 +3843,11 @@ int AIPlayerBaka::computeActions()
                 ManaCost * currentMana = getPotentialMana();
                 currentMana->add(this->getManaPool());
 
-                nextCardToPlay = FindCardToPlay(currentMana, "land");
+                nextCardToPlay = params.on(AIParams::LAND) ? chooseLand(currentMana) : FindCardToPlay(currentMana, "land");
                 if (nextCardToPlay && nextCardToPlay->isLand() && game->playRestrictions->canPutIntoZone(nextCardToPlay, game->battlefield) == PlayRestriction::CANT_PLAY)
                     nextCardToPlay = NULL;//look for a land, did we find one we can play..if not set to null now.
+                if (!nextCardToPlay)
+                    nextCardToPlay = planMain(currentMana);
                 if(hints && hints->mCastOrder().size())
                 {
                     vector<string>findType = hints->mCastOrder();
@@ -3935,8 +4099,92 @@ int AIPlayerBaka::getCreaturesInfo(Player * player, int neededInfo, int untapMod
     return result;
 }
 
+
+//The attack that comes out best when the fight is worked out (AICombat)
+int AIPlayerBaka::chooseAttackersByFight()
+{
+    vector<MTGCardInstance*> candidates, forced;
+    for (int i = 0; i < game->inPlay->nb_cards; ++i)
+    {
+        MTGCardInstance * card = game->inPlay->cards[i];
+        if (!card->isCreature() || !card->canAttack())
+            continue;
+        const bool listen = hints != NULL;
+        if (listen && hints->HintSaysDontAttack(observer, card))
+            continue;
+        candidates.push_back(card);
+        if (card->has(Constants::MUSTATTACK) || (listen && hints->HintSaysAlwaysAttack(observer, card)))
+            forced.push_back(card);
+    }
+    if (candidates.empty())
+        return 0;
+
+    AICombat combat(params);
+    vector<MTGCardInstance*> chosen = combat.attack(this, candidates, forced);
+    for (size_t i = 0; i < chosen.size(); ++i)
+    {
+        MTGCardInstance * card = chosen[i];
+        if (card->isAttacker())
+            continue;
+        if (card->attackCost)
+        {
+            MTGAbility * a = observer->mLayers->actionLayer()->getAbility(MTGAbility::ATTACK_COST);
+            doAbility(a, card);
+            observer->cardClick(card, MTGAbility::ATTACK_COST);
+        }
+        observer->cardClick(card, MTGAbility::MTG_ATTACK_RULE);
+    }
+    return 1;
+}
+
+//The blocks that come out best when the fight is worked out (AICombat)
+int AIPlayerBaka::chooseBlockersByFight()
+{
+    //this is asked several times during the blockers' phase: the blocks are chosen once, all together
+    for (int i = 0; i < game->inPlay->nb_cards; ++i)
+        if (game->inPlay->cards[i]->defenser)
+            return 1;
+
+    vector<MTGCardInstance*> blockers;
+    for (int i = 0; i < game->inPlay->nb_cards; ++i)
+    {
+        MTGCardInstance * card = game->inPlay->cards[i];
+        if (!card->isCreature() || !card->canBlock())
+            continue;
+        if (hints && hints->HintSaysDontBlock(observer, card))
+            continue;
+        blockers.push_back(card);
+    }
+    if (blockers.empty())
+        return 1;
+
+    AICombat combat(params);
+    vector<pair<MTGCardInstance*, MTGCardInstance*> > blocks = combat.block(this, blockers);
+    for (size_t i = 0; i < blocks.size(); ++i)
+    {
+        MTGCardInstance * card = blocks[i].first;
+        if (card->blockCost)
+        {
+            MTGAbility * a = observer->mLayers->actionLayer()->getAbility(MTGAbility::BLOCK_COST);
+            doAbility(a, card);
+            observer->cardClick(card, MTGAbility::BLOCK_COST);
+        }
+        //each click moves the blocker to the next attacker it may block, and after the last one back to nobody
+        for (int click = 0; click < 40 && card->defenser != blocks[i].second; ++click)
+        {
+            observer->cardClick(card, MTGAbility::MTG_BLOCK_RULE);
+            if (!card->defenser && click > 0)
+                break; //went round: the game does not allow this block
+        }
+    }
+    return 1;
+}
+
 int AIPlayerBaka::chooseAttackers()
 {
+    if (params.v[AIParams::COMBAT] == 1 || params.v[AIParams::COMBAT] == 2)
+        return chooseAttackersByFight();
+
     int myCreatures = getCreaturesInfo(this, INFO_NBCREATURES, -1, 1);
     if (myCreatures < 1)
         return 0;
@@ -3956,7 +4204,7 @@ int AIPlayerBaka::chooseAttackers()
         attack = (myCreatures >= opponentCreatures && myForce > opponentForce)
             || (myForce > opponentForce) || (myForce > opponent()->life) || ((life - opponentForce) > 30) ;
     }
-    printf("Choose attackers : %i %i %i %i -> %i\n", opponentForce, opponentCreatures, myForce, myCreatures, attack);
+    DebugTrace("Choose attackers : " << opponentForce << " " << opponentCreatures << " " << myForce << " " << myCreatures << " -> " << attack);
 
     CardDescriptor cd;
     cd.init();
@@ -4092,6 +4340,8 @@ int AIPlayerBaka::chooseBlockers()
     //Should not block during my own turn...
     if (observer->currentPlayer == this)
         return 0;
+    if (params.v[AIParams::COMBAT] == 1 || params.v[AIParams::COMBAT] == 3)
+        return chooseBlockersByFight();
 
     map<MTGCardInstance*, int> opponentsToughness;
 
@@ -4331,7 +4581,23 @@ int AIPlayerBaka::orderBlockers()
     if (ORDER == observer->combatStep && observer->currentPlayer == this)
     {
         DebugTrace("AIPLAYER: order blockers");
-        observer->userRequestNextGamePhase(); //TODO clever rank of blockers
+        if (params.on(AIParams::COMBAT))
+        {
+            //my attacker's damage goes to its blockers in their order: the ones that are cheapest to kill first
+            AICombat combat(params);
+            for (int i = 0; i < game->inPlay->nb_cards; ++i)
+            {
+                MTGCardInstance * attacker = game->inPlay->cards[i];
+                if (!attacker->isAttacker() || attacker->blockers.size() < 2)
+                    continue;
+                vector<MTGCardInstance*> now(attacker->blockers.begin(), attacker->blockers.end());
+                vector<MTGCardInstance*> wanted = combat.order(attacker, now);
+                for (size_t place = 0; place < wanted.size(); ++place)
+                    for (int moves = 0; moves < 16 && attacker->getDefenserRank(wanted[place]) > (int) place + 1; ++moves)
+                        attacker->raiseBlockerRankOrder(wanted[place]);
+            }
+        }
+        observer->userRequestNextGamePhase();
         return 1;
     }
 
@@ -4393,12 +4659,72 @@ int AIPlayerBaka::receiveEvent(WEvent * event)
 }
 
 
+//
+// AIParams
+//
+namespace
+{
+    const char * const kParamNames[AIParams::NB_VALUES] = { "combat", "life", "risk", "base", "power", "toughness", "keyword", "cost",
+        "budget", "attackers", "target", "sure", "most",
+        "pay", "answer", "fog", "wipe", "hold", "land", "combo", "plan" };
+    const float kParamValues[AIParams::NB_VALUES] = { 1, 8.0f, 1.0f, 1.0f, 1.0f, 0.6f, 0.5f, 0.3f, 256, 6, 1, 1, 8000,
+        1, 1, 1, 3, 1, 1, 1, 1 };
+}
+
+AIParams::AIParams()
+{
+    for (int i = 0; i < NB_VALUES; ++i)
+        v[i] = kParamValues[i];
+}
+
+AIParams AIParams::old()
+{
+    AIParams result;
+    result.v[COMBAT] = 0;
+    result.v[TARGET] = 0;
+    result.v[SURE] = 0;
+    for (int i = PAY; i < NB_VALUES; ++i)
+        result.v[i] = 0;
+    return result;
+}
+
+void AIParams::read(const std::string& text)
+{
+    size_t at = 0;
+    while (at < text.size())
+    {
+        size_t end = text.find(',', at);
+        if (end == std::string::npos)
+            end = text.size();
+        std::string part = text.substr(at, end - at);
+        if (part == "old")
+            *this = old();
+        size_t equals = part.find('=');
+        if (equals != std::string::npos)
+            for (int i = 0; i < NB_VALUES; ++i)
+                if (part.substr(0, equals) == kParamNames[i])
+                    v[i] = (float) atof(part.substr(equals + 1).c_str());
+        at = end + 1;
+    }
+}
+
+std::string AIParams::write() const
+{
+    std::ostringstream out;
+    for (int i = 0; i < NB_VALUES; ++i)
+        out << (i ? "," : "") << kParamNames[i] << "=" << v[i];
+    return out.str();
+}
+
 AIPlayerBaka::AIPlayerBaka(GameObserver *observer, string file, string fileSmall, string avatarFile, MTGDeck * deck) :
 AIPlayer(observer, file, fileSmall, deck)
 {
 
     nextCardToPlay = NULL;
     stats = NULL;
+    mOnly = NULL;
+    mSearching = mIgnoreHints = false;
+    mFogTurn = -1;
     mActsTurn = mActsPhase = -1;
     mActs = 0;
 
@@ -4485,12 +4811,12 @@ int AIPlayerBaka::Act(float dt)
         mActs = 0;
     }
     //a menu is always answered: nothing else goes on while it is open
-    if (clickstream.empty() && (mActs <= kMostActsInAStep || observer->mLayers->actionLayer()->menuObject))
+    if (clickstream.empty() && (mActs <= mostActs() || observer->mLayers->actionLayer()->menuObject))
         computeActions();
     const bool pending = observer->mExtraPayment || observer->getCurrentTargetChooser();
     if (clickstream.size() || pending)
         ++mActs;
-    if (clickstream.empty() && pending && mActs > kMostActsInAStep)
+    if (clickstream.empty() && pending && mActs > mostActs())
     {
         //It lets the game go on, but the game does not: a target or a cost is still asked for, and the duel stood still for ever.
         if (observer->mExtraPayment)
