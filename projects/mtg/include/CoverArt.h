@@ -29,8 +29,14 @@ public:
         JQuadPtr keep;
     };
 
-    explicit CoverArt(bool several = false, bool copies = false); //several: many are on screen at once, their pictures are loaded one after the other
-    //copies: the small copies stay on the memory card, in User/boxart: the next time one is there at once
+    enum Copies
+    {
+        NONE,
+        KEPT,   //the small copies stay on the memory card, in User/boxart: the next time one is there at once
+        CHECKED //the same, and one of an older picture pack is made again. That asks the memory card once more
+    };
+
+    explicit CoverArt(bool several = false, Copies copies = NONE); //several: many are on screen at once, their pictures are loaded one after the other
     ~CoverArt();
     void update(float dt) { mTime += dt; }
     void wait(float seconds); //nothing is loaded before that
@@ -38,6 +44,8 @@ public:
     //False: it is not there (yet). Width and height are what it covers on the screen. Without "ask" nothing is loaded;
     //with "small" the thumbnail stands in for it, if there is one
     bool find(MTGCard * card, Crop crop, float width, float height, Art& art, bool ask = true, bool small = false);
+    //The same without showing it. True: there is nothing more to wait for
+    bool fetch(MTGCard * card, Crop crop, float width, float height);
 
 private:
     struct Piece
@@ -52,7 +60,7 @@ private:
     typedef std::map<std::pair<int, int>, Piece> Pieces;
     Pieces mPieces;
     bool mSeveral;
-    bool mCopies;
+    Copies mCopies;
     int mFor;  //the card whose picture is on its way, or -1
     float mAt; //since when
     float mTime;

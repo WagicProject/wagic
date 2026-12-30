@@ -110,6 +110,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/PlayGuiObject.cpp \
         $(MTG_PATH)/src/PlayGuiObjectController.cpp \
         $(MTG_PATH)/src/PlayRestrictions.cpp \
+        $(MTG_PATH)/src/PlayScreen.cpp \
         $(MTG_PATH)/src/Pos.cpp \
         $(MTG_PATH)/src/PriceList.cpp \
         $(MTG_PATH)/src/ReplacementEffects.cpp \
@@ -132,7 +133,6 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/DeckBoxes.cpp \
         $(MTG_PATH)/src/Personalize.cpp \
         $(MTG_PATH)/src/TestSuiteAI.cpp \
-        $(MTG_PATH)/src/TextScroller.cpp \
         $(MTG_PATH)/src/ThisDescriptor.cpp \
         $(MTG_PATH)/src/Token.cpp \
         $(MTG_PATH)/src/Translate.cpp \

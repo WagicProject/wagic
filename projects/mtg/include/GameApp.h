@@ -15,6 +15,7 @@
 #include "WResourceManager.h"
 
 #include "GameState.h"
+#include "DuelSetup.h"
 
 #include "MTGDeck.h"
 #include "MTGCard.h"
@@ -47,6 +48,11 @@ private:
 public:
 
     GameType gameType;
+    string story; //the campaign to play, by the name of its folder (Play > Story)
+    DuelSetup duelSetup;
+    //Which menu opens when the main menu comes back: the one the player left, one step back from where they were
+    enum MenuPlace { MENU_PLACE_MAIN, MENU_PLACE_PLAY };
+    MenuPlace menuPlace;
     Rules * rules;
 #ifdef NETWORK_SUPPORT
     string mServerAddress;
@@ -73,7 +79,6 @@ public:
     static hgeParticleSystem * Particles[6];
     static bool HasMusic;
     static string systemError;
-    static char mynbcardsStr[512];
     static int mycredits;
     static JMusic* music;
     static string currentMusicFile;

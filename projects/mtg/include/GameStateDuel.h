@@ -3,6 +3,7 @@
 
 #include "DuelEnding.h"
 #include "GameState.h"
+#include "DuelSetup.h"
 #include "SimpleMenu.h"
 #include "SimplePopup.h"
 #include "DeckMenu.h"
@@ -199,6 +200,7 @@ private:
      void setAISpeed();
      Tournament* tournament;
      bool tournamentSelection;
+     int mTournamentKind; //the tournament picked in "Which tournament?", until its decks are chosen; 0: none
 /////// End Tournament Mod ///////////
 
     bool premadeDeck;
@@ -217,6 +219,9 @@ private:
     int gameOverChoice; // item picked in the end-of-game menu, acted upon once the menu is closed
     void loadPlayerDeck(int playerId, PlayerType playerType = PLAYER_TYPE_HUMAN, int decknb = 0, bool premade = false);
     void restartDuel(bool sameDecks);
+    void begin(const DuelSetup& setup);
+    bool setMatch(int item);
+    bool continueTournament();
 
     bool MusicExist(string FileName);
     void ConstructOpponentMenu(); //loads the opponentMenu if it doesn't exist

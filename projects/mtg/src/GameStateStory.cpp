@@ -18,62 +18,55 @@ GameStateStory::~GameStateStory()
     End();
 }
 
-void GameStateStory::loadStoriesMenu(const char * root)
+vector<string> GameStateStory::stories()
 {
-    SAFE_DELETE(menu);
-    stories.clear();
-    vector<string>subFolders = JFileSystem::GetInstance()->scanfolder(root);
-
+    const string root = "campaigns/";
+    vector<string> result;
+    vector<string> subFolders = JFileSystem::GetInstance()->scanfolder(root);
     for (size_t i = 0; i < subFolders.size(); ++i)
     {
         string subfolder = ensureFolder(subFolders[i]);
-        string filename = root + subfolder + "story.xml";
-        if (FileExists(filename))
+        if (FileExists(root + subfolder + "story.xml"))
         {
             subfolder.resize(subfolder.length() - 1); //remove trailing slash
-            stories.push_back(subfolder);
+            result.push_back(subfolder);
         }
     }
-
-    switch (stories.size())
-    {
-    case 0:
-        mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
-        break;
-    case 1:
-        flow = NEW StoryFlow(stories[0]);
-        break;
-    default:
-        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 103, this, Fonts::MENU_FONT, 150, 60);
-        for (size_t i = 0; i < stories.size(); ++i)
-        {
-            menu->Add(i, stories[i].c_str());
-        }
-        menu->Add(kCancelMenuID, "Cancel");
-    }
+    return result;
 }
 
 void GameStateStory::Start()
 {
-    flow = NULL;
     menu = NULL;
-    loadStoriesMenu("campaigns/");
+    flow = mParent->story.size() ? NEW StoryFlow(mParent->story) : NULL;
+    if (flow && flow->currentPageId.empty())
+        SAFE_DELETE(flow); //its file could not be read: there is nothing to show
+    if (!flow)
+        leave();
+}
+
+//Back to the list of stories
+void GameStateStory::leave()
+{
+    mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+    mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
 }
 
 void GameStateStory::Update(float dt)
 {
     if (!menu && mEngine->GetButtonClick(JGE_BTN_MENU))
     {
-        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 100, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25);
-        menu->Add(0, string("Back to main menu"));
-        menu->Add(kCancelMenuID, "Cancel");
+        while (mEngine->ReadButton()) {} //this press opens the menu: it must not close it too
+        menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 100, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25, "Pause");
+        menu->Add(kCancelMenuID, "Continue");
+        menu->Add(0, string("Leave the story"));
     }
     if (menu)
     {
         menu->Update(dt);
         if (menu->isClosed())
             SAFE_DELETE(menu);
-        //return;
+        return; //the buttons are for the menu, and not for the story behind it
     }
     if (flow)
     {
@@ -81,7 +74,7 @@ void GameStateStory::Update(float dt)
         {
             if (mEngine->GetButtonClick(JGE_BTN_OK) || mEngine->GetButtonClick(JGE_BTN_SEC))
             {
-                mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
+                leave();
             }
         }
         flow->Update(dt);
@@ -102,34 +95,11 @@ void GameStateStory::End()
     SAFE_DELETE(menu);
 }
 
-void GameStateStory::ButtonPressed(int controllerId, int controlId)
+void GameStateStory::ButtonPressed(int, int controlId)
 {
-    if (controlId == kInfoMenuID)
-        return; //Triangle: it took this for the number of a story
     menu->Close();
-
-    switch (controllerId)
-    {
-    case 100:
-        if (controlId == -1)
-        {
-        }
-        else
-        {
-            mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
-        }
-        break;
-    default:
-        if (controlId == -1)
-        {
-            mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
-        }
-        else
-        {
-            flow = NEW StoryFlow(stories[controlId]);
-        }
-    }
-
+    if (controlId != kCancelMenuID)
+        leave();
 }
 
 void GameStateStory::OnScroll(int, int inYVelocity)

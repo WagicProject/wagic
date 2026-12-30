@@ -44,6 +44,7 @@ namespace DeckBoxes
     DeckLook lookOf(DeckMetaData * deck); //with what is automatic filled in
     //The box, 128 high for every 100 it is wide. "ask": the art may be loaded
     void render(const DeckLook& look, float x, float y, float height, CoverArt& art, bool ask, bool small = false);
+    bool fetch(const DeckLook& look, float height, CoverArt& art); //loads what render shows. True: there is nothing more to wait for
 }
 
 #endif

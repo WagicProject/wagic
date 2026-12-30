@@ -83,11 +83,17 @@ public:
     // build a vector of decks with the information passsed in.
     static vector<DeckMetaData *> BuildDeckList(const string& path, const string& smallDeckPrefix = "", Player * statsPlayer = NULL, int maxDecks = 0, GameType type = GAME_TYPE_CLASSIC, bool showall = false);
 
+    // the opponents, up to deck number maxDecks. statsFile: how the player's deck did against each of them
+    static vector<DeckMetaData *> BuildOpponentList(const string& statsFile, int maxDecks, GameType type);
+
     // build menu items based on the vector<DeckMetaData *>
     static void renderDeckMenu(SimpleMenu * _menu, const vector<DeckMetaData *>& deckMetaDataList);
 
     // build menu items based on the vector<DeckMetaData *>
     static void renderDeckMenu(DeckMenu * _menu, const vector<DeckMetaData *>& deckMetaDataList);
+
+private:
+    static vector<DeckMetaData *> listDecks(const string& path, const string& smallDeckPrefix, bool opponents, const string& statsFile, int maxDecks, GameType type, bool showall);
 
 };
 bool sortByName(DeckMetaData * d1, DeckMetaData * d2);

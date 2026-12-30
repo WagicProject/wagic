@@ -79,28 +79,6 @@ enum ENUM_DUEL_MENUS
     DUEL_MENU_GAME_OVER
 };
 
-enum ENUM_CNOGMENU_ITEMS
-{
-  CNOGMENU_ITEM_SINGLE_GAME,
-  CNOGMENU_ITEM_CONTINUE_TOURNAMENT,
-  CNOGMENU_ITEM_BESTOF3,
-  CNOGMENU_ITEM_BESTOF5,
-  CNOGMENU_ITEM_BESTOF7,
-  CNOGMENU_ITEM_BESTOF13,
-  CNOGMENU_ITEM_DELTA2,
-  CNOGMENU_ITEM_DELTA3,
-  CNOGMENU_ITEM_CONSECUTIVE2,
-  CNOGMENU_ITEM_CONSECUTIVE3,
-  CNOGMENU_ITEM_3GAMES,
-  CNOGMENU_ITEM_5GAMES,
-  CNOGMENU_ITEM_10GAMES,
-  CNOGMENU_ITEM_25GAMES,
-  CNOGMENU_ITEM_50GAMES,
-  CNOGMENU_ITEM_100GAMES,
-  CNOGMENU_ITEM_BESTOF7PLAYOFF,
-  CNOGMENU_ITEM_CANCEL
-};
-
 enum ENUM_MATCHMODES {
   MATCHMODE_FIXED = 1,
   MATCHMODE_BESTOF = 2,
@@ -136,6 +114,7 @@ enum ENUM_OPERATION_LEVELS
 
 int GameStateDuel::selectedPlayerDeckId = 0;
 int GameStateDuel::selectedAIDeckId = 0;
+
 static std::string kBgFile = "";
 
 GameStateDuel::GameStateDuel(GameApp* parent) :
@@ -143,6 +122,7 @@ GameState(parent, "duel")
 {
 
     cnogmenu = NULL;
+    mTournamentKind = 0;
     tournament = new Tournament();
     premadeDeck = false;
     game = NULL;
@@ -220,12 +200,17 @@ void GameStateDuel::Start()
 #endif
 
     setGamePhase(DUEL_STATE_CHOOSE_DECK1);
+    mTournamentKind = 0;
     credits = NEW Credits();
+    const DuelSetup setup = mParent->duelSetup;
+    mParent->duelSetup.valid = false;
 
     // match mode is available in classic and demo mode.
     // in both modes player 1 is from type PLAYER_TYPE_CPU
     if (mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_CLASSIC || mParent->gameType == GAME_TYPE_DEMO))
     {
+        if (setup.valid)
+            tournament->setOpLevel(OPLEVEL_NEW);
         //initialize match
         // only reset "Played Games" and "Victories" info if we didn't come here from within a match
         tournament->Start();
@@ -241,6 +226,13 @@ void GameStateDuel::Start()
     }
 
     menu = NULL;
+    if (setup.valid)
+    {
+        begin(setup);
+        mEngine->ResetInput();
+        return;
+    }
+
     int decksneeded = 0;
     for (int i = 0; i < 2; i++)
     {
@@ -307,6 +299,47 @@ void GameStateDuel::Start()
     }
 
     mEngine->ResetInput();
+}
+
+//Everything was chosen already, in the Duel screen (PlayScreen) or for the duel that comes before this one: straight to the game.
+//Only a tournament has something left to ask: its opponents
+void GameStateDuel::begin(const DuelSetup& setup)
+{
+    if (!mParent->rules->canChooseDeck())
+    {
+        setGamePhase(DUEL_STATE_PLAY); //the rules make the decks
+        return;
+    }
+    if (setup.match == CNOGMENU_ITEM_CONTINUE_TOURNAMENT)
+    {
+        if (continueTournament())
+        {
+            ConstructOpponentMenu(); //for the names of the decks
+            SAFE_DELETE(opponentMenu);
+            setGamePhase(DUEL_STATE_PLAY);
+        }
+        else
+        {
+            mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+            setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
+        }
+        return;
+    }
+    if (hasMatchMenu())
+        setMatch(setup.match);
+    premadeDeck = setup.premade;
+    loadPlayerDeck(0, mParent->players[0], setup.deckId, setup.premade);
+    tournament->addDeck(0, setup.deckId, mParent->players[0]);
+    if (mTournamentKind)
+    {
+        setGamePhase(DUEL_STATE_CHOOSE_DECK2);
+        return;
+    }
+    loadPlayerDeck(1, mParent->players[1], setup.opponent);
+    tournament->addDeck(1, setup.opponent, mParent->players[1]);
+    OpponentsDeckid = setup.opponent;
+    setAISpeed();
+    setGamePhase(DUEL_STATE_PLAY);
 }
 
 int GameStateDuel::createPlayerDeckMenu()
@@ -395,38 +428,32 @@ void GameStateDuel::loadPlayerDeck(int playerId, PlayerType playerType, int deck
     }
 }
 
-//Called from the end-of-game menu: start a new duel in the same game mode, either straight away
-//with the decks of the game that just ended (sameDecks), or from the usual deck selection
+//After a duel: the same again (sameDecks), or back to the Duel screen, where the last choices still are
 void GameStateDuel::restartDuel(bool sameDecks)
 {
-    RematchDeck decks[2] = { rematchDecks[0], rematchDecks[1] };
-    int opponentDeckId = OpponentsDeckid;
-    bool rematch = sameDecks && decks[0].valid && decks[1].valid;
-
     //The game (or match/tournament) is over: start from scratch, as when going back to the main menu
     tournament->setOpLevel(OPLEVEL_NEW);
+
+    const bool chosen = mParent->rules->canChooseDeck();
+    if (!sameDecks || (chosen && !(rematchDecks[0].valid && rematchDecks[1].valid)))
+    {
+        mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+        mParent->SetNextState(GAME_STATE_MENU);
+        return;
+    }
+    DuelSetup setup;
+    setup.valid = true;
+    if (chosen)
+    {
+        setup.deckId = rematchDecks[0].number;
+        setup.premade = rematchDecks[0].premade;
+        setup.opponent = rematchDecks[1].number;
+        for (int i = 0; i < 2; ++i)
+            mParent->players[i] = rematchDecks[i].type;
+    }
+    mParent->duelSetup = setup;
     End();
     Start();
-
-    //Without a rematch, or in modes where the decks are not chosen (Momir, random decks...), Start() is all it takes
-    if (!rematch || !mParent->rules->canChooseDeck())
-        return;
-
-    SAFE_DELETE(deckmenu);
-    bool matchModeAvailable = mParent->players[1] == PLAYER_TYPE_CPU && (mParent->gameType == GAME_TYPE_CLASSIC
-        || mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_DEMO);
-    if (matchModeAvailable)
-        tournament->setMatchType(1, MATCHMODE_FIXED); //same as picking "Single Game"
-    for (int i = 0; i < 2; i++)
-    {
-        loadPlayerDeck(i, decks[i].type, decks[i].number, decks[i].premade);
-        if (matchModeAvailable)
-            tournament->addDeck(i, decks[i].number, decks[i].type);
-    }
-    premadeDeck = decks[0].premade;
-    OpponentsDeckid = opponentDeckId;
-    setAISpeed();
-    setGamePhase(DUEL_STATE_PLAY);
 }
 
 void GameStateDuel::End()
@@ -475,22 +502,18 @@ void GameStateDuel::ConstructOpponentMenu()
 {
     if (opponentMenu == NULL)
     {
-        opponentMenu = NEW DeckMenu(DUEL_MENU_CHOOSE_OPPONENT, this, Fonts::OPTION_FONT, "Choose Opponent",
-            GameStateDuel::selectedAIDeckId, true, true);
+        opponentMenu = NEW DeckMenu(DUEL_MENU_CHOOSE_OPPONENT, this, Fonts::OPTION_FONT,
+            tournamentSelection ? "Pick the Opponents" : "Choose an Opponent", GameStateDuel::selectedAIDeckId, true, true);
 
         int nbUnlockedDecks = options[Options::CHEATMODEAIDECK].number ? 1000 : options[Options::AIDECKS_UNLOCKED].number;
         if ((mParent->gameType == GAME_TYPE_COMMANDER || mParent->gameType == GAME_TYPE_CLASSIC || mParent->gameType == GAME_TYPE_DEMO) && mParent->players[1] == PLAYER_TYPE_CPU)
         {
             if (!tournamentSelection)
             {
-                if (!tournament->isGauntlet())
-                {
-                    if (mParent->players[0] ==  PLAYER_TYPE_HUMAN){
-                        opponentMenu->Add(MENUITEM_KO_TOURNAMENT,"KO Tournament",_("Starts a Knockout Tournament against selected AI-Decks! You have to win all matches. 4 Decks -> 2 Matches, 7 Decks -> 3 Matches, 16 Decks -> 4 Matches, 32 Decks -> 5 Matches, 64 Decks -> 6 Matches, 128 Decks -> 7 Matches, 256 Decks -> 8 Matches.").c_str());
-                        opponentMenu->Add(MENUITEM_DOUBLEKO_TOURNAMENT,"Double KO",_("Starts a Double Knockout Tournament against selected AI-Decks!. You can loose once, but not more!. 4 Decks -> 3 Matches, 7 Decks -> 4 Matches, 16 Decks -> 5 Matches, 32 Decks -> 6 Matches, 64 Decks -> 7 Matches, 128 Decks -> 8 Matches, 256 Decks -> 9 Matches.").c_str());
-                    }
+                //The tournaments (knockout, double knockout, round robin) were three entries here, among the opponents.
+                //They are a way to play, not an opponent: "Tournament" in the list of formats starts them
+                if (!tournament->isGauntlet() && mParent->players[0] != PLAYER_TYPE_HUMAN)
                     opponentMenu->Add(MENUITEM_RR_TOURNAMENT,"Round Robin Tournament",_("Starts an all vs all tournament!. Firstly, in a selection process participating AI-Decks can be chosen. The tournament state is saved after each game and can be continued!.").c_str());
-                }
                 if (mParent->players[0] ==  PLAYER_TYPE_CPU)
                     opponentMenu->Add(MENUITEM_GAUNTLET,"Gauntlet",_("Prove your mettle against each and every opponent, one at a time.").c_str());
                 opponentMenu->Add(MENUITEM_RANDOM_AI, "Random");
@@ -499,11 +522,12 @@ void GameStateDuel::ConstructOpponentMenu()
             }
             else
             {
-                opponentMenu->Add(MENUITEM_START_TOURNAMENT,"Begin Tournament",(std::string("Stop selection and start.")+tournament->exportTournamentDescription()).c_str());
+                opponentMenu->Add(MENUITEM_START_TOURNAMENT, "Start now",
+                    _("Pick opponents in the list, one at a time. Start here once you have 2 or more.") + "\n\n" + tournament->exportTournamentDescription());
                 if (tournament->getTournamentMode()==TOURNAMENTMODES_KO || tournament->getTournamentMode()==TOURNAMENTMODES_DOUBLEKO)
                 {
-                    opponentMenu->Add(MENUITEM_FILL_NEXT_STAGE_HARD,"Fill stage (Not easy)",_("Fill next stage with random hard or normal opponents. 1 opponent -> 1 stage, 3 opponents -> 2 stages, 7 opponents -> 3 stages, 15 opponents -> 4 stages, 31 opponents -> 5 stages, 63 opponents -> 6 stages, 127 opponents -> 7 stages, 255 opponents -> 8 stages.").c_str());
-                    opponentMenu->Add(MENUITEM_FILL_NEXT_STAGE,"Fill stage",_("Fill next stage with random opponents. 1 opponent -> 1 stage, 3 opponents -> 2 stages, 7 opponents -> 3 stages, 15 opponents -> 4 stages, 31 opponents -> 5 stages, 63 opponents -> 6 stages, 127 opponents -> 7 stages, 255 opponents -> 8 stages.").c_str());
+                    opponentMenu->Add(MENUITEM_FILL_NEXT_STAGE_HARD,"Fill up (Not easy)",_("Adds random opponents, none of them easy, until the next round is full: 3, 7, 15... opponents.").c_str());
+                    opponentMenu->Add(MENUITEM_FILL_NEXT_STAGE,"Fill up",_("Adds random opponents until the next round is full: 3, 7, 15... opponents.").c_str());
                 }
                 else
                 {
@@ -603,6 +627,7 @@ void GameStateDuel::Update(float dt)
         // The next state prepares the "Choose number of games" menu (PSY)
     case DUEL_STATE_PREPARE_CNOGMENU:
         SAFE_DELETE(cnogmenu);
+        mTournamentKind = 0;
 
         cnogmenu = NEW DeckMenu(DUEL_MENU_CHOOSE_NUMBER_OF_GAMES, this, Fonts::OPTION_FONT, "Choose a Match");
         cnogmenu->setBackId(CNOGMENU_ITEM_CANCEL, false);
@@ -679,7 +704,8 @@ void GameStateDuel::Update(float dt)
         cnogmenu->Update(dt);
         if (cnogmenu->isClosed())
         {
-            // wait until menu has closed, then go back to main menu
+            // wait until menu has closed, then go back to the Duel screen
+            mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
             setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
             SAFE_DELETE(cnogmenu);
         }
@@ -768,7 +794,14 @@ void GameStateDuel::Update(float dt)
     case DUEL_STATE_CHOOSE_DECK2_TO_1:
         if (opponentMenu->isClosed())
         {
-            setGamePhase(DUEL_STATE_CHOOSE_DECK1);
+            if (deckmenu)
+                setGamePhase(DUEL_STATE_CHOOSE_DECK1);
+            else
+            {
+                //the deck was chosen in the Duel screen
+                mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+                setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
+            }
             SAFE_DELETE(opponentMenu);
         }
         else
@@ -789,6 +822,14 @@ void GameStateDuel::Update(float dt)
         {
             if (mParent->players[0] == PLAYER_TYPE_HUMAN)
             {
+                if (mTournamentKind && !opponentMenu && !tournamentSelection)
+                {
+                    tournamentSelection = true;
+                    if (mTournamentKind == TOURNAMENTMODES_ROUNDROBIN)
+                        tournament->enableTournamantMode(TOURNAMENTMODES_ROUNDROBIN);
+                    else
+                        tournament->enableTournamantMode(mTournamentKind, 1);
+                }
                 ConstructOpponentMenu();
                 opponentMenu->Update(dt);
             }
@@ -1465,6 +1506,95 @@ void GameStateDuel::Render()
     }
 }
 
+//How many games, or which tournament. False: this is neither
+bool GameStateDuel::setMatch(int item)
+{
+    switch (item)
+    {
+    case CNOGMENU_ITEM_SINGLE_GAME:
+        tournament->setMatchType(1,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_BESTOF3:
+        tournament->setMatchType(3,MATCHMODE_BESTOF);
+        break;
+    case CNOGMENU_ITEM_BESTOF5:
+        tournament->setMatchType(5,MATCHMODE_BESTOF);
+        break;
+    case CNOGMENU_ITEM_BESTOF7:
+        tournament->setMatchType(7,MATCHMODE_BESTOF);
+        break;
+    case CNOGMENU_ITEM_BESTOF13:
+        tournament->setMatchType(13,MATCHMODE_BESTOF);
+        break;
+    case CNOGMENU_ITEM_DELTA2:
+        tournament->setMatchType(2,MATCHMODE_DELTA);
+        break;
+    case CNOGMENU_ITEM_DELTA3:
+        tournament->setMatchType(3,MATCHMODE_DELTA);
+        break;
+    case CNOGMENU_ITEM_CONSECUTIVE2:
+        tournament->setMatchType(2,MATCHMODE_CONSECUTIVE);
+        break;
+    case CNOGMENU_ITEM_CONSECUTIVE3:
+        tournament->setMatchType(3,MATCHMODE_CONSECUTIVE);
+        break;
+    case CNOGMENU_ITEM_3GAMES:
+        tournament->setMatchType(3,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_5GAMES:
+        tournament->setMatchType(5,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_10GAMES:
+        tournament->setMatchType(10,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_25GAMES:
+        tournament->setMatchType(25,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_50GAMES:
+        tournament->setMatchType(50,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_100GAMES:
+        tournament->setMatchType(100,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_BESTOF7PLAYOFF:
+        tournament->setMatchType(7,MATCHMODE_BESTOF,true);
+        break;
+    case CNOGMENU_ITEM_KO:
+        mTournamentKind = TOURNAMENTMODES_KO;
+        tournament->setMatchType(1,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_DOUBLEKO:
+        mTournamentKind = TOURNAMENTMODES_DOUBLEKO;
+        tournament->setMatchType(1,MATCHMODE_FIXED);
+        break;
+    case CNOGMENU_ITEM_ROUNDROBIN:
+        mTournamentKind = TOURNAMENTMODES_ROUNDROBIN;
+        tournament->setMatchType(1,MATCHMODE_FIXED);
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
+//Loads the tournament that was saved, and its next two decks. False: there is nothing left of it to play
+bool GameStateDuel::continueTournament()
+{
+    if (!tournament->load(mParent->players[0] == PLAYER_TYPE_CPU, true))
+        return false;
+    tournament->calculateRanking();
+    tournament->updateScoreforTournament();
+    if (!tournament->isNextDeckFound() && tournament->isMatchFinished())
+        return false;
+    tournament->setOpLevel(OPLEVEL_GAME_ACTIV);
+    for (int i = 0; i < NMB_PLAYERS; i++)
+        mParent->players[i] = tournament->getDeckType(i);
+    for (int i = 0; i < NMB_PLAYERS; i++)
+        loadPlayerDeck(i, tournament->getDeckType(i), tournament->getDeckNumber(i), premadeDeck);
+    setAISpeed();
+    return true;
+}
+
 void GameStateDuel::ButtonPressed(int controllerId, int controlId)
 {
     int deckNumber = controlId;
@@ -1482,81 +1612,20 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
 
         case DUEL_MENU_CHOOSE_NUMBER_OF_GAMES:  // We're in the "Choose number of Games" menu
         {
-          switch (controlId)
-          {
-              case CNOGMENU_ITEM_SINGLE_GAME:
-                tournament->setMatchType(1,MATCHMODE_FIXED);break;
-              case CNOGMENU_ITEM_CONTINUE_TOURNAMENT:
-                  if (cnogmenu) cnogmenu->Close();
-                  if (!tournament->load(mParent->players[0] ==  PLAYER_TYPE_CPU,true))
-                  {
-                      setGamePhase(DUEL_STATE_CANCEL_CNOGMENU);
-                      return;
-                  }
-                  tournament->calculateRanking();
-                  tournament->updateScoreforTournament();
-
-                  if (tournament->isNextDeckFound() || !tournament->isMatchFinished())
-                  {
-                          tournament->setOpLevel(OPLEVEL_GAME_ACTIV);
-
-
-                          mParent->players[0] = tournament->getDeckType(0);
-                          mParent->players[1] = tournament->getDeckType(1);
-                          for (int i = 0; i < NMB_PLAYERS; i++)
-                          {
-                             loadPlayerDeck(i, tournament->getDeckType(i),tournament->getDeckNumber(i) , premadeDeck);
-                          }
-                          setAISpeed();
-                          setGamePhase(DUEL_STATE_CONTINUE_TOURNAMENT);
-                          return;
-
-                  }
-                  else
-                  { //end of match or end of tournament was already reached, the tournament cannot be continued
-                          setGamePhase(DUEL_STATE_CANCEL_CNOGMENU);
-                          return;
-
-                   }
-                   break;
-              case CNOGMENU_ITEM_BESTOF3:
-                tournament->setMatchType(3,MATCHMODE_BESTOF); break;
-              case CNOGMENU_ITEM_BESTOF5:
-                tournament->setMatchType(5,MATCHMODE_BESTOF); break;
-              case CNOGMENU_ITEM_BESTOF7:
-                tournament->setMatchType(7,MATCHMODE_BESTOF); break;
-              case CNOGMENU_ITEM_BESTOF13:
-                tournament->setMatchType(13,MATCHMODE_BESTOF); break;
-              case CNOGMENU_ITEM_DELTA2:
-                tournament->setMatchType(2,MATCHMODE_DELTA); break;
-              case CNOGMENU_ITEM_DELTA3:
-                tournament->setMatchType(3,MATCHMODE_DELTA); break;
-              case CNOGMENU_ITEM_CONSECUTIVE2:
-                tournament->setMatchType(2,MATCHMODE_CONSECUTIVE); break;
-              case CNOGMENU_ITEM_CONSECUTIVE3:
-                tournament->setMatchType(3,MATCHMODE_CONSECUTIVE); break;
-              case CNOGMENU_ITEM_3GAMES:
-                tournament->setMatchType(3,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_5GAMES:
-                tournament->setMatchType(5,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_10GAMES:
-                tournament->setMatchType(10,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_25GAMES:
-                tournament->setMatchType(25,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_50GAMES:
-                tournament->setMatchType(50,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_100GAMES:
-                tournament->setMatchType(100,MATCHMODE_FIXED); break;
-              case CNOGMENU_ITEM_BESTOF7PLAYOFF:
-                tournament->setMatchType(7,MATCHMODE_BESTOF,true); break;
-              case CNOGMENU_ITEM_CANCEL:
+            if (controlId == CNOGMENU_ITEM_CANCEL)
+            {
                 cnogmenu->Close();
                 setGamePhase(DUEL_STATE_CANCEL_CNOGMENU);
-
                 return;
-              default:
+            }
+            if (controlId == CNOGMENU_ITEM_CONTINUE_TOURNAMENT)
+            {
+                cnogmenu->Close();
+                setGamePhase(continueTournament() ? DUEL_STATE_CONTINUE_TOURNAMENT : DUEL_STATE_CANCEL_CNOGMENU);
+                return;
+            }
+            if (!setMatch(controlId))
                 return; //Triangle: there are no details here
-          }
         }
         cnogmenu->Close();
         setGamePhase(DUEL_STATE_CNOGMENU_IS_CLOSING);
@@ -1646,7 +1715,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                         tournament->addDeck(1,game->players.at(1)->deckId,mParent->players[1]);
                     }
                 }
-                while(tournament->remainingDecksToNextStage()>0 && deck>0);
+                while((tournament->remainingDecksToNextStage()>0 || tournament->getNumberofTournamentDecks()<=2) && deck>0); //a tournament needs 2 opponents
              }
              setAISpeed();
              if (opponentMenu) opponentMenu->Close();
@@ -1729,6 +1798,7 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
                 if (tournament->getNumberofTournamentDecks()>2)
                 {
                     tournamentSelection=false;
+                    mTournamentKind = 0; //chosen and started
                     tournament->initTournament();
                     loadPlayerDeck(1, mParent->players[1], tournament->getDeckNumber(1), premadeDeck);
                     setAISpeed();
@@ -1792,13 +1862,14 @@ void GameStateDuel::ButtonPressed(int controllerId, int controlId)
         }
         else if (controlId == MENUITEM_MAIN_MENU || controlId == MENUITEM_CANCEL) // user clicked on "Cancel"
         {
-            //one step back: the match, or the main menu when there is no choice of matches
+            //one step back: the match, or the Duel screen when it has no choice of matches
             if (hasMatchMenu())
             {
                 setGamePhase(DUEL_STATE_PREPARE_CNOGMENU); //the list of decks stays as it is
                 break;
             }
             if (deckmenu) deckmenu->Close();
+            mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
             setGamePhase(DUEL_STATE_BACK_TO_MAIN_MENU);
             break;
         }
@@ -2204,19 +2275,12 @@ int Tournament::getRandomDeck(bool noEasyDecks, GameType type)
     bool isDouble=true;
     vector<unsigned int> decks;
     for (unsigned int i=0;i<deckList->size();i++){
-        if(type == GAME_TYPE_COMMANDER && deckList->at(i)->isCommanderDeck()){
-            if (noEasyDecks && (deckList->at(i)->getDifficulty()==HARD || deckList->at(i)->getDifficulty()==NORMAL)){
-                decks.push_back(i);
-            } else {
-                decks.push_back(i);
-            }
-        } else if(type != GAME_TYPE_COMMANDER){
-            if (noEasyDecks && (deckList->at(i)->getDifficulty()==HARD || deckList->at(i)->getDifficulty()==NORMAL)){
-                decks.push_back(i);
-            } else {
-                decks.push_back(i);
-            }
-        }
+        if ((type == GAME_TYPE_COMMANDER) != deckList->at(i)->isCommanderDeck())
+            continue;
+        if (noEasyDecks)
+            deckList->at(i)->LoadStats();
+        if (!noEasyDecks || deckList->at(i)->getDifficulty() != EASY)
+            decks.push_back(i);
     }
     while(isDouble && decks.size()>0)
     {
@@ -2433,34 +2497,26 @@ void Tournament::resetTournamentSelection()
 
 std::string Tournament::exportTournamentDescription()
 {
-    std::string describtion;
-    char buf[1024];
+    //what the tournament being put together is, and the opponents picked so far
+    std::string description;
     switch(mTournamentMode)
     {
         case TOURNAMENTMODES_KO:
-        sprintf(buf, "knockout tournament!:\n");
-        describtion.append(buf);
+            description = _("Knockout.");
             break;
         case TOURNAMENTMODES_DOUBLEKO:
-            sprintf(buf, "double knockout tournament!:\n");
-            describtion.append(buf);
+            description = _("Double knockout.");
             break;
         case TOURNAMENTMODES_ROUNDROBIN:
-            sprintf(buf, "round robin tournament!:\n");
-            describtion.append(buf);
+            description = _("Round robin.");
             break;
     }
-
-    sprintf(buf, "%i Decks selected:\n",(int)TournamentsDecks.size()-1);
-    describtion.append(buf);
-    for (unsigned int i=1;i<TournamentsDecks.size();i++)
-    {
-        sprintf(buf, "%s, ",TournamentsDecks.at(i).getDeckName().c_str());
-        describtion.append(buf);
-
-    }
-    return describtion;
-
+    char buf[64];
+    sprintf(buf, " %i", (int) TournamentsDecks.size() - 1);
+    description += " " + _("Picked so far:") + buf;
+    for (unsigned int i = 1; i < TournamentsDecks.size(); i++)
+        description += (i == 1 ? "\n" : ", ") + TournamentsDecks.at(i).getDeckName();
+    return description;
 }
 
 void Tournament::enableTournamantMode(int tournamentMode,int player)

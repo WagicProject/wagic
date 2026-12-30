@@ -429,6 +429,7 @@
     <ClCompile Include="src\PlayGuiObject.cpp" />
     <ClCompile Include="src\PlayGuiObjectController.cpp" />
     <ClCompile Include="src\PlayRestrictions.cpp" />
+    <ClCompile Include="src\PlayScreen.cpp" />
     <ClCompile Include="src\Pos.cpp" />
     <ClCompile Include="src\PrecompiledHeader.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -460,7 +461,6 @@
     <ClCompile Include="src\DeckBoxes.cpp" />
     <ClCompile Include="src\Personalize.cpp" />
     <ClCompile Include="src\TestSuiteAI.cpp" />
-    <ClCompile Include="src\TextScroller.cpp" />
     <ClCompile Include="src\ThisDescriptor.cpp" />
     <ClCompile Include="src\Token.cpp" />
     <ClCompile Include="src\Translate.cpp" />
@@ -600,7 +600,6 @@
     <ClInclude Include="include\DeckBoxes.h" />
     <ClInclude Include="include\Personalize.h" />
     <ClInclude Include="include\TestSuiteAI.h" />
-    <ClInclude Include="include\TextScroller.h" />
     <ClInclude Include="include\ThisDescriptor.h" />
     <ClInclude Include="include\Token.h" />
     <ClInclude Include="include\Translate.h" />

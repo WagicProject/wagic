@@ -26,6 +26,16 @@ vector<DeckMetaData *> GameState::fillDeckMenu(DeckMenu * _menu, const string& p
 
 vector<DeckMetaData *> GameState::BuildDeckList(const string& path, const string& smallDeckPrefix, Player * statsPlayer, int maxDecks, GameType type, bool showall)
 {
+    return listDecks(path, smallDeckPrefix, statsPlayer != NULL, statsPlayer ? statsPlayer->GetCurrentDeckStatsFile() : "", maxDecks, type, showall);
+}
+
+vector<DeckMetaData *> GameState::BuildOpponentList(const string& statsFile, int maxDecks, GameType type)
+{
+    return listDecks("ai/baka", "ai_baka", true, statsFile, maxDecks, type, false);
+}
+
+vector<DeckMetaData *> GameState::listDecks(const string& path, const string& smallDeckPrefix, bool opponents, const string& statsFile, int maxDecks, GameType type, bool showall)
+{
     vector<DeckMetaData*> retList;
 
     int found = 1;
@@ -61,15 +71,15 @@ vector<DeckMetaData *> GameState::BuildDeckList(const string& path, const string
 
             if (unlocked)
             {
-                if (statsPlayer)
+                if (opponents)
                 {
                     std::ostringstream aiStatsDeckName;
                     aiStatsDeckName << smallDeckPrefix << "_deck" << nbDecks;
                     meta->mStatsFilename = aiStatsDeckName.str();
                     meta->mIsAI = true;
-                    if (meta->mPlayerDeck != statsPlayer->GetCurrentDeckStatsFile())
+                    if (meta->mPlayerDeck != statsFile)
                     {
-                        meta->mPlayerDeck = statsPlayer->GetCurrentDeckStatsFile();
+                        meta->mPlayerDeck = statsFile;
                         meta->Invalidate();
                     }
                 }

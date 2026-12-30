@@ -818,7 +818,7 @@ void GameStateShop::leave()
     mStage = STAGE_SHOP_SHOP;
     mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
     save();
-    GameStateMenu::genNbCardsStr();
+    GameStateMenu::refreshCredits();
 }
 
 void GameStateShop::deleteDisplay()

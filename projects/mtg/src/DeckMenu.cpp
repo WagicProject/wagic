@@ -196,6 +196,20 @@ JQuadPtr DeckPanel::portrait(DeckMetaData * deck)
     return WResourceManager::Instance()->RetrieveTempQuad(mFile, TEXTURE_SUB_AVATAR);
 }
 
+bool DeckPanel::fetch(DeckMetaData * deck, bool boxes)
+{
+    if (deck && boxes && !deck->mIsAI)
+    {
+        if (!DeckBoxes::fetch(DeckBoxes::lookOf(deck), kPictureHeight, mArt))
+            return false;
+        mArt.update(1); //it was there before the player looked: it does not come in slowly
+    }
+    else if (deck)
+        portrait(deck);
+    mRest = mAge = 1;
+    return true;
+}
+
 //The box of the player's own deck, the portrait of an opponent. It comes in once the cursor rests: moving through a list loads nothing
 void DeckPanel::picture(DeckMetaData * deck, float x, float y, bool boxes)
 {
@@ -297,7 +311,10 @@ void DeckMenu::renderSheet()
             mPanel.render(mSelectedDeck, item->getText(), text, mShowBoxes);
         }
         else
-            renderMore(MenuSheet::info(item->getText(), "", text));
+        {
+            std::map<int, string>::const_iterator note = mNotes.find(item->GetId());
+            renderMore(MenuSheet::info(item->getText(), note == mNotes.end() ? "" : _(note->second), text));
+        }
         hints.add(JGE_BTN_OK, _("Choose"));
         if (showDetailsScreen())
             hints.add(JGE_BTN_CANCEL, _("Details"));

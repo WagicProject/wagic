@@ -140,23 +140,17 @@ OtherMenuItem::~OtherMenuItem()
 
 void OtherMenuItem::Render()
 {
-  int alpha = 255;
-  if (GetId() == MENUITEM_TROPHIES && options.newAward())
-      alpha = (int) (sin(mTimeIndex) * 255);
+  const int alpha = 255; //(the Trophy Room used to fade in and out while a trophy had not been looked at yet)
 
   float olds = mFont->GetScale();
   float xPos = SCREEN_WIDTH - 64;
-  float xTextPos = xPos + 54;
   float yPos = SCREEN_HEIGHT_F-26.f;
-  int textAlign = JGETEXT_RIGHT;
   //onQuad->SetHFlip(false);
 
   switch(mKey)
   {
   case JGE_BTN_PREV:
       xPos = 5;
-      xTextPos = xPos + 10;
-      textAlign = JGETEXT_LEFT;
       //onQuad->SetHFlip(true);
       break;
   default:
@@ -165,22 +159,62 @@ void OtherMenuItem::Render()
 
   //onQuad->SetColor(ARGB(abs(alpha),255,255,255));
   mFont->SetScale(1.0f);
-  mFont->SetScale(50.0f / mFont->GetStringWidth(mText.c_str()));
+  //as wide as the button for a long label; a short one is not blown up to fill it
+  mFont->SetScale(std::min(50.0f / mFont->GetStringWidth(mText.c_str()), 50.0f / mFont->GetStringWidth("Trophy Room")));
   //JRenderer::GetInstance()->RenderQuad(onQuad, xPos, yPos+2, 0, mScale, mScale);
   //JRenderer::GetInstance()->FillRoundRect(xPos,yPos+2,mFont->GetStringWidth(mText.c_str()),mFont->GetHeight(),2,ARGB(abs(alpha),255,255,255));
-  JRenderer::GetInstance()->FillRoundRect(xPos+1, yPos+6, mFont->GetStringWidth(mText.c_str()) - 3, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 5, 5, 5));
+  //the button is as wide as for a long label, whatever the label, which is written in its middle
+  const float boxWidth = 50.0f - 3;
+  //a plate in the gold and red of the title; without its picture, the plain box of before
+  JQuadPtr plate = WResourceManager::Instance()->RetrieveTempQuad("menubutton.png");
+  if (plate.get())
+  {
+    JRenderer * renderer = JRenderer::GetInstance();
+    const float centerX = xPos - 2 + plate->mWidth / 2, centerY = yPos + 3 + plate->mHeight / 2;
+    plate->SetHotSpot(plate->mWidth / 2, plate->mHeight / 2);
+    if (mHasFocus)
+    {
+      //chosen: lit from behind, larger, and its name in the middle of the screen like the other items of the menu
+      renderer->SetTexBlend(BLEND_SRC_ALPHA, BLEND_ONE);
+      plate->SetColor(SCREEN_COLOR(110, 255, 214, 130));
+      renderer->RenderQuad(plate.get(), centerX, centerY, 0, 1.36f, 2.0f);
+      renderer->SetTexBlend(BLEND_SRC_ALPHA, BLEND_ONE_MINUS_SRC_ALPHA);
+      plate->SetColor(SCREEN_COLOR(255, 255, 255, 255));
+      renderer->RenderQuad(plate.get(), centerX, centerY, 0, 1.12f, 1.12f);
+      mFont->SetScale(mFont->GetScale() * 1.12f);
+      WFont * big = WResourceManager::Instance()->GetWFont(Fonts::MENU_FONT);
+      const float scale = big->GetScale(); //it can be the font of the button itself
+      big->SetScale(DEFAULT_MENU_FONT_SCALE);
+      big->SetColor(SCREEN_COLOR(255, 255, 255, 255));
+      big->DrawString(mText.c_str(), SCREEN_WIDTH / 2, 3 * SCREEN_HEIGHT / 4, JGETEXT_CENTER);
+      big->SetScale(scale);
+    }
+    else
+    {
+      plate->SetColor(SCREEN_COLOR(255, 205, 205, 205));
+      renderer->RenderQuad(plate.get(), centerX, centerY);
+    }
+    plate->SetHotSpot(0, 0);
+    plate->SetColor(SCREEN_COLOR(255, 255, 255, 255));
+    mFont->SetColor(SCREEN_COLOR(255, 86, 14, 6));
+    //the letters sit in the upper part of the line the font gives them: lowered to the middle of the plate
+    mFont->DrawString(mText, xPos + 29, centerY - mFont->GetHeight() / 2 + (mHasFocus ? 5.5f : 5.0f), JGETEXT_CENTER);
+    mFont->SetScale(olds);
+    return;
+  }
+  JRenderer::GetInstance()->FillRoundRect(xPos+1, yPos+6, boxWidth, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 5, 5, 5));
   if(!mHasFocus)
   {
     mFont->SetColor(ARGB(abs(alpha),255,255,255));
-    JRenderer::GetInstance()->FillRoundRect(xPos, yPos+5, mFont->GetStringWidth(mText.c_str()) - 3, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 140, 23, 23));
+    JRenderer::GetInstance()->FillRoundRect(xPos, yPos+5, boxWidth, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 140, 23, 23));
   }
   else
   {
     mFont->SetColor(ARGB(abs(alpha),5,5,5));
-    JRenderer::GetInstance()->FillRoundRect(xPos, yPos+5, mFont->GetStringWidth(mText.c_str()) - 3, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 140, 140, 140));
+    JRenderer::GetInstance()->FillRoundRect(xPos, yPos+5, boxWidth, mFont->GetHeight() - 10, 5, ARGB(abs(alpha), 140, 140, 140));
   }
-  JRenderer::GetInstance()->DrawRoundRect(xPos, yPos+5, mFont->GetStringWidth(mText.c_str()) - 3, mFont->GetHeight() - 10, 5, ARGB(abs(alpha-20), 5, 5, 5));
-  mFont->DrawString(mText, xTextPos, yPos+9, textAlign);
+  JRenderer::GetInstance()->DrawRoundRect(xPos, yPos+5, boxWidth, mFont->GetHeight() - 10, 5, ARGB(abs(alpha-20), 5, 5, 5));
+  mFont->DrawString(mText, xPos + 29, yPos+9, JGETEXT_CENTER);
   mFont->SetScale(olds);
 }
 

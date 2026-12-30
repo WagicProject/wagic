@@ -104,6 +104,7 @@
 		696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		3C52848CC3B8A57F51D4BF57 /* Personalize.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AECFF6A5BD45EFC3932739BF /* Personalize.cpp */; };
+		1A82005C187697BDE7655DBD /* PlayScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */; };
 		D227DF06D165062B0B2807BF /* TrophyPage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */; };
 		75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
@@ -152,7 +153,6 @@
 		12059DF514980B7300DAC43B /* TargetChooser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377451291C60500B9016A /* TargetChooser.cpp */; };
 		12059DF614980B7300DAC43B /* TargetsList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377461291C60500B9016A /* TargetsList.cpp */; };
 		12059DF714980B7300DAC43B /* Tasks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377471291C60500B9016A /* Tasks.cpp */; };
-		12059DF814980B7300DAC43B /* TextScroller.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774A1291C60500B9016A /* TextScroller.cpp */; };
 		12059DF914980B7300DAC43B /* ThisDescriptor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */; };
 		12059DFA14980B7300DAC43B /* Token.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774C1291C60500B9016A /* Token.cpp */; };
 		12059DFB14980B7300DAC43B /* Translate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774D1291C60500B9016A /* Translate.cpp */; };
@@ -355,6 +355,7 @@
 		6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */; };
 		D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */; };
 		C75AB21D0C12B97B83E61208 /* Personalize.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AECFF6A5BD45EFC3932739BF /* Personalize.cpp */; };
+		531F0FDC7C8002660BE34F57 /* PlayScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */; };
 		9A3D0D8A493C95ABED9D9D70 /* TrophyPage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */; };
 		9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B806BC8737B786393621675C /* WParsedInt.cpp */; };
 		CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377161291C60500B9016A /* GameStateStory.cpp */; };
@@ -403,7 +404,6 @@
 		CEA377AF1291C60500B9016A /* TargetChooser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377451291C60500B9016A /* TargetChooser.cpp */; };
 		CEA377B01291C60500B9016A /* TargetsList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377461291C60500B9016A /* TargetsList.cpp */; };
 		CEA377B11291C60500B9016A /* Tasks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA377471291C60500B9016A /* Tasks.cpp */; };
-		CEA377B41291C60500B9016A /* TextScroller.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774A1291C60500B9016A /* TextScroller.cpp */; };
 		CEA377B51291C60500B9016A /* ThisDescriptor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */; };
 		CEA377B61291C60500B9016A /* Token.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774C1291C60500B9016A /* Token.cpp */; };
 		CEA377B71291C60500B9016A /* Translate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEA3774D1291C60500B9016A /* Translate.cpp */; };
@@ -730,7 +730,6 @@
 		CEA376DC1291C60500B9016A /* TargetsList.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TargetsList.h; sourceTree = "<group>"; };
 		CEA376DD1291C60500B9016A /* Tasks.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Tasks.h; sourceTree = "<group>"; };
 		CEA376DE1291C60500B9016A /* TestSuiteAI.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TestSuiteAI.h; sourceTree = "<group>"; };
-		CEA376DF1291C60500B9016A /* TextScroller.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = TextScroller.h; sourceTree = "<group>"; };
 		CEA376E01291C60500B9016A /* ThisDescriptor.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = ThisDescriptor.h; sourceTree = "<group>"; };
 		CEA376E11291C60500B9016A /* Token.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Token.h; sourceTree = "<group>"; };
 		CEA376E21291C60500B9016A /* Translate.h */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.h; fileEncoding = 4; path = Translate.h; sourceTree = "<group>"; };
@@ -796,6 +795,7 @@
 		DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GuiImpact.cpp; sourceTree = "<group>"; };
 		5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = MenuSound.cpp; sourceTree = "<group>"; };
 		AECFF6A5BD45EFC3932739BF /* Personalize.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Personalize.cpp; sourceTree = "<group>"; };
+		92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = PlayScreen.cpp; sourceTree = "<group>"; };
 		1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TrophyPage.cpp; sourceTree = "<group>"; };
 		B806BC8737B786393621675C /* WParsedInt.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = WParsedInt.cpp; sourceTree = "<group>"; };
 		CEA377161291C60500B9016A /* GameStateStory.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = GameStateStory.cpp; sourceTree = "<group>"; };
@@ -844,7 +844,6 @@
 		CEA377451291C60500B9016A /* TargetChooser.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TargetChooser.cpp; sourceTree = "<group>"; };
 		CEA377461291C60500B9016A /* TargetsList.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TargetsList.cpp; sourceTree = "<group>"; };
 		CEA377471291C60500B9016A /* Tasks.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Tasks.cpp; sourceTree = "<group>"; };
-		CEA3774A1291C60500B9016A /* TextScroller.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = TextScroller.cpp; sourceTree = "<group>"; };
 		CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = ThisDescriptor.cpp; sourceTree = "<group>"; };
 		CEA3774C1291C60500B9016A /* Token.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Token.cpp; sourceTree = "<group>"; };
 		CEA3774D1291C60500B9016A /* Translate.cpp */ = {isa = PBXFileReference; explicitFileType = sourcecode.cpp.cpp; fileEncoding = 4; path = Translate.cpp; sourceTree = "<group>"; };
@@ -1459,7 +1458,6 @@
 				CEA376DC1291C60500B9016A /* TargetsList.h */,
 				CEA376DD1291C60500B9016A /* Tasks.h */,
 				CEA376DE1291C60500B9016A /* TestSuiteAI.h */,
-				CEA376DF1291C60500B9016A /* TextScroller.h */,
 				CEA376E01291C60500B9016A /* ThisDescriptor.h */,
 				CEA376E11291C60500B9016A /* Token.h */,
 				CEA376E21291C60500B9016A /* Translate.h */,
@@ -1546,6 +1544,7 @@
 				DB97AA9CC47918120DA9B63A /* GuiImpact.cpp */,
 				5E206550D3EBBFF5E63725B3 /* MenuSound.cpp */,
 				AECFF6A5BD45EFC3932739BF /* Personalize.cpp */,
+				92EFE4906888BD58D4A73CB7 /* PlayScreen.cpp */,
 				1609109B5399AC8B8C937FF1 /* TrophyPage.cpp */,
 				B806BC8737B786393621675C /* WParsedInt.cpp */,
 				CEA377161291C60500B9016A /* GameStateStory.cpp */,
@@ -1596,7 +1595,6 @@
 				CEA377451291C60500B9016A /* TargetChooser.cpp */,
 				CEA377461291C60500B9016A /* TargetsList.cpp */,
 				CEA377471291C60500B9016A /* Tasks.cpp */,
-				CEA3774A1291C60500B9016A /* TextScroller.cpp */,
 				CEA3774B1291C60500B9016A /* ThisDescriptor.cpp */,
 				CEA3774C1291C60500B9016A /* Token.cpp */,
 				CEA3774D1291C60500B9016A /* Translate.cpp */,
@@ -1955,6 +1953,7 @@
 				696B187B8BA4C914D99D4043 /* GuiImpact.cpp in Sources */,
 				22DB3997EEED20519F1E15F7 /* MenuSound.cpp in Sources */,
 				3C52848CC3B8A57F51D4BF57 /* Personalize.cpp in Sources */,
+				1A82005C187697BDE7655DBD /* PlayScreen.cpp in Sources */,
 				D227DF06D165062B0B2807BF /* TrophyPage.cpp in Sources */,
 				75E49E9F14F01C05EEDE6793 /* WParsedInt.cpp in Sources */,
 				12059DCA14980B7300DAC43B /* GameStateStory.cpp in Sources */,
@@ -2003,7 +2002,6 @@
 				12059DF514980B7300DAC43B /* TargetChooser.cpp in Sources */,
 				12059DF614980B7300DAC43B /* TargetsList.cpp in Sources */,
 				12059DF714980B7300DAC43B /* Tasks.cpp in Sources */,
-				12059DF814980B7300DAC43B /* TextScroller.cpp in Sources */,
 				12059DF914980B7300DAC43B /* ThisDescriptor.cpp in Sources */,
 				12059DFA14980B7300DAC43B /* Token.cpp in Sources */,
 				12059DFB14980B7300DAC43B /* Translate.cpp in Sources */,
@@ -2149,6 +2147,7 @@
 				6C1AAEBDD32D19242BBE088A /* GuiImpact.cpp in Sources */,
 				D427CF72DBCE2799429D3B0E /* MenuSound.cpp in Sources */,
 				C75AB21D0C12B97B83E61208 /* Personalize.cpp in Sources */,
+				531F0FDC7C8002660BE34F57 /* PlayScreen.cpp in Sources */,
 				9A3D0D8A493C95ABED9D9D70 /* TrophyPage.cpp in Sources */,
 				9531DE587DFB654027F03480 /* WParsedInt.cpp in Sources */,
 				CEA377801291C60500B9016A /* GameStateStory.cpp in Sources */,
@@ -2198,7 +2197,6 @@
 				CEA377AF1291C60500B9016A /* TargetChooser.cpp in Sources */,
 				CEA377B01291C60500B9016A /* TargetsList.cpp in Sources */,
 				CEA377B11291C60500B9016A /* Tasks.cpp in Sources */,
-				CEA377B41291C60500B9016A /* TextScroller.cpp in Sources */,
 				CEA377B51291C60500B9016A /* ThisDescriptor.cpp in Sources */,
 				CEA377B61291C60500B9016A /* Token.cpp in Sources */,
 				188B71D11B9B9F9400D5522B /* unzip.c in Sources */,
