@@ -94,11 +94,30 @@ vector<DeckMetaData *> GameState::BuildDeckList(const string& path, const string
         }
         meta = NULL;
     }
-    // Now decks can be sorted by name or by creation date.
-    if(!options[Options::SORTINGDECKS].number)
-        std::sort(retList.begin(), retList.end(), sortByName); // Ordered by name from A to Z.
-    else
+    const int order = options[Options::SORTINGDECKS].number;
+    if (order == OptionDeckOrder::NEWEST)
         std::reverse(retList.begin(), retList.end()); // Ordered by creation date from the last to the first one (e.g. we consider deck2.txt newer than deck1.txt).
+    else if (order == OptionDeckOrder::LAST_USED && path == options.profileFile())
+    {
+        //The player's own decks: the one played last comes first, and so on; decks never played follow, the newest first
+        std::reverse(retList.begin(), retList.end());
+        const vector<int> recent = DeckManager::RecentPlayerDecks();
+        vector<DeckMetaData*> sorted;
+        for (size_t i = 0; i < recent.size(); ++i)
+            for (size_t j = 0; j < retList.size(); ++j)
+                if (retList[j] && retList[j]->getDeckId() == recent[i])
+                {
+                    sorted.push_back(retList[j]);
+                    retList[j] = NULL;
+                    break;
+                }
+        for (size_t j = 0; j < retList.size(); ++j)
+            if (retList[j])
+                sorted.push_back(retList[j]);
+        retList = sorted;
+    }
+    else
+        std::sort(retList.begin(), retList.end(), sortByName); // Ordered by name from A to Z (also the opponents, who have no "last used").
 
     return retList;
 }

@@ -195,7 +195,7 @@ private:
     static int selectedAIDeckId;
 /////// Tournament Mod ///////////
      //std::ofstream ai_file;
-     SimpleMenu * cnogmenu;     // to choose the number of games to play in the match
+     DeckMenu * cnogmenu;     // to choose the number of games to play in the match
      void setAISpeed();
      Tournament* tournament;
      bool tournamentSelection;
@@ -220,6 +220,11 @@ private:
 
     bool MusicExist(string FileName);
     void ConstructOpponentMenu(); //loads the opponentMenu if it doesn't exist
+    int createPlayerDeckMenu(); //the menu of the player's own decks, in the chosen order; returns how many there are
+    void addPlayerDeckMenuEnd();
+    void readAhead();
+    bool hasMatchMenu() const; //its last items
+    bool mDeckOrderChanged; //the player asked for another order: the menu is made again
     void initScroller();
     void setGamePhase(int newGamePhase);
 
@@ -276,6 +281,7 @@ public:
         MENUITEM_MULLIGAN = -15,
         MENUITEM_KEEP_HAND = -40,
         MENUITEM_PASS_TURN = -48,
+        MENUITEM_DECK_ORDER = -41,
         MENUITEM_UNDO = -16,
 #ifdef TESTSUITE
         MENUITEM_LOAD = -17,

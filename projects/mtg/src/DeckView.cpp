@@ -92,6 +92,19 @@ void DeckView::reloadIndexes()
     }
 }
 
+bool DeckView::placeOf(MTGCard * card, float& x, float& y, float& scale) const
+{
+    for (size_t i = 0; card && i < mCards.size(); ++i)
+        if (mCards[i].card == card)
+        {
+            x = mCards[i].x;
+            y = mCards[i].y;
+            scale = mCards[i].scale;
+            return true;
+        }
+    return false;
+}
+
 void DeckView::renderCard(int index, int alpha, bool asThumbnail, bool griddeckview)
 {
     WFont * mFont = WResourceManager::Instance()->GetWFont(Fonts::MAIN_FONT);

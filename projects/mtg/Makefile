@@ -26,8 +26,8 @@ OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/Subtypes.o objs/TargetChooser.o objs/TargetsList.o\
 	objs/ThisDescriptor.o objs/Token.o objs/Translate.o objs/TranslateKeys.o\
 	objs/Trash.o objs/utils.o objs/WEvent.o objs/WResourceManager.o\
-	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o\
-	objs/Tasks.o objs/TextScroller.o objs/GameStateAwards.o objs/WFont.o objs/WParsedInt.o objs/GuiImpact.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o
+	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o objs/CoverArt.o objs/DeckBoxes.o objs/Personalize.o\
+	objs/Tasks.o objs/TextScroller.o objs/GameStateAwards.o objs/WFont.o objs/WParsedInt.o objs/CardBurn.o objs/GuiImpact.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o objs/DeckShare.o
 DEPS = $(patsubst objs/%.o, deps/%.d, $(OBJS))
 
 RESULT = $(shell psp-config --psp-prefix 2> Makefile.cache)

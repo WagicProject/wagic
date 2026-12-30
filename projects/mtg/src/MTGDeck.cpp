@@ -1532,6 +1532,7 @@ int MTGDeck::save(const string& destFileName, bool useExpandedDescriptions, cons
                 }
             }
         }
+
         //save sideboards
         if(Sideboard.size())
         {

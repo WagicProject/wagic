@@ -58,6 +58,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/DeckMenu.cpp \
         $(MTG_PATH)/src/DeckMenuItem.cpp \
         $(MTG_PATH)/src/DeckMetaData.cpp \
+        $(MTG_PATH)/src/DeckShare.cpp \
         $(MTG_PATH)/src/DeckStats.cpp \
         $(MTG_PATH)/src/DuelLayers.cpp \
         $(MTG_PATH)/src/ExtraCost.cpp \
@@ -125,6 +126,9 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/TargetsList.cpp \
         $(MTG_PATH)/src/Tasks.cpp \
         $(MTG_PATH)/src/Closest.cpp \
+        $(MTG_PATH)/src/CoverArt.cpp \
+        $(MTG_PATH)/src/DeckBoxes.cpp \
+        $(MTG_PATH)/src/Personalize.cpp \
         $(MTG_PATH)/src/TestSuiteAI.cpp \
         $(MTG_PATH)/src/TextScroller.cpp \
         $(MTG_PATH)/src/ThisDescriptor.cpp \
@@ -142,6 +146,7 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/WParsedInt.cpp \
         $(MTG_PATH)/src/WResourceManager.cpp \
         $(MTG_PATH)/src/DeckView.cpp \
+        $(MTG_PATH)/src/CardBurn.cpp \
         $(MTG_PATH)/src/GuiImpact.cpp \
         $(MTG_PATH)/src/AutoMana.cpp \
         $(MTG_PATH)/src/CarouselDeckView.cpp \

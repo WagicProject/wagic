@@ -63,7 +63,7 @@ namespace
         { "SFX volume", "How loud the sounds are." },
         { "Difficulty", "How strong the computer's decks are." },
         { "Economic Difficulty", "How much you win, and what cards cost." },
-        { "Sort decks by date", "The newest decks come first in the lists." },
+        { "Order of the decks", "Which decks come first in the lists." },
         { "Sort sets by", "The order of the sets in the lists." },
         { "Minimum Card Grade", "Which cards are loaded, by how well they work. Takes effect when the game starts again." },
         { "Enable Prefetching", "Loads card pictures ahead of time." },
@@ -134,7 +134,8 @@ void GameStateOptions::Start()
         list->Add(NEW WDecoEnum(NEW OptionInteger(Options::DIFFICULTY, "Difficulty", 3, 1, 0), OptionDifficulty::getInstance()));
         list->Add(NEW WDecoEnum(NEW OptionInteger(Options::ECON_DIFFICULTY, "Economic Difficulty", Constants::ECON_EASY)));
     }
-    list->Add(NEW OptionInteger(Options::SORTINGDECKS, "Sort decks by date"));
+    list->Add(NEW WDecoEnum(NEW OptionInteger(Options::SORTINGDECKS, "Order of the decks", OptionDeckOrder::NB_ORDERS - 1, 1,
+        OptionDeckOrder::LAST_USED, "", 0)));
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::SORTINGSETS, "Sort sets by", Constants::BY_DATE, 1,
         Constants::BY_NAME, "", Constants::BY_SECTOR))); // Now sets can be sorted by sector(orderindex) or name or release date.
     list->Add(NEW WDecoEnum(NEW OptionInteger(Options::MAX_GRADE, "Minimum Card Grade", Constants::GRADE_DANGEROUS, 1,

@@ -18,8 +18,10 @@
 #include "WDataSrc.h"
 #include "WGui.h"
 #include "InteractiveButton.h"
+#include "CardBurn.h"
 
 class DeckView;
+class Personalize;
 
 // TODO: need a better name for MENU_FIRST_MENU, this is reused for the 1st submenu of
 // available options in the duel menu
@@ -28,6 +30,10 @@ enum
     MENU_CARD_PURCHASE = 2,
     MENU_DECK_SELECTION = 10,
     MENU_DECK_BUILDER = 11,
+    MENU_DECK_DELETE = 12, //"Delete this deck?"
+    MENU_DECK_IMPORT = 13, //the lists in User/decks
+    MENU_DECK_IMPORTED = 14,
+    MENU_DECK_SHARED = 15,
     MENU_FIRST_DUEL_SUBMENU = 102,
     MENU_LANGUAGE_SELECTION = 103,
     SBMENU_CHOICE = 802,
@@ -35,7 +41,9 @@ enum
     SBMENU_ADD_SB = 804,
     SBMENU_ADD_CMD = 805,
     SBMENU_ADD_DNG = 806,
-    SBMENU_ADD_CANCEL = 807
+    SBMENU_ADD_CANCEL = 807,
+    SBMENU_SELL,
+    MENU_LEAVE_EDITOR
 };
 
 // enums for menu options
@@ -43,10 +51,12 @@ enum
 enum DECK_VIEWER_MENU_ITEMS
 {
     MENU_ITEM_NEW_DECK = -30,
+    MENU_ITEM_IMPORT_DECK = -31,
     MENU_ITEM_CHEAT_MODE = -12,
     MENU_ITEM_CANCEL = kCancelMenuID,
     MENU_ITEM_SAVE_RETURN_MAIN_MENU = 0,
-    MENU_ITEM_SAVE_RENAME = 1,
+    MENU_ITEM_PERSONALIZE = 1,
+    MENU_ITEM_PERSONALIZE_LISTED = -32, //the deck under the cursor in the list
     MENU_ITEM_SWITCH_DECKS_NO_SAVE = 2,
     MENU_ITEM_MAIN_MENU = 3,
     MENU_ITEM_EDITOR_CANCEL = kCancelMenuID,
@@ -55,6 +65,10 @@ enum DECK_VIEWER_MENU_ITEMS
     MENU_ITEM_NO = 21,
     MENU_ITEM_FILTER_BY = 22,
     MENU_ITEM_TOGGLE_VIEW = 23,
+    MENU_ITEM_DELETE_DECK = 24,
+    MENU_ITEM_DELETE_YES = 25,
+    MENU_ITEM_DELETE_NO = 26,
+    MENU_ITEM_SHARE_DECK = 27,
     MENUITEM_MORE_INFO = kInfoMenuID
 };
 
@@ -85,6 +99,17 @@ private:
 
     DeckEditorMenu * welcome_menu;
     SimpleMenu * subMenu;
+    StatsWrapper * mOwnStats; //the figures of the deck, once a deck was deleted and the ones the deck manager kept are gone
+    void deleteDeck();
+    Personalize * mPersonalize;
+    int mDressed; //the number of the deck it is about
+    void openPersonalize(int deckId);
+    void closePersonalize();
+    void importMenu();
+    void importDeck(int list);
+    void shareDeck();
+    vector<string> mLists; //what can be imported
+    int mImported;
     SimpleMenu * sbMenu;
     DeckEditorMenu * deckMenu;
     PriceList* pricelist;
@@ -100,12 +125,26 @@ private:
     string newDeckname;
     bool isAIDeckSave;
     bool mSwitching;
+#ifdef PSP
+    map<pair<int, int>, int> mCardChanges;
+    string mOriginalName;
+    bool mExploring; //the player goes through the cards: the list of buttons is out of the way
+    float mGuideOpen; //1 all of it is there, 0 gone
+    bool mPendingSales;
+    bool mLeaveToHome;
+    void requestLeave(bool home);
+    void finishLeave(bool save);
+    void recordChange(int zone, MTGCard *card);
+#endif
+    int mPreloadStep;
+    virtual bool preloadStep();
 
     enum AvailableView{
         CAROUSEL_VIEW,
         GRID_VIEW
     };
     DeckView* mView;
+    CardBurn mBurn; //a card that was just sold burns away
     AvailableView mCurrentView;
 
     void saveDeck(); //Saves the deck and additional necessary information
@@ -135,7 +174,7 @@ public:
     void DNGaddRemove(MTGCard * card);
     void choiceAddRemove(MTGCard * card);
     virtual void Update(float dt);
-    void renderOnScreenBasicInfo();
+    void renderOnScreenBasicInfo(float right);
     void renderSlideBar();
     void renderDeckBackground();
     void renderOnScreenMenu();

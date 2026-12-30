@@ -534,6 +534,11 @@ GameOption * GameOptions::get(int optionID)
             goEnum->def = OptionMaxGrade::getInstance();
             go = goEnum;
             break;
+        case Options::SORTINGDECKS:
+            goEnum = NEW GameOptionEnum();
+            goEnum->def = OptionDeckOrder::getInstance();
+            go = goEnum;
+            break;
         case Options::SORTINGSETS:
             goEnum = NEW GameOptionEnum();
             goEnum->def = OptionASortingSets::getInstance();
@@ -1024,6 +1029,20 @@ OptionASortingSets::OptionASortingSets()
     mDef.values.push_back(EnumDefinition::assoc(Constants::BY_SECTOR, "Sector"));
     mDef.values.push_back(EnumDefinition::assoc(Constants::BY_NAME, "Name"));
     mDef.values.push_back(EnumDefinition::assoc(Constants::BY_DATE, "Date"));
+}
+// MARK:  - 
+
+// MARK:  OptionDeckOrder
+
+OptionDeckOrder OptionDeckOrder::mDef = OptionDeckOrder();
+const char * OptionDeckOrder::name(int order)
+{
+    return order == NEWEST ? "Newest first" : order == NAME ? "By name" : "Last used first";
+}
+OptionDeckOrder::OptionDeckOrder()
+{
+    for (int i = 0; i < NB_ORDERS; ++i)
+        mDef.values.push_back(EnumDefinition::assoc(i, name(i)));
 }
 // MARK:  - 
 

@@ -50,9 +50,9 @@ DeckMenuItem::DeckMenuItem(DeckMenu* _parent, int id, int fontId, string text, f
     
     if (mMetaData && mMetaData->getAvatarFilename().size() > 0)
     {
+        //Whether there is such a picture is looked up in getImageFilename. It used to be loaded here, to see:
+        //a list of a hundred opponents loaded a hundred pictures before it opened
         mImageFilename = mMetaData->getAvatarFilename();
-        if(!(WResourceManager::Instance()->RetrieveTexture(mImageFilename))) 
-            mImageFilename = "baka.jpg"; // if the AI deck has no specific avatar we will display the default "baka.jpg" image.
     } 
     else 
     {
@@ -83,6 +83,7 @@ DeckMenuItem::DeckMenuItem(DeckMenu* _parent, int id, int fontId, string text, f
     
     
     mDisplayInitialized = false;
+    mImageChecked = false;
 
 }
 
@@ -180,17 +181,6 @@ float DeckMenuItem::getWidth() const
     return mFont->GetStringWidth(mText.c_str());
 }
 
-string DeckMenuItem::getDeckName() const
-{
-    if (mMetaData)
-        return mMetaData->getName();
-
-    std::string s;
-    std::stringstream out;
-    out << mMetaData->getDeckId();
-    s = out.str();
-    return "[deck" + s + "]";
-}
 
 ostream& DeckMenuItem::toString(ostream& out) const
 {
@@ -203,4 +193,15 @@ ostream& DeckMenuItem::toString(ostream& out) const
 DeckMenuItem::~DeckMenuItem()
 {
     mMetaData = NULL;
+}
+
+string DeckMenuItem::getImageFilename()
+{
+    if (!mImageChecked && mMetaData)
+    {
+        mImageChecked = true;
+        if (!WResourceManager::Instance()->RetrieveTexture(mImageFilename, RETRIEVE_NORMAL, TEXTURE_SUB_AVATAR))
+            mImageFilename = "baka.jpg"; // if the AI deck has no specific avatar we will display the default "baka.jpg" image.
+    }
+    return mImageFilename;
 }

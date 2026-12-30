@@ -344,6 +344,7 @@
     <ClCompile Include="src\DeckMenu.cpp" />
     <ClCompile Include="src\DeckMenuItem.cpp" />
     <ClCompile Include="src\DeckMetaData.cpp" />
+    <ClCompile Include="src\DeckShare.cpp" />
     <ClCompile Include="src\DeckStats.cpp" />
     <ClCompile Include="src\DeckView.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -451,6 +452,10 @@
     <ClCompile Include="src\TargetsList.cpp" />
     <ClCompile Include="src\Tasks.cpp" />
     <ClCompile Include="src\Closest.cpp" />
+    <ClCompile Include="src\CoverArt.cpp" />
+    <ClCompile Include="src\CardBurn.cpp" />
+    <ClCompile Include="src\DeckBoxes.cpp" />
+    <ClCompile Include="src\Personalize.cpp" />
     <ClCompile Include="src\TestSuiteAI.cpp" />
     <ClCompile Include="src\TextScroller.cpp" />
     <ClCompile Include="src\ThisDescriptor.cpp" />
@@ -488,6 +493,7 @@
     <ClInclude Include="include\AllAbilities.h" />
     <ClInclude Include="include\AutoMana.h" />
     <ClInclude Include="include\CacheEngine.h" />
+    <ClInclude Include="include\CardBurn.h" />
     <ClInclude Include="include\CardDescriptor.h" />
     <ClInclude Include="include\CardDisplay.h" />
     <ClInclude Include="include\CardGui.h" />
@@ -507,6 +513,7 @@
     <ClInclude Include="include\DeckMenu.h" />
     <ClInclude Include="include\DeckMenuItem.h" />
     <ClInclude Include="include\DeckMetaData.h" />
+    <ClInclude Include="include\DeckShare.h" />
     <ClInclude Include="include\DeckStats.h" />
     <ClInclude Include="include\DeckView.h" />
     <ClInclude Include="include\DuelLayers.h" />
@@ -582,6 +589,9 @@
     <ClInclude Include="include\TargetChooser.h" />
     <ClInclude Include="include\TargetsList.h" />
     <ClInclude Include="include\Tasks.h" />
+    <ClInclude Include="include\CoverArt.h" />
+    <ClInclude Include="include\DeckBoxes.h" />
+    <ClInclude Include="include\Personalize.h" />
     <ClInclude Include="include\TestSuiteAI.h" />
     <ClInclude Include="include\TextScroller.h" />
     <ClInclude Include="include\ThisDescriptor.h" />

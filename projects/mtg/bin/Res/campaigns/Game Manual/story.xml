@@ -103,17 +103,17 @@
  <type>dialog</type>
  <text x="45">DECK EDITOR</text>  
  <img x="5">_gfx/deck.png</img> 
- <text y="45">Half the fun of Wagic comes from putting together the perfect</text>
- <text y="60">deck of cards. To use the deck editor, navigate with the D-pad,</text>
- <text y="75">add and remove cards using {ok}, press {back} to sell cards, and use</text>
- <text y="90">{menu} to save or cancel your changes.</text>
+ <text y="45">Use the pad to browse. Press {pri} to switch between your</text>
+ <text y="60">collection and deck. Press {ok} to open card actions.</text>
+ <text y="75">You can add, remove or sell a card there. Press {back} to go back.</text>
+ <text y="90">Press {menu} to open the menu and save your changes.</text>
  <text y="120">Note that you can build as many different decks as you'd like,</text>
  <text y="135">all using the same cards from your collection. If you own two of</text>
  <text y="150">a particular card, you may use it twice in each deck you build.</text>
  <img x="10" y="180">_gfx/BattleIcon.png</img>
- <text x="45" y="180">PRO TIP !</text>
- <text x="45" y="195">Press {next} to show the deck overview, then</text>
- <text x="45" y="210">{prev} and {next} to view useful statistics.</text>
+ <text x="45" y="180">Checking your mana</text>
+ <text x="45" y="195">Press {next} to see your deck statistics.</text>
+ <text x="45" y="210">Use {prev} and {next} to turn pages. Press {back} to return.</text>
  <answer goto="start">Main Menu</answer>
 </page>
 
