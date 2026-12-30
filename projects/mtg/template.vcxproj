@@ -318,6 +318,7 @@
     <ClCompile Include="src\AIPlayerBakaB.cpp" />
     <ClCompile Include="src\AIStats.cpp" />
     <ClCompile Include="src\AllAbilities.cpp" />
+    <ClCompile Include="src\AutoMana.cpp" />
     <ClCompile Include="src\CardDescriptor.cpp" />
     <ClCompile Include="src\CardDisplay.cpp" />
     <ClCompile Include="src\CardGui.cpp" />
@@ -445,6 +446,7 @@
     <ClCompile Include="src\TargetChooser.cpp" />
     <ClCompile Include="src\TargetsList.cpp" />
     <ClCompile Include="src\Tasks.cpp" />
+    <ClCompile Include="src\Closest.cpp" />
     <ClCompile Include="src\TestSuiteAI.cpp" />
     <ClCompile Include="src\TextScroller.cpp" />
     <ClCompile Include="src\ThisDescriptor.cpp" />
@@ -478,6 +480,7 @@
     <ClInclude Include="include\AIPlayerBakaB.h" />
     <ClInclude Include="include\AIStats.h" />
     <ClInclude Include="include\AllAbilities.h" />
+    <ClInclude Include="include\AutoMana.h" />
     <ClInclude Include="include\CacheEngine.h" />
     <ClInclude Include="include\CardDescriptor.h" />
     <ClInclude Include="include\CardDisplay.h" />
@@ -557,6 +560,7 @@
     <ClInclude Include="include\PriceList.h" />
     <ClInclude Include="include\ReplacementEffects.h" />
     <ClInclude Include="include\Rules.h" />
+    <ClInclude Include="include\SavedFiles.h" />
     <ClInclude Include="include\SimpleButton.h" />
     <ClInclude Include="include\SimpleMenu.h" />
     <ClInclude Include="include\SimpleMenuItem.h" />

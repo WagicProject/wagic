@@ -1,6 +1,6 @@
 OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/ActionLayer.o objs/ActionStack.o objs/AIHints.o objs/AIMomirPlayer.o\
-	objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/CardRefs.o objs/AllAbilities.o\
+	 objs/AIPlayer.o objs/AIPlayerBaka.o objs/AIStats.o objs/CardRefs.o objs/AllAbilities.o\
 	objs/CardGui.o objs/CardDescriptor.o objs/CardDisplay.o\
 	objs/CardPrimitive.o objs/CardSelector.o objs/CardSelectorSingleton.o\
 	objs/Counters.o objs/Credits.o objs/Damage.o objs/DamagerDamaged.o\
@@ -8,7 +8,7 @@ OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/DeckMenuItem.o objs/DeckMetaData.o objs/DeckStats.o objs/DuelLayers.o\
 	objs/ExtraCost.o objs/GameApp.o objs/GameLauncher.o\
 	objs/GameObserver.o objs/GameOptions.o objs/GameState.o\
-	objs/GameStateAwards.o objs/GameStateDeckViewer.o objs/GameStateDuel.o\
+	 objs/GameStateDeckViewer.o objs/GameStateDuel.o\
 	objs/DeckManager.o objs/GameStateMenu.o objs/GameStateOptions.o\
 	objs/GameStateShop.o objs/GameStateStory.o objs/GameStateTransitions.o\
 	objs/GuiAvatars.o objs/GuiBackground.o objs/GuiCardsController.o\
@@ -23,11 +23,11 @@ OBJS	= objs/InteractiveButton.o objs/AbilityParser.o objs/ActionElement.o\
 	objs/Pos.o objs/PrecompiledHeader.o objs/PriceList.o objs/ReplacementEffects.o\
 	objs/Rules.o objs/SimpleMenu.o objs/SimpleButton.o objs/SimpleMenuItem.o\
 	objs/SimplePad.o objs/SimplePopup.o objs/StoryFlow.o objs/StyleManager.o\
-	objs/Subtypes.o objs/TargetChooser.o objs/TargetsList.o objs/TextScroller.o\
+	objs/Subtypes.o objs/TargetChooser.o objs/TargetsList.o\
 	objs/ThisDescriptor.o objs/Token.o objs/Translate.o objs/TranslateKeys.o\
 	objs/Trash.o objs/utils.o objs/WEvent.o objs/WResourceManager.o\
-	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o objs/Tasks.o\
-	objs/WFont.o objs/WParsedInt.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o
+	objs/WCachedResource.o objs/WDataSrc.o objs/WGui.o objs/WFilter.o\
+	objs/Tasks.o objs/TextScroller.o objs/GameStateAwards.o objs/WFont.o objs/WParsedInt.o objs/AutoMana.o objs/CarouselDeckView.o objs/GridDeckView.o objs/DeckView.o
 DEPS = $(patsubst objs/%.o, deps/%.d, $(OBJS))
 
 RESULT = $(shell psp-config --psp-prefix 2> Makefile.cache)
@@ -62,7 +62,7 @@ DEFAULT_RULE = 3xx
 PSP_FW_VERSION=371
 BUILD_PRX = 1
 SIGN_PRX = 1
-LIBS = -ljge300 -lhgetools -lfreetype -ljpeg -lgif -lpng -lz -lm -lmikmod -lpsppower -lpspmpeg -lpspaudiocodec -lpspaudiolib -lpspaudio -lpspmp3 -lpspgum -lpspgu -lpsprtc -lstdc++ -lpspfpu
+LIBS = -ljge300 -lhgetools -lfreetype -ljpeg -lgif -lpng -lz -lm -lmikmod -lpsppower -lpspmpeg -lpspaudiocodec -lpspaudiolib -lpspaudio -lpspmp3 -lpspgum -lpspgu -lpsprtc -lstdc++ -lpspfpu -lpspnet_adhoc -lpspnet_adhocctl -lpspnet -lpspwlan
 
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = Wagic, the Homebrew?!
@@ -119,7 +119,7 @@ log: CXXFLAGS += -DDOLOG
 ifeq ($(TARGET_ARCHITECTURE),psp)
 include $(PSPSDK)/lib/build.mak
 
-$(addprefix objs/,$(addsuffix .o,TargetChooser CardDescriptor CardPrimitive MTGGameZones MTGCardInstance Subtypes ActionLayer)): CXXFLAGS += -O2
+$(addprefix objs/,$(addsuffix .o,TargetChooser CardDescriptor CardPrimitive MTGGameZones MTGCardInstance AICombat Subtypes ActionLayer)): CXXFLAGS += -O2
 
 EXTRA_CLEAN += PrecompiledHeader.h.gch ../../projects/mtg/include/PrecompiledHeader.h.gch
 

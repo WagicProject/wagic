@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 #include "AllAbilities.h"
+#include "AutoMana.h"
 #include "Translate.h"
 #include "MTGRules.h"
 
@@ -7892,6 +7893,7 @@ int MenuAbility::reactToChoiceClick(Targetable * object,int choice,int control)
                 toPay->extraCosts = optionalCosts[i]->extraCosts->clone();
             toPay->addExtraCost(NEW ExtraManaCost(NEW ManaCost(optionalCosts[i])));
             toPay->setExtraCostsAction(this, source);
+            AutoMana::prepare(source->controller(), optionalCosts[i], NULL, source->has(Constants::ANYTYPEOFMANAABILITY));
             game->mExtraPayment = toPay->extraCosts;
             return 0;
         }

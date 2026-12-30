@@ -1,0 +1,23 @@
+#Automatic mana: X is chosen among all the mana that the player could have, one land stays untapped
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+hand:fireball,raging goblin
+inplay:mountain,snow-covered mountain,forest,island,badlands
+[PLAYER2]
+[DO]
+automana
+fireball
+choice 3
+p2
+fireball
+raging goblin
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:fireball
+inplay:mountain,snow-covered mountain,forest,island,badlands,raging goblin
+manapool:{0}
+[PLAYER2]
+life:17
+[END]

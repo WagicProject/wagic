@@ -144,6 +144,11 @@ int TestSuiteAI::Act(float)
         if (observer->getCurrentGamePhase() != MTG_PHASE_CLEANUP) suite->currentAction--;
         observer->userRequestNextGamePhase();
     }
+    else if (action.compare("automana") == 0)
+    {
+        for (int i = 0; i < 2; ++i)
+            observer->players[i]->testAutoMana = true;
+    }
     else if (action.compare("human") == 0)
     {
         DebugTrace("TESTSUITE You have control");

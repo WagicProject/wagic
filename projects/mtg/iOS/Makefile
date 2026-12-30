@@ -38,6 +38,7 @@ wagic_FILES = ../../../JGE/src/iOS/main.m\
     ../src/AIPlayerBaka.cpp\
     ../src/AIStats.cpp\
     ../src/AllAbilities.cpp\
+    ../src/AutoMana.cpp\
     ../src/CardDescriptor.cpp\
     ../src/CardDisplay.cpp\
     ../src/CardGui.cpp\

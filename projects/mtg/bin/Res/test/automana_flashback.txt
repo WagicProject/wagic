@@ -1,0 +1,21 @@
+#Automatic mana: pays for the alternative costs too
+[INIT]
+FIRSTMAIN
+[PLAYER1]
+graveyard:firebolt
+inplay:mountain,snow-covered mountain,badlands,taiga,forest
+[PLAYER2]
+[DO]
+automana
+firebolt
+p2
+firebolt
+[ASSERT]
+FIRSTMAIN
+[PLAYER1]
+exile:firebolt
+inplay:mountain,snow-covered mountain,badlands,taiga,forest
+manapool:{0}
+[PLAYER2]
+life:18
+[END]

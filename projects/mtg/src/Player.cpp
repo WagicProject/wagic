@@ -52,6 +52,7 @@ Player::Player(GameObserver *observer, string file, string fileSmall, MTGDeck * 
     cycledCount = 0;
     handmodifier = 0;
     mulliganCount = 0;
+    testAutoMana = false;
     mulliganCardsToBottom = 0;
     snowManaG = 0;
     snowManaR = 0;

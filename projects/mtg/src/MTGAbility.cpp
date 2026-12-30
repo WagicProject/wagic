@@ -3,6 +3,7 @@
 
 #include "MTGAbility.h"
 #include "CardRefs.h"
+#include "AutoMana.h"
 #include "ManaCost.h"
 #include "MTGGameZones.h"
 #include "AllAbilities.h"
@@ -7801,10 +7802,15 @@ int ActivatedAbility::isReactingToClick(MTGCardInstance * card, ManaCost * mana)
                 }
             }
         }
+        const int anyType = card->has(Constants::ANYTYPEOFMANAABILITY);
+        const bool isFromPool = !mana;
         if (!mana)
             mana = player->getManaPool();
-        if (!mana->canAfford(cost,card->has(Constants::ANYTYPEOFMANAABILITY)))
-            return 0;
+        if (!mana->canAfford(cost, anyType))
+        {
+            if (!isFromPool || !AutoMana::isEnabled(player) || AutoMana::isBusyFighting(card) || !AutoMana::canPay(player, cost, card, anyType))
+                return 0;
+        }
         if (!cost->canPayExtra())
             return 0;
         return 1;
@@ -7837,6 +7843,7 @@ int ActivatedAbility::reactToClick(MTGCardInstance * card)
                 return 0;
             }
         }
+        AutoMana::prepare(player, cost, source, source->has(Constants::ANYTYPEOFMANAABILITY));
         cost->doPayExtra(); // Bring here brefore the normal payment to solve Snow Mana payment bug.
         ManaCost * previousManaPool = NEW ManaCost(player->getManaPool()); //what the other costs took is no part of X (Hex Parasite)
         game->currentlyActing()->getManaPool()->pay(cost);
@@ -7874,6 +7881,7 @@ int ActivatedAbility::reactToTargetClick(Targetable * object)
                 return 0;
             }
         }
+        AutoMana::prepare(player, cost, source, source->has(Constants::ANYTYPEOFMANAABILITY));
         cost->doPayExtra(); // Bring here brefore the normal payment to solve Snow Mana payment bug.
         ManaCost * previousManaPool = NEW ManaCost(player->getManaPool()); //what the other costs took is no part of X (Hex Parasite)
         game->currentlyActing()->getManaPool()->pay(cost);

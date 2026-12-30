@@ -1,6 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="src\TextScroller.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Tasks.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GameStateAwards.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\ActionElement.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -20,6 +29,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\AllAbilities.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\AutoMana.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\CardDescriptor.cpp">
@@ -95,9 +107,6 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameState.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
-    <ClCompile Include="src\GameStateAwards.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\GameStateDeckViewer.cpp">
@@ -244,13 +253,10 @@
     <ClCompile Include="src\Subtypes.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="src\Tasks.cpp">
+    <ClCompile Include="src\Closest.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\TestSuiteAI.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
-    <ClCompile Include="src\TextScroller.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\ThisDescriptor.cpp">
@@ -348,6 +354,15 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\TextScroller.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Tasks.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\GameStateAwards.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\ActionElement.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -370,6 +385,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\AllAbilities.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\AutoMana.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\CardDescriptor.h">
@@ -439,9 +457,6 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameState.h">
-      <Filter>inc</Filter>
-    </ClInclude>
-    <ClInclude Include="include\GameStateAwards.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\GameStateDeckViewer.h">
@@ -570,6 +585,9 @@
     <ClInclude Include="include\Rules.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\SavedFiles.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\SimpleMenu.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -597,13 +615,7 @@
     <ClInclude Include="include\TargetsList.h">
       <Filter>inc</Filter>
     </ClInclude>
-    <ClInclude Include="include\Tasks.h">
-      <Filter>inc</Filter>
-    </ClInclude>
     <ClInclude Include="include\TestSuiteAI.h">
-      <Filter>inc</Filter>
-    </ClInclude>
-    <ClInclude Include="include\TextScroller.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\ThisDescriptor.h">

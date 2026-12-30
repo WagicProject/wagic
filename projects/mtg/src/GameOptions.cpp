@@ -40,6 +40,7 @@ const string Options::optionNames[] = {
   "KickerPay",
   "economic_difficulty",
   "transitions",
+  "disableAutoMana",
   "bgStyle",
   "interruptSeconds",
 #if defined(SDL_CONFIG)
