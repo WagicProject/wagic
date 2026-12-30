@@ -43,11 +43,15 @@ const string Options::optionNames[] = {
   "transitions",
   "skipPackOpening",
   "classicPacks",
+  "noFoilPreview",
+  "noCardGlare",
   "noFoilEffects",
   "noFoilParty",
   "noMenuSounds",
   "noDuelPointer",
   "classicLoading",
+  "singleShelf",
+  "noShelfMotion",
   "disableImpact",
   "disableAutoMana",
   "font",
@@ -90,6 +94,9 @@ const string Options::optionNames[] = {
   "prx_rnddeck",
   "aw_collector",
   "prx_commander",
+  "aw_firstwin",
+  "aw_quick",
+  "aw_allsets",
 
 };
 
@@ -445,12 +452,7 @@ int GameOptions::save()
         for (map<string, GameOption *>::iterator it = unknownMap.begin(); it != unknownMap.end(); it++)
         {
             if (it->second)
-            {
-                if (it->second->str.size())
-                    file << it->first << "=" <<  it->second->str << "\n";
-                else if (it->second->number)
-                    file << it->first << "=" <<  it->second->number << "\n";
-            }
+                it->second->write(&file, it->first); //an award writes its date: without it, it would count as never won
         }
         file.close();
     }
@@ -1204,8 +1206,13 @@ bool GameOptionAward::read(string input)
             break;
     }
 
-    if (tvals[0] >= 1900)
-        tvals[0] -= 1900;
+    //"=1", or a date that cannot be right: open, but nobody knows since when
+    if (tvals[0] < 2005 || tvals[0] >= 2036)
+    {
+        achieved = kNoDate;
+        return true;
+    }
+    tvals[0] -= 1900;
     if (tvals[1] > 0)
         tvals[1]--;
     at->tm_year = tvals[0];
@@ -1245,7 +1252,7 @@ bool GameOptionAward::write(std::ofstream * file, string name)
 }
 bool GameOptionAward::giveAward()
 {
-    if (number)
+    if (won())
         return false;
 
     achieved = time(NULL);
@@ -1266,7 +1273,7 @@ string GameOptionAward::menuStr()
 {
     if (!number)
         return _("Not unlocked.");
-    else if (achieved == 1)
+    else if (achieved == kNoDate)
         return _("Unlocked.");
 
     char buf[256];

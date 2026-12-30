@@ -377,7 +377,7 @@
     <ClCompile Include="src\GameObserver.cpp" />
     <ClCompile Include="src\GameOptions.cpp" />
     <ClCompile Include="src\GameState.cpp" />
-    <ClCompile Include="src\GameStateAwards.cpp" />
+    <ClCompile Include="src\GameStateBinders.cpp" />
     <ClCompile Include="src\GameStateDeckViewer.cpp" />
     <ClCompile Include="src\GameStateDuel.cpp" />
     <ClCompile Include="src\GameStateMenu.cpp" />
@@ -453,6 +453,8 @@
     <ClCompile Include="src\Tasks.cpp" />
     <ClCompile Include="src\Closest.cpp" />
     <ClCompile Include="src\CoverArt.cpp" />
+    <ClCompile Include="src\BinderCover.cpp" />
+    <ClCompile Include="src\Binders.cpp" />
     <ClCompile Include="src\BoosterOpening.cpp" />
     <ClCompile Include="src\CardBurn.cpp" />
     <ClCompile Include="src\DeckBoxes.cpp" />
@@ -464,6 +466,7 @@
     <ClCompile Include="src\Translate.cpp" />
     <ClCompile Include="src\TranslateKeys.cpp" />
     <ClCompile Include="src\Trash.cpp" />
+    <ClCompile Include="src\TrophyPage.cpp" />
     <ClCompile Include="src\utils.cpp" />
     <ClCompile Include="src\WCachedResource.cpp" />
     <ClCompile Include="src\WDataSrc.cpp" />
@@ -524,7 +527,7 @@
     <ClInclude Include="include\GameObserver.h" />
     <ClInclude Include="include\GameOptions.h" />
     <ClInclude Include="include\GameState.h" />
-    <ClInclude Include="include\GameStateAwards.h" />
+    <ClInclude Include="include\GameStateBinders.h" />
     <ClInclude Include="include\GameStateDeckViewer.h" />
     <ClInclude Include="include\GameStateDuel.h" />
     <ClInclude Include="include\GameStateMenu.h" />
@@ -591,6 +594,8 @@
     <ClInclude Include="include\TargetsList.h" />
     <ClInclude Include="include\Tasks.h" />
     <ClInclude Include="include\CoverArt.h" />
+    <ClInclude Include="include\BinderCover.h" />
+    <ClInclude Include="include\Binders.h" />
     <ClInclude Include="include\BoosterOpening.h" />
     <ClInclude Include="include\DeckBoxes.h" />
     <ClInclude Include="include\Personalize.h" />
@@ -601,6 +606,7 @@
     <ClInclude Include="include\Translate.h" />
     <ClInclude Include="include\TranslateKeys.h" />
     <ClInclude Include="include\Trash.h" />
+    <ClInclude Include="include\TrophyPage.h" />
     <ClInclude Include="include\utils.h" />
     <ClInclude Include="include\WCachedResource.h" />
     <ClInclude Include="include\WDataSrc.h" />

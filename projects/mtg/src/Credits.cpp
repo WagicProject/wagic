@@ -9,7 +9,23 @@
 #include "GameObserver.h"
 #include "GameStateShop.h"
 #include "AIPlayer.h"
+#include "TrophyPage.h"
+#include "ThisDescriptor.h"
 
+
+namespace
+{
+    bool isWon(int option)
+    {
+        GameOptionAward * award = dynamic_cast<GameOptionAward*> (&options[option]);
+        return award && award->won();
+    }
+
+    bool isOpen(const string& option)
+    {
+        return options[option].number != 0;
+    }
+}
 
 map <string, Unlockable *> Unlockable::unlockables;
 
@@ -30,7 +46,9 @@ string Unlockable::getValue(string k)
 bool Unlockable::isUnlocked() {
     string id = getValue("id");
     assert(id.size() > 0);
-    return (options[id].number != 0);
+    //one that was switched on by hand can still be won
+    GameOptionAward * award = dynamic_cast<GameOptionAward*> (&options[id]);
+    return award ? award->won() : options[id].number != 0;
 }
 
 bool Unlockable::tryToUnlock(GameObserver * game) {
@@ -64,6 +82,21 @@ bool Unlockable::tryToUnlock(GameObserver * game) {
 
     if (!meetConditions)
         return false;
+
+    //the restrictions of cards know nothing of "this(...)": what they do not know they take as met
+    const vector<string> parts = split(conditions, ',');
+    for (size_t i = 0; i < parts.size(); ++i)
+    {
+        const size_t start = parts[i].find("this("), end = parts[i].rfind(')');
+        if (start == string::npos || end == string::npos)
+            continue;
+        ThisDescriptorFactory factory;
+        ThisDescriptor * rule = factory.createThisDescriptor(game, parts[i].substr(start + 5, end - start - 5));
+        const bool met = rule && dummyCard && rule->match(dummyCard) > 0;
+        SAFE_DELETE(rule);
+        if (!met)
+            return false;
+    }
 
     // Unlock the award and return
     string id = getValue("id");
@@ -265,6 +298,7 @@ void Credits::compute(GameObserver* g, GameApp * _app)
         }
         // </Tasks handling>
 
+        const string trophy = giveTrophies();
         if (unlocked == -1)
         {
             DeckStats * stats = DeckStats::GetInstance();
@@ -272,7 +306,7 @@ void Credits::compute(GameObserver* g, GameApp * _app)
             unlocked = isDifficultyUnlocked(stats);
             if (unlocked)
             {
-                unlockedTextureName = "unlocked.png";
+                announce("prx_handler", "unlocked.png");
                 goa = (GameOptionAward*) &options[Options::DIFFICULTY_MODE_UNLOCKED];
                 goa->giveAward();
             }
@@ -280,11 +314,12 @@ void Credits::compute(GameObserver* g, GameApp * _app)
             {
                 for (map<string, Unlockable *>::iterator it = Unlockable::unlockables.begin(); it !=  Unlockable::unlockables.end(); ++it) {
                     Unlockable * award = it->second;
+                    const bool wasOpen = isOpen(award->getValue("id"));
                     if (award->tryToUnlock(g))
                     {
                         unlocked = 1;
-                        unlockedString = award->getValue("unlock_text");
-                        unlockedTextureName = award->getValue("unlock_img");
+                        unlockedString = wasOpen ? TrophyPage::nameOf(award->getValue("id")) : award->getValue("unlock_text");
+                        unlockedTextureName = wasOpen ? "" : award->getValue("unlock_img");
                         break;
                     }
                 }
@@ -294,19 +329,19 @@ void Credits::compute(GameObserver* g, GameApp * _app)
             {
                 if ((unlocked = isEvilTwinUnlocked()))
                 {
-                    unlockedTextureName = "eviltwin_unlocked.png";
+                    announce("prx_eviltwin", "eviltwin_unlocked.png");
                     goa = (GameOptionAward*) &options[Options::EVILTWIN_MODE_UNLOCKED];
                     goa->giveAward();
                 }
                 else if ((unlocked = isCommanderUnlocked()))
                 {
-                    unlockedTextureName = "commander_unlocked.png";
+                    announce("prx_commander", "commander_unlocked.png");
                     goa = (GameOptionAward*) &options[Options::COMMANDER_MODE_UNLOCKED];
                     goa->giveAward();
                 }
                 else if ((unlocked = isRandomDeckUnlocked()))
                 {
-                    unlockedTextureName = "randomdeck_unlocked.png";
+                    announce("prx_rnddeck", "randomdeck_unlocked.png");
                     goa = (GameOptionAward*) &options[Options::RANDOMDECK_MODE_UNLOCKED];
                     goa->giveAward();
                 }
@@ -323,6 +358,13 @@ void Credits::compute(GameObserver* g, GameApp * _app)
                     options.save();
                     unlockedTextureName = "ai_unlocked.png";
                 }
+            }
+
+            if (!unlocked && trophy.size())
+            {
+                unlocked = 1;
+                unlockedTextureName = "";
+                unlockedString = trophy;
             }
 
             if (unlocked && options[Options::SFXVOLUME].number > 0)
@@ -429,6 +471,7 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
 
         // </Tasks handling>
 
+        const string trophy = giveTrophies();
         if (unlocked == -1)
         {
             DeckStats * stats = DeckStats::GetInstance();
@@ -436,7 +479,7 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
             unlocked = isDifficultyUnlocked(stats);
             if (unlocked)
             {
-                unlockedTextureName = "unlocked.png";
+                announce("prx_handler", "unlocked.png");
                 goa = (GameOptionAward*) &options[Options::DIFFICULTY_MODE_UNLOCKED];
                 goa->giveAward();
             }
@@ -444,11 +487,12 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
             {
                 for (map<string, Unlockable *>::iterator it = Unlockable::unlockables.begin(); it !=  Unlockable::unlockables.end(); ++it) {
                     Unlockable * award = it->second;
+                    const bool wasOpen = isOpen(award->getValue("id"));
                     if (award->tryToUnlock(g))
                     {
                         unlocked = 1;
-                        unlockedString = award->getValue("unlock_text");
-                        unlockedTextureName = award->getValue("unlock_img");
+                        unlockedString = wasOpen ? TrophyPage::nameOf(award->getValue("id")) : award->getValue("unlock_text");
+                        unlockedTextureName = wasOpen ? "" : award->getValue("unlock_img");
                         break;
                     }
                 }
@@ -478,6 +522,13 @@ void Credits::computeTournament(GameObserver* g, GameApp * _app,bool tournament,
                     options.save();
                     unlockedTextureName = "ai_unlocked.png";
                 }
+            }
+
+            if (!unlocked && trophy.size())
+            {
+                unlocked = 1;
+                unlockedTextureName = "";
+                unlockedString = trophy;
             }
 
             if (unlocked && options[Options::SFXVOLUME].number > 0)
@@ -692,7 +743,7 @@ void Credits::Render()
 
 int Credits::isDifficultyUnlocked(DeckStats * stats)
 {
-    if (options[Options::DIFFICULTY_MODE_UNLOCKED].number)
+    if (isWon(Options::DIFFICULTY_MODE_UNLOCKED))
         return 0;
     int nbAIDecks = AIPlayer::getTotalAIDecks();
 
@@ -711,9 +762,29 @@ int Credits::isDifficultyUnlocked(DeckStats * stats)
     return 0;
 }
 
+//Before the award is given: what was open already is only a trophy now
+void Credits::announce(const string& option, const string& picture)
+{
+    const bool wasOpen = isOpen(option);
+    unlockedTextureName = wasOpen ? "" : picture;
+    unlockedString = wasOpen ? TrophyPage::nameOf(option) : "";
+}
+
+//The trophies that open nothing. Returns the name of the greatest one won now
+string Credits::giveTrophies()
+{
+    string name;
+    const int turnsOfOne = 5;
+    if (((GameOptionAward&) options[Options::AWARD_FIRSTWIN]).giveAward())
+        name = TrophyPage::nameOf("aw_firstwin");
+    if (!mMatch && !mTournament && observer->turn <= 2 * turnsOfOne && ((GameOptionAward&) options[Options::AWARD_QUICK]).giveAward())
+        name = TrophyPage::nameOf("aw_quick");
+    return name;
+}
+
 int Credits::isEvilTwinUnlocked()
 {
-    if (options[Options::EVILTWIN_MODE_UNLOCKED].number)
+    if (isWon(Options::EVILTWIN_MODE_UNLOCKED))
         return 0;
     if (p1->game->inPlay->nb_cards && (p1->game->inPlay->nb_cards == p2->game->inPlay->nb_cards))
         return 1;
@@ -722,7 +793,7 @@ int Credits::isEvilTwinUnlocked()
 
 int Credits::isCommanderUnlocked()
 {
-    if (options[Options::COMMANDER_MODE_UNLOCKED].number)
+    if (isWon(Options::COMMANDER_MODE_UNLOCKED))
         return 0;
     if (p1->life >= 40 && p2->game->graveyard->nb_cards && (p1->game->graveyard->nb_cards < p2->game->graveyard->nb_cards))
         return 1;
@@ -733,7 +804,7 @@ int Credits::isRandomDeckUnlocked()
 {
     if (0 == options[Options::DIFFICULTY].number)
         return 0;
-    if (options[Options::RANDOMDECK_MODE_UNLOCKED].number)
+    if (isWon(Options::RANDOMDECK_MODE_UNLOCKED))
         return 0;
     if (p1->life >= 20)
         return 1;

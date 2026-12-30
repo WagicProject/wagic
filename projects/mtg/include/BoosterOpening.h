@@ -1,6 +1,7 @@
 #ifndef _BOOSTER_OPENING_H_
 #define _BOOSTER_OPENING_H_
 
+#include <map>
 #include <string>
 #include <vector>
 #include <JGE.h>
@@ -28,8 +29,9 @@ public:
         bool isNew; //the player didn't have this card before
 
         bool foil;
+        bool toBinder; //its pocket in the binder of its set was empty
 
-        Pull(MTGCard * card, bool isNew) : card(card), isNew(isNew), foil(false) {}
+        Pull(MTGCard * card, bool isNew) : card(card), isNew(isNew), foil(false), toBinder(false) {}
     };
 
     BoosterOpening(const std::string& packName, const std::vector<Pull>& pulls);
@@ -37,6 +39,8 @@ public:
     /* key: the button that was just pressed, if any. held: whether the action button is being held down. */
     void Update(float dt, JButton key, bool held);
     void Render();
+    /// The binder of a set of this pack, as it was before the pack: cards the player has, cards in all
+    void addBinder(int setId, int have, int total);
     bool isFinished() const { return mStage == DONE; }
     /// A color of the rainbow, "at" goes round from 0 to 1
     static PIXEL_TYPE rainbow(float at, float alpha);
@@ -52,7 +56,16 @@ private:
         PIXEL_TYPE color;
     };
 
+    struct BinderView
+    {
+        int have, total;
+        std::string sheet, name;
+        int dye[3], ink[3], symbol;
+    };
+    std::map<int, BinderView> mBinders;
     std::vector<float> mLeft; //when each card that was turned over left the middle, on mClock
+    int mPageShown;
+    bool mFilled; //a set was completed: celebrated once
 
     std::string mPackName;
     std::string mPicture; //file name, empty if there is no picture to show
@@ -126,6 +139,9 @@ private:
     void renderPile(size_t first, float x, float y, float height, float spread);
     void renderBack(float x, float y, float height, float turn, float squeeze);
     float flown(size_t i) const; //0: just left the middle, 1: arrived
+    float binderOpen() const;
+    void renderBinder();
+    void renderFlights();
     void renderKept();
     void leaveMiddle(size_t i);
     void renderCurrentCard();

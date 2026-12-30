@@ -4,10 +4,12 @@
  */
 
 #include "PrecompiledHeader.h"
+#include "MenuSound.h"
 
 #include <math.h>
 
 #include "GameStateMenu.h"
+#include "GameStateBinders.h"
 #include "DeckManager.h"
 #include "MenuItem.h"
 #include "GameApp.h"
@@ -656,6 +658,17 @@ void GameStateMenu::Update(float dt)
             if (!scrollerSet)
                 fillScroller();
             ensureMGuiController();
+            //Start: leaving the game (which was one of the five big entries)
+            if (MENU_STATE_MINOR_NONE == (currentState & MENU_STATE_MINOR) && !subMenuController && mEngine->GetButtonClick(JGE_BTN_MENU))
+            {
+                mEngine->ResetInput();
+                MenuSound::play(MenuSound::CHOOSE);
+                subMenuController = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), MENU_FIRST_DUEL_SUBMENU, this, Fonts::MENU_FONT, 150, 60);
+                subMenuController->Add(MENUITEM_EXIT, _("Exit the game").c_str());
+                subMenuController->Add(SUBMENUITEM_CANCEL, _("Cancel").c_str());
+                currentState = MENU_STATE_MAJOR_SUBMENU | MENU_STATE_MINOR_NONE;
+                break;
+            }
             readAhead();
             if (mGuiController)
                 mGuiController->Update(dt);
@@ -979,10 +992,15 @@ void GameStateMenu::ButtonPressed(int controllerId, int controlId)
         case MENUITEM_DECKEDITOR:
         case MENUITEM_SHOP:
         case MENUITEM_OPTIONS:
-        case MENUITEM_TROPHIES:
-            mParent->DoTransition(TRANSITION_FADE,  ModRulesMenuItem::getMatchingGameState(controlId));
+        case MENUITEM_COLLECTION: //what the player owns and has earned: the binders, the sets and the trophies
+            mParent->DoTransition(TRANSITION_FADE, ModRulesMenuItem::getMatchingGameState(controlId));
             break;
 
+        case MENUITEM_TROPHIES: //only in the menus of other mods
+        case MENUITEM_BINDERS:
+            GameStateBinders::openOn(controlId == MENUITEM_BINDERS ? GameStateBinders::TAB_BINDERS : GameStateBinders::TAB_TROPHIES);
+            mParent->DoTransition(TRANSITION_FADE, GAME_STATE_BINDERS);
+            break;
         case MENUITEM_EXIT:
             mEngine->End();
             break;
