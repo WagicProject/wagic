@@ -2,6 +2,7 @@
 #define _GAME_STATE_FRIEND_H_
 
 #include <JGE.h>
+#include "Tip.h"
 #include "GameState.h"
 #include "FriendLink.h"
 
@@ -25,6 +26,7 @@ public:
     virtual void Render();
 
 private:
+    Tip mTip; //the first time a new player is here
     enum { NB_GREETINGS = 4, NB_LINES = 5 };
     struct Line
     {

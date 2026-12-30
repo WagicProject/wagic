@@ -1,0 +1,15 @@
+#NAME:Bright Banner
+#DESC:Many small creatures that stand together. Knights and archers fight, griffins fly over the enemy, and Pacifism stops the biggest one.
+Plains (7ED) *24
+Eager Cadet (7ED) *4
+Knight Errant (7ED) *4
+Longbow Archer (7ED) *4
+Skyshroud Falcon (7ED) *4
+Venerable Monk (7ED) *4
+Razorfoot Griffin (7ED) *3
+Samite Healer (7ED) *2
+Staunch Defenders (7ED) *2
+Cloudchaser Eagle (7ED) *2
+Pacifism (7ED) *4
+Holy Strength (7ED) *2
+Serra Angel (7ED) *1

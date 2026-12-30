@@ -2,6 +2,8 @@
 #include "TranslateKeys.h"
 
 #include "StoryFlow.h"
+#include "Lesson.h"
+#include "Coach.h"
 #include "MTGDefinitions.h"
 #include "WResourceManager.h"
 #include "AIPlayer.h"
@@ -337,6 +339,10 @@ void StoryDuel::init()
 
     rules->gamemode = GAME_TYPE_STORY;
     game->startGame(GAME_TYPE_STORY, rules);
+    lesson = Lesson::create(lessonId, game, again);
+    game->lesson = lesson;
+    if (lessonId == "duel")
+        game->coach = Coach::create(game, true);
 }
 
 StoryDuel::StoryDuel(TiXmlElement* root, StoryFlow * mParent) :
@@ -344,6 +350,8 @@ StoryDuel::StoryDuel(TiXmlElement* root, StoryFlow * mParent) :
 {
     game = NULL;
     rules = NULL;
+    lesson = NULL;
+    again = false;
     pageId = safeAttribute(root, "id");
     for (TiXmlNode* node = root->FirstChild(); node; node = node->NextSibling())
     {
@@ -358,6 +366,10 @@ StoryDuel::StoryDuel(TiXmlElement* root, StoryFlow * mParent) :
             else if (element->ValueStr() == "onlose")
             {
                 onLose = textC;
+            }
+            else if (element->ValueStr() == "lesson")
+            {
+                lessonId = textC;
             }
             else if (element->ValueStr() == "bg")
             {
@@ -375,6 +387,7 @@ StoryDuel::StoryDuel(TiXmlElement* root, StoryFlow * mParent) :
 
 StoryDuel::~StoryDuel()
 {
+    SAFE_DELETE(lesson);
     SAFE_DELETE(rules);
     SAFE_DELETE(game);
 }
@@ -383,13 +396,19 @@ void StoryDuel::Update(float dt)
 {
     if (!game) init();
     game->Update(dt);
-    if (game->didWin())
+    if (lesson)
+        lesson->update(dt);
+    if (game->coach)
+        game->coach->update(dt);
+    if (game->didWin() && (!lesson || lesson->isOver() || !game->didWin(game->players[0])))
     {
-        if (game->didWin(game->players[0]))
+        again = !game->didWin(game->players[0]);
+        if (!again)
             mParent->gotoPage(onWin);
         else
             mParent->gotoPage(onLose);
         mParent->saveProgress();
+        SAFE_DELETE(lesson);
         SAFE_DELETE(game);
     }
 }
@@ -398,6 +417,10 @@ void StoryDuel::Render()
 {
     if (!game) return;
     game->Render();
+    if (game->coach && !game->didWin())
+        game->coach->render();
+    if (lesson)
+        lesson->render();
 }
 
 string StoryPage::safeAttribute(TiXmlElement* element, string attribute)

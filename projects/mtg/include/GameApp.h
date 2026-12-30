@@ -49,10 +49,12 @@ public:
 
     GameType gameType;
     string story; //the campaign to play, by the name of its folder (Play > Story)
+    string storyPage; //where it begins; empty: where it was left, or at its first page
+    bool storyAlone; //only this one page, and then it is over
     DuelSetup duelSetup;
     string draftSet; //a draft to begin with this set (Play > Draft); empty: the one that was saved goes on
     //Which menu opens when the main menu comes back: the one the player left, one step back from where they were
-    enum MenuPlace { MENU_PLACE_MAIN, MENU_PLACE_PLAY };
+    enum MenuPlace { MENU_PLACE_MAIN, MENU_PLACE_PLAY, MENU_PLACE_FIRST_DECK };
     MenuPlace menuPlace;
     Rules * rules;
 #ifdef NETWORK_SUPPORT

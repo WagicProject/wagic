@@ -1,0 +1,14 @@
+include mtg.txt
+[INIT]
+mode=mtg
+firstmain
+[PLAYERS]
+auto=shuffle
+[PLAYER1]
+life:10
+hand:forest,forest,mountain,grizzly bears,trained armodon,hill giant,shock
+library:forest,forest,forest,forest,forest,forest,forest,forest,mountain,mountain,mountain,mountain,mountain,grizzly bears,grizzly bears,grizzly bears,llanowar elves,llanowar elves,trained armodon,trained armodon,trained armodon,giant spider,giant spider,hill giant,hill giant,shock,shock,shock,volcanic hammer,volcanic hammer,giant growth,giant growth
+[PLAYER2]
+life:10
+hand:swamp,swamp,swamp,plague beetle,scathe zombies,razortooth rats,swamp
+library:swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,swamp,scathe zombies,scathe zombies,scathe zombies,bog imp,bog imp,gravedigger,razortooth rats,razortooth rats,razortooth rats,foul imp,foul imp,plague beetle,plague beetle,plague beetle,plague beetle

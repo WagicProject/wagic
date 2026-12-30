@@ -452,6 +452,11 @@
     <ClCompile Include="src\SimpleMenuItem.cpp" />
     <ClCompile Include="src\SimplePad.cpp" />
     <ClCompile Include="src\SimplePopup.cpp" />
+    <ClCompile Include="src\Lesson.cpp" />
+    <ClCompile Include="src\WelcomeScreen.cpp" />
+    <ClCompile Include="src\Speech.cpp" />
+    <ClCompile Include="src\Tip.cpp" />
+    <ClCompile Include="src\Coach.cpp" />
     <ClCompile Include="src\StoryFlow.cpp" />
     <ClCompile Include="src\StyleManager.cpp" />
     <ClCompile Include="src\Subtypes.cpp" />
@@ -604,6 +609,11 @@
     <ClInclude Include="include\SimpleMenuItem.h" />
     <ClInclude Include="include\SimplePad.h" />
     <ClInclude Include="include\SimplePopup.h" />
+    <ClInclude Include="include\Lesson.h" />
+    <ClInclude Include="include\WelcomeScreen.h" />
+    <ClInclude Include="include\Speech.h" />
+    <ClInclude Include="include\Tip.h" />
+    <ClInclude Include="include\Coach.h" />
     <ClInclude Include="include\StoryFlow.h" />
     <ClInclude Include="include\StyleManager.h" />
     <ClInclude Include="include\Subtypes.h" />

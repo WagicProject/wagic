@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 #include "MenuSound.h"
 #include "TranslateKeys.h"
+#include "Learning.h"
 
 #include "GameStateBinders.h"
 #include "FoilFinish.h"
@@ -306,6 +307,9 @@ void GameStateBinders::Start()
     mOpen = false;
     mPickFor = -1;
     mCloser = false;
+#ifdef PSP
+    mFlyingTip = false;
+#endif
     mBannerTime = 0;
     mCoverArt.wait(0.3f); //the shelf comes first, the art of the covers a moment later
     mRowsPerCase = options[Options::SINGLESHELF].number ? 1 : 2;
@@ -1358,6 +1362,9 @@ void GameStateBinders::turnPage(int direction)
 {
     if (mPage + direction < 0 || mPage + direction >= pageCount()) return;
     leavePage();
+#ifdef PSP
+    mFlyingTip = false;
+#endif
     mPage += direction;
     mTurn = 0;
     mTurnDirection = direction;
@@ -1494,8 +1501,16 @@ void GameStateBinders::updatePages(float dt)
             if (mPage == page) //the page that turns has its own sound
                 MenuSound::play(MenuSound::MOVE);
             mRest = 0;
+#ifdef PSP
+            mFlyingTip = false;
+#endif
         }
     }
+#ifdef PSP
+    if (!mCloser) mFlyingTip = false;
+    else if (!mFlyingTip && chosenCard() && chosenCard()->data->basicAbilities[Constants::FLYING])
+        mFlyingTip = Learning::first(Learning::FLYING);
+#endif
 }
 
 // Preload the same edition that the pocket and selected-card views use.
@@ -1767,6 +1782,9 @@ void GameStateBinders::renderPages()
     {
         r->FillRect(0, 0, SCREEN_WIDTH_F, SCREEN_HEIGHT_F, SCREEN_COLOR(215, 6, 5, 8));
         renderBigCard(card, true);
+#ifdef PSP
+        if (mFlyingTip) Learning::flying(341,94,134);
+#endif
     }
 }
 
@@ -2034,6 +2052,15 @@ void GameStateBinders::Update(float dt)
         if (mPersonalize->isClosed()) closePersonalize();
         return;
     }
+    mTip.say(Learning::leads() && !Learning::has(Learning::SAW_COLLECTION) && !mOpen && !mMenu && gTab != TAB_TROPHIES ? "All your cards live here. Each binder holds one set, and shows which cards you still miss." : NULL, true);
+    mTip.update(dt);
+    if (mTip.waits())
+    {
+        while (const JButton key = mEngine->ReadButton())
+            if (mTip.reads(key))
+                Learning::done(Learning::SAW_COLLECTION);
+        return;
+    }
 
     if (options.keypadActive())
     {
@@ -2097,6 +2124,7 @@ void GameStateBinders::Render()
     if (mProgress && !mOpen)
         renderSetProgress();
     renderBanner();
+    mTip.render(120, 100, 240);
     if (mMenu) mMenu->Render();
     if (options.keypadActive()) options.keypadRender();
     mUi = NULL;

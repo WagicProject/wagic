@@ -85,6 +85,11 @@ protected:
     float mOver; //how long the pointer has been on the same card
     float shownX, shownY; //where the pointer is drawn: it eases towards the chosen card
     void easePointer(float dt);
+#ifdef PSP
+    PlayGuiObject * mReading;
+    float mReadTime;
+    bool mFlyingTip;
+#endif
     bool pointing, overTarget;
     void renderPointer();
     void changeFocus(PlayGuiObject * previous);

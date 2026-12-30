@@ -7,6 +7,7 @@
 #include "TranslateKeys.h"
 #include "MenuSound.h"
 #include "PanelLook.h"
+#include "Learning.h"
 
 #include <math.h>
 #include <iomanip>
@@ -239,8 +240,39 @@ void GameStateDeckViewer::buildEditorMenu()
     deckMenu->Add(MENU_ITEM_EDITOR_CANCEL, _("Cancel"), _("Close menu."));
 }
 
+int GameStateDeckViewer::deckSize() const
+{
+    return myDeck->getCount(WSrcDeck::UNFILTERED_COPIES);
+}
+
+//What a new player hears here, once: one card goes in, another one out
+void GameStateDeckViewer::teach()
+{
+    enum { WHY, SWAP, THANKS };
+    const bool changed = Learning::has(Learning::DECK_CHANGED);
+    if (!Learning::leads() || subMenu || sbMenu || (changed && mTaught != THANKS))
+        mTip.say(NULL);
+    else if (mTaught == THANKS)
+        mTip.say("Well done! In your next duel, your new card is in your first hand.", true);
+    else if (mStage == STAGE_WELCOME)
+        mTip.say("Choose your deck with {ok}.");
+    else if (mStage != STAGE_WAITING || (mView->deck() != myDeck && mView->deck() != myCollection))
+        mTip.say(NULL);
+    else if (mTaught == WHY)
+        mTip.say("A good deck has 60 cards, and about 24 of them are lands. Yours has that.", true);
+    else if (!mPutIn)
+        mTip.say(mView->deck() == myDeck ? "This is your deck. {pri} shows the cards you can put in."
+            : options.newCard && mView->getActiveCard() && mView->getActiveCard()->getMTGId() == options.newCard ? "This is your new card. Add it to your deck with {ok}."
+            : "Choose a card in the colour of your deck, and add it with {ok}.");
+    else if (deckSize() > mDeckSize)
+        mTip.say(mView->deck() == myDeck ? "Now remove one card with {ok}, but not a land." : "One card too many now. {pri} shows your deck.");
+    else
+        mTip.say("60 cards again! {back} leaves the deck: save your changes.");
+}
+
 void GameStateDeckViewer::Start()
 {
+    mTaught = mPutIn = mDeckSize = 0;
     hudAlpha = 0;
 #ifdef PSP
     mCardChanges.clear();
@@ -371,8 +403,18 @@ void GameStateDeckViewer::addRemove(MTGCard * card)
     if ((card->getRarity() == Constants::RARITY_T) || (card->getId() < 1)) return;
     if (mView->deck()->Remove(card, 1, (mView->deck() == myDeck)))
     {
+        if (mView->deck() == myCollection)
+        {
+            if (!mPutIn)
+                mDeckSize = deckSize();
+            mPutIn = card->getMTGId();
+        }
+        else if (mPutIn == card->getMTGId())
+            mPutIn = 0;
 #ifdef PSP
         recordChange(SBMENU_ADD_NORMAL, card);
+        if (mView->deck() == myCollection)
+            mManaTip = !mTip.isShown() && Learning::first(Learning::MANA);
 #endif
         if (mView->deck() == myCollection)
         {
@@ -593,6 +635,11 @@ void GameStateDeckViewer::saveDeck()
     insertDungeonZone();
     //save deck
     myDeck->save();
+    if (Learning::leads() && mPutIn && !Learning::has(Learning::DECK_CHANGED))
+    {
+        Learning::remember(options.seenTips | (1 << Learning::DECK_CHANGED), mPutIn);
+        mTaught = 2;
+    }
     playerdata->save();
     pricelist->save();
 #ifdef PSP
@@ -990,6 +1037,23 @@ void GameStateDeckViewer::closePersonalize()
 void GameStateDeckViewer::Update(float dt)
 {   
     mBurn.Update(dt);
+    teach();
+    mTip.update(dt);
+    if (mTip.waits() && !mPersonalize && !options.keypadActive())
+    {
+        while (const JButton key = mEngine->ReadButton())
+            if (mTip.reads(key))
+            {
+                if (++mTaught > 2)
+                    mTaught = 0;
+                else if (options.newCard && mView->deck() == myCollection) //to the card they just bought
+                    for (int i = myCollection->getCount(); i > 0 && mView->getActiveCard() && mView->getActiveCard()->getMTGId() != options.newCard; --i)
+                        mView->changePosition(1);
+                break;
+            }
+        if (mTip.waits())
+            return;
+    }
     if (mPersonalize)
     {
         mPersonalize->update(dt);
@@ -1062,6 +1126,7 @@ void GameStateDeckViewer::Update(float dt)
     {
         JButton button = mEngine->ReadButton();
 #ifdef PSP
+        if (button != JGE_BTN_NONE) mManaTip = mFlyingTip = false;
         // Consume Back here so closing stats keeps the current card in view.
         if (mStage == STAGE_ONSCREEN_MENU || button == JGE_BTN_NEXT || button == JGE_BTN_PREV)
         {
@@ -1118,6 +1183,11 @@ void GameStateDeckViewer::Update(float dt)
         case JGE_BTN_CANCEL:
             MenuSound::play(MenuSound::CARD);
             options[Options::DISABLECARDS].number = !options[Options::DISABLECARDS].number;
+#ifdef PSP
+            if (options[Options::DISABLECARDS].number && mView->getActiveCard() &&
+                mView->getActiveCard()->data->basicAbilities[Constants::FLYING])
+                mFlyingTip = Learning::first(Learning::FLYING);
+#endif
             break;
         case JGE_BTN_CTRL:
 #ifdef PSP
@@ -2078,6 +2148,10 @@ void GameStateDeckViewer::Render()
         const char * nextZone = collection ? "Sideboard" : active == mySideboard ? "Commanders" :
                                 active == myCommandZone ? "Dungeons" : "Collection";
         DeckEditorGuide::controls(*mView, *myDeck, mCurrentView == GRID_VIEW, place, nextZone, deck, collection, mGuideOpen);
+        if (mManaTip)
+            Learning::note(276,157,194,"Mana balance","Try 24 lands in 60 cards.","Match your spell colours.","Press {next} to check your mix.");
+        else if (mFlyingTip)
+            Learning::flying(276,157,194);
     }
     if (mStage == STAGE_WELCOME) welcome_menu->Render();
 #else
@@ -2122,6 +2196,12 @@ void GameStateDeckViewer::Render()
         filterMenu->Render();
     }
     
+    if (mStage == STAGE_WELCOME) //below the decks
+        mTip.render(18, 150, 186);
+    else if (mTip.waits())
+        mTip.render(130, 24, 220);
+    else //beside the card
+        mTip.render(2, 170, 94);
     if (options.keypadActive()) options.keypadRender();
 
 #ifndef PSP
@@ -2164,6 +2244,7 @@ int GameStateDeckViewer::loadDeck(int deckid)
 
 #ifdef PSP
     mOriginalName = myDeck->parent->meta_name;
+    mManaTip = mFlyingTip = false;
 #endif
     // Check whether the cards in the deck are actually available in the player's collection:
     int cheatmode = options[Options::CHEATMODE].number;

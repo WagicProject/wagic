@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "Learning.h"
 
 #include "PlayGuiObject.h"
 #include "CardGui.h"
@@ -77,6 +78,11 @@ CardSelector::CardSelector(GameObserver *observer, DuelLayers* duel) :
     CardSelectorBase(observer), active(NULL), duel(duel), limitor(NULL), bigpos(300, 145, 1.0, 0.0, 220), timer(0.0f),
     pointerX(0), pointerY(0), pointerRest(0), mOver(0), shownX(0), shownY(0), pointing(false), overTarget(false)
 {
+#ifdef PSP
+    mReading = NULL;
+    mReadTime = 0;
+    mFlyingTip = false;
+#endif
 }
 
 void CardSelector::Add(CardSelector::Target* target)
@@ -223,6 +229,9 @@ bool CardSelector::CheckUserInput(JButton key)
         active = closest<CardSelectorDown> (cards, limitor, active);
         break;
     case JGE_BTN_CANCEL:
+#ifdef PSP
+        if (!options[Options::NOREMINDERS].number) mFlyingTip = false;
+#endif
         mDrawMode = mDrawMode == DrawMode::kText ? DrawMode::kNormal : DrawMode::kText; //never without any large card: nothing said how to get it back
         if (mDrawMode == DrawMode::kText)
             options[Options::DISABLECARDS].number = 1;
@@ -543,6 +552,29 @@ void CardSelector::Update(float dt)
         position = CardGui::BigWidth / 2;
     bigpos.x = position;
     bigpos.Update(dt);
+#ifdef PSP
+    // Wait for the enlarged preview to settle. Never identify a hidden card.
+    if (mReading != active || !hasFocus || mDrawMode == DrawMode::kHidden ||
+        (pointing && !overTarget) || (timer <= 0 && options[Options::PREVIEW_SECONDS].number > 0))
+    {
+        mReading = active;
+        mReadTime = 0;
+        mFlyingTip = false;
+    }
+    else if (active && mReadTime < .45f && !(options.seenTips & (1 << Learning::FLYING)))
+    {
+        mReadTime += std::min(dt, .1f);
+        if (mReadTime >= .45f)
+        {
+            CardView * view = dynamic_cast<CardView *>(active);
+            MTGCardInstance * card = view ? view->getCard() : NULL;
+            if (card && !card->isFacedown && !card->isMorphed &&
+                (card->currentZone == observer->localPlayer()->game->hand || card->isInPlay(observer)) &&
+                card->has(Constants::FLYING))
+                mFlyingTip = Learning::first(Learning::FLYING);
+        }
+    }
+#endif
     //what i really wanted for this was when you remove your finger from the screen or the pointer of your mouse from the screen area
     //i wanted it to reduce the show timer to 0, which keeps the big image from displaying. 
     //couldn't find a method to check if the finger was still touching the screen that wouldn't break mouse support.
@@ -578,6 +610,18 @@ void CardSelector::Render()
                  float modx = 0.f;
                  Pos npos = Pos(bigpos.x+modx,bigpos.y-4.f,bigpos.zoom-(bigpos.zoom/5),bigpos.t,bigpos.alpha);
                  card->DrawCard(npos, mDrawMode);
+#ifdef PSP
+                 if (mFlyingTip && active == mReading && hasFocus && mDrawMode != DrawMode::kHidden)
+                 {
+                     const float x = npos.x > 240 ? 45 : 250;
+                     Learning::flying(x,85,168);
+                     if (mDrawMode == DrawMode::kNormal)
+                     {
+                         JRenderer::GetInstance()->FillRect(x,164,168,25,SCREEN_COLOR(255,15,13,16));
+                         SimpleMenu::RenderButtonHint(JGE_BTN_CANCEL,_("Read card"),x+10,168);
+                     }
+                 }
+#endif
              }
         }
     }

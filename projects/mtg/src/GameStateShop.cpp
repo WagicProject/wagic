@@ -4,6 +4,7 @@
 #include "PrecompiledHeader.h"
 #include "MenuSound.h"
 #include "TranslateKeys.h"
+#include "Learning.h"
 
 #include <JRenderer.h>
 #include "GameStateShop.h"
@@ -123,6 +124,7 @@ void GameStateShop::Start()
     WResourceManager::Instance()->PlaySample("shop_bell.wav"); //the bell over the door
     menu = NULL;
     mTouched = false;
+    mJustBought = false;
     mGrumble.reset();
     mStage = STAGE_FADE_IN;
     needLoad = true;
@@ -318,7 +320,39 @@ void GameStateShop::purchaseCard(int controlId)
     mInventory[controlId]--;
     updateCounts();
     mTouched = true;
+    if (Learning::leads() && !Learning::has(Learning::CARD_BOUGHT))
+    {
+        Learning::remember(options.seenTips | (1 << Learning::CARD_BOUGHT), c->getMTGId());
+        mJustBought = true;
+    }
     menu->Close();
+}
+//What a new player hears here, once: a pack as a gift, what is in it, and how to buy a single card
+void GameStateShop::teach()
+{
+    if (!Learning::leads() || mStage != STAGE_SHOP_SHOP || menu || boosterOpening)
+        mTip.say(NULL);
+    else if (!Learning::has(Learning::PACK_OPENED))
+        mTip.say("Here you spend the money you win. Your first pack is a gift: open it with {ok}!");
+    else if (boosterDisplay)
+        mTip.say(
+#ifdef PSP
+            mRarityTip || mFoilTip ? NULL :
+#endif
+            Learning::has(Learning::CARD_BOUGHT) ? NULL : "These cards are yours now. {back} puts them away.");
+    else if (!Learning::has(Learning::CARD_BOUGHT))
+        mTip.say("You can buy a single card, too. Choose one in the colour of your deck, and press {ok}.");
+    else
+        mTip.say(mJustBought ? "It is yours! Next, put it into your deck. {back} leaves the shop." : NULL);
+}
+
+void GameStateShop::openGift()
+{
+    const int price = mPrices[0];
+    mPrices[0] = 0;
+    purchaseBooster(0);
+    mPrices[0] = price;
+    Learning::done(Learning::PACK_OPENED);
 }
 
 void GameStateShop::purchaseBooster(int controlId)
@@ -374,6 +408,8 @@ void GameStateShop::purchaseBooster(int controlId)
     myCollection->loadMatches(booster);
     mTouched = true;
     save(true);
+    if (Learning::has(Learning::PACK_OPENED)) //a second pack, with their own money: they know how to buy
+        Learning::done(Learning::CARD_BOUGHT);
     if (menu)
         menu->Close();
 }
@@ -647,6 +683,8 @@ void GameStateShop::Update(float dt)
         SAFE_DELETE(menu);
     srcCards->Update(dt);
     mGrumble.update(dt);
+    teach();
+    mTip.update(dt);
     if (!options[Options::CLASSICPACKS].number && !menu && !boosterOpening)
         mPackTilt.update(dt, mEngine->GetAnalogX(), mEngine->GetAnalogY());
     alphaChange = 25 - static_cast<int>((float) (rand() - 1) / (RAND_MAX) * 50.0f);
@@ -736,6 +774,26 @@ void GameStateShop::Update(float dt)
             boosterOpening->Update(dt, btn, mEngine->GetButtonState(JGE_BTN_OK));
             if (boosterOpening->isFinished())
                 SAFE_DELETE(boosterOpening);
+            return;
+        }
+#ifdef PSP
+        // The summary is reached whether the pack was opened, skipped or fast-forwarded.
+        if (boosterDisplay && !mPackChecked)
+        {
+            mPackChecked = true;
+            mRarityTip = Learning::first(Learning::RARITY);
+            mFoilTip = mFoilReward && Learning::first(Learning::FOIL);
+        }
+        else if (boosterDisplay && btn != JGE_BTN_NONE && (mRarityTip || mFoilTip))
+        {
+            mRarityTip = mFoilTip = false;
+            if (btn == JGE_BTN_OK) return;
+        }
+#endif
+        if (Learning::leads() && !Learning::has(Learning::PACK_OPENED) && btn != JGE_BTN_NONE && btn != JGE_BTN_SEC)
+        {
+            if (btn == JGE_BTN_OK)
+                openGift();
             return;
         }
         if (btn == JGE_BTN_MENU)
@@ -844,6 +902,9 @@ void GameStateShop::deleteDisplay()
     subBooster.clear();
     mFoilReward = NULL;
     mDreamFoils = 0;
+#ifdef PSP
+    mPackChecked = mRarityTip = mFoilTip = false;
+#endif
     SAFE_DELETE(boosterDisplay);
     SAFE_DELETE(boosterOpening);
 }
@@ -964,6 +1025,18 @@ void GameStateShop::Render()
         if (boosterDisplay)
         {
             boosterDisplay->Render(true);
+#ifdef PSP
+            if (mRarityTip || mFoilTip)
+            {
+                // Use the rules panel, leaving the card, the pack and its controls visible.
+                r->FillRect(226,11,229,171,SCREEN_COLOR(255,15,13,16));
+                if (mRarityTip)
+                    Learning::note(228,mFoilTip ? 14 : 44,225,"Rarity","Most cards are common.","Uncommons, rares and mythics","appear less often in packs.");
+                if (mFoilTip) Learning::foil(228,mRarityTip ? 98 : 44,225);
+                if (!(mRarityTip && mFoilTip))
+                    SimpleMenu::RenderButtonHint(JGE_BTN_OK,_("Card details"),273,143);
+            }
+#endif
             if (mFoilReward || mDreamFoils)
             {
                 mFont->SetColor(ARGB(255, 242, 208, 122));
@@ -1016,6 +1089,10 @@ void GameStateShop::Render()
 
     if (menu)
         menu->Render();
+    if (boosterDisplay) //below the name and the cost of the card
+        mTip.render(240, 130, 200);
+    else
+        mTip.render(24, 14, 200);
     
     if ((!filterMenu || (filterMenu && filterMenu->isFinished()))&&!boosterDisplay)
         renderButtons();

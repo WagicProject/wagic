@@ -1,0 +1,14 @@
+include mtg.txt
+[INIT]
+mode=mtg
+firstmain
+[PLAYER1]
+life:20
+hand:volcanic hammer
+inplay:grizzly bears,mountain,forest
+auto=lord(creature|mybattlefield) haste
+library:forest,forest,forest,forest,forest
+[PLAYER2]
+life:2
+inplay:hill giant,mountain,mountain,mountain
+library:mountain,mountain,mountain,mountain,mountain

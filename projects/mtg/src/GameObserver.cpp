@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "Coach.h"
 #include "TranslateKeys.h"
 
 #include "GameObserver.h"
@@ -70,6 +71,7 @@ int GameObserver::sAlive = 0;
 
 GameObserver::~GameObserver()
 {
+    SAFE_DELETE(coach);
     --sAlive;
     LOG("==Destroying GameObserver==");
 
@@ -131,6 +133,8 @@ GameObserver::GameObserver(WResourceManager *output, JGE* input)
     mLoading = false;
     mOnlineSide = -1;
     mOnlineFirst = 0;
+    lesson = NULL;
+    coach = NULL;
     mApplyingRemote = false;
     memset(mOnlineInterruptOn, 0, sizeof(mOnlineInterruptOn));
     mLayers = NULL;

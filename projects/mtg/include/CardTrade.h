@@ -7,6 +7,7 @@
 #include "GameOptions.h"
 #include "MTGDeck.h"
 #include "PanelLook.h"
+#include "Learning.h"
 #include "MenuSound.h"
 #include "SavedFiles.h"
 
@@ -23,6 +24,9 @@ class CardTrade
     string result;
     int received, inspect;
     bool textOnly;
+#ifdef PSP
+    bool foilTip;
+#endif
     int give, take, wanted, asked, tab, mineAt, otherAt;
     List all, mine, theirs, shown;
     BinderData books;
@@ -310,6 +314,9 @@ public:
         received(receivedCard), inspect(0), textOnly(false),
         give(0), take(0), wanted(0), asked(0), tab(0), mineAt(0), otherAt(0), fs(JFileSystem::GetInstance())
     {
+#ifdef PSP
+        foilTip = received < 0 && Learning::first(Learning::FOIL);
+#endif
         if (series) return;
         send("v2");
         send("v1");
@@ -619,7 +626,12 @@ public:
                 write(result,208,79,1.2f,gold(),JGETEXT_LEFT,196);
                 write(_("You received"),208,117,1,grey());
                 write(label(received),208,138,1.05f,white(),JGETEXT_LEFT,196);
-                write(received < 0 ? _("Foil added to your collection") : _("Added to your collection"),208,177,0.95f,gold(),JGETEXT_LEFT,196);
+#ifdef PSP
+                if (foilTip)
+                    Learning::note(201,161,212,"Your first foil","Binders > Special cards","This printing shines in decks.");
+                else
+#endif
+                    write(received < 0 ? _("Foil added to your collection") : _("Added to your collection"),208,177,0.95f,gold(),JGETEXT_LEFT,196);
             }
             else
             {

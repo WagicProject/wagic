@@ -147,12 +147,17 @@ public:
 };
 
 class Rules;
+class Lesson;
+
 class StoryDuel: public StoryPage
 {
 public:
     string pageId;
     string onWin, onLose;
     string bg; //background file
+    string lessonId; //the sentences that lead a new player through this duel: see Lesson
+    Lesson * lesson;
+    bool again; //lost before
     GameObserver * game;
     Rules * rules;
     StoryDuel(TiXmlElement* el, StoryFlow * mParent);

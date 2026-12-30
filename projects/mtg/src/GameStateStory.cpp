@@ -4,6 +4,7 @@
 #include "StoryFlow.h"
 #include "SimpleMenu.h"
 #include "GameApp.h"
+#include "WelcomeScreen.h"
 #include <dirent.h>
 
 GameStateStory::GameStateStory(GameApp* parent) :
@@ -26,6 +27,7 @@ vector<string> GameStateStory::stories()
     for (size_t i = 0; i < subFolders.size(); ++i)
     {
         string subfolder = ensureFolder(subFolders[i]);
+        if (subfolder == "Learn to play/") continue; //it has a place of its own: Play > Learn
         if (FileExists(root + subfolder + "story.xml"))
         {
             subfolder.resize(subfolder.length() - 1); //remove trailing slash
@@ -43,12 +45,20 @@ void GameStateStory::Start()
         SAFE_DELETE(flow); //its file could not be read: there is nothing to show
     if (!flow)
         leave();
+    else if (mParent->storyPage.size())
+        flow->loadPageId(mParent->storyPage);
 }
 
-//Back to the list of stories
+//campaigns/Learn to play: the mini duels that teach the game
+bool GameStateStory::isLesson() const
+{
+    return flow && flow->folder == "Learn to play";
+}
+
+//Back to the list of stories. After the very first lessons the new player chooses a deck
 void GameStateStory::leave()
 {
-    mParent->menuPlace = GameApp::MENU_PLACE_PLAY;
+    mParent->menuPlace = WelcomeScreen::isWanted() ? GameApp::MENU_PLACE_FIRST_DECK : GameApp::MENU_PLACE_PLAY;
     mParent->DoTransition(TRANSITION_FADE, GAME_STATE_MENU);
 }
 
@@ -59,7 +69,7 @@ void GameStateStory::Update(float dt)
         while (mEngine->ReadButton()) {} //this press opens the menu: it must not close it too
         menu = NEW SimpleMenu(JGE::GetInstance(), WResourceManager::Instance(), 100, this, Fonts::MENU_FONT, SCREEN_WIDTH / 2 - 100, 25, "Pause");
         menu->Add(kCancelMenuID, "Continue");
-        menu->Add(0, string("Leave the story"));
+        menu->Add(0, string(isLesson() ? "Leave the lesson" : "Leave the story"));
     }
     if (menu)
     {
@@ -78,6 +88,11 @@ void GameStateStory::Update(float dt)
             }
         }
         flow->Update(dt);
+        if (isLesson() && (flow->currentPageId == "End" || (mParent->storyAlone && flow->currentPageId != mParent->storyPage)))
+        {
+            SAFE_DELETE(flow); //a lesson has said all there is to say
+            leave();
+        }
     }
 }
 

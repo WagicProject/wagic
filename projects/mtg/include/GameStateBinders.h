@@ -2,6 +2,7 @@
 #define _GAME_STATE_BINDERS_H_
 
 #include <JGE.h>
+#include "Tip.h"
 #include "GameState.h"
 #include "SimpleMenu.h"
 #include "Binders.h"
@@ -49,6 +50,7 @@ public:
     virtual void ButtonPressed(int controllerId, int controlId);
 
 private:
+    Tip mTip; //the first time a new player is here
     enum { KIND_NEW, KIND_MINE, KIND_SET, KIND_FOILS };
     enum { SORT_NEWEST, SORT_FULLEST, SORT_NAME, NB_SORTS };
     enum { SHOW_ALL, SHOW_MISSING, SHOW_OWNED, NB_SHOWS };
@@ -173,6 +175,9 @@ private:
     float mTurn, mRest;
     int mTurnDirection;
     bool mCloser, mFoilPreview;
+#ifdef PSP
+    bool mFlyingTip;
+#endif
     InspectTilt mTilt;
     float mPageTime;
     int mLastPageSound;

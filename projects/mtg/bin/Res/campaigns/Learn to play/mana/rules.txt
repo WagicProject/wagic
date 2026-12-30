@@ -1,0 +1,13 @@
+include mtg.txt
+[INIT]
+mode=mtg
+firstmain
+[PLAYER1]
+life:20
+hand:forest,grizzly bears
+inplay:mountain
+library:forest,forest,forest,forest,forest
+[PLAYER2]
+life:2
+inplay:swamp,swamp
+library:swamp,swamp,swamp,swamp,swamp

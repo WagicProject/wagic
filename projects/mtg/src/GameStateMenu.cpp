@@ -24,6 +24,9 @@
 #include "Rules.h"
 #include "ModRules.h"
 #include "PlayScreen.h"
+#include "WelcomeScreen.h"
+#include "Learning.h"
+#include "Speech.h"
 #include "PanelLook.h"
 
 #ifdef NETWORK_SUPPORT
@@ -70,7 +73,7 @@ namespace
 }
 
 GameStateMenu::GameStateMenu(GameApp* parent) :
-    GameState(parent, "menu"), playScreen(NULL), mPlayWaits(0)
+    GameState(parent, "menu"), playScreen(NULL), mPlayWaits(0), welcome(NULL)
 {
     mGuiController = NULL;
     subMenuController = NULL;
@@ -141,6 +144,7 @@ void GameStateMenu::Create()
 void GameStateMenu::Destroy()
 {
     SAFE_DELETE(playScreen);
+    SAFE_DELETE(welcome);
     SAFE_DELETE(mGuiController);
     SAFE_DELETE(subMenuController);
     SAFE_DELETE(gameTypeMenu);
@@ -157,6 +161,7 @@ void GameStateMenu::Start()
     SAFE_DELETE(subMenuController);
     SAFE_DELETE(mGuiController);
     SAFE_DELETE(playScreen);
+    SAFE_DELETE(welcome);
     PlayScreen::forgetAhead();
 
 #if defined (PSP)
@@ -196,7 +201,11 @@ void GameStateMenu::Start()
         currentState = MENU_STATE_MAJOR_MAINMENU;
         //back in the menu the player came from, on the entry they had chosen
         const GameApp::MenuPlace place = mParent->menuPlace;
-        if (place == GameApp::MENU_PLACE_PLAY)
+        //after the first duel the icon of the shop glows, and after that the one of the deck editor: once, the player gets to see it
+        static bool shown = false;
+        if (place == GameApp::MENU_PLACE_PLAY && !shown && Learning::shopCalls())
+            shown = true;
+        else if (place == GameApp::MENU_PLACE_PLAY)
         {
             openPlayScreen();
             //the screen is black: the main menu would be seen for a moment
@@ -210,6 +219,8 @@ void GameStateMenu::Start()
             }
             mPlayWaits = 0;
         }
+        else if (place == GameApp::MENU_PLACE_FIRST_DECK)
+            welcome = NEW WelcomeScreen(mParent, WelcomeScreen::DECKS);
         currentState = currentState | MENU_STATE_MINOR_FADEIN;
     }
     mParent->menuPlace = GameApp::MENU_PLACE_MAIN;
@@ -253,6 +264,7 @@ void GameStateMenu::End()
     WResourceManager::Instance()->Release(bgTexture);
     SAFE_DELETE(mGuiController);
     SAFE_DELETE(playScreen);
+    SAFE_DELETE(welcome);
     SAFE_DELETE(subMenuController);
     PlayScreen::forgetAhead();
 }
@@ -592,6 +604,15 @@ void GameStateMenu::Update(float dt)
         break;
     case MENU_STATE_MAJOR_MAINMENU: 
         {
+            if (!welcome && currentState == MENU_STATE_MAJOR_MAINMENU && WelcomeScreen::isWanted())
+                welcome = NEW WelcomeScreen(mParent, WelcomeScreen::QUESTION);
+            if (welcome)
+            {
+                readAhead();
+                if (WelcomeScreen::isWanted())
+                    welcome->Update(dt);
+                break;
+            }
             ensureMGuiController();
             //Start: what is not part of playing. Leaving the game (which was one of the five big entries)
             if (MENU_STATE_MINOR_NONE == (currentState & MENU_STATE_MINOR) && !subMenuController && mEngine->GetButtonClick(JGE_BTN_MENU))
@@ -810,6 +831,11 @@ void GameStateMenu::Render()
         playScreen->Render();
         return;
     }
+    else if (welcome)
+    {
+        welcome->Render();
+        return;
+    }
     else
     {
         PIXEL_TYPE colors[] = {
@@ -819,6 +845,19 @@ void GameStateMenu::Render()
 
         if (mGuiController)
             mGuiController->Render();
+        const bool shop = Learning::shopCalls();
+        if (!subMenuController && (shop || Learning::editorCalls()))
+        {
+            const vector<ModRulesMainMenuItem *>& items = gModRules.menu.main;
+            const float time = 1 + (float) ((unsigned int) JGEGetTime() % 100000) / 1000;
+            for (size_t i = 0; i < items.size(); ++i)
+                if (items[i]->mActionId == (shop ? MENUITEM_SHOP : MENUITEM_DECKEDITOR))
+                {
+                    const float x = items.size() < 2 ? SCREEN_WIDTH_F / 2 : 80 + i * (SCREEN_WIDTH_F - 160) / (items.size() - 1);
+                    Speech::glow(x - 24, 40 + SCREEN_HEIGHT_F / 2 - 24, 48, 48, time);
+                }
+            Speech::say(_(!shop ? "Put a new card into your deck." : Learning::has(Learning::PACK_OPENED) ? "Buy a card for your deck in the shop." : "The shop has a gift for you!"), 135, 234, 210, time);
+        }
 
         if (mBg.get())
             renderer->RenderQuad(mBg.get(), SCREEN_WIDTH_F/2, 2, 0, 256 / mBg->mWidth, 166 / mBg->mHeight);

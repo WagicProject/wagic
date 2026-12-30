@@ -74,7 +74,10 @@ public:
         CLASSICLOADING,
         SINGLESHELF,
         NOSHELFMOTION,
+        NOREMINDERS,
+        NOGUIDANCE,
         NOCHALLENGELINE,
+        INTRODUE,
         DISABLEIMPACT,
         DISABLEAUTOMANA,
         FONT,
@@ -539,6 +542,8 @@ public:
     GameOption& operator[](int);
     GameOption& operator[](string);
 
+    int seenTips; //Learning.h
+    int newCard; //the first card a new player bought, then the one they put into the deck: it is in the first hand of the next duel. 0: none
     GameOptions* profileOptions;
     GameOptions* globalOptions;
 

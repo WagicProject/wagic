@@ -280,6 +280,9 @@
     <ClCompile Include="src\Closest.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\Coach.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\Draft.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -325,6 +328,9 @@
     <ClCompile Include="src\ThisDescriptor.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\Tip.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\Token.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -352,6 +358,9 @@
     <ClCompile Include="src\WDataSrc.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="src\WelcomeScreen.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="src\WEvent.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -368,6 +377,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\SimplePopup.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Speech.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\PlayRestrictions.cpp">
@@ -410,6 +422,9 @@
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\InteractiveButton.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Lesson.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="src\SimpleButton.cpp">
@@ -717,6 +732,9 @@
     <ClInclude Include="include\Challenges.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\Coach.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\Draft.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -759,6 +777,9 @@
     <ClInclude Include="include\ThisDescriptor.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\Tip.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\Token.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -786,6 +807,9 @@
     <ClInclude Include="include\WDataSrc.h">
       <Filter>inc</Filter>
     </ClInclude>
+    <ClInclude Include="include\WelcomeScreen.h">
+      <Filter>inc</Filter>
+    </ClInclude>
     <ClInclude Include="include\WEvent.h">
       <Filter>inc</Filter>
     </ClInclude>
@@ -805,6 +829,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\SimplePopup.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Speech.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\PlayRestrictions.h">
@@ -841,6 +868,9 @@
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\InteractiveButton.h">
+      <Filter>inc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Lesson.h">
       <Filter>inc</Filter>
     </ClInclude>
     <ClInclude Include="include\SimpleButton.h">

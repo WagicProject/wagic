@@ -770,6 +770,90 @@ JQuadPtr CardGui::AlternateThumbQuad(MTGCard * card)
     return q;
 }
 
+// Expand only the visible text. The shared primitive and its rules stay untouched.
+static const vector<string>& readingText(MTGCard * card)
+{
+    const vector<string>& lines = card->data->getFormattedText();
+    MTGCardInstance * live = dynamic_cast<MTGCardInstance*>(card);
+    if (options[Options::NOREMINDERS].number || lines.empty() || lines.size() > 8
+        || (live && live->counters && live->counters->mCount)) return lines;
+    static const char * const words[][2] = {
+        {"flying", "Only flying or reach can block this"},
+        {"reach", "Can block flying creatures"},
+        {"haste", "Can attack and tap right away"},
+        {"trample", "Excess combat damage can hit the defender"},
+        {"vigilance", "Attacking does not tap this"},
+        {"first strike", "Deals combat damage before normal damage"},
+        {"double strike", "Deals both first and normal combat damage"},
+        {"defender", "Cannot attack"},
+        {"fear", "Only black or artifact creatures can block"},
+        {"menace", "Needs at least two blockers"},
+        {"lifelink", "Its damage also gains you that much life"},
+        {"deathtouch", "Any damage it deals to a creature is lethal"},
+        {"flash", "Cast whenever you could cast an instant"},
+        {"hexproof", "Opponents cannot target this"},
+        {"shroud", "Nobody can target this"},
+        {"indestructible", "Survives lethal damage and destroy effects"},
+        {"regenerate", "Next destruction this turn taps it, heals damage and removes it from combat instead"},
+        {"scry", "Look at that many top cards and put any on the bottom"},
+        {"mill", "Move top cards from library to graveyard"},
+        {"discard", "Put a card from hand into the graveyard"},
+        {"sacrifice", "Put your permanent into the graveyard"},
+        {"equip", "Pay to attach to your creature as a sorcery"},
+        {"enchant", "Attach this Aura to the stated kind of target"},
+        {"cycling", "Pay and discard this to draw a card"},
+        {"kicker", "Pay extra when casting for a bonus"},
+        {"flashback", "Cast from the graveyard then exile it"},
+        {"ward", "Opponents pay extra to target this or their spell or ability is countered"},
+        {"islandwalk", "Unblockable if defender has an Island"},
+        {"forestwalk", "Unblockable if defender has a Forest"},
+        {"mountainwalk", "Unblockable if defender has a Mountain"},
+        {"swampwalk", "Unblockable if defender has a Swamp"},
+        {"plainswalk", "Unblockable if defender has a Plains"},
+        {"protection from", "Cannot be damaged, attached to, blocked or targeted by"},
+        {"exile", "Move out of play, separate from the graveyard"},
+        {"affinity", "Costs one less generic mana per matching permanent"},
+        {"prowess", "Gets +1/+1 this turn for each noncreature spell you cast"},
+        {"convoke", "Tap creatures to help pay for this"},
+        {"surveil", "Look at top cards and put any in the graveyard"},
+        {"persist", "Returns with a -1/-1 counter if it died without one"}
+    };
+    static vector<string> source, expanded;
+    if (source == lines) return expanded;
+    source = lines;
+    expanded = lines;
+    string raw;
+    for (size_t i = 0; i < lines.size(); ++i)
+    {
+        if (i && raw.size() && raw[raw.size()-1] != ' ') raw += ' ';
+        raw += lines[i];
+    }
+    string lower = raw;
+    for (size_t n = 0; n < lower.size(); ++n) lower[n] = (char)tolower((unsigned char)lower[n]);
+    WFont * font = WResourceManager::Instance()->GetWFont(Fonts::MAGIC_FONT);
+    for (size_t i = 0; i < sizeof(words)/sizeof(*words); ++i)
+    {
+        size_t start = lower.find(words[i][0]);
+        if (start == string::npos || (start && isalpha((unsigned char)lower[start-1]))) continue;
+        size_t end = start + strlen(words[i][0]);
+        if (end < lower.size() && isalpha((unsigned char)lower[end])) continue;
+        size_t open = lower.rfind('(', start);
+        if (open != string::npos && lower.find(')', open) >= start) continue;
+        if (lower.compare(end, 2, " (") == 0) continue;
+        string hint = " (" + _(words[i][1]) + ")";
+        string candidate = raw.substr(0,end) + hint + raw.substr(end);
+        vector<string> result;
+        font->FormatText(candidate, result);
+        if (!result.empty() && result.size() <= 9)
+        {
+            expanded.swap(result);
+            raw.insert(end, hint);
+            lower.insert(end, hint.size(), ' ');
+        }
+    }
+    return expanded;
+}
+
 void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
 {
     // Draw the "unknown" card model
@@ -841,7 +925,7 @@ void CardGui::AlternateRender(MTGCard * card, const Pos& pos)
             if (Carditem->mName == "description")
             {
 
-                const vector<string>& txt = card->data->getFormattedText();
+                const vector<string>& txt = readingText(card);
 
                 unsigned i = 0;
                 unsigned h = neofont ? 14 : 11;

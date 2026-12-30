@@ -3,6 +3,8 @@
 #include "MTGRules.h"
 #include "CardSelector.h"
 #include "GuiCombat.h"
+#include "Lesson.h"
+#include "Coach.h"
 #include "GuiBackground.h"
 #include "GuiFrame.h"
 #include "GuiPhaseBar.h"
@@ -73,6 +75,14 @@ void DuelLayers::CheckUserInput(int isAI)
             passTurn();
         else if ((!isAI) && ((0 != key) ||  jge->GetLeftClickCoordinates(x, y)))
         {
+            if (observer->lesson && observer->lesson->takes(key)) {
+                jge->LeftClickedProcessed();
+                break;
+            }
+            if (observer->coach && observer->coach->takes(key)) {
+                jge->LeftClickedProcessed();
+                break;
+            }
             if (stack->CheckUserInput(key)) {
                 jge->LeftClickedProcessed();
                 break;
@@ -196,7 +206,7 @@ void DuelLayers::updateLooking(float dt, bool playerInput)
 
 bool DuelLayers::mayPassTurn()
 {
-    return observer->currentPlayer == getRenderedPlayer() && observer->currentPlayer->isHuman() && !observer->isOpeningHandAsked()
+    return observer->currentPlayer == getRenderedPlayer() && observer->currentPlayer->isHuman() && !observer->lesson && !observer->isOpeningHandAsked()
         && !observer->playerChoosingMulliganCards() && !observer->didWin() && !needsPlayer();
 }
 
@@ -328,6 +338,11 @@ GuiCombat * DuelLayers::combatLayer()
 ActionLayer * DuelLayers::actionLayer()
 {
     return action;
+}
+
+bool DuelLayers::isHandOpen() const
+{
+    return hand->isOpen();
 }
 
 GuiAvatars * DuelLayers::GetAvatars()

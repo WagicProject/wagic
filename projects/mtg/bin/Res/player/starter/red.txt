@@ -1,0 +1,15 @@
+#NAME:Quick Fire
+#DESC:Fast damage. Goblins attack at once, and fire burns away a blocker or hits the enemy directly. Win before the others are ready.
+Mountain (7ED) *24
+Raging Goblin (7ED) *4
+Goblin Raider (7ED) *4
+Goblin Chariot (7ED) *4
+Sabretooth Tiger (7ED) *3
+Balduvian Barbarians (7ED) *3
+Hill Giant (7ED) *3
+Lightning Elemental (7ED) *3
+Fire Elemental (7ED) *1
+Shock (7ED) *4
+Volcanic Hammer (7ED) *4
+Lava Axe (7ED) *2
+Shivan Dragon (7ED) *1

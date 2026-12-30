@@ -19,6 +19,7 @@
 #include "WGui.h"
 #include "InteractiveButton.h"
 #include "CardBurn.h"
+#include "Tip.h"
 
 class DeckView;
 class Personalize;
@@ -128,6 +129,7 @@ private:
 #ifdef PSP
     map<pair<int, int>, int> mCardChanges;
     string mOriginalName;
+    bool mManaTip, mFlyingTip;
     bool mExploring; //the player goes through the cards: the list of buttons is out of the way
     float mGuideOpen; //1 all of it is there, 0 gone
     bool mPendingSales;
@@ -137,6 +139,12 @@ private:
     void recordChange(int zone, MTGCard *card);
 #endif
     int mPreloadStep;
+    Tip mTip; //leads a new player: one card in, one card out
+    int mTaught; //how far
+    int mPutIn; //the card that went into the deck
+    int mDeckSize; //before that
+    void teach();
+    int deckSize() const;
     virtual bool preloadStep();
 
     enum AvailableView{

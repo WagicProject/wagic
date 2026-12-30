@@ -83,6 +83,8 @@ namespace
         { "Mana display", "How your mana is drawn." },
         { "Reverse left and right triggers", "Swaps \001 and \002 in duels: your hand and the next phase." },
         { "Stick moves a pointer", "In duels the stick moves a pointer, and the arrows go from card to card." },
+        { "First-time tips", "Short tips the first time something happens." },
+        { "Ability reminders", "Card texts explain words like flying." },
         { "Damage effects", "The screen reacts when a player takes a lot of damage." },
         { "Display InGame extra information", "Shows more details in duels." },
         { "Theme", "The pictures of the whole game." },
@@ -176,6 +178,8 @@ void GameStateOptions::Start()
     list->Add(NEW OptionInteger(Options::REVERSETRIGGERS, "Reverse left and right triggers"));
 #ifdef PSP
     addReversed(list, Options::NODUELPOINTER, "Stick moves a pointer");
+    addReversed(list, Options::NOGUIDANCE, "First-time tips");
+    addReversed(list, Options::NOREMINDERS, "Ability reminders");
 #endif
     addReversed(list, Options::DISABLEIMPACT, "Damage effects");
     addReversed(list, Options::NOCHALLENGELINE, "Show the challenge in a duel");

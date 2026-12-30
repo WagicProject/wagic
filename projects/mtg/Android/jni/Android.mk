@@ -126,6 +126,11 @@ LOCAL_SRC_FILES := $(SDL_PATH)/src/main/android/SDL_android_main.cpp \
         $(MTG_PATH)/src/SimplePad.cpp \
         $(MTG_PATH)/src/SimplePopup.cpp \
         $(MTG_PATH)/src/StoryFlow.cpp \
+        $(MTG_PATH)/src/Lesson.cpp \
+        $(MTG_PATH)/src/WelcomeScreen.cpp \
+        $(MTG_PATH)/src/Speech.cpp \
+        $(MTG_PATH)/src/Tip.cpp \
+        $(MTG_PATH)/src/Coach.cpp \
         $(MTG_PATH)/src/Subtypes.cpp \
         $(MTG_PATH)/src/StyleManager.cpp \
         $(MTG_PATH)/src/TargetChooser.cpp \

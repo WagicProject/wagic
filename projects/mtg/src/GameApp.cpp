@@ -80,6 +80,7 @@ GameApp::GameApp() :
     players[1] = PLAYER_TYPE_CPU;
     gameType = GAME_TYPE_CLASSIC;
     menuPlace = MENU_PLACE_MAIN;
+    storyAlone = false;
 
     mCurrentState = NULL;
     mNextState = NULL;

@@ -196,6 +196,7 @@ private:
     bool mChallengesOn; //only in a single duel of the classic format
     int mShownChallenge;
     float mMissedFor;
+    void giveNewCard();
     void beginChallenges();
     void leaveChallenges();
     void renderChallenges();

@@ -78,6 +78,7 @@ public:
     Player* getRenderedPlayer();
     Player* getRenderedPlayerOpponent();
     CardSelectorBase* getCardSelector();
+    bool isHandOpen() const;
     GameObserver* getObserver(){ return observer; };
 };
 

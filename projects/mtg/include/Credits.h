@@ -69,7 +69,7 @@ private:
 #ifdef PSP
     int mSymbol, mFirstLine;
     float mRevealAge;
-    bool mCheckedRewards, mChoiceDue;
+    bool mCheckedRewards, mChoiceDue, mSetTip;
     void revealSet(int id);
     void renderAward();
 #endif
